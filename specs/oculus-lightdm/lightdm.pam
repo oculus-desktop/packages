@@ -8,6 +8,7 @@ auth       substack    system-auth
 -auth       optional    pam_oo7.so
 auth       include     postlogin
 account    required    pam_nologin.so
+account    required    pam_malcontent.so
 account    include     system-auth
 password   include     system-auth
 session    required    pam_selinux.so close

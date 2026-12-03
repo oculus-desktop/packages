@@ -45,3 +45,5 @@ settings-keyboard
 settings-applications
 settings-bluetooth
 settings-mouse-touchpad
+settings-screentime-limits
+appcenter
