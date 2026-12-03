@@ -24,6 +24,7 @@ BuildRequires:  pkgconfig(granite-9)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(pantheon-wayland-1)
+Requires:       oculus-appcenter
 
 
 %description

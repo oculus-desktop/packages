@@ -34,6 +34,8 @@ RUNTIME = {
     "settings-security-privacy": ["firewalld", "polkit", "systemd"],
     "settings-locale": ["accountsservice", "systemd", "glibc-langpack-en"],
     "settings-datetime": ["systemd", "chrony"],
+    # onboarding hard-aborts without the appcenter gschema
+    "onboarding": ["oculus-appcenter"],
     "settings-power": ["oculus-gala", "gnome-settings-daemon", "upower", "power-profiles-daemon", "?iio-sensor-proxy"],
 }
 # Dependencies to drop (alternative branches / unavailable optional features).
