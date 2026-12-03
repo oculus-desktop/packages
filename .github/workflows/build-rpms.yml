@@ -39,8 +39,9 @@ jobs:
 
       - name: Package the repo as an OCI image
         run: |
-          rm -f rpmout/repo/.done-*
+          # Strip skip markers from the copy only: rpmout (the cache) must keep them for incremental builds
           cp -r rpmout/repo repo
+          rm -f repo/.done-*
           podman build -f Containerfile.repo -t "$REPO_IMAGE:ci" .
 
       - name: Push to GHCR
