@@ -41,7 +41,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-system | 8.2.3 | 8.2.3 |  |
 | settings-useraccounts | 8.0.1 | 8.0.1 |  |
 | settings-power | 8.1.0 | 8.1.0-oculus.2 | brightness via `io.elementary.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
-| settings-security-privacy | 8.0.2 | 8.0.2-oculus.1 | firewall panel talks to firewalld over D-Bus instead of ufw; downstream only |
+| settings-security-privacy | 8.0.2 | 8.0.2-oculus.2 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); downstream only |
 | settings-locale | 8.0.3 | 8.0.3-oculus.1 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
 | settings-datetime | 8.1.0 | 8.1.0-oculus.1 | systemd-timedated + chronyd; NTP sync state; downstream only |
 | settings-keyboard | 8.1.1 | 8.1.1 |  |
