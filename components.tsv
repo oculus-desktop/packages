@@ -5,7 +5,7 @@ wingpanel	8.0.4	8.0.4-oculus.7
 dock	8.3.3	8.3.3-oculus.1
 greeter	8.1.2	8.1.2-oculus.1
 session-settings	8.1.0	8.1.0-oculus.1
-settings-daemon	8.6.0	8.6.0-oculus.2
+settings-daemon	8.6.0	8.6.0-oculus.3
 settings	8.0.3	8.0.3-oculus.1
 applications-menu	8.0.4	8.0.4-oculus.1
 files	7.3.3	7.3.3-oculus.1
@@ -16,9 +16,9 @@ sound-theme	1.1.0	1.1.0-oculus.1
 wallpapers	8.0.0	8.0.0-oculus.1
 default-settings	8.1.1	8.1.1-oculus.1
 pantheon-agent-polkit	8.1.0	8.1.0-oculus.1
-portals	8.2.0	8.2.0-oculus.1
+portals	8.2.0	8.2.0-oculus.2
 notifications	8.1.2	8.1.2-oculus.1
-quick-settings	1.4.0	1.4.0-oculus.1
+quick-settings	1.4.0	1.4.0-oculus.2
 onboarding	8.1.0	8.1.0-oculus.1
 panel-bluetooth	8.0.0	8.0.0-oculus.1
 panel-datetime	2.4.2	2.4.2-oculus.1
@@ -33,7 +33,7 @@ settings-display	8.0.3	8.0.3-oculus.1
 settings-network	8.2.0	8.2.0-oculus.1
 settings-sound	8.0.3	8.0.3-oculus.1
 settings-system	8.2.3	8.2.3-oculus.2
-settings-useraccounts	8.0.1	8.0.1-oculus.1
+settings-useraccounts	8.0.1	8.0.1-oculus.2
 settings-power	8.1.0	8.1.0-oculus.2
 settings-keyboard	8.1.1	8.1.1-oculus.1
 settings-applications	8.3.0	8.3.0-oculus.1

@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon settings-daemon (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-daemon
-Source0:        %{url}/archive/refs/tags/8.6.0-oculus.2.tar.gz#/oculus-settings-daemon-8.6.0-oculus.2.tar.gz
+Source0:        %{url}/archive/refs/tags/8.6.0-oculus.3.tar.gz#/oculus-settings-daemon-8.6.0-oculus.3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -39,7 +39,7 @@ settings-daemon from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-daemon.
 
 %prep
-%autosetup -n oculus-settings-daemon-8.6.0-oculus.2
+%autosetup -n oculus-settings-daemon-8.6.0-oculus.3
 
 %build
 %meson 
