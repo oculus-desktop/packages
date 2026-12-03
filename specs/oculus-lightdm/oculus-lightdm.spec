@@ -17,7 +17,7 @@
 Name:		lightdm
 Summary:	A cross-desktop Display Manager
 Version:	1.33.1
-Release:	8%{?dist}.oculus1
+Release:	8%{?dist}.oculus2
 
 # library/bindings are LGPLv2 or LGPLv3, the rest GPLv3+
 License:	(LGPL-2.0-only OR LGPL-3.0-only) AND GPL-3.0-or-later
@@ -79,6 +79,7 @@ BuildRequires:	vala
 
 Requires:	%{name}-gobject%{?_isa} = %{version}-%{release}
 Requires:	accountsservice
+Requires:	malcontent-pam
 Requires:	dbus
 Requires:	polkit-js-engine
 Requires:	/sbin/nologin
@@ -316,6 +317,9 @@ mv %{buildroot}%{_sysconfdir}/pam.d %{buildroot}%{_prefix}/lib
 
 
 %changelog
+* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.33.1-8.oculus2
+- Require malcontent-pam: the lightdm PAM account stack uses pam_malcontent.so, which is in that subpackage; without it every login fails
+
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.33.1-8.oculus1
 - Add pam_malcontent to the lightdm account stack (Screen Time limits, malcontent session limits)
 
