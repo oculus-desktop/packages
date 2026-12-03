@@ -1,0 +1,9 @@
+NAME="Oculus Desktop"
+PRETTY_NAME="Oculus Desktop @VERSION@"
+ID=oculus
+ID_LIKE="fedora"
+VERSION_ID=@VERSION@
+HOME_URL="https://github.com/oculus-desktop"
+BUG_REPORT_URL="https://github.com/oculus-desktop/os-image/issues"
+VARIANT="Pantheon"
+VARIANT_ID=pantheon
