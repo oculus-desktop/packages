@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon settings-power (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-power
-Source0:        %{url}/archive/refs/tags/8.1.0-oculus.1.tar.gz#/oculus-settings-power-8.1.0-oculus.1.tar.gz
+Source0:        %{url}/archive/refs/tags/8.1.0-oculus.2.tar.gz#/oculus-settings-power-8.1.0-oculus.2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -26,14 +26,18 @@ BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(polkit-gobject-1)
 BuildRequires:  pkgconfig(switchboard-3)
-
+Requires:       oculus-gala
+Requires:       gnome-settings-daemon
+Requires:       upower
+Requires:       power-profiles-daemon
+Recommends:     iio-sensor-proxy
 
 %description
 settings-power from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-power.
 
 %prep
-%autosetup -n oculus-settings-power-8.1.0-oculus.1
+%autosetup -n oculus-settings-power-8.1.0-oculus.2
 
 %build
 %meson 

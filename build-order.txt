@@ -37,6 +37,9 @@ settings-sound
 settings-system
 settings-useraccounts
 settings-power
+settings-security-privacy
+settings-locale
+settings-datetime
 settings-keyboard
 settings-applications
 settings-bluetooth

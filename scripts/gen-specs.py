@@ -30,10 +30,15 @@ RUNTIME = {
     "session-settings": ["gnome-session", "gnome-session-wayland-session", "gnome-settings-daemon"],
     "panel-bluetooth": ["oculus-bluetooth-daemon"],
     "settings-bluetooth": ["oculus-bluetooth-daemon"],
+    # Fedora bootc backends; "?name" emits Recommends instead of Requires
+    "settings-security-privacy": ["firewalld", "polkit", "systemd"],
+    "settings-locale": ["accountsservice", "systemd", "glibc-langpack-en"],
+    "settings-datetime": ["systemd", "chrony"],
+    "settings-power": ["oculus-gala", "gnome-settings-daemon", "upower", "power-profiles-daemon", "?iio-sensor-proxy"],
 }
 # Dependencies to drop (alternative branches / unavailable optional features).
 EXCLUDE = {"gala": ["gala"], "panel-datetime": ["libecal-1.2", "libical"]}  # use libecal-2.0 branch
-NODEBUG = {"session-settings", "stylesheet", "icons", "sound-theme", "wallpapers", "default-settings"}  # no compiled code
+NODEBUG = {"settings-security-privacy", "session-settings", "stylesheet", "icons", "sound-theme", "wallpapers", "default-settings"}  # no compiled code (settings-security-privacy: rpmbuild emits an empty debugsourcefiles.list)
 MESON_OPTS = {"granite9": "-Ddocumentation=false -Ddemo=false", "granite": "-Ddocumentation=false -Ddemo=false", "settings": "-Dexample=false", "wingpanel": "-Dexample=false"}
 SKIP = {"valac"}  # also skips *-windows-* deps
 for line in (root / "components.tsv").read_text().split("\n"):
@@ -50,7 +55,7 @@ for line in (root / "components.tsv").read_text().split("\n"):
     base = "\n".join(f"BuildRequires:  {b}" for b in BASE)
     pkg = f"oculus-{name}"
     opts = MESON_OPTS.get(name, "")
-    rt = "\n".join(f"Requires:       {r}" for r in RUNTIME.get(name, []))
+    rt = "\n".join((f"Recommends:     {r[1:]}" if r.startswith("?") else f"Requires:       {r}") for r in RUNTIME.get(name, []))
     nodebug = "%global debug_package %{nil}\n" if name in NODEBUG else ""
     d = root / "specs" / pkg
     d.mkdir(parents=True, exist_ok=True)
