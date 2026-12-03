@@ -48,6 +48,5 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-applications | 8.3.0 | 8.3.0 |  |
 | settings-bluetooth | 8.0.2 | 8.0.2 |  |
 | settings-mouse-touchpad | 8.1.0 | 8.1.0 |  |
-- `lightdm`: patched rebuild of Fedora's lightdm (`specs/oculus-lightdm/`, marked `REBUILD`) with ubuntu/lightdm#483 (Wayland tty fix). Drop once upstream merges and Fedora rebases.
 | settings-screentime-limits | 8.0.1 | 8.0.1-oculus.2 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
 | appcenter | 8.4.0 | 8.4.0-oculus.1 | upstream `main` + `oculus/flatpak-only`; Flatpak-only, never touches host RPMs |
