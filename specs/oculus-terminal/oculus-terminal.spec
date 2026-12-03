@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon terminal (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-terminal
-Source0:        %{url}/archive/refs/tags/8.1.0.tar.gz#/oculus-terminal-8.1.0.tar.gz
+Source0:        %{url}/archive/refs/tags/8.1.0-oculus.1.tar.gz#/oculus-terminal-8.1.0-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -27,12 +27,13 @@ BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(libpcre2-8)
 BuildRequires:  pkgconfig(vte-2.91-gtk4)
 
+
 %description
 terminal from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/terminal.
 
 %prep
-%autosetup -n oculus-terminal-8.1.0
+%autosetup -n oculus-terminal-8.1.0-oculus.1
 
 %build
 %meson 

@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon pantheon-agent-polkit (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-pantheon-agent-polkit
-Source0:        %{url}/archive/refs/tags/8.1.0.tar.gz#/oculus-pantheon-agent-polkit-8.1.0.tar.gz
+Source0:        %{url}/archive/refs/tags/8.1.0-oculus.1.tar.gz#/oculus-pantheon-agent-polkit-8.1.0-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -28,12 +28,13 @@ BuildRequires:  pkgconfig(polkit-agent-1)
 BuildRequires:  pkgconfig(polkit-gobject-1)
 BuildRequires:  pkgconfig(systemd)
 
+
 %description
 pantheon-agent-polkit from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/pantheon-agent-polkit.
 
 %prep
-%autosetup -n oculus-pantheon-agent-polkit-8.1.0
+%autosetup -n oculus-pantheon-agent-polkit-8.1.0-oculus.1
 
 %build
 %meson 

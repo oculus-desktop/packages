@@ -8,7 +8,7 @@ Release:        1%{?dist}
 Summary:        Pantheon sound-theme (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-sound-theme
-Source0:        %{url}/archive/refs/tags/1.1.0.tar.gz#/oculus-sound-theme-1.1.0.tar.gz
+Source0:        %{url}/archive/refs/tags/1.1.0-oculus.1.tar.gz#/oculus-sound-theme-1.1.0-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -20,12 +20,13 @@ BuildRequires:  sassc
 BuildRequires:  git
 
 
+
 %description
 sound-theme from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/sound-theme.
 
 %prep
-%autosetup -n oculus-sound-theme-1.1.0
+%autosetup -n oculus-sound-theme-1.1.0-oculus.1
 
 %build
 %meson 

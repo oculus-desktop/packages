@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon settings-mouse-touchpad (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-mouse-touchpad
-Source0:        %{url}/archive/refs/tags/8.1.0.tar.gz#/oculus-settings-mouse-touchpad-8.1.0.tar.gz
+Source0:        %{url}/archive/refs/tags/8.1.0-oculus.1.tar.gz#/oculus-settings-mouse-touchpad-8.1.0-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -25,12 +25,13 @@ BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libxml-2.0)
 BuildRequires:  pkgconfig(switchboard-3)
 
+
 %description
 settings-mouse-touchpad from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-mouse-touchpad.
 
 %prep
-%autosetup -n oculus-settings-mouse-touchpad-8.1.0
+%autosetup -n oculus-settings-mouse-touchpad-8.1.0-oculus.1
 
 %build
 %meson 

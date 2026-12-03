@@ -29,6 +29,7 @@ BuildRequires:  pkgconfig(libpulse)
 BuildRequires:  pkgconfig(libpulse-mainloop-glib)
 BuildRequires:  pkgconfig(wingpanel-9)
 
+
 %description
 panel-sound from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/panel-sound.

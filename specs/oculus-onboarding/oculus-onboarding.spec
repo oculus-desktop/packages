@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon onboarding (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-onboarding
-Source0:        %{url}/archive/refs/tags/8.1.0.tar.gz#/oculus-onboarding-8.1.0.tar.gz
+Source0:        %{url}/archive/refs/tags/8.1.0-oculus.1.tar.gz#/oculus-onboarding-8.1.0-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -20,17 +20,18 @@ BuildRequires:  git
 BuildRequires:  pkgconfig(gee-0.8)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
-BuildRequires:  pkgconfig(granite-7)
+BuildRequires:  pkgconfig(granite-9)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(pantheon-wayland-1)
+
 
 %description
 onboarding from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/onboarding.
 
 %prep
-%autosetup -n oculus-onboarding-8.1.0
+%autosetup -n oculus-onboarding-8.1.0-oculus.1
 
 %build
 %meson 

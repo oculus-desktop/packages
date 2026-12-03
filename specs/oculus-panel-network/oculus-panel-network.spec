@@ -27,6 +27,7 @@ BuildRequires:  pkgconfig(libnm)
 BuildRequires:  pkgconfig(libnma-gtk4)
 BuildRequires:  pkgconfig(wingpanel-9)
 
+
 %description
 panel-network from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/panel-network.

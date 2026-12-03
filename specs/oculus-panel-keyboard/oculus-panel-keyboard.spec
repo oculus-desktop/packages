@@ -27,6 +27,7 @@ BuildRequires:  pkgconfig(libxml-2.0)
 BuildRequires:  pkgconfig(wingpanel-9)
 BuildRequires:  pkgconfig(xkeyboard-config)
 
+
 %description
 panel-keyboard from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/panel-keyboard.

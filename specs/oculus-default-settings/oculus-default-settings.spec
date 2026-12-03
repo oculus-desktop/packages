@@ -8,7 +8,7 @@ Release:        1%{?dist}
 Summary:        Pantheon default-settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-default-settings
-Source0:        %{url}/archive/refs/tags/8.1.1.tar.gz#/oculus-default-settings-8.1.1.tar.gz
+Source0:        %{url}/archive/refs/tags/8.1.1-oculus.1.tar.gz#/oculus-default-settings-8.1.1-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -21,13 +21,15 @@ BuildRequires:  git
 BuildRequires:  pkgconfig(accountsservice)
 BuildRequires:  pkgconfig(dbus-1)
 BuildRequires:  pkgconfig(polkit-gobject-1)
+BuildRequires:  pkgconfig(systemd)
+
 
 %description
 default-settings from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/default-settings.
 
 %prep
-%autosetup -n oculus-default-settings-8.1.1
+%autosetup -n oculus-default-settings-8.1.1-oculus.1
 
 %build
 %meson 

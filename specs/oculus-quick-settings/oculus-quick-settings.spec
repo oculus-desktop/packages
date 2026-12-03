@@ -30,6 +30,7 @@ BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  pkgconfig(wayland-scanner)
 BuildRequires:  pkgconfig(wingpanel-9)
 
+
 %description
 quick-settings from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/quick-settings.

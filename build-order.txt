@@ -20,6 +20,7 @@ applications-menu
 files
 terminal
 onboarding
+bluetooth-daemon
 panel-bluetooth
 panel-datetime
 panel-keyboard

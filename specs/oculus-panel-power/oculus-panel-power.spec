@@ -25,6 +25,7 @@ BuildRequires:  pkgconfig(libgtop-2.0)
 BuildRequires:  pkgconfig(libudev)
 BuildRequires:  pkgconfig(wingpanel-9)
 
+
 %description
 panel-power from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/panel-power.

@@ -22,6 +22,7 @@ BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(wingpanel-9)
+Requires:       oculus-bluetooth-daemon
 
 %description
 panel-bluetooth from the elementary OS Pantheon desktop, built from the Oculus Desktop

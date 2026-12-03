@@ -30,6 +30,7 @@ BuildRequires:  pkgconfig(switchboard-3)
 BuildRequires:  pkgconfig(wingpanel-9)
 BuildRequires:  pkgconfig(zeitgeist-2.0)
 
+
 %description
 applications-menu from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/applications-menu.

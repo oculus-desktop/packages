@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon settings-sound (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-sound
-Source0:        %{url}/archive/refs/tags/8.0.3.tar.gz#/oculus-settings-sound-8.0.3.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.3-oculus.1.tar.gz#/oculus-settings-sound-8.0.3-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -29,12 +29,13 @@ BuildRequires:  pkgconfig(libpulse)
 BuildRequires:  pkgconfig(libpulse-mainloop-glib)
 BuildRequires:  pkgconfig(switchboard-3)
 
+
 %description
 settings-sound from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-sound.
 
 %prep
-%autosetup -n oculus-settings-sound-8.0.3
+%autosetup -n oculus-settings-sound-8.0.3-oculus.1
 
 %build
 %meson 

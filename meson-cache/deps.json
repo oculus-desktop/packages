@@ -89,15 +89,14 @@
 "gio-2.0",
 "gio-unix-2.0",
 "glib-2.0",
+"gnome-desktop-4",
 "gobject-2.0",
 "granite-7",
 "gtk4",
 "gtk4-wayland",
-"gtk4-x11",
 "libadwaita-1",
 "wayland-client",
-"wayland-scanner",
-"x11"
+"wayland-scanner"
 ],
 "greeter": [
 "accountsservice",
@@ -123,8 +122,11 @@
 "fwupd",
 "gdk-pixbuf-2.0",
 "gexiv2",
+"gio-2.0",
 "glib-2.0",
-"granite",
+"granite-7",
+"gtk4",
+"libgeoclue-2.0",
 "packagekit-glib2",
 "systemd"
 ],
@@ -193,7 +195,8 @@
 "default-settings": [
 "accountsservice",
 "dbus-1",
-"polkit-gobject-1"
+"polkit-gobject-1",
+"systemd"
 ],
 "pantheon-agent-polkit": [
 "gcr-4",
@@ -222,8 +225,14 @@
 "x11"
 ],
 "notifications": [
+"gio-2.0",
+"glib-2.0",
+"gobject-2.0",
+"granite-7",
+"gtk4",
 "gtk4-wayland",
-"gtk4-x11",
+"libadwaita-1",
+"libcanberra",
 "wayland-client",
 "wayland-scanner"
 ],
@@ -245,7 +254,7 @@
 "gee-0.8",
 "glib-2.0",
 "gobject-2.0",
-"granite-7",
+"granite-9",
 "gtk4",
 "libadwaita-1",
 "pantheon-wayland-1"
@@ -336,6 +345,7 @@
 "gobject-2.0",
 "granite-7",
 "gtk4",
+"libadwaita-1",
 "switchboard-3"
 ],
 "settings-display": [
@@ -344,7 +354,9 @@
 "gobject-2.0",
 "granite-7",
 "gtk4",
+"gtk4-x11",
 "libadwaita-1",
+"pantheon-wayland-1",
 "switchboard-3"
 ],
 "settings-network": [
@@ -372,6 +384,7 @@
 "switchboard-3"
 ],
 "settings-system": [
+"appstream",
 "fwupd",
 "gio-2.0",
 "glib-2.0",
@@ -452,5 +465,10 @@
 "gtk4",
 "libxml-2.0",
 "switchboard-3"
+],
+"bluetooth-daemon": [
+"granite-7",
+"gtk4",
+"systemd"
 ]
 }

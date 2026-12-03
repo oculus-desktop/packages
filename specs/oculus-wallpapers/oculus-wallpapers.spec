@@ -8,7 +8,7 @@ Release:        1%{?dist}
 Summary:        Pantheon wallpapers (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-wallpapers
-Source0:        %{url}/archive/refs/tags/8.0.0.tar.gz#/oculus-wallpapers-8.0.0.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.0-oculus.1.tar.gz#/oculus-wallpapers-8.0.0-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -20,12 +20,13 @@ BuildRequires:  sassc
 BuildRequires:  git
 BuildRequires:  librsvg2-tools
 
+
 %description
 wallpapers from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/wallpapers.
 
 %prep
-%autosetup -n oculus-wallpapers-8.0.0
+%autosetup -n oculus-wallpapers-8.0.0-oculus.1
 
 %build
 %meson 

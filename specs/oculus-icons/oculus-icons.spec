@@ -8,7 +8,7 @@ Release:        1%{?dist}
 Summary:        Pantheon icons (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-icons
-Source0:        %{url}/archive/refs/tags/9.0.0.tar.gz#/oculus-icons-9.0.0.tar.gz
+Source0:        %{url}/archive/refs/tags/9.0.0-oculus.1.tar.gz#/oculus-icons-9.0.0-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -22,12 +22,13 @@ BuildRequires:  librsvg2-tools
 BuildRequires:  xcursorgen
 BuildRequires:  python3
 
+
 %description
 icons from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/icons.
 
 %prep
-%autosetup -n oculus-icons-9.0.0
+%autosetup -n oculus-icons-9.0.0-oculus.1
 
 %build
 %meson 

@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon dock (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-dock
-Source0:        %{url}/archive/refs/tags/8.3.3.tar.gz#/oculus-dock-8.3.3.tar.gz
+Source0:        %{url}/archive/refs/tags/8.3.3-oculus.1.tar.gz#/oculus-dock-8.3.3-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -20,22 +20,22 @@ BuildRequires:  git
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
+BuildRequires:  pkgconfig(gnome-desktop-4)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(gtk4-wayland)
-BuildRequires:  pkgconfig(gtk4-x11)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  pkgconfig(wayland-scanner)
-BuildRequires:  pkgconfig(x11)
+
 
 %description
 dock from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/dock.
 
 %prep
-%autosetup -n oculus-dock-8.3.3
+%autosetup -n oculus-dock-8.3.3-oculus.1
 
 %build
 %meson 

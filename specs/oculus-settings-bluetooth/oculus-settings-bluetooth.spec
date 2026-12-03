@@ -2,12 +2,12 @@
 %global upstream_name settings-bluetooth
 
 Name:           oculus-settings-bluetooth
-Version:        8.0.2
+Version:        8.0.1
 Release:        1%{?dist}
 Summary:        Pantheon settings-bluetooth (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-bluetooth
-Source0:        %{url}/archive/refs/tags/8.0.2.tar.gz#/oculus-settings-bluetooth-8.0.2.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.1-oculus.1.tar.gz#/oculus-settings-bluetooth-8.0.1-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -24,13 +24,14 @@ BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(switchboard-3)
+Requires:       oculus-bluetooth-daemon
 
 %description
 settings-bluetooth from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-bluetooth.
 
 %prep
-%autosetup -n oculus-settings-bluetooth-8.0.2
+%autosetup -n oculus-settings-bluetooth-8.0.1-oculus.1
 
 %build
 %meson 
@@ -44,5 +45,5 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
-* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-1
-- Initial package from fork tag 8.0.2
+* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.1-1
+- Initial package from fork tag 8.0.1

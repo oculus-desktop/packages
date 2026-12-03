@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon settings-useraccounts (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-useraccounts
-Source0:        %{url}/archive/refs/tags/8.0.1.tar.gz#/oculus-settings-useraccounts-8.0.1.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.1-oculus.1.tar.gz#/oculus-settings-useraccounts-8.0.1-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -30,12 +30,13 @@ BuildRequires:  pkgconfig(polkit-gobject-1)
 BuildRequires:  pkgconfig(pwquality)
 BuildRequires:  pkgconfig(switchboard-3)
 
+
 %description
 settings-useraccounts from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-useraccounts.
 
 %prep
-%autosetup -n oculus-settings-useraccounts-8.0.1
+%autosetup -n oculus-settings-useraccounts-8.0.1-oculus.1
 
 %build
 %meson 

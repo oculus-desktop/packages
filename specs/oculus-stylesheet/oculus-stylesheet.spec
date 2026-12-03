@@ -8,7 +8,7 @@ Release:        1%{?dist}
 Summary:        Pantheon stylesheet (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-stylesheet
-Source0:        %{url}/archive/refs/tags/8.2.2.tar.gz#/oculus-stylesheet-8.2.2.tar.gz
+Source0:        %{url}/archive/refs/tags/8.2.2-oculus.1.tar.gz#/oculus-stylesheet-8.2.2-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -20,12 +20,13 @@ BuildRequires:  sassc
 BuildRequires:  git
 
 
+
 %description
 stylesheet from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/stylesheet.
 
 %prep
-%autosetup -n oculus-stylesheet-8.2.2
+%autosetup -n oculus-stylesheet-8.2.2-oculus.1
 
 %build
 %meson 

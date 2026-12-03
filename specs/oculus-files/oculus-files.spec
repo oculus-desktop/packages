@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon files (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-files
-Source0:        %{url}/archive/refs/tags/7.3.3.tar.gz#/oculus-files-7.3.3.tar.gz
+Source0:        %{url}/archive/refs/tags/7.3.3-oculus.1.tar.gz#/oculus-files-7.3.3-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -39,12 +39,13 @@ BuildRequires:  pkgconfig(sqlite3)
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  pkgconfig(zeitgeist-2.0)
 
+
 %description
 files from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/files.
 
 %prep
-%autosetup -n oculus-files-7.3.3
+%autosetup -n oculus-files-7.3.3-oculus.1
 
 %build
 %meson 

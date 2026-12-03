@@ -21,6 +21,9 @@ BuildRequires:  git
 BuildRequires:  pkgconfig(gnome-settings-daemon)
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  gnome-settings-daemon
+Requires:       gnome-session
+Requires:       gnome-session-wayland-session
+Requires:       gnome-settings-daemon
 
 %description
 session-settings from the elementary OS Pantheon desktop, built from the Oculus Desktop

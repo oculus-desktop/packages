@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon settings-keyboard (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-keyboard
-Source0:        %{url}/archive/refs/tags/8.1.1.tar.gz#/oculus-settings-keyboard-8.1.1.tar.gz
+Source0:        %{url}/archive/refs/tags/8.1.1-oculus.1.tar.gz#/oculus-settings-keyboard-8.1.1-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -28,12 +28,13 @@ BuildRequires:  pkgconfig(libxml-2.0)
 BuildRequires:  pkgconfig(switchboard-3)
 BuildRequires:  pkgconfig(xkeyboard-config)
 
+
 %description
 settings-keyboard from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-keyboard.
 
 %prep
-%autosetup -n oculus-settings-keyboard-8.1.1
+%autosetup -n oculus-settings-keyboard-8.1.1-oculus.1
 
 %build
 %meson 

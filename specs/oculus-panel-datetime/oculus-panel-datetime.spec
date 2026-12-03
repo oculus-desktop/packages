@@ -27,6 +27,7 @@ BuildRequires:  pkgconfig(libedataserver-1.2)
 BuildRequires:  pkgconfig(libical-glib)
 BuildRequires:  pkgconfig(wingpanel-9)
 
+
 %description
 panel-datetime from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/panel-datetime.

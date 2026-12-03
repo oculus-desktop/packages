@@ -13,6 +13,7 @@ BASE = ["meson", "gcc", "vala", "gettext", "desktop-file-utils", "libappstream-g
 ALLDEPS = json.loads((root / "meson-cache" / "deps.json").read_text())
 # Extra BuildRequires (programs / non-pkgconfig) and meson options per component.
 EXTRA = {
+    "bluetooth-daemon": ["pkgconfig(granite)", "pkgconfig(gtk+-3.0)"],
     "wingpanel": ["pkgconfig(libmutter-51)", "pkgconfig(mutter-mtk-51)", "pkgconfig(mutter-cogl-51)", "pkgconfig(mutter-clutter-51)"],
     "gala": ["pkgconfig(libmutter-51)", "pkgconfig(mutter-mtk-51)", "pkgconfig(mutter-cogl-51)", "pkgconfig(mutter-clutter-51)"],
     "granite": ["gobject-introspection-devel"],
@@ -23,6 +24,12 @@ EXTRA = {
     "notifications": ["libcanberra-devel", "pkgconfig(libadwaita-1)"],
     "settings-system": ["appstream-devel"],
     "session-settings": ["gnome-settings-daemon"],
+}
+# Runtime Requires (not discoverable from meson.build).
+RUNTIME = {
+    "session-settings": ["gnome-session", "gnome-session-wayland-session", "gnome-settings-daemon"],
+    "panel-bluetooth": ["oculus-bluetooth-daemon"],
+    "settings-bluetooth": ["oculus-bluetooth-daemon"],
 }
 # Dependencies to drop (alternative branches / unavailable optional features).
 EXCLUDE = {"gala": ["gala"], "panel-datetime": ["libecal-1.2", "libical"]}  # use libecal-2.0 branch
@@ -42,6 +49,7 @@ for line in (root / "components.tsv").read_text().split("\n"):
     base = "\n".join(f"BuildRequires:  {b}" for b in BASE)
     pkg = f"oculus-{name}"
     opts = MESON_OPTS.get(name, "")
+    rt = "\n".join(f"Requires:       {r}" for r in RUNTIME.get(name, []))
     nodebug = "%global debug_package %{nil}\n" if name in NODEBUG else ""
     d = root / "specs" / pkg
     d.mkdir(parents=True, exist_ok=True)
@@ -58,6 +66,7 @@ Source0:        %{{url}}/archive/refs/tags/{tag}.tar.gz#/oculus-{name}-{tag}.tar
 
 {base}
 {brs}
+{rt}
 
 %description
 {name} from the elementary OS Pantheon desktop, built from the Oculus Desktop

@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon granite (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-granite
-Source0:        %{url}/archive/refs/tags/7.8.1.tar.gz#/oculus-granite-7.8.1.tar.gz
+Source0:        %{url}/archive/refs/tags/7.8.1-oculus.1.tar.gz#/oculus-granite-7.8.1-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -26,12 +26,13 @@ BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(shumate-1.0)
 BuildRequires:  gobject-introspection-devel
 
+
 %description
 granite from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/granite.
 
 %prep
-%autosetup -n oculus-granite-7.8.1
+%autosetup -n oculus-granite-7.8.1-oculus.1
 
 %build
 %meson -Ddocumentation=false -Ddemo=false

@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon settings-display (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-display
-Source0:        %{url}/archive/refs/tags/8.0.3.tar.gz#/oculus-settings-display-8.0.3.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.3-oculus.1.tar.gz#/oculus-settings-display-8.0.3-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -22,15 +22,18 @@ BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
+BuildRequires:  pkgconfig(gtk4-x11)
 BuildRequires:  pkgconfig(libadwaita-1)
+BuildRequires:  pkgconfig(pantheon-wayland-1)
 BuildRequires:  pkgconfig(switchboard-3)
+
 
 %description
 settings-display from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-display.
 
 %prep
-%autosetup -n oculus-settings-display-8.0.3
+%autosetup -n oculus-settings-display-8.0.3-oculus.1
 
 %build
 %meson 

@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon settings-network (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-network
-Source0:        %{url}/archive/refs/tags/8.2.0.tar.gz#/oculus-settings-network-8.2.0.tar.gz
+Source0:        %{url}/archive/refs/tags/8.2.0-oculus.1.tar.gz#/oculus-settings-network-8.2.0-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -27,12 +27,13 @@ BuildRequires:  pkgconfig(libnm)
 BuildRequires:  pkgconfig(libnma-gtk4)
 BuildRequires:  pkgconfig(switchboard-3)
 
+
 %description
 settings-network from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-network.
 
 %prep
-%autosetup -n oculus-settings-network-8.2.0
+%autosetup -n oculus-settings-network-8.2.0-oculus.1
 
 %build
 %meson 

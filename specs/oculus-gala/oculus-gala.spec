@@ -46,6 +46,7 @@ BuildRequires:  pkgconfig(mutter-mtk-51)
 BuildRequires:  pkgconfig(mutter-cogl-51)
 BuildRequires:  pkgconfig(mutter-clutter-51)
 
+
 %description
 gala from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/gala.
