@@ -3,11 +3,11 @@
 
 Name:           oculus-greeter
 Version:        8.1.2
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon greeter (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-greeter
-Source0:        %{url}/archive/refs/tags/8.1.2-oculus.4.tar.gz#/oculus-greeter-8.1.2-oculus.4.tar.gz
+Source0:        %{url}/archive/refs/tags/8.1.2-oculus.5.tar.gz#/oculus-greeter-8.1.2-oculus.5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -41,7 +41,7 @@ greeter from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/greeter.
 
 %prep
-%autosetup -n oculus-greeter-8.1.2-oculus.4
+%autosetup -n oculus-greeter-8.1.2-oculus.5
 
 %build
 %meson 
@@ -55,6 +55,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-5
+- Fork tag 8.1.2-oculus.5: ignore a saved session that is no longer installed (otherwise every login fails)
+
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-4
 - Fork tag 8.1.2-oculus.4: default to the pantheon-wayland session instead of whichever session directory order lists first
 
