@@ -18,7 +18,6 @@ BuildRequires:  libappstream-glib
 BuildRequires:  sassc
 BuildRequires:  git
 BuildRequires:  pkgconfig(atk-bridge-2.0)
-BuildRequires:  pkgconfig(gala)
 BuildRequires:  pkgconfig(gee-0.8)
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(gio-unix-2.0)

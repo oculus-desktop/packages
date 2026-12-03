@@ -25,7 +25,7 @@ EXTRA = {
     "session-settings": ["gnome-settings-daemon"],
 }
 # Dependencies to drop (alternative branches / unavailable optional features).
-EXCLUDE = {"panel-datetime": ["libecal-1.2", "libical"]}  # use libecal-2.0 branch
+EXCLUDE = {"gala": ["gala"], "panel-datetime": ["libecal-1.2", "libical"]}  # use libecal-2.0 branch
 NODEBUG = {"session-settings", "stylesheet", "icons", "sound-theme", "wallpapers", "default-settings"}  # no compiled code
 MESON_OPTS = {"granite": "-Ddocumentation=false -Ddemo=false", "settings": "-Dexample=false", "wingpanel": "-Dexample=false"}
 SKIP = {"valac"}  # also skips *-windows-* deps
