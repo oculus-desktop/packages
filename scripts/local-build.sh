@@ -13,9 +13,14 @@ while read -r n; do
   IFS=$(printf "	") read -r _ a b c <<< "$(grep -P "^$n	" /pk/components.tsv)"; v=${b:-$a}; repo=${c:-$n}; spec=/pk/specs/oculus-$n/oculus-$n.spec; L=/out/logs/$n.log
   h=$(cat $spec <(grep -P "^$n\t" /pk/components.tsv) | sha256sum | cut -d" " -f1)
   [ "$(cat /out/repo/.done-$n 2>/dev/null)" = "$h" ] && { echo "skip $n"; continue; }
-  rm -f /out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-debug*.rpm   # drop stale builds of this package
   rm -rf ~/rpmbuild; mkdir -p ~/rpmbuild/SOURCES
+  if [ -f /pk/specs/oculus-$n/REBUILD ]; then   # patched rebuild of a Fedora package: sources are vendored in the spec dir
+    rm -f /out/repo/$n-[0-9]*.rpm /out/repo/$n-*-[0-9]*.rpm   # drop stale builds (all subpackages)
+    cp /pk/specs/oculus-$n/* ~/rpmbuild/SOURCES/
+  else
+  rm -f /out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-debug*.rpm   # drop stale builds of this package
   curl -sfL https://github.com/oculus-desktop/oculus-$repo/archive/refs/tags/$v.tar.gz -o ~/rpmbuild/SOURCES/oculus-$repo-$v.tar.gz || { echo "FAIL(source) $n"; continue; }
+  fi
   { dnf -y --refresh builddep $spec && rpmbuild -bb $spec; } > $L 2>&1 \
     && { cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \
     || echo "FAIL $n  ($(grep -m1 -E "ERROR|No match|error:" $L | cut -c1-140))"

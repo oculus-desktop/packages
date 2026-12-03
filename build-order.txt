@@ -1,3 +1,4 @@
+lightdm
 granite
 granite9
 pantheon-wayland

@@ -48,3 +48,4 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-applications | 8.3.0 | 8.3.0 |  |
 | settings-bluetooth | 8.0.2 | 8.0.2 |  |
 | settings-mouse-touchpad | 8.1.0 | 8.1.0 |  |
+- `lightdm`: patched rebuild of Fedora's lightdm (`specs/oculus-lightdm/`, marked `REBUILD`) with ubuntu/lightdm#483 (Wayland tty fix). Drop once upstream merges and Fedora rebases.
