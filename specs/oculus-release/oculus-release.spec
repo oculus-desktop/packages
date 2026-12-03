@@ -7,7 +7,7 @@
 
 Name:           oculus-release
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Oculus Desktop release identity and logos
 License:        MIT
 URL:            https://github.com/oculus-desktop/packages
@@ -39,10 +39,13 @@ the greeter and the installer show the Oculus iris mark.
 
 %package -n oculus-backgrounds
 Summary:        Oculus Desktop default wallpaper
+# the old oculus-wallpapers shipped /usr/share/backgrounds/elementaryos-default
+Conflicts:      oculus-wallpapers < 8.0.0-2
 
 %description -n oculus-backgrounds
 The default Oculus Desktop wallpaper (3840x2160) and its GNOME background
-properties entry.
+properties entry. Also points /usr/share/backgrounds/elementaryos-default, the
+fallback used by the Pantheon greeter and Settings, at the Oculus wallpaper.
 
 %package -n oculus-plymouth-theme
 Summary:        Oculus Desktop Plymouth boot splash
@@ -84,6 +87,7 @@ install -Dpm0644 art/oculus-wordmark.svg %{buildroot}%{_datadir}/oculus-release/
 install -Dpm0644 art/oculus-wordmark-light.svg %{buildroot}%{_datadir}/oculus-release/oculus-wordmark-light.svg
 
 install -Dpm0644 art/default.png %{buildroot}%{_datadir}/backgrounds/oculus/default.png
+ln -s oculus/default.png %{buildroot}%{_datadir}/backgrounds/elementaryos-default
 install -Dpm0644 %{SOURCE3} %{buildroot}%{_datadir}/gnome-background-properties/oculus.xml
 
 install -Dpm0644 %{SOURCE2} %{buildroot}%{plymouth_dir}/oculus.plymouth
@@ -113,6 +117,7 @@ grep -q 'fill="#bebebe"' %{buildroot}%{_datadir}/icons/hicolor/symbolic/apps/dis
 # Plymouth frames and wallpaper rendered.
 test "$(ls %{buildroot}%{plymouth_dir}/throbber-*.png | wc -l)" = 36
 test -s %{buildroot}%{_datadir}/backgrounds/oculus/default.png
+test "$(readlink %{buildroot}%{_datadir}/backgrounds/elementaryos-default)" = oculus/default.png
 
 %files
 %{_prefix}/lib/os-release
@@ -126,6 +131,7 @@ test -s %{buildroot}%{_datadir}/backgrounds/oculus/default.png
 %{_datadir}/oculus-release/oculus-wordmark-light.svg
 
 %files -n oculus-backgrounds
+%{_datadir}/backgrounds/elementaryos-default
 %{_datadir}/backgrounds/oculus/default.png
 %{_datadir}/gnome-background-properties/oculus.xml
 
@@ -142,6 +148,11 @@ for i = 1, 36 do
 end}
 
 %changelog
+* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- oculus-backgrounds: point /usr/share/backgrounds/elementaryos-default at the Oculus
+  wallpaper so the greeter (and Settings) fallback is branded; conflicts with
+  oculus-wallpapers < 8.0.0-2, which no longer ships that symlink
+
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - Complete identity: os-release (LOGO=distributor-logo), spiral iris logos (full
   colour, symbolic, wordmark), hicolor/elementary icon overrides

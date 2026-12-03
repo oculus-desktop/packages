@@ -47,6 +47,8 @@ NODEBUG = {"settings-security-privacy", "session-settings", "stylesheet", "icons
 MESON_OPTS = {"granite9": "-Ddocumentation=false -Ddemo=false", "granite": "-Ddocumentation=false -Ddemo=false", "settings": "-Dexample=false", "wingpanel": "-Dexample=false"}
 # Extra %install lines (hand fixes that must survive regeneration).
 POST_INSTALL = {
+    # oculus-backgrounds owns /usr/share/backgrounds/elementaryos-default (the greeter's fallback wallpaper).
+    "wallpapers": "rm -f %{buildroot}%{_datadir}/backgrounds/elementaryos-default",
     # oculus-release ships the Oculus distributor logo into the elementary theme; drop the upstream one.
     "icons": "rm -f %{buildroot}%{_datadir}/icons/elementary/places/symbolic/distributor-logo-symbolic.svg",
 }

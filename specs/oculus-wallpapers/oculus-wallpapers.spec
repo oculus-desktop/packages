@@ -4,7 +4,7 @@
 %global debug_package %{nil}
 Name:           oculus-wallpapers
 Version:        8.0.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon wallpapers (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-wallpapers
@@ -34,11 +34,16 @@ fork of https://github.com/elementary/wallpapers.
 
 %install
 %meson_install
+# oculus-backgrounds owns this symlink (greeter and settings fall back to it); drop the elementary default
+rm -f %{buildroot}%{_datadir}/backgrounds/elementaryos-default
 # TODO: replace the generated file list with explicit %files entries.
 find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
 
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.0-2
+- Do not ship the elementaryos-default symlink; oculus-backgrounds points it at the Oculus wallpaper
+
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.0-1
 - Initial package from fork tag 8.0.0
