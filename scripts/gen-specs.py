@@ -14,7 +14,6 @@ ALLDEPS = json.loads((root / "meson-cache" / "deps.json").read_text())
 # Extra BuildRequires (programs / non-pkgconfig) and meson options per component.
 EXTRA = {
     "granite9": ["gobject-introspection-devel"],
-    "bluetooth-daemon": ["pkgconfig(granite)", "pkgconfig(gtk+-3.0)"],
     "wingpanel": ["pkgconfig(libmutter-51)", "pkgconfig(mutter-mtk-51)", "pkgconfig(mutter-cogl-51)", "pkgconfig(mutter-clutter-51)"],
     "gala": ["pkgconfig(libmutter-51)", "pkgconfig(mutter-mtk-51)", "pkgconfig(mutter-cogl-51)", "pkgconfig(mutter-clutter-51)"],
     "granite": ["gobject-introspection-devel"],
