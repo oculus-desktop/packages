@@ -33,3 +33,11 @@ Fedora 45 does not ship Pantheon, so we fork the needed elementary repos as `ocu
 - `scripts/gen-specs.py` regenerates all skeleton specs from `components.tsv` and `meson-cache/deps.json`. Hand-written fixes belong in its `EXTRA`, `MESON_OPTS` and `NODEBUG` tables.
 - `scripts/local-build.sh [outdir]` builds every spec in `build-order.txt` inside a Fedora 45 container, chaining a local repo. Logs land in `outdir/logs`.
 - Fork policy: tag forks at upstream releases (`<version>`), or `<version>-oculus.N` when we build from upstream `main` or carry a patch. Downstream patches live on `oculus/*` branches and are removed when upstream catches up.
+
+## Setting up COPR
+1. Create a Fedora account, then get an API token from https://copr.fedorainfracloud.org/api/ and save it as `~/.config/copr`.
+2. `sudo dnf install copr-cli`
+3. Run `scripts/setup-copr.sh` (pass `@oculus-desktop` or your username as owner). It creates the `pantheon` project for Fedora 45 and rawhide, registers every spec as a SCM package using `.copr/Makefile`, and queues builds chained in `build-order.txt` order.
+4. Put the resulting repo URL (`https://download.copr.fedorainfracloud.org/results/<owner>/pantheon/fedora-$releasever-$basearch/`) in `os-image`'s `PANTHEON_REPO_BASEURL` default.
+
+COPR builds are not signed by us yet, so `os-image` uses `gpgcheck=0`. COPR signs with its own project key, which can be enabled later.
