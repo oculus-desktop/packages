@@ -13,6 +13,7 @@ BASE = ["meson", "gcc", "vala", "gettext", "desktop-file-utils", "libappstream-g
 ALLDEPS = json.loads((root / "meson-cache" / "deps.json").read_text())
 # Extra BuildRequires (programs / non-pkgconfig) and meson options per component.
 EXTRA = {
+    "granite9": ["gobject-introspection-devel"],
     "bluetooth-daemon": ["pkgconfig(granite)", "pkgconfig(gtk+-3.0)"],
     "wingpanel": ["pkgconfig(libmutter-51)", "pkgconfig(mutter-mtk-51)", "pkgconfig(mutter-cogl-51)", "pkgconfig(mutter-clutter-51)"],
     "gala": ["pkgconfig(libmutter-51)", "pkgconfig(mutter-mtk-51)", "pkgconfig(mutter-cogl-51)", "pkgconfig(mutter-clutter-51)"],
@@ -34,13 +35,14 @@ RUNTIME = {
 # Dependencies to drop (alternative branches / unavailable optional features).
 EXCLUDE = {"gala": ["gala"], "panel-datetime": ["libecal-1.2", "libical"]}  # use libecal-2.0 branch
 NODEBUG = {"session-settings", "stylesheet", "icons", "sound-theme", "wallpapers", "default-settings"}  # no compiled code
-MESON_OPTS = {"granite": "-Ddocumentation=false -Ddemo=false", "settings": "-Dexample=false", "wingpanel": "-Dexample=false"}
+MESON_OPTS = {"granite9": "-Ddocumentation=false -Ddemo=false", "granite": "-Ddocumentation=false -Ddemo=false", "settings": "-Dexample=false", "wingpanel": "-Dexample=false"}
 SKIP = {"valac"}  # also skips *-windows-* deps
 for line in (root / "components.tsv").read_text().split("\n"):
     if not line.strip():
         continue
     parts = line.split("\t")
     name, ver = parts[0], parts[1].lstrip("v")
+    repo = parts[3] if len(parts) > 3 else name  # fork repo name (granite9 -> granite)
     tag = parts[2] if len(parts) > 2 else ver
     _all = ALLDEPS.get(name, [])
     deps = sorted(d for d in _all if not (d == 'wingpanel' and 'wingpanel-9' in _all))
@@ -61,8 +63,8 @@ Version:        {ver}
 Release:        1%{{?dist}}
 Summary:        Pantheon {name} (Oculus Desktop fork)
 License:        GPL-3.0-or-later
-URL:            https://github.com/oculus-desktop/oculus-{name}
-Source0:        %{{url}}/archive/refs/tags/{tag}.tar.gz#/oculus-{name}-{tag}.tar.gz
+URL:            https://github.com/oculus-desktop/oculus-{repo}
+Source0:        %{{url}}/archive/refs/tags/{tag}.tar.gz#/oculus-{repo}-{tag}.tar.gz
 
 {base}
 {brs}
@@ -70,10 +72,10 @@ Source0:        %{{url}}/archive/refs/tags/{tag}.tar.gz#/oculus-{name}-{tag}.tar
 
 %description
 {name} from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/{name}.
+fork of https://github.com/elementary/{repo}.
 
 %prep
-%autosetup -n oculus-{name}-{tag}
+%autosetup -n oculus-{repo}-{tag}
 
 %build
 %meson {opts}

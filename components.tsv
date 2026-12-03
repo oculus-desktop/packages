@@ -1,4 +1,4 @@
-granite	7.8.1	7.8.1-oculus.1
+granite	7.8.1	7.8.1
 pantheon-wayland	1.1.0	1.1.0-oculus.1
 gala	8.6.2	8.6.2-oculus.1
 wingpanel	8.0.4	8.0.4-oculus.7
@@ -40,3 +40,4 @@ settings-applications	8.3.0	8.3.0-oculus.1
 settings-bluetooth	8.0.1	8.0.1-oculus.1
 settings-mouse-touchpad	8.1.0	8.1.0-oculus.1
 bluetooth-daemon	1.1.0	1.1.0-oculus.1
+granite9	9.0.0	9.0.0-oculus.1	granite

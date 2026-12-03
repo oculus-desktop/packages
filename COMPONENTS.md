@@ -6,14 +6,14 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 |---|---|---|---|
 | granite | 7.8.1 | 7.8.1 |  |
 | pantheon-wayland | 1.1.0 | 1.1.0 |  |
-| gala | 8.6.2 | 8.6.2-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
+| gala | 8.6.2 | 8.6.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | wingpanel | 8.0.4 | 8.0.4-oculus.7 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
 | dock | 8.3.3 | 8.3.3 |  |
-| greeter | 8.1.2 | 8.1.2-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
-| session-settings | 8.1.0 | 8.1.0-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
+| greeter | 8.1.2 | 8.1.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| session-settings | 8.1.0 | 8.1.0-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | settings-daemon | 8.5.0 | 8.5.0 |  |
 | settings | 8.0.3 | 8.0.3 |  |
-| applications-menu | 8.0.4 | 8.0.4-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
+| applications-menu | 8.0.4 | 8.0.4-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | files | 7.3.3 | 7.3.3 |  |
 | terminal | 8.1.0 | 8.1.0 |  |
 | stylesheet | 8.2.2 | 8.2.2 |  |
@@ -24,16 +24,16 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | pantheon-agent-polkit | 8.1.0 | 8.1.0 |  |
 | portals | 8.2.0 | 8.2.0 |  |
 | notifications | 8.1.2 | 8.1.2 |  |
-| quick-settings | 1.4.0 | 1.4.0-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
+| quick-settings | 1.4.0 | 1.4.0-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | onboarding | 8.1.0 | 8.1.0 |  |
-| panel-bluetooth | 8.0.0 | 8.0.0-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
-| panel-datetime | 2.4.2 | 2.4.2-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
-| panel-keyboard | 2.4.2 | 2.4.2-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
-| panel-network | 8.0.1 | 8.0.1-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
-| panel-nightlight | 2.1.3 | 2.1.3-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
-| panel-notifications | 7.1.1 | 7.1.1-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
-| panel-power | 8.0.2 | 8.0.2-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
-| panel-sound | 8.0.3 | 8.0.3-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
+| panel-bluetooth | 8.0.0 | 8.0.0-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| panel-datetime | 2.4.2 | 2.4.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| panel-keyboard | 2.4.2 | 2.4.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| panel-network | 8.0.1 | 8.0.1-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| panel-nightlight | 2.1.3 | 2.1.3-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| panel-notifications | 7.1.1 | 7.1.1-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| panel-power | 8.0.2 | 8.0.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| panel-sound | 8.0.3 | 8.0.3-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | settings-desktop | 8.3.0 | 8.3.0 |  |
 | settings-display | 8.0.3 | 8.0.3 |  |
 | settings-network | 8.2.0 | 8.2.0 |  |
