@@ -2,11 +2,11 @@
 
 Name:           oculus-settings-screentime-limits
 Version:        8.0.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon settings-screentime-limits (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-screentime-limits
-Source0:        %{url}/archive/refs/tags/8.0.1-oculus.1.tar.gz#/oculus-settings-screentime-limits-8.0.1-oculus.1.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.1-oculus.2.tar.gz#/oculus-settings-screentime-limits-8.0.1-oculus.2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -15,11 +15,9 @@ BuildRequires:  gettext
 BuildRequires:  desktop-file-utils
 BuildRequires:  libappstream-glib
 BuildRequires:  pkgconfig(accountsservice)
-BuildRequires:  pkgconfig(dbus-1)
 BuildRequires:  pkgconfig(flatpak)
 BuildRequires:  pkgconfig(gee-0.8)
 BuildRequires:  pkgconfig(gio-2.0)
-BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
@@ -28,7 +26,6 @@ BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(malcontent-0)
 BuildRequires:  pkgconfig(polkit-gobject-1)
 BuildRequires:  pkgconfig(switchboard-3)
-BuildRequires:  pkgconfig(systemd)
 
 Requires:       malcontent
 Requires:       accountsservice
@@ -40,7 +37,7 @@ from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-screentime-limits.
 
 %prep
-%autosetup -n oculus-settings-screentime-limits-8.0.1-oculus.1
+%autosetup -n oculus-settings-screentime-limits-8.0.1-oculus.2
 
 %build
 %meson 
@@ -54,5 +51,8 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.1-2
+- Use malcontent app and web filters; drop the daemon, client and their data
+
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.1-1
 - Initial package from fork tag 8.0.1
