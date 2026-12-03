@@ -4,7 +4,7 @@
 %global debug_package %{nil}
 Name:           oculus-default-settings
 Version:        8.1.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon default-settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-default-settings
@@ -37,11 +37,16 @@ fork of https://github.com/elementary/default-settings.
 
 %install
 %meson_install
+# pantheon-portals.conf is owned by oculus-portals (merged config); shipping it here too is a file conflict
+rm -f %{buildroot}%{_datadir}/xdg-desktop-portal/pantheon-portals.conf
 # TODO: replace the generated file list with explicit %files entries.
 find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
 
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-2
+- Do not ship pantheon-portals.conf; oculus-portals owns it (fixes a file conflict)
+
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-1
 - Initial package from fork tag 8.1.1

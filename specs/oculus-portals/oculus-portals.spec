@@ -3,7 +3,7 @@
 
 Name:           oculus-portals
 Version:        8.2.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon portals (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-portals
@@ -44,11 +44,32 @@ fork of https://github.com/elementary/portals.
 
 %install
 %meson_install
+# One merged routing file (default-settings used to ship its own copy of this path):
+# upstream's FileChooser/Settings routing, the Secret portal on oo7 (not gnome-keyring) and the
+# Pantheon backend interfaces.
+cat > %{buildroot}%{_datadir}/xdg-desktop-portal/pantheon-portals.conf <<'EOF'
+# Oculus Desktop: xdg-desktop-portal backend routing for XDG_CURRENT_DESKTOP=Pantheon.
+[preferred]
+default=pantheon;gtk;
+org.freedesktop.impl.portal.Access=pantheon;
+org.freedesktop.impl.portal.Account=pantheon;
+org.freedesktop.impl.portal.AppChooser=pantheon;
+org.freedesktop.impl.portal.Background=pantheon;
+org.freedesktop.impl.portal.FileChooser=io.elementary.files;
+org.freedesktop.impl.portal.ScreenCast=pantheon;
+org.freedesktop.impl.portal.Screenshot=pantheon;
+org.freedesktop.impl.portal.Secret=oo7-portal;
+org.freedesktop.impl.portal.Settings=io.elementary.settings-daemon;gtk;*;
+org.freedesktop.impl.portal.Wallpaper=pantheon;
+EOF
 # TODO: replace the generated file list with explicit %files entries.
 find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
 
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-2
+- Own the merged pantheon-portals.conf (FileChooser/Settings upstream routing, Secret on oo7, Pantheon backends); default-settings no longer ships it
+
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-1
 - Initial package from fork tag 8.2.0
