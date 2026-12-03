@@ -4,7 +4,11 @@
 set -u
 OUT=${1:-$PWD/rpmout}; mkdir -p "$OUT/repo" "$OUT/logs"
 HERE=$(cd "$(dirname "$0")/.." && pwd)
-exec podman run --rm --cgroups=disabled -v "$HERE":/pk:ro,Z -v "$OUT":/out:Z quay.io/fedora/fedora:45 bash -c '
+# Persistent dnf cache (metadata + downloaded RPMs) shared across runs and containers: build dependencies
+# are only downloaded once. Override with DNF_CACHE=/path; CI can cache that directory.
+DNF_CACHE=${DNF_CACHE:-$HOME/.cache/oculus-dnf}; mkdir -p "$DNF_CACHE"
+exec podman run --rm --cgroups=disabled -v "$HERE":/pk:ro,Z -v "$OUT":/out:Z -v "$DNF_CACHE":/var/cache/libdnf5:Z quay.io/fedora/fedora:45 bash -c '
+echo "keepcache=True" >> /etc/dnf/dnf.conf
 dnf -y -q install rpm-build rpmdevtools dnf5-plugins createrepo_c curl >/dev/null 2>&1
 printf "[local]\nname=local\nbaseurl=file:///out/repo\nenabled=1\ngpgcheck=0\npriority=1\n" > /etc/yum.repos.d/local.repo
 createrepo_c /out/repo >/dev/null
