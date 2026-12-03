@@ -4,7 +4,7 @@
 %global debug_package %{nil}
 Name:           oculus-session-settings
 Version:        8.1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon session-settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-session-settings
@@ -22,7 +22,9 @@ BuildRequires:  pkgconfig(gnome-settings-daemon)
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  gnome-settings-daemon
 Requires:       gnome-session
-Requires:       gnome-session-wayland-session
+# Not gnome-session-wayland-session: it only ships gnome.desktop and requires gnome-shell (-> gdm, gnome-tour).
+# Xwayland is kept so X11 applications (Flatpak, Wine/Proton, Electron) still run in the Wayland session.
+Requires:       xorg-x11-server-Xwayland
 Requires:       gnome-settings-daemon
 
 %description
@@ -44,5 +46,8 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-2
+- Drop gnome-session-wayland-session (pulled in gnome-shell, gdm and gnome-tour); require xorg-x11-server-Xwayland directly
+
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-1
 - Initial package from fork tag 8.1.0

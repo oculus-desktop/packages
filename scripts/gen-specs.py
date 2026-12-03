@@ -27,7 +27,7 @@ EXTRA = {
 }
 # Runtime Requires (not discoverable from meson.build).
 RUNTIME = {
-    "session-settings": ["gnome-session", "gnome-session-wayland-session", "gnome-settings-daemon"],
+    "session-settings": ["gnome-session", "xorg-x11-server-Xwayland", "gnome-settings-daemon"],  # not gnome-session-wayland-session (-> gnome-shell, gdm)
     "panel-bluetooth": ["oculus-bluetooth-daemon"],
     "settings-bluetooth": ["oculus-bluetooth-daemon"],
     # Fedora bootc backends; "?name" emits Recommends instead of Requires
