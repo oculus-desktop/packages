@@ -7,7 +7,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | granite | 7.8.1 | 7.8.1 |  |
 | pantheon-wayland | 1.1.0 | 1.1.0 |  |
 | gala | 8.6.2 | 8.6.2-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
-| wingpanel | 8.0.4 | 8.0.4-oculus.7 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); remove when upstream supports mutter 51 |
+| wingpanel | 8.0.4 | 8.0.4-oculus.7 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
 | dock | 8.3.3 | 8.3.3 |  |
 | greeter | 8.1.2 | 8.1.2-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |
 | session-settings | 8.1.0 | 8.1.0-oculus.1 | upstream `main` (release tag does not build on Fedora 45: mutter 51 / wingpanel-9 / libecal 2.0) |

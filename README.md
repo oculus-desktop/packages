@@ -19,7 +19,8 @@ Containerfile.repo              wraps the built dnf repo as an OCI image
 
 
 ## Upstream policy
-- **Upstream first.** Fix bugs in the Fedora package or upstream project and carry a patch here only until it lands.
+- **Fedora packages: upstream first.** For components Fedora ships, fix bugs in the Fedora package and carry a patch here only until it lands.
+- **elementary components: downstream only.** elementary does not accept AI-assisted contributions, so we never submit our patches to them. Patches live in our forks and are removed only when upstream makes them unnecessary.
 - Every downstream patch gets a header explaining why, a link to the upstream issue/PR, and a removal condition.
 - Branding and Oculus-specific policy (presets, dconf) are the only things that stay permanently downstream.
 
@@ -28,7 +29,7 @@ Fedora 45 does not ship Pantheon, so we fork the needed elementary repos as `ocu
 
 - `scripts/gen-specs.py` regenerates all skeleton specs from `components.tsv` and `meson-cache/deps.json`. Hand-written fixes belong in its `EXTRA`, `MESON_OPTS` and `NODEBUG` tables.
 - `scripts/local-build.sh [outdir]` builds every spec in `build-order.txt` inside a Fedora 45 container, chaining a local repo. Logs land in `outdir/logs`.
-- Fork policy: tag forks at upstream releases (`<version>`), or `<version>-oculus.N` when we build from upstream `main` or carry a patch. Downstream patches live on `oculus/*` branches and are removed when upstream catches up.
+- Fork policy: tag forks at upstream releases (`<version>`), or `<version>-oculus.N` when we build from upstream `main` or carry a patch. Downstream patches live on `oculus/*` branches and are never sent to elementary (see above); they are dropped once upstream no longer needs them.
 
 ## Publishing (GitHub Packages / GHCR)
 GitHub Packages has no RPM registry, so CI publishes the built dnf repository as an OCI image: `ghcr.io/oculus-desktop/pantheon-repo` (`/repo` inside the image). `.github/workflows/build-rpms.yml` builds every spec in `build-order.txt` with `scripts/local-build.sh`, runs `createrepo_c`, and pushes `Containerfile.repo`.
