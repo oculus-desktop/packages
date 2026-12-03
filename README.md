@@ -26,3 +26,10 @@ make -f .copr/Makefile srpm spec=specs/oculus-release/oculus-release.spec outdir
 - **Upstream first.** Fix bugs in the Fedora package or upstream project and carry a patch here only until it lands.
 - Every downstream patch gets a header explaining why, a link to the upstream issue/PR, and a removal condition.
 - Branding and Oculus-specific policy (presets, dconf) are the only things that stay permanently downstream.
+
+## Pantheon forks
+Fedora 45 does not ship Pantheon, so we fork the needed elementary repos as `oculus-desktop/oculus-<name>` and package them here. See [COMPONENTS.md](COMPONENTS.md).
+
+- `scripts/gen-specs.py` regenerates all skeleton specs from `components.tsv` and `meson-cache/deps.json`. Hand-written fixes belong in its `EXTRA`, `MESON_OPTS` and `NODEBUG` tables.
+- `scripts/local-build.sh [outdir]` builds every spec in `build-order.txt` inside a Fedora 45 container, chaining a local repo. Logs land in `outdir/logs`.
+- Fork policy: tag forks at upstream releases (`<version>`), or `<version>-oculus.N` when we build from upstream `main` or carry a patch. Downstream patches live on `oculus/*` branches and are removed when upstream catches up.
