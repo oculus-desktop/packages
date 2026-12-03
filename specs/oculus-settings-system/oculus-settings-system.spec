@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon settings-system (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-system
-Source0:        %{url}/archive/refs/tags/8.2.3-oculus.1.tar.gz#/oculus-settings-system-8.2.3-oculus.1.tar.gz
+Source0:        %{url}/archive/refs/tags/8.2.3-oculus.2.tar.gz#/oculus-settings-system-8.2.3-oculus.2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -29,19 +29,20 @@ BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(libgtop-2.0)
 BuildRequires:  pkgconfig(libsoup-3.0)
-BuildRequires:  pkgconfig(packagekit-glib2)
 BuildRequires:  pkgconfig(polkit-gobject-1)
 BuildRequires:  pkgconfig(switchboard-3)
 BuildRequires:  pkgconfig(udisks2)
 BuildRequires:  appstream-devel
 
+Requires:       bootc
+Requires:       polkit
 
 %description
 settings-system from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-system.
 
 %prep
-%autosetup -n oculus-settings-system-8.2.3-oculus.1
+%autosetup -n oculus-settings-system-8.2.3-oculus.2
 
 %build
 %meson 

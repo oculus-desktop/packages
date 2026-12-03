@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Pantheon settings-daemon (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-daemon
-Source0:        %{url}/archive/refs/tags/8.6.0-oculus.1.tar.gz#/oculus-settings-daemon-8.6.0-oculus.1.tar.gz
+Source0:        %{url}/archive/refs/tags/8.6.0-oculus.2.tar.gz#/oculus-settings-daemon-8.6.0-oculus.2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -26,18 +26,20 @@ BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
+BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libgeoclue-2.0)
-BuildRequires:  pkgconfig(packagekit-glib2)
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  geoclue2-devel
 
+Requires:       bootc
+Requires:       polkit
 
 %description
 settings-daemon from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-daemon.
 
 %prep
-%autosetup -n oculus-settings-daemon-8.6.0-oculus.1
+%autosetup -n oculus-settings-daemon-8.6.0-oculus.2
 
 %build
 %meson 
