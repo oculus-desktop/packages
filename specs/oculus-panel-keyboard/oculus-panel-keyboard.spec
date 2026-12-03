@@ -3,7 +3,7 @@
 
 Name:           oculus-panel-keyboard
 Version:        2.4.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon panel-keyboard (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-keyboard
@@ -26,6 +26,7 @@ BuildRequires:  pkgconfig(ibus-1.0)
 BuildRequires:  pkgconfig(libxml-2.0)
 BuildRequires:  pkgconfig(wingpanel-9)
 BuildRequires:  pkgconfig(xkeyboard-config)
+Requires:       ibus
 
 
 %description
@@ -47,5 +48,8 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 2.4.2-2
+- Require ibus (org.freedesktop.ibus.general schema; settings aborted at startup without it)
+
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 2.4.2-1
 - Initial package from fork tag 2.4.2

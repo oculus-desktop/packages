@@ -34,6 +34,9 @@ RUNTIME = {
     "settings-security-privacy": ["firewalld", "polkit", "systemd"],
     "settings-locale": ["accountsservice", "systemd", "glibc-langpack-en"],
     "settings-datetime": ["systemd", "chrony"],
+    # org.freedesktop.ibus.general schema (ships in ibus, not ibus-libs); settings aborts at startup without it
+    "settings-keyboard": ["ibus"],
+    "panel-keyboard": ["ibus"],
     # onboarding hard-aborts without the appcenter gschema
     "onboarding": ["oculus-appcenter"],
     "settings-power": ["oculus-gala", "gnome-settings-daemon", "upower", "power-profiles-daemon", "?iio-sensor-proxy"],

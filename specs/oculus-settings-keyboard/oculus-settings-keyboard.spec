@@ -3,7 +3,7 @@
 
 Name:           oculus-settings-keyboard
 Version:        8.1.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon settings-keyboard (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-keyboard
@@ -27,6 +27,7 @@ BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(libxml-2.0)
 BuildRequires:  pkgconfig(switchboard-3)
 BuildRequires:  pkgconfig(xkeyboard-config)
+Requires:       ibus
 
 
 %description
@@ -48,5 +49,8 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-2
+- Require ibus (org.freedesktop.ibus.general schema; settings aborted at startup without it)
+
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-1
 - Initial package from fork tag 8.1.1
