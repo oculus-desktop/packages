@@ -1,29 +1,149 @@
+%global base_version %{?fedora}%{!?fedora:45}
+# fedora-release-common requires "fedora-release-identity = <its own version-release>" (exact), so our
+# Provides must track the installed fedora-release-common. Resolved at build time; rebuild this package
+# whenever Fedora bumps fedora-release-common (CI hash includes this file, so touch the changelog).
+%global identity_ver %(rpm -q --qf '%%{VERSION}-%%{RELEASE}' fedora-release-common 2>/dev/null || echo 45-14)
+%global plymouth_dir %{_datadir}/plymouth/themes/oculus
+
 Name:           oculus-release
-Version:        0.1
+Version:        27.0
 Release:        1%{?dist}
-Summary:        Oculus Desktop release identity and default branding
+Summary:        Oculus Desktop release identity and logos
 License:        MIT
 URL:            https://github.com/oculus-desktop/packages
 BuildArch:      noarch
+
 Source0:        os-release.in
-# TODO(verify): conflicts/provides against fedora-release-identity-* packages.
+Source1:        gen-assets.py
+Source2:        oculus.plymouth
+Source3:        oculus.xml
+
+BuildRequires:  python3
+BuildRequires:  librsvg2-tools
+BuildRequires:  /usr/bin/xmllint
+BuildRequires:  fedora-release-common
+
+# Replace the Fedora identity: os-release is owned here instead of by
+# fedora-release-identity-basic; fedora-release-common keeps /etc/os-release
+# (symlink to /usr/lib/os-release) and /usr/lib/issue.
+Provides:       fedora-release-identity = %{identity_ver}
+Obsoletes:      fedora-release-identity-basic < 100
+Provides:       system-logos = %{version}-%{release}
+Obsoletes:      fedora-logos < 100
 
 %description
-Provides the Oculus Desktop identity: os-release overrides, systemd presets
-and default branding hooks.
+Provides the Oculus Desktop identity: /usr/lib/os-release (ID=oculus,
+ID_LIKE=fedora) and the distributor logo in full colour and symbolic form for
+the hicolor and elementary icon themes, so that About dialogs, System Settings,
+the greeter and the installer show the Oculus iris mark.
+
+%package -n oculus-backgrounds
+Summary:        Oculus Desktop default wallpaper
+
+%description -n oculus-backgrounds
+The default Oculus Desktop wallpaper (3840x2160) and its GNOME background
+properties entry.
+
+%package -n oculus-plymouth-theme
+Summary:        Oculus Desktop Plymouth boot splash
+Requires:       plymouth-plugin-two-step
+Requires:       plymouth-scripts
+
+%description -n oculus-plymouth-theme
+Plymouth theme "oculus" (two-step plugin): the iris mark centred on a dark slate
+background with an indigo/violet progress ring. Select it with Theme=oculus in
+/etc/plymouth/plymouthd.conf and regenerate the initramfs.
 
 %prep
-# Nothing to unpack.
+# Nothing to unpack: sources are vendored next to the spec.
+cp -p %{SOURCE0} %{SOURCE1} %{SOURCE2} %{SOURCE3} .
 
 %build
-sed -e 's/@VERSION@/%{version}/g' %{SOURCE0} > os-release
+python3 gen-assets.py art
+sed -e 's/@VERSION@/%{version}/g' -e 's/@BASE_VERSION@/%{base_version}/g' os-release.in > os-release
+rsvg-convert -w 256 art/distributor-logo.svg -o art/oculus-logo.png
+rsvg-convert -w 3840 -h 2160 art/oculus-wallpaper.svg -o art/default.png
+rsvg-convert -w 256 -h 256 art/plymouth-logo.svg -o art/plymouth-logo.png
+for f in art/throbber/throbber-*.svg art/plymouth/*.svg; do
+    rsvg-convert "$f" -o "${f%.svg}.png"
+done
 
 %install
-install -Dpm0644 os-release %{buildroot}%{_prefix}/lib/os-release.oculus
+install -Dpm0644 os-release %{buildroot}%{_prefix}/lib/os-release
+
+install -Dpm0644 art/distributor-logo.svg \
+    %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/distributor-logo.svg
+install -Dpm0644 art/distributor-logo-symbolic.svg \
+    %{buildroot}%{_datadir}/icons/hicolor/symbolic/apps/distributor-logo-symbolic.svg
+install -Dpm0644 art/distributor-logo-symbolic.svg \
+    %{buildroot}%{_datadir}/icons/elementary/places/symbolic/distributor-logo-symbolic.svg
+install -Dpm0644 art/distributor-logo.svg %{buildroot}%{_datadir}/pixmaps/fedora-logo-sprite.svg
+install -Dpm0644 art/distributor-logo.svg %{buildroot}%{_datadir}/pixmaps/oculus-logo.svg
+install -Dpm0644 art/oculus-logo.png %{buildroot}%{_datadir}/pixmaps/oculus-logo.png
+install -Dpm0644 art/oculus-wordmark.svg %{buildroot}%{_datadir}/oculus-release/oculus-wordmark.svg
+install -Dpm0644 art/oculus-wordmark-light.svg %{buildroot}%{_datadir}/oculus-release/oculus-wordmark-light.svg
+
+install -Dpm0644 art/default.png %{buildroot}%{_datadir}/backgrounds/oculus/default.png
+install -Dpm0644 %{SOURCE3} %{buildroot}%{_datadir}/gnome-background-properties/oculus.xml
+
+install -Dpm0644 %{SOURCE2} %{buildroot}%{plymouth_dir}/oculus.plymouth
+install -Dpm0644 art/plymouth-logo.png %{buildroot}%{plymouth_dir}/watermark.png
+for n in bullet box entry lock; do
+    install -Dpm0644 art/plymouth/$n.png %{buildroot}%{plymouth_dir}/$n.png
+done
+for i in $(seq -f %04g 1 36); do
+    install -Dpm0644 art/throbber/throbber-$i.png %{buildroot}%{plymouth_dir}/throbber-$i.png
+done
+
+%check
+# Every shipped SVG/XML file must be well-formed.
+for f in $(find %{buildroot} -name '*.svg' -o -name '*.xml'); do
+    xmllint --noout "$f"
+done
+# os-release must parse and carry the identity keys.
+( . %{buildroot}%{_prefix}/lib/os-release
+  test "$ID" = oculus
+  test "$ID_LIKE" = fedora
+  test "$VERSION_ID" = %{version}
+  test "$LOGO" = distributor-logo
+  test "$PRETTY_NAME" = "Oculus Desktop %{version}" )
+# Symbolic icon is a single flat #bebebe path in a 16x16 box.
+grep -q 'viewBox="0 0 16 16"' %{buildroot}%{_datadir}/icons/hicolor/symbolic/apps/distributor-logo-symbolic.svg
+grep -q 'fill="#bebebe"' %{buildroot}%{_datadir}/icons/hicolor/symbolic/apps/distributor-logo-symbolic.svg
+# Plymouth frames and wallpaper rendered.
+test "$(ls %{buildroot}%{plymouth_dir}/throbber-*.png | wc -l)" = 36
+test -s %{buildroot}%{_datadir}/backgrounds/oculus/default.png
 
 %files
-%{_prefix}/lib/os-release.oculus
+%{_prefix}/lib/os-release
+%{_datadir}/icons/hicolor/scalable/apps/distributor-logo.svg
+%{_datadir}/icons/hicolor/symbolic/apps/distributor-logo-symbolic.svg
+%{_datadir}/icons/elementary/places/symbolic/distributor-logo-symbolic.svg
+%{_datadir}/pixmaps/fedora-logo-sprite.svg
+%{_datadir}/pixmaps/oculus-logo.svg
+%{_datadir}/pixmaps/oculus-logo.png
+%{_datadir}/oculus-release/oculus-wordmark.svg
+%{_datadir}/oculus-release/oculus-wordmark-light.svg
+
+%files -n oculus-backgrounds
+%{_datadir}/backgrounds/oculus/default.png
+%{_datadir}/gnome-background-properties/oculus.xml
+
+%files -n oculus-plymouth-theme
+%{plymouth_dir}/oculus.plymouth
+%{plymouth_dir}/watermark.png
+%{plymouth_dir}/bullet.png
+%{plymouth_dir}/box.png
+%{plymouth_dir}/entry.png
+%{plymouth_dir}/lock.png
+%{lua:
+for i = 1, 36 do
+  print(rpm.expand("%{plymouth_dir}") .. string.format("/throbber-%04d.png\n", i))
+end}
 
 %changelog
-* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 0.1-1
-- Initial skeleton
+* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
+- Complete identity: os-release (LOGO=distributor-logo), spiral iris logos (full
+  colour, symbolic, wordmark), hicolor/elementary icon overrides
+- Add oculus-backgrounds (3840x2160 default wallpaper) and oculus-plymouth-theme
+- Replace fedora-release-identity-basic and fedora-logos via Obsoletes

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>Oculus Desktop</name>
+    <filename>/usr/share/backgrounds/oculus/default.png</filename>
+    <filename-dark>/usr/share/backgrounds/oculus/default.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#0F172A</pcolor>
+    <scolor>#312E81</scolor>
+  </wallpaper>
+</wallpapers>

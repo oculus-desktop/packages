@@ -1,13 +1,13 @@
 #!/bin/bash
 # Build all specs in build-order.txt inside a Fedora 45 container, chaining a local repo.
-# Usage: scripts/local-build.sh [outdir]   (runs podman; output RPMs + logs in outdir)
+# Usage: [ONLY="release gala"] scripts/local-build.sh [outdir]   (runs podman; output RPMs + logs in outdir)
 set -u
 OUT=${1:-$PWD/rpmout}; mkdir -p "$OUT/repo" "$OUT/logs"
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 # Persistent dnf cache (metadata + downloaded RPMs) shared across runs and containers: build dependencies
 # are only downloaded once. Override with DNF_CACHE=/path; CI can cache that directory.
 DNF_CACHE=${DNF_CACHE:-$HOME/.cache/oculus-dnf}; mkdir -p "$DNF_CACHE"
-exec podman run --rm --cgroups=disabled -v "$HERE":/pk:ro,Z -v "$OUT":/out:Z -v "$DNF_CACHE":/var/cache/libdnf5:Z quay.io/fedora/fedora:45 bash -c '
+exec podman run --rm --cgroups=disabled -e ONLY="${ONLY:-}" -v "$HERE":/pk:ro,Z -v "$OUT":/out:Z -v "$DNF_CACHE":/var/cache/libdnf5:Z quay.io/fedora/fedora:45 bash -c '
 echo "keepcache=True" >> /etc/dnf/dnf.conf
 dnf -y -q install rpm-build rpmdevtools dnf5-plugins createrepo_c curl >/dev/null 2>&1
 printf "[local]\nname=local\nbaseurl=file:///out/repo\nenabled=1\ngpgcheck=0\npriority=1\n" > /etc/yum.repos.d/local.repo
@@ -15,10 +15,17 @@ createrepo_c /out/repo >/dev/null
 while read -r n; do
   [ -z "$n" ] && continue
   IFS=$(printf "	") read -r _ a b c <<< "$(grep -P "^$n	" /pk/components.tsv)"; v=${b:-$a}; repo=${c:-$n}; spec=/pk/specs/oculus-$n/oculus-$n.spec; L=/out/logs/$n.log
-  h=$(cat $spec <(grep -P "^$n\t" /pk/components.tsv) | sha256sum | cut -d" " -f1)
+  if [ -f /pk/specs/oculus-$n/LOCAL ]; then   # in-tree package: sources vendored in the spec dir, hash covers all of them
+    h=$(find /pk/specs/oculus-$n -type f | sort | xargs cat | sha256sum | cut -d" " -f1)
+  else
+    h=$(cat $spec <(grep -P "^$n\t" /pk/components.tsv) | sha256sum | cut -d" " -f1)
+  fi
   [ "$(cat /out/repo/.done-$n 2>/dev/null)" = "$h" ] && { echo "skip $n"; continue; }
   rm -rf ~/rpmbuild; mkdir -p ~/rpmbuild/SOURCES
-  if [ -f /pk/specs/oculus-$n/REBUILD ]; then   # patched rebuild of a Fedora package: sources are vendored in the spec dir
+  if [ -f /pk/specs/oculus-$n/LOCAL ]; then   # LOCAL lists the binary packages this spec produces, one per line
+    for p in $(cat /pk/specs/oculus-$n/LOCAL); do rm -f /out/repo/$p-[0-9]*.rpm; done
+    cp -r /pk/specs/oculus-$n/. ~/rpmbuild/SOURCES/
+  elif [ -f /pk/specs/oculus-$n/REBUILD ]; then   # patched rebuild of a Fedora package: sources are vendored in the spec dir
     rm -f /out/repo/$n-[0-9]*.rpm /out/repo/$n-*-[0-9]*.rpm   # drop stale builds (all subpackages)
     cp /pk/specs/oculus-$n/* ~/rpmbuild/SOURCES/
   else
@@ -28,4 +35,4 @@ while read -r n; do
   { dnf -y --refresh builddep $spec && rpmbuild -bb $spec; } > $L 2>&1 \
     && { cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \
     || echo "FAIL $n  ($(grep -m1 -E "ERROR|No match|error:" $L | cut -c1-140))"
-done < /pk/build-order.txt'
+done < <(if [ -n "$ONLY" ]; then echo $ONLY | tr " " "\n"; else cat /pk/build-order.txt; fi)'

@@ -42,6 +42,11 @@ RUNTIME = {
 EXCLUDE = {"gala": ["gala"], "panel-datetime": ["libecal-1.2", "libical"]}  # use libecal-2.0 branch
 NODEBUG = {"settings-security-privacy", "session-settings", "stylesheet", "icons", "sound-theme", "wallpapers", "default-settings"}  # no compiled code (settings-security-privacy: rpmbuild emits an empty debugsourcefiles.list)
 MESON_OPTS = {"granite9": "-Ddocumentation=false -Ddemo=false", "granite": "-Ddocumentation=false -Ddemo=false", "settings": "-Dexample=false", "wingpanel": "-Dexample=false"}
+# Extra %install lines (hand fixes that must survive regeneration).
+POST_INSTALL = {
+    # oculus-release ships the Oculus distributor logo into the elementary theme; drop the upstream one.
+    "icons": "rm -f %{buildroot}%{_datadir}/icons/elementary/places/symbolic/distributor-logo-symbolic.svg",
+}
 SKIP = {"valac"}  # also skips *-windows-* deps
 for line in (root / "components.tsv").read_text().split("\n"):
     if not line.strip():
@@ -58,6 +63,8 @@ for line in (root / "components.tsv").read_text().split("\n"):
     pkg = f"oculus-{name}"
     opts = MESON_OPTS.get(name, "")
     rt = "\n".join((f"Recommends:     {r[1:]}" if r.startswith("?") else f"Requires:       {r}") for r in RUNTIME.get(name, []))
+    post = POST_INSTALL.get(name, "")
+    post = post + "\n" if post else ""
     nodebug = "%global debug_package %{nil}\n" if name in NODEBUG else ""
     d = root / "specs" / pkg
     d.mkdir(parents=True, exist_ok=True)
@@ -89,7 +96,7 @@ fork of https://github.com/elementary/{repo}.
 
 %install
 %meson_install
-# TODO: replace the generated file list with explicit %files entries.
+{post}# TODO: replace the generated file list with explicit %files entries.
 find %{{buildroot}} -type f -o -type l | sed -e 's|^%{{buildroot}}||' -e 's|^\\(/usr/share/man/man.*\\)$|\\1*|' -e '/ /s|.*|"&"|' > %{{name}}.files
 
 %files -f %{{name}}.files
