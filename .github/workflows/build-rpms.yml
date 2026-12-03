@@ -1,0 +1,53 @@
+name: Build RPMs
+
+on:
+  push:
+    branches: [main]
+    paths: ["specs/**", "components.tsv", "build-order.txt", "scripts/**", "Containerfile.repo"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  REPO_IMAGE: ghcr.io/oculus-desktop/pantheon-repo
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore previously built RPMs
+        uses: actions/cache@v4
+        with:
+          path: rpmout
+          key: rpms-${{ hashFiles('specs/**', 'components.tsv', 'scripts/gen-specs.py') }}
+          restore-keys: rpms-
+
+      - name: Build all packages (Fedora 45 container, chained local repo)
+        run: scripts/local-build.sh "$PWD/rpmout" | tee build.log; ! grep -q '^FAIL' build.log
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rpm-build-logs
+          path: rpmout/logs
+
+      - name: Package the repo as an OCI image
+        run: |
+          rm -f rpmout/repo/.done-*
+          cp -r rpmout/repo repo
+          podman build -f Containerfile.repo -t "$REPO_IMAGE:ci" .
+
+      - name: Push to GHCR
+        if: github.event_name != 'pull_request'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+          podman tag "$REPO_IMAGE:ci" "$REPO_IMAGE:latest"
+          podman tag "$REPO_IMAGE:ci" "$REPO_IMAGE:${GITHUB_SHA::7}"
+          podman push "$REPO_IMAGE:latest"
+          podman push "$REPO_IMAGE:${GITHUB_SHA::7}"

@@ -1,0 +1,6 @@
+# Wraps a dnf repository (RPMs + repodata) in an OCI image so it can be stored in GHCR
+# (GitHub Packages) and consumed with `COPY --from=` / `RUN --mount=type=bind,from=`.
+FROM scratch
+COPY repo/ /repo/
+LABEL org.opencontainers.image.source="https://github.com/oculus-desktop/packages" \
+      org.opencontainers.image.description="Oculus Desktop Pantheon RPM repository (dnf repo at /repo)"
