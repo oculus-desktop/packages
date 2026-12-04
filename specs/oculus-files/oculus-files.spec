@@ -3,7 +3,7 @@
 
 Name:           oculus-files
 Version:        7.3.3
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon files (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-files
@@ -73,14 +73,16 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
     -e '/\n  <description>/s|\n  </description>|\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' \
     -e '/\n  <description>/!s|\(\n  <summary>[^\n]*</summary>\)|\1\n  <description>\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' {} +
-# Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
-find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
+# Oculus Desktop: all three Files screenshots (grid, list, column) are Oculus Desktop captures served from the fork; nothing to drop.
 # TODO: replace the generated file list with explicit %files entries.
 find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
 
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.3.3-6
+- AppStream metadata: keep the Files screenshots, now Oculus Desktop captures
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.3.3-5
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
