@@ -3,11 +3,11 @@
 
 Name:           oculus-greeter
 Version:        8.1.2
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Pantheon greeter (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-greeter
-Source0:        %{url}/archive/refs/tags/8.1.2-oculus.10.tar.gz#/oculus-greeter-8.1.2-oculus.10.tar.gz
+Source0:        %{url}/archive/refs/tags/8.1.2-oculus.11.tar.gz#/oculus-greeter-8.1.2-oculus.11.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  pam-devel
@@ -42,7 +42,7 @@ greeter from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/greeter.
 
 %prep
-%autosetup -n oculus-greeter-8.1.2-oculus.10
+%autosetup -n oculus-greeter-8.1.2-oculus.11
 
 %build
 %meson 
@@ -56,6 +56,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-11
+- Fork tag 8.1.2-oculus.11: fallback wallpaper is /usr/share/backgrounds/oculus/default.png, so the greeter no longer writes picture-uri=elementaryos-default into the user's dconf
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-10
 - Fork tag 8.1.2-oculus.10: same fix as .9 (lock mode finds the logind session by seat), with the lookup written as a plain GDBus call because the tuple-array proxy method did not compile
 
