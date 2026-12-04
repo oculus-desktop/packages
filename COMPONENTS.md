@@ -38,7 +38,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-display | 8.0.3 | 8.0.3 |  |
 | settings-network | 8.2.0 | 8.2.0 |  |
 | settings-sound | 8.0.3 | 8.0.3 |  |
-| settings-system | 8.2.3 | 8.2.3-oculus.5 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
+| settings-system | 8.2.3 | 8.2.3-oculus.6 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
 | settings-useraccounts | 8.0.1 | 8.0.1-oculus.2 | guest session UI and `guest-session-toggle` CLI removed (LightDM-only, wrote `/etc/lightdm`); downstream only |
 | settings-power | 8.1.0 | 8.1.0-oculus.2 | brightness via `io.elementary.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
 | settings-security-privacy | 8.0.2 | 8.0.2-oculus.2 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); downstream only |
