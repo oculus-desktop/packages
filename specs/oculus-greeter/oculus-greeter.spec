@@ -3,11 +3,11 @@
 
 Name:           oculus-greeter
 Version:        8.1.2
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Pantheon greeter (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-greeter
-Source0:        %{url}/archive/refs/tags/8.1.2-oculus.8.tar.gz#/oculus-greeter-8.1.2-oculus.8.tar.gz
+Source0:        %{url}/archive/refs/tags/8.1.2-oculus.9.tar.gz#/oculus-greeter-8.1.2-oculus.9.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  pam-devel
@@ -42,7 +42,7 @@ greeter from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/greeter.
 
 %prep
-%autosetup -n oculus-greeter-8.1.2-oculus.8
+%autosetup -n oculus-greeter-8.1.2-oculus.9
 
 %build
 %meson 
@@ -56,8 +56,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-9
+- Fork tag 8.1.2-oculus.9: lock mode finds the user's logind session by seat when XDG_SESSION_ID is unset (gala starts the lock greeter from the systemd user manager); unlocking with the correct password used to throw and leave the session locked
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-8
-- Fork tag 8.1.2-oculus.8: export XDG_CURRENT_DESKTOP (from the session file's DesktopNames) when starting the session, so System Settings and other Pantheon apps run
+- Fork tag 8.1.2-oculus.9: export XDG_CURRENT_DESKTOP (from the session file's DesktopNames) when starting the session, so System Settings and other Pantheon apps run
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-7
 - Fork tag 8.1.2-oculus.7: lock mode only runs pam_authenticate (no pam_acct_mgmt) and shows an error label when unlock fails
