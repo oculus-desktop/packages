@@ -3,7 +3,7 @@
 
 Name:           oculus-onboarding
 Version:        8.1.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon onboarding (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-onboarding
@@ -41,20 +41,30 @@ fork of https://github.com/elementary/onboarding.
 %install
 %meson_install
 # Oculus Desktop: AppStream metadata must not link to elementary.io (donation/translate links are
-# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus fork).
+# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus fork), and the
+# developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -i \
     -e '/<url type="donation">/d' -e '/<url type="translate">/d' \
     -e '/<update_contact>[^<]*elementary/d' \
     -e 's|<url type="homepage">[^<]*elementary[^<]*</url>|<url type="homepage">https://oculusdesktop.com/</url>|' \
     -e 's|<url type="help">[^<]*elementary[^<]*</url>|<url type="help">https://oculusdesktop.com/help</url>|' \
     -e 's|<url type="bugtracker">[^<]*elementary[^<]*</url>|<url type="bugtracker">%{url}/issues</url>|' \
-    -e 's|<url type="vcs-browser">[^<]*elementary[^<]*</url>|<url type="vcs-browser">%{url}</url>|' {} +
+    -e 's|<url type="vcs-browser">[^<]*elementary[^<]*</url>|<url type="vcs-browser">%{url}</url>|' \
+    -e 's|<developer id="org.elementaryos">|<developer id="com.oculusdesktop">|' \
+    -e 's|<name>elementary, Inc.</name>|<name>Oculus Desktop Project</name>|' \
+    -e 's|<project_group>elementary</project_group>|<project_group>Oculus Desktop</project_group>|' {} +
+find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
+    -e '/\n  <description>/s|\n  </description>|\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' \
+    -e '/\n  <description>/!s|\(\n  <summary>[^\n]*</summary>\)|\1\n  <description>\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' {} +
 # TODO: replace the generated file list with explicit %files entries.
 find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
 
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-4
+- AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-3
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 

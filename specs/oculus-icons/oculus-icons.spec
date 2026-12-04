@@ -4,7 +4,7 @@
 %global debug_package %{nil}
 Name:           oculus-icons
 Version:        9.0.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon icons (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-icons
@@ -37,14 +37,21 @@ fork of https://github.com/elementary/icons.
 %install
 %meson_install
 # Oculus Desktop: AppStream metadata must not link to elementary.io (donation/translate links are
-# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus fork).
+# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus fork), and the
+# developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -i \
     -e '/<url type="donation">/d' -e '/<url type="translate">/d' \
     -e '/<update_contact>[^<]*elementary/d' \
     -e 's|<url type="homepage">[^<]*elementary[^<]*</url>|<url type="homepage">https://oculusdesktop.com/</url>|' \
     -e 's|<url type="help">[^<]*elementary[^<]*</url>|<url type="help">https://oculusdesktop.com/help</url>|' \
     -e 's|<url type="bugtracker">[^<]*elementary[^<]*</url>|<url type="bugtracker">%{url}/issues</url>|' \
-    -e 's|<url type="vcs-browser">[^<]*elementary[^<]*</url>|<url type="vcs-browser">%{url}</url>|' {} +
+    -e 's|<url type="vcs-browser">[^<]*elementary[^<]*</url>|<url type="vcs-browser">%{url}</url>|' \
+    -e 's|<developer id="org.elementaryos">|<developer id="com.oculusdesktop">|' \
+    -e 's|<name>elementary, Inc.</name>|<name>Oculus Desktop Project</name>|' \
+    -e 's|<project_group>elementary</project_group>|<project_group>Oculus Desktop</project_group>|' {} +
+find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
+    -e '/\n  <description>/s|\n  </description>|\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' \
+    -e '/\n  <description>/!s|\(\n  <summary>[^\n]*</summary>\)|\1\n  <description>\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' {} +
 rm -f %{buildroot}%{_datadir}/icons/elementary/places/symbolic/distributor-logo-symbolic.svg
 # TODO: replace the generated file list with explicit %files entries.
 find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
@@ -52,6 +59,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-3
+- AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-2
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 

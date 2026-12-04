@@ -3,7 +3,7 @@
 
 Name:           oculus-portals
 Version:        8.2.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon portals (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-portals
@@ -45,14 +45,21 @@ fork of https://github.com/elementary/portals.
 %install
 %meson_install
 # Oculus Desktop: AppStream metadata must not link to elementary.io (donation/translate links are
-# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus fork).
+# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus fork), and the
+# developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -i \
     -e '/<url type="donation">/d' -e '/<url type="translate">/d' \
     -e '/<update_contact>[^<]*elementary/d' \
     -e 's|<url type="homepage">[^<]*elementary[^<]*</url>|<url type="homepage">https://oculusdesktop.com/</url>|' \
     -e 's|<url type="help">[^<]*elementary[^<]*</url>|<url type="help">https://oculusdesktop.com/help</url>|' \
     -e 's|<url type="bugtracker">[^<]*elementary[^<]*</url>|<url type="bugtracker">%{url}/issues</url>|' \
-    -e 's|<url type="vcs-browser">[^<]*elementary[^<]*</url>|<url type="vcs-browser">%{url}</url>|' {} +
+    -e 's|<url type="vcs-browser">[^<]*elementary[^<]*</url>|<url type="vcs-browser">%{url}</url>|' \
+    -e 's|<developer id="org.elementaryos">|<developer id="com.oculusdesktop">|' \
+    -e 's|<name>elementary, Inc.</name>|<name>Oculus Desktop Project</name>|' \
+    -e 's|<project_group>elementary</project_group>|<project_group>Oculus Desktop</project_group>|' {} +
+find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
+    -e '/\n  <description>/s|\n  </description>|\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' \
+    -e '/\n  <description>/!s|\(\n  <summary>[^\n]*</summary>\)|\1\n  <description>\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' {} +
 # One merged routing file (default-settings used to ship its own copy of this path):
 # upstream's FileChooser/Settings routing, the Secret portal on oo7 (not gnome-keyring) and the
 # Pantheon backend interfaces.
@@ -77,6 +84,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-4
+- AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-3
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
