@@ -101,6 +101,15 @@ fork of https://github.com/elementary/{repo}.
 
 %install
 %meson_install
+# Oculus Desktop: AppStream metadata must not link to elementary.io (donation/translate links are
+# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus fork).
+find %{{buildroot}} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -i \\
+    -e '/<url type="donation">/d' -e '/<url type="translate">/d' \\
+    -e '/<update_contact>[^<]*elementary/d' \\
+    -e 's|<url type="homepage">[^<]*elementary[^<]*</url>|<url type="homepage">https://oculusdesktop.com/</url>|' \\
+    -e 's|<url type="help">[^<]*elementary[^<]*</url>|<url type="help">https://oculusdesktop.com/help</url>|' \\
+    -e 's|<url type="bugtracker">[^<]*elementary[^<]*</url>|<url type="bugtracker">%{{url}}/issues</url>|' \\
+    -e 's|<url type="vcs-browser">[^<]*elementary[^<]*</url>|<url type="vcs-browser">%{{url}}</url>|' {{}} +
 {post}# TODO: replace the generated file list with explicit %files entries.
 find %{{buildroot}} -type f -o -type l | sed -e 's|^%{{buildroot}}||' -e 's|^\\(/usr/share/man/man.*\\)$|\\1*|' -e '/ /s|.*|"&"|' > %{{name}}.files
 

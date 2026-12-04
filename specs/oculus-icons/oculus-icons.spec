@@ -4,7 +4,7 @@
 %global debug_package %{nil}
 Name:           oculus-icons
 Version:        9.0.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon icons (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-icons
@@ -36,6 +36,15 @@ fork of https://github.com/elementary/icons.
 
 %install
 %meson_install
+# Oculus Desktop: AppStream metadata must not link to elementary.io (donation/translate links are
+# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus fork).
+find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -i \
+    -e '/<url type="donation">/d' -e '/<url type="translate">/d' \
+    -e '/<update_contact>[^<]*elementary/d' \
+    -e 's|<url type="homepage">[^<]*elementary[^<]*</url>|<url type="homepage">https://oculusdesktop.com/</url>|' \
+    -e 's|<url type="help">[^<]*elementary[^<]*</url>|<url type="help">https://oculusdesktop.com/help</url>|' \
+    -e 's|<url type="bugtracker">[^<]*elementary[^<]*</url>|<url type="bugtracker">%{url}/issues</url>|' \
+    -e 's|<url type="vcs-browser">[^<]*elementary[^<]*</url>|<url type="vcs-browser">%{url}</url>|' {} +
 rm -f %{buildroot}%{_datadir}/icons/elementary/places/symbolic/distributor-logo-symbolic.svg
 # TODO: replace the generated file list with explicit %files entries.
 find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
@@ -43,5 +52,8 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-2
+- AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
+
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-1
 - Initial package from fork tag 9.0.0
