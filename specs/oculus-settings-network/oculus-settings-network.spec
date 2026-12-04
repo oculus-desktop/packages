@@ -3,11 +3,11 @@
 
 Name:           oculus-settings-network
 Version:        8.2.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon settings-network (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-network
-Source0:        %{url}/archive/refs/tags/8.2.0-oculus.1.tar.gz#/oculus-settings-network-8.2.0-oculus.1.tar.gz
+Source0:        %{url}/archive/refs/tags/8.2.0-oculus.2.tar.gz#/oculus-settings-network-8.2.0-oculus.2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -33,7 +33,7 @@ settings-network from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/settings-network.
 
 %prep
-%autosetup -n oculus-settings-network-8.2.0-oculus.1
+%autosetup -n oculus-settings-network-8.2.0-oculus.2
 
 %build
 %meson 
@@ -67,6 +67,8 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-5
+- Airplane Mode switch reports off and is disabled on machines without radios
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-4
 - AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
 
