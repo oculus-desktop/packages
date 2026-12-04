@@ -3,11 +3,11 @@
 
 Name:           oculus-settings-system
 Version:        8.2.3
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon settings-system (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-system
-Source0:        %{url}/archive/refs/tags/8.2.3-oculus.9.tar.gz#/oculus-settings-system-8.2.3-oculus.9.tar.gz
+Source0:        %{url}/archive/refs/tags/8.2.3-oculus.10.tar.gz#/oculus-settings-system-8.2.3-oculus.10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -42,7 +42,7 @@ settings-system from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-system.
 
 %prep
-%autosetup -n oculus-settings-system-8.2.3-oculus.9
+%autosetup -n oculus-settings-system-8.2.3-oculus.10
 
 %build
 %meson 
@@ -76,6 +76,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-8
+- Fork tag 8.2.3-oculus.10: About page requests enough height to avoid a scrollbar
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-7
 - AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
 
