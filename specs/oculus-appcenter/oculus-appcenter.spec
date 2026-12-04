@@ -2,11 +2,11 @@
 
 Name:           oculus-appcenter
 Version:        8.4.0
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Software, the Oculus Desktop app store (Pantheon AppCenter fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
-Source0:        %{url}/archive/refs/tags/8.4.0-oculus.4.tar.gz#/oculus-appcenter-8.4.0-oculus.4.tar.gz
+Source0:        %{url}/archive/refs/tags/8.4.0-oculus.5.tar.gz#/oculus-appcenter-8.4.0-oculus.5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -40,7 +40,7 @@ from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/appcenter.
 
 %prep
-%autosetup -n oculus-appcenter-8.4.0-oculus.4
+%autosetup -n oculus-appcenter-8.4.0-oculus.5
 
 %build
 %meson -Dcurated=true -Dpayments=false -Druntime_name=com.oculusdesktop.Platform
@@ -82,6 +82,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-11
+- Every app installs and updates like a free one: no prices, no paid/free distinction, no "Paid Apps" section; third-party donation links stay
+- "Automatically Update Apps" (was "Free & Purchased")
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-10
 - Hide apps from browsing and search (hidden-apps setting, Hide button, Hidden apps list in Software sources)
 - Protected system apps listed in /usr/share/oculus/protected-apps.list can't be uninstalled
