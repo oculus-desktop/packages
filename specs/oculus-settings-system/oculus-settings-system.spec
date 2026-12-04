@@ -3,7 +3,7 @@
 
 Name:           oculus-settings-system
 Version:        8.2.3
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon settings-system (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-system
@@ -56,6 +56,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-3
+- Fork tag 8.2.3-oculus.8: About links default to oculusdesktop.com instead of elementary.io
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-2
 - Fork tags 8.2.3-oculus.4 to .6: remove the Sponsor Us card (and its elementary.io request) from the About page; read the root-published bootc status snapshot; hide the empty Automatic Updates row on bootc
 

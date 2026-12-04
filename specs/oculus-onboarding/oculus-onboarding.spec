@@ -3,11 +3,11 @@
 
 Name:           oculus-onboarding
 Version:        8.1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon onboarding (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-onboarding
-Source0:        %{url}/archive/refs/tags/8.1.0-oculus.1.tar.gz#/oculus-onboarding-8.1.0-oculus.1.tar.gz
+Source0:        %{url}/archive/refs/tags/8.1.0-oculus.2.tar.gz#/oculus-onboarding-8.1.0-oculus.2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -32,7 +32,7 @@ onboarding from the elementary OS Pantheon desktop, built from the Oculus Deskto
 fork of https://github.com/elementary/onboarding.
 
 %prep
-%autosetup -n oculus-onboarding-8.1.0-oculus.1
+%autosetup -n oculus-onboarding-8.1.0-oculus.2
 
 %build
 %meson 
@@ -46,5 +46,8 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-2
+- Fork tag 8.1.0-oculus.2: links default to oculusdesktop.com, "Get Involved" without Sponsor, no elementary.io links
+
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-1
 - Initial package from fork tag 8.1.0
