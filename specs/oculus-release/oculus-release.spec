@@ -7,7 +7,7 @@
 
 Name:           oculus-release
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Oculus Desktop release identity and logos
 License:        MIT
 URL:            https://github.com/oculus-desktop/packages
@@ -31,6 +31,9 @@ Provides:       fedora-release-identity = %{identity_ver}
 Obsoletes:      fedora-release-identity-basic < 100
 Provides:       system-logos = %{version}-%{release}
 Obsoletes:      fedora-logos < 100
+# Official Fedora Remix mark (PNG artwork, shown with the modified-Fedora notice in Settings > System).
+# Fedora's trademark terms for derivatives allow redistributing this package unmodified.
+Requires:       fedora-remix-logos
 
 %description
 Provides the Oculus Desktop identity: /usr/lib/os-release (ID=oculus,
@@ -158,6 +161,9 @@ for i = 1, 36 do
 end}
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- Require fedora-remix-logos (official Fedora Remix mark) for the Settings > System attribution
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
 - os-release: HOME_URL, DOCUMENTATION_URL and new SUPPORT_URL point at oculusdesktop.com
 

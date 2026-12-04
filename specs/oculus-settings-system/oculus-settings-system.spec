@@ -3,11 +3,11 @@
 
 Name:           oculus-settings-system
 Version:        8.2.3
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon settings-system (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-system
-Source0:        %{url}/archive/refs/tags/8.2.3-oculus.8.tar.gz#/oculus-settings-system-8.2.3-oculus.8.tar.gz
+Source0:        %{url}/archive/refs/tags/8.2.3-oculus.9.tar.gz#/oculus-settings-system-8.2.3-oculus.9.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -42,7 +42,7 @@ settings-system from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-system.
 
 %prep
-%autosetup -n oculus-settings-system-8.2.3-oculus.8
+%autosetup -n oculus-settings-system-8.2.3-oculus.9
 
 %build
 %meson 
@@ -56,6 +56,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-4
+- Fork tag 8.2.3-oculus.9: About shows the Fedora Remix mark, 'Fedora Remix <version>' and the modified-Fedora notice
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-3
 - Fork tag 8.2.3-oculus.8: About links default to oculusdesktop.com instead of elementary.io
 
