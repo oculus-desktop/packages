@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Oculus Desktop first-boot setup (systemd-homed accounts)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-initial-setup
-Source0:        %{url}/archive/refs/tags/8.0.1-oculus.1.tar.gz#/oculus-initial-setup-8.0.1-oculus.1.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.1-oculus.2.tar.gz#/oculus-initial-setup-8.0.1-oculus.2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -48,7 +48,7 @@ First-boot setup for Oculus Desktop, a downstream fork of elementary/initial-set
 first user account with systemd-homed through a small root helper started via pkexec.
 
 %prep
-%autosetup -n oculus-initial-setup-8.0.1-oculus.1
+%autosetup -n oculus-initial-setup-8.0.1-oculus.2
 
 %build
 %meson
