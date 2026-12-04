@@ -4,11 +4,11 @@
 %global debug_package %{nil}
 Name:           oculus-settings-security-privacy
 Version:        8.0.2
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon settings-security-privacy (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-security-privacy
-Source0:        %{url}/archive/refs/tags/8.0.2-oculus.4.tar.gz#/oculus-settings-security-privacy-8.0.2-oculus.4.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.2-oculus.5.tar.gz#/oculus-settings-security-privacy-8.0.2-oculus.5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ settings-security-privacy from the elementary OS Pantheon desktop, built from th
 fork of https://github.com/elementary/settings-security-privacy.
 
 %prep
-%autosetup -n oculus-settings-security-privacy-8.0.2-oculus.4
+%autosetup -n oculus-settings-security-privacy-8.0.2-oculus.5
 
 %build
 %meson 
@@ -69,6 +69,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-7
+- Fork tag 8.0.2-oculus.5: Firewall Unlock now asks polkit for org.fedoraproject.FirewallD1.all (the custom action had been removed, so the button did nothing); errors are shown in the page
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-6
 - AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
 
