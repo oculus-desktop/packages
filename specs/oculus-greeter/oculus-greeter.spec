@@ -60,7 +60,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Fork tag 8.1.2-oculus.9: lock mode finds the user's logind session by seat when XDG_SESSION_ID is unset (gala starts the lock greeter from the systemd user manager); unlocking with the correct password used to throw and leave the session locked
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-8
-- Fork tag 8.1.2-oculus.9: export XDG_CURRENT_DESKTOP (from the session file's DesktopNames) when starting the session, so System Settings and other Pantheon apps run
+- Fork tag 8.1.2-oculus.8: export XDG_CURRENT_DESKTOP (from the session file's DesktopNames) when starting the session, so System Settings and other Pantheon apps run
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-7
 - Fork tag 8.1.2-oculus.7: lock mode only runs pam_authenticate (no pam_acct_mgmt) and shows an error label when unlock fails
