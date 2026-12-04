@@ -5,7 +5,7 @@ wingpanel	8.0.4	8.0.4-oculus.7
 dock	8.3.3	8.3.3-oculus.1
 greeter	8.1.2	8.1.2-oculus.11
 session-settings	8.1.0	8.1.0-oculus.1
-settings-daemon	8.6.0	8.6.0-oculus.6
+settings-daemon	8.6.0	8.6.0-oculus.7
 settings	8.0.3	8.0.3-oculus.1
 applications-menu	8.0.4	8.0.4-oculus.1
 files	7.3.3	7.3.3-oculus.1
@@ -32,7 +32,7 @@ settings-desktop	8.3.0	8.3.0-oculus.1
 settings-display	8.0.3	8.0.3-oculus.1
 settings-network	8.2.0	8.2.0-oculus.2
 settings-sound	8.0.3	8.0.3-oculus.1
-settings-system	8.2.3	8.2.3-oculus.11
+settings-system	8.2.3	8.2.3-oculus.12
 settings-useraccounts	8.0.1	8.0.1-oculus.2
 settings-power	8.1.0	8.1.0-oculus.2
 settings-keyboard	8.1.1	8.1.1-oculus.1
