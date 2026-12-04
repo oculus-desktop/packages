@@ -1,6 +1,6 @@
 # Pantheon components
 
-Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop/oculus-<name>`, packaged by `specs/oculus-<name>/`. Build order: `build-order.txt`. `components.tsv`: name, upstream version, fork tag (if different). All build in Fedora 45 via `scripts/local-build.sh`.
+Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop/oculus-<name>`, packaged by `specs/oculus-<name>/`. Build order: `build-order.txt`. `components.tsv`: name, upstream version, fork tag (if different). All build in Fedora 45 via `scripts/local-build.sh`. `upstream-bases.tsv` records the upstream commit each fork tag is based on (regenerate with `scripts/record-upstream-bases.sh` after tagging).
 
 | Component | Upstream release | Built from | Notes |
 |---|---|---|---|

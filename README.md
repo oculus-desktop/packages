@@ -27,7 +27,8 @@ Containerfile.repo              wraps the built dnf repo as an OCI image
 ## Pantheon forks
 Fedora 45 does not ship Pantheon, so we fork the needed elementary repos as `oculus-desktop/oculus-<name>` and package them here. See [COMPONENTS.md](COMPONENTS.md).
 
-- `scripts/gen-specs.py` regenerates all skeleton specs from `components.tsv` and `meson-cache/deps.json`. Hand-written fixes belong in its `EXTRA`, `MESON_OPTS` and `NODEBUG` tables.
+- `scripts/record-upstream-bases.sh` writes `upstream-bases.tsv`: the upstream commit each fork tag is based on, for auditing what upstream state ships.
+- `scripts/gen-specs.py` generates skeleton specs for components that have none yet (it skips existing specs, which carry hand edits; `--force` regenerates all) from `components.tsv` and `meson-cache/deps.json`. Hand-written fixes belong in its `EXTRA`, `MESON_OPTS` and `NODEBUG` tables.
 - `scripts/local-build.sh [outdir]` builds every spec in `build-order.txt` inside a Fedora 45 container, chaining a local repo. Logs land in `outdir/logs`.
 - Fork policy: tag forks at upstream releases (`<version>`), or `<version>-oculus.N` when we build from upstream `main` or carry a patch. Downstream patches live on `oculus/*` branches and are never sent to elementary (see above); they are dropped once upstream no longer needs them.
 
