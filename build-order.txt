@@ -1,6 +1,7 @@
 release
 granite
 granite9
+granite6
 pantheon-wayland
 stylesheet
 icons

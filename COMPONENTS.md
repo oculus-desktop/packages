@@ -5,6 +5,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | Component | Upstream release | Built from | Notes |
 |---|---|---|---|
 | granite | 7.8.1 | 7.8.1 |  |
+| granite6 | 6.2.0 | 6.2.0 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
 | pantheon-wayland | 1.1.0 | 1.1.0 |  |
 | gala | 8.6.2 | 8.6.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | wingpanel | 8.0.4 | 8.0.4-oculus.7 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
