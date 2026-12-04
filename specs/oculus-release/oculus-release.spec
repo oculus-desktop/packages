@@ -7,7 +7,7 @@
 
 Name:           oculus-release
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Oculus Desktop release identity and logos
 License:        MIT
 URL:            https://github.com/oculus-desktop/packages
@@ -51,7 +51,7 @@ fallback used by the Pantheon greeter and Settings, at the Oculus wallpaper.
 Summary:        Oculus Desktop Plymouth boot splash
 Requires:       plymouth-plugin-two-step
 Requires:       plymouth-scripts
-Requires:       font(cantarell)
+Requires:       font(inter)
 
 %description -n oculus-plymouth-theme
 Plymouth theme "oculus" (two-step plugin): the iris mark centred on a dark slate
@@ -147,6 +147,9 @@ for i = 1, 36 do
 end}
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- Plymouth theme: use Inter again and require font(inter) (rsms-inter-fonts)
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - Plymouth theme: drop watermark.png (it drew a second logo below the throbber)
   and use Cantarell instead of the uninstalled Inter
