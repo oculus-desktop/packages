@@ -4,11 +4,11 @@
 %global debug_package %{nil}
 Name:           oculus-settings-security-privacy
 Version:        8.0.2
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon settings-security-privacy (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-security-privacy
-Source0:        %{url}/archive/refs/tags/8.0.2-oculus.3.tar.gz#/oculus-settings-security-privacy-8.0.2-oculus.3.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.2-oculus.4.tar.gz#/oculus-settings-security-privacy-8.0.2-oculus.4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ settings-security-privacy from the elementary OS Pantheon desktop, built from th
 fork of https://github.com/elementary/settings-security-privacy.
 
 %prep
-%autosetup -n oculus-settings-security-privacy-8.0.2-oculus.3
+%autosetup -n oculus-settings-security-privacy-8.0.2-oculus.4
 
 %build
 %meson 
@@ -49,6 +49,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-3
+- Fork tag 8.0.2-oculus.4: fix the compile error in the firewalld backend (DENY_PRIORITY namespace)
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-2
 - Fork tag 8.0.2-oculus.3: restore the emptied src/meson.build and data/meson.build; the previous package contained only translations, so Privacy & Firewall was missing from System Settings
 
