@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Oculus Desktop installer (bootc backend)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-installer
-Source0:        %{url}/archive/refs/tags/8.1.3-oculus.7.tar.gz#/oculus-installer-8.1.3-oculus.7.tar.gz
+Source0:        %{url}/archive/refs/tags/8.1.3-oculus.8.tar.gz#/oculus-installer-8.1.3-oculus.8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -17,6 +17,7 @@ BuildRequires:  desktop-file-utils
 BuildRequires:  libappstream-glib
 BuildRequires:  iso-codes-devel
 BuildRequires:  systemd-rpm-macros
+BuildRequires:  pkgconfig(cairo)
 BuildRequires:  pkgconfig(gee-0.8)
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
@@ -27,6 +28,7 @@ BuildRequires:  pkgconfig(gtk4-wayland)
 BuildRequires:  pkgconfig(gtk4-x11)
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libadwaita-1)
+BuildRequires:  pkgconfig(pangocairo)
 BuildRequires:  pkgconfig(pantheon-wayland-1)
 BuildRequires:  pkgconfig(pwquality)
 BuildRequires:  pkgconfig(systemd)
@@ -58,7 +60,7 @@ backend is replaced by a bootc backend: it partitions the target disk (optionall
 and runs bootc install to-filesystem from the offline os-image embedded in the Live ISO.
 
 %prep
-%autosetup -n oculus-installer-8.1.3-oculus.7
+%autosetup -n oculus-installer-8.1.3-oculus.8
 
 %build
 %meson
@@ -106,4 +108,4 @@ and runs bootc install to-filesystem from the offline os-image embedded in the L
 
 %changelog
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.3-1
-- Initial package from fork tag 8.1.3-oculus.7 (bootc backend replaces distinst)
+- Initial package from fork tag 8.1.3-oculus.8 (bootc backend replaces distinst)
