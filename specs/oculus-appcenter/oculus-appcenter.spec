@@ -12,6 +12,7 @@ BuildRequires:  meson
 BuildRequires:  gcc
 BuildRequires:  vala
 BuildRequires:  gettext
+BuildRequires:  sassc
 BuildRequires:  desktop-file-utils
 BuildRequires:  libappstream-glib
 BuildRequires:  pkgconfig(appstream)
