@@ -188,7 +188,7 @@ for f in COPYING* LICENSE* COPYRIGHT*; do
     if [ -f "$f" ]; then install -Dpm0644 "$f" "%{{buildroot}}%{{_licensedir}}/%{{name}}/$f"; fi
 done
 # TODO: replace the generated file list with explicit %files entries.
-find %{{buildroot}} -type f -o -type l | sed -e 's|^%{{buildroot}}||' -e 's|^\\(/usr/share/man/man.*\\)$|\\1*|' -e 's|^\\(/usr/share/licenses/.*\\)$|%license \\1|' -e '/ /s|.*|"&"|' > %{{name}}.files
+find %{{buildroot}} -type f -o -type l | sed -e 's|^%{{buildroot}}||' -e 's|^\\(/usr/share/man/man.*\\)$|\\1*|' -e '/ /s|.*|"&"|' -e 's|^\\(/usr/share/licenses/.*\\)$|%%license \\1|' > %{{name}}.files
 {split}
 %files -f %{{name}}{'-main' if name in DEVEL else ''}.files
 {devel_pkg}
