@@ -90,7 +90,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-8
-- Fork tag 8.2.3-oculus.11: About page requests enough height to avoid a scrollbar
+- Fork tag 8.2.3-oculus.10: About page requests enough height to avoid a scrollbar
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-7
 - AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes

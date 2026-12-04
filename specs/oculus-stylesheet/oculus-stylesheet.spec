@@ -4,7 +4,7 @@
 %global debug_package %{nil}
 Name:           oculus-stylesheet
 Version:        8.2.2
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon stylesheet (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-stylesheet
@@ -54,6 +54,11 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
     -e '/\n  <description>/s|\n  </description>|\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' \
     -e '/\n  <description>/!s|\(\n  <summary>[^\n]*</summary>\)|\1\n  <description>\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' {} +
+# Oculus Desktop: these descriptions are about the whole system, not about a product we are not shipping.
+find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -i \
+    -e 's| for elementary OS and its desktop environment: Pantheon\.| for Oculus Desktop.|' \
+    -e 's|for elementary OS</summary>|for Oculus Desktop</summary>|' \
+    -e 's|apps built for elementary OS\.|apps built for Oculus Desktop.|' {} +
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
 for f in COPYING* LICENSE* COPYRIGHT*; do
     if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
@@ -64,6 +69,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.2-6
+- AppStream metadata: describe the component for Oculus Desktop instead of elementary OS
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.2-5
 - Ship the upstream license text with the package
 
