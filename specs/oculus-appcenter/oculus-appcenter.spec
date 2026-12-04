@@ -2,11 +2,11 @@
 
 Name:           oculus-appcenter
 Version:        8.4.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Software, the Oculus Desktop app store (Pantheon AppCenter fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
-Source0:        %{url}/archive/refs/tags/8.4.0-oculus.3.tar.gz#/oculus-appcenter-8.4.0-oculus.3.tar.gz
+Source0:        %{url}/archive/refs/tags/8.4.0-oculus.4.tar.gz#/oculus-appcenter-8.4.0-oculus.4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -40,7 +40,7 @@ from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/appcenter.
 
 %prep
-%autosetup -n oculus-appcenter-8.4.0-oculus.3
+%autosetup -n oculus-appcenter-8.4.0-oculus.4
 
 %build
 %meson -Dcurated=true -Dpayments=false -Druntime_name=com.oculusdesktop.Platform
@@ -82,6 +82,12 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-10
+- Hide apps from browsing and search (hidden-apps setting, Hide button, Hidden apps list in Software sources)
+- Protected system apps listed in /usr/share/oculus/protected-apps.list can't be uninstalled
+- Rank an app available from several remotes by remote priority (Oculus, Fedora, Flathub)
+- Optional remotes use the image's in-image-apps filter
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-9
 - AppStream metadata: also drop the stock screenshots when they carry translated captions
 
@@ -95,7 +101,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-5
-- Fork tag 8.4.0-oculus.3: rebrand to Software, Oculus remote only, optional Software sources dialog
+- Fork tag 8.4.0-oculus.4: rebrand to Software, Oculus remote only, optional Software sources dialog
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-4
 - AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
