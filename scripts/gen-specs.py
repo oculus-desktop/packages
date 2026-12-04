@@ -94,12 +94,16 @@ POST_INSTALL.update({
     'settings-applications': '# Oculus Desktop: keep only the Oculus screenshots; drop the ones that still show elementary OS or an empty/headless state.\nfind %{buildroot} \\( -name \'*.metainfo.xml\' -o -name \'*.appdata.xml\' \\) -exec sed -z -i \\\n    -e \'s|\\n *<screenshot[^>]*>\\n *<image>[^<]*screenshot-permissions.png</image>\\n *</screenshot>||\' \\\n    -e \'s|\\n *<screenshot[^>]*>\\n *<image>[^<]*screenshot-startup.png</image>\\n *</screenshot>||\' \\\n    -e \'s|<screenshot>\\(\\n *<image>[^<]*screenshot-defaults.png</image>\\)|<screenshot type="default">\\1|\' {} +\n',
     'settings-system': "# Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.\nfind %{buildroot} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -z -i -e 's|\\n *<screenshots>.*</screenshots>||' {} +\n",
 })
+# Hand maintained specs with explicit %files: never regenerated.
+EXPLICIT = {"installer", "initial-setup"}
 SKIP = {"valac"}  # also skips *-windows-* deps
 for line in (root / "components.tsv").read_text().split("\n"):
     if not line.strip():
         continue
     parts = line.split("\t")
     name, ver = parts[0], parts[1].lstrip("v")
+    if name in EXPLICIT:
+        continue
     repo = parts[3] if len(parts) > 3 else name  # fork repo name (granite9 -> granite)
     tag = parts[2] if len(parts) > 2 else ver
     _all = ALLDEPS.get(name, [])

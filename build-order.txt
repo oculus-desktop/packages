@@ -48,3 +48,5 @@ settings-bluetooth
 settings-mouse-touchpad
 settings-screentime-limits
 appcenter
+installer
+initial-setup

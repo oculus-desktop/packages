@@ -5,7 +5,15 @@ on:
     branches: [main]
     paths: ["specs/**", "components.tsv", "build-order.txt", "scripts/**", "Containerfile.repo"]
   pull_request:
+  # Sent by the forks' CI (and the other repos in the chain), see oculus-desktop/docs release-pipeline.md
+  repository_dispatch:
+    types: [upstream-fork-updated]
   workflow_dispatch:
+
+# One build at a time: they all update the same pantheon-repo image
+concurrency:
+  group: build-rpms
+  cancel-in-progress: false
 
 env:
   REPO_IMAGE: ghcr.io/oculus-desktop/pantheon-repo
@@ -15,10 +23,24 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     permissions:
-      contents: read
+      contents: write
       packages: write
     steps:
       - uses: actions/checkout@v4
+
+      - name: Follow the fork's newest oculus tag
+        if: github.event_name == 'repository_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORK: ${{ github.event.client_payload.repo }}
+        run: |
+          scripts/follow-fork-tag.sh "$FORK"
+          if ! git diff --quiet; then
+            git config user.name "oculus-desktop-dispatch[bot]"
+            git config user.email "noreply@oculusdesktop.com"
+            git commit -am "Follow $FORK: new fork tag" -m "Triggered by the upstream-fork-updated dispatch."
+            git push
+          fi
 
       - name: Restore previously built RPMs
         uses: actions/cache@v4
@@ -52,3 +74,26 @@ jobs:
           podman tag "$REPO_IMAGE:ci" "$REPO_IMAGE:${GITHUB_SHA::7}"
           podman push "$REPO_IMAGE:latest"
           podman push "$REPO_IMAGE:${GITHUB_SHA::7}"
+
+  notify-os-image:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Create dispatch token
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.OCULUS_APP_ID }}
+          private-key: ${{ secrets.OCULUS_APP_PRIVATE_KEY }}
+          owner: oculus-desktop
+          repositories: os-image
+
+      - name: Dispatch pantheon-repo-updated to os-image
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          gh api repos/oculus-desktop/os-image/dispatches \
+            -f event_type=pantheon-repo-updated \
+            -F "client_payload[sha]=${GITHUB_SHA::7}" \
+            -F "client_payload[source]=${{ github.event.client_payload.repo || github.event_name }}"
