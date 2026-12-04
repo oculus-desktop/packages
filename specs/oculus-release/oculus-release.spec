@@ -7,7 +7,7 @@
 
 Name:           oculus-release
 Version:        27.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Oculus Desktop release identity and logos
 License:        MIT
 URL:            https://github.com/oculus-desktop/packages
@@ -114,6 +114,7 @@ done
   test "$ID_LIKE" = fedora
   test "$VERSION_ID" = %{version}
   test "$LOGO" = distributor-logo
+  test "$HOME_URL" = https://oculusdesktop.com
   test "$PRETTY_NAME" = "Oculus Desktop %{version}" )
 # upstream-os-release names the Fedora release we build on.
 ( . %{buildroot}%{_prefix}/lib/upstream-os-release
@@ -157,6 +158,9 @@ for i = 1, 36 do
 end}
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- os-release: HOME_URL, DOCUMENTATION_URL and new SUPPORT_URL point at oculusdesktop.com
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - Ship /usr/lib/upstream-os-release (Fedora Linux <base release>) so System Settings > About shows
   "Built on Fedora Linux 45"
