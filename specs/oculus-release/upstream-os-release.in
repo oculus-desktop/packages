@@ -1,0 +1,6 @@
+NAME="Fedora Linux"
+VERSION="@BASE_VERSION@"
+ID=fedora
+VERSION_ID=@BASE_VERSION@
+PRETTY_NAME="Fedora Linux @BASE_VERSION@"
+HOME_URL="https://fedoraproject.org/"

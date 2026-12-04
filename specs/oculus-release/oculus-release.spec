@@ -7,7 +7,7 @@
 
 Name:           oculus-release
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Oculus Desktop release identity and logos
 License:        MIT
 URL:            https://github.com/oculus-desktop/packages
@@ -17,6 +17,7 @@ Source0:        os-release.in
 Source1:        gen-assets.py
 Source2:        oculus.plymouth
 Source3:        oculus.xml
+Source4:        upstream-os-release.in
 
 BuildRequires:  python3
 BuildRequires:  librsvg2-tools
@@ -60,11 +61,12 @@ background with an indigo/violet progress ring. Select it with Theme=oculus in
 
 %prep
 # Nothing to unpack: sources are vendored next to the spec.
-cp -p %{SOURCE0} %{SOURCE1} %{SOURCE2} %{SOURCE3} .
+cp -p %{SOURCE0} %{SOURCE1} %{SOURCE2} %{SOURCE3} %{SOURCE4} .
 
 %build
 python3 gen-assets.py art
 sed -e 's/@VERSION@/%{version}/g' -e 's/@BASE_VERSION@/%{base_version}/g' os-release.in > os-release
+sed -e 's/@BASE_VERSION@/%{base_version}/g' upstream-os-release.in > upstream-os-release
 rsvg-convert -w 256 art/distributor-logo.svg -o art/oculus-logo.png
 rsvg-convert -w 3840 -h 2160 art/oculus-wallpaper.svg -o art/default.png
 rsvg-convert -w 256 -h 256 art/plymouth-logo.svg -o art/plymouth-logo.png
@@ -74,6 +76,8 @@ done
 
 %install
 install -Dpm0644 os-release %{buildroot}%{_prefix}/lib/os-release
+# System Settings > About shows "Built on <PRETTY_NAME>" from this file (elementary's upstream-os-release convention)
+install -Dpm0644 upstream-os-release %{buildroot}%{_prefix}/lib/upstream-os-release
 
 install -Dpm0644 art/distributor-logo.svg \
     %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/distributor-logo.svg
@@ -111,6 +115,11 @@ done
   test "$VERSION_ID" = %{version}
   test "$LOGO" = distributor-logo
   test "$PRETTY_NAME" = "Oculus Desktop %{version}" )
+# upstream-os-release names the Fedora release we build on.
+( . %{buildroot}%{_prefix}/lib/upstream-os-release
+  test "$ID" = fedora
+  test "$VERSION_ID" = %{base_version}
+  test "$PRETTY_NAME" = "Fedora Linux %{base_version}" )
 # Symbolic icon is a single flat #bebebe path in a 16x16 box.
 grep -q 'viewBox="0 0 16 16"' %{buildroot}%{_datadir}/icons/hicolor/symbolic/apps/distributor-logo-symbolic.svg
 grep -q 'fill="#bebebe"' %{buildroot}%{_datadir}/icons/hicolor/symbolic/apps/distributor-logo-symbolic.svg
@@ -121,6 +130,7 @@ test "$(readlink %{buildroot}%{_datadir}/backgrounds/elementaryos-default)" = oc
 
 %files
 %{_prefix}/lib/os-release
+%{_prefix}/lib/upstream-os-release
 %{_datadir}/icons/hicolor/scalable/apps/distributor-logo.svg
 %{_datadir}/icons/hicolor/symbolic/apps/distributor-logo-symbolic.svg
 %{_datadir}/icons/elementary/places/symbolic/distributor-logo-symbolic.svg
@@ -147,6 +157,10 @@ for i = 1, 36 do
 end}
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- Ship /usr/lib/upstream-os-release (Fedora Linux <base release>) so System Settings > About shows
+  "Built on Fedora Linux 45"
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - Plymouth theme: use Inter again and require font(inter) (rsms-inter-fonts)
 
