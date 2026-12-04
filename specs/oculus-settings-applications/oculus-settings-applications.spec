@@ -3,7 +3,7 @@
 
 Name:           oculus-settings-applications
 Version:        8.3.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon settings-applications (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-applications
@@ -60,12 +60,20 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
     -e '/\n  <description>/s|\n  </description>|\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' \
     -e '/\n  <description>/!s|\(\n  <summary>[^\n]*</summary>\)|\1\n  <description>\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' {} +
+# Oculus Desktop: keep only the Oculus screenshots; drop the ones that still show elementary OS or an empty/headless state.
+find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
+    -e 's|\n *<screenshot[^>]*>\n *<image>[^<]*screenshot-permissions.png</image>\n *</screenshot>||' \
+    -e 's|\n *<screenshot[^>]*>\n *<image>[^<]*screenshot-startup.png</image>\n *</screenshot>||' \
+    -e 's|<screenshot>\(\n *<image>[^<]*screenshot-defaults.png</image>\)|<screenshot type="default">\1|' {} +
 # TODO: replace the generated file list with explicit %files entries.
 find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
 
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.3.0-5
+- AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.3.0-4
 - AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
 

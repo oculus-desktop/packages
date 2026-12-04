@@ -3,7 +3,7 @@
 
 Name:           oculus-panel-keyboard
 Version:        2.4.2
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon panel-keyboard (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-keyboard
@@ -62,12 +62,17 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
     -e '/\n  <description>/s|\n  </description>|\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' \
     -e '/\n  <description>/!s|\(\n  <summary>[^\n]*</summary>\)|\1\n  <description>\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' {} +
+# Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
+find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 # TODO: replace the generated file list with explicit %files entries.
 find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
 
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 2.4.2-6
+- AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 2.4.2-5
 - AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
 
