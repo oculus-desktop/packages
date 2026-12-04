@@ -7,7 +7,7 @@
 
 Name:           oculus-release
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Oculus Desktop release identity and logos
 License:        MIT
 URL:            https://github.com/oculus-desktop/packages
@@ -51,6 +51,7 @@ fallback used by the Pantheon greeter and Settings, at the Oculus wallpaper.
 Summary:        Oculus Desktop Plymouth boot splash
 Requires:       plymouth-plugin-two-step
 Requires:       plymouth-scripts
+Requires:       font(cantarell)
 
 %description -n oculus-plymouth-theme
 Plymouth theme "oculus" (two-step plugin): the iris mark centred on a dark slate
@@ -91,7 +92,6 @@ ln -s oculus/default.png %{buildroot}%{_datadir}/backgrounds/elementaryos-defaul
 install -Dpm0644 %{SOURCE3} %{buildroot}%{_datadir}/gnome-background-properties/oculus.xml
 
 install -Dpm0644 %{SOURCE2} %{buildroot}%{plymouth_dir}/oculus.plymouth
-install -Dpm0644 art/plymouth-logo.png %{buildroot}%{plymouth_dir}/watermark.png
 for n in bullet box entry lock; do
     install -Dpm0644 art/plymouth/$n.png %{buildroot}%{plymouth_dir}/$n.png
 done
@@ -137,7 +137,6 @@ test "$(readlink %{buildroot}%{_datadir}/backgrounds/elementaryos-default)" = oc
 
 %files -n oculus-plymouth-theme
 %{plymouth_dir}/oculus.plymouth
-%{plymouth_dir}/watermark.png
 %{plymouth_dir}/bullet.png
 %{plymouth_dir}/box.png
 %{plymouth_dir}/entry.png
@@ -148,6 +147,10 @@ for i = 1, 36 do
 end}
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- Plymouth theme: drop watermark.png (it drew a second logo below the throbber)
+  and use Cantarell instead of the uninstalled Inter
+
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - oculus-backgrounds: point /usr/share/backgrounds/elementaryos-default at the Oculus
   wallpaper so the greeter (and Settings) fallback is branded; conflicts with
