@@ -3,7 +3,7 @@
 
 Name:           oculus-pantheon-wayland
 Version:        1.1.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon pantheon-wayland (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-pantheon-wayland
@@ -42,6 +42,8 @@ fork of https://github.com/elementary/pantheon-wayland.
 # Oculus Desktop: AppStream metadata must not link to elementary.io (donation/translate links are
 # dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus fork), and the
 # developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
+# Screenshots are served from the Oculus fork of the package instead of the elementary repository.
+RAW=$(echo %{url} | sed 's|//github.com/|//raw.githubusercontent.com/|'); export RAW
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -i \
     -e '/<url type="donation">/d' -e '/<url type="translate">/d' \
     -e '/<update_contact>[^<]*elementary/d' \
@@ -49,6 +51,8 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
     -e 's|<url type="help">[^<]*elementary[^<]*</url>|<url type="help">https://oculusdesktop.com/help</url>|' \
     -e 's|<url type="bugtracker">[^<]*elementary[^<]*</url>|<url type="bugtracker">%{url}/issues</url>|' \
     -e 's|<url type="vcs-browser">[^<]*elementary[^<]*</url>|<url type="vcs-browser">%{url}</url>|' \
+    -e 's|<issue url="[^"]*elementary[^"]*">|<issue>|' \
+    -e "s|<image\([^>]*\)>https://raw.githubusercontent.com/elementary/[^/<]*/[^/<]*/|<image\1>${RAW}/HEAD/|" \
     -e 's|<developer id="org.elementaryos">|<developer id="com.oculusdesktop">|' \
     -e 's|<name>elementary, Inc.</name>|<name>Oculus Desktop Project</name>|' \
     -e 's|<project_group>elementary</project_group>|<project_group>Oculus Desktop</project_group>|' {} +
@@ -61,6 +65,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1.0-4
+- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1.0-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
 
