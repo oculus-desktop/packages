@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Oculus Desktop installer (bootc backend)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-installer
-Source0:        %{url}/archive/refs/tags/8.1.3-oculus.1.tar.gz#/oculus-installer-8.1.3-oculus.1.tar.gz
+Source0:        %{url}/archive/refs/tags/8.1.3-oculus.6.tar.gz#/oculus-installer-8.1.3-oculus.6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -57,7 +57,7 @@ backend is replaced by a bootc backend: it partitions the target disk (optionall
 and runs bootc install to-filesystem from the offline os-image embedded in the Live ISO.
 
 %prep
-%autosetup -n oculus-installer-8.1.3-oculus.1
+%autosetup -n oculus-installer-8.1.3-oculus.6
 
 %build
 %meson
@@ -68,41 +68,41 @@ and runs bootc install to-filesystem from the offline os-image embedded in the L
 
 %install
 %meson_install
-%find_lang io.oculusdesktop.installer
+%find_lang com.oculusdesktop.installer
 
-%files -f io.oculusdesktop.installer.lang
+%files -f com.oculusdesktop.installer.lang
 %license COPYING
 %doc README.md
-%{_bindir}/io.oculusdesktop.installer
-%{_bindir}/io.oculusdesktop.installer-daemon
+%{_bindir}/com.oculusdesktop.installer
+%{_bindir}/com.oculusdesktop.installer-daemon
 %{_sysconfdir}/xdg/autostart/org.gnome.SettingsDaemon.MediaKeys-installer.desktop
 %{_sysconfdir}/xdg/autostart/org.gnome.SettingsDaemon.Power-installer.desktop
 %{_sysconfdir}/xdg/autostart/org.gnome.SettingsDaemon.XSettings-installer.desktop
-%{_unitdir}/io.oculusdesktop.InstallerDaemon.service
+%{_unitdir}/com.oculusdesktop.InstallerDaemon.service
 %{_userunitdir}/gnome-session@installer.target.d/session.conf
-%{_userunitdir}/io.oculusdesktop.installer.compositor@wayland.service
-%{_userunitdir}/io.oculusdesktop.installer.service
-%{_userunitdir}/io.oculusdesktop.installer.target
-%{_datadir}/applications/io.oculusdesktop.installer.desktop
-%{_datadir}/dbus-1/system.d/io.oculusdesktop.InstallerDaemon.conf
+%{_userunitdir}/com.oculusdesktop.installer.compositor@wayland.service
+%{_userunitdir}/com.oculusdesktop.installer.service
+%{_userunitdir}/com.oculusdesktop.installer.target
+%{_datadir}/applications/com.oculusdesktop.installer.desktop
+%{_datadir}/dbus-1/system.d/com.oculusdesktop.InstallerDaemon.conf
 %{_datadir}/glib-2.0/schemas/installer-default-settings.gschema.override
 %{_datadir}/gnome-session/sessions/installer.session
-%{_datadir}/icons/hicolor/16x16/apps/io.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/16x16@2/apps/io.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/24x24/apps/io.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/24x24@2/apps/io.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/32x32/apps/io.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/32x32@2/apps/io.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/48x48/apps/io.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/48x48@2/apps/io.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/64x64/apps/io.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/64x64@2/apps/io.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/128x128/apps/io.oculusdesktop.installer.svg
-%{_datadir}/icons/hicolor/128x128@2/apps/io.oculusdesktop.installer.svg
-%{_datadir}/metainfo/io.oculusdesktop.installer.metainfo.xml
-%{_datadir}/polkit-1/actions/io.oculusdesktop.installer.policy
+%{_datadir}/icons/hicolor/16x16/apps/com.oculusdesktop.installer.svg
+%{_datadir}/icons/hicolor/16x16@2/apps/com.oculusdesktop.installer.svg
+%{_datadir}/icons/hicolor/24x24/apps/com.oculusdesktop.installer.svg
+%{_datadir}/icons/hicolor/24x24@2/apps/com.oculusdesktop.installer.svg
+%{_datadir}/icons/hicolor/32x32/apps/com.oculusdesktop.installer.svg
+%{_datadir}/icons/hicolor/32x32@2/apps/com.oculusdesktop.installer.svg
+%{_datadir}/icons/hicolor/48x48/apps/com.oculusdesktop.installer.svg
+%{_datadir}/icons/hicolor/48x48@2/apps/com.oculusdesktop.installer.svg
+%{_datadir}/icons/hicolor/64x64/apps/com.oculusdesktop.installer.svg
+%{_datadir}/icons/hicolor/64x64@2/apps/com.oculusdesktop.installer.svg
+%{_datadir}/icons/hicolor/128x128/apps/com.oculusdesktop.installer.svg
+%{_datadir}/icons/hicolor/128x128@2/apps/com.oculusdesktop.installer.svg
+%{_datadir}/metainfo/com.oculusdesktop.installer.metainfo.xml
+%{_datadir}/polkit-1/actions/com.oculusdesktop.installer.policy
 %{_datadir}/wayland-sessions/installer.desktop
 
 %changelog
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.3-1
-- Initial package from fork tag 8.1.3-oculus.1 (bootc backend replaces distinst)
+- Initial package from fork tag 8.1.3-oculus.6 (bootc backend replaces distinst)

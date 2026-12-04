@@ -40,7 +40,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-network | 8.2.0 | 8.2.0 |  |
 | settings-sound | 8.0.3 | 8.0.3 |  |
 | settings-system | 8.2.3 | 8.2.3-oculus.7 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
-| settings-useraccounts | 8.0.1 | 8.0.1-oculus.2 | guest session UI and `guest-session-toggle` CLI removed (LightDM-only, wrote `/etc/lightdm`); downstream only |
+| settings-useraccounts | 8.0.1 | 8.0.1-oculus.3 | guest session UI and `guest-session-toggle` CLI removed (LightDM-only, wrote `/etc/lightdm`); downstream only |
 | settings-power | 8.1.0 | 8.1.0-oculus.2 | brightness via `io.elementary.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
 | settings-security-privacy | 8.0.2 | 8.0.2-oculus.2 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); downstream only |
 | settings-locale | 8.0.3 | 8.0.3-oculus.1 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
@@ -49,7 +49,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-applications | 8.3.0 | 8.3.0 |  |
 | settings-bluetooth | 8.0.2 | 8.0.2 |  |
 | settings-mouse-touchpad | 8.1.0 | 8.1.0 |  |
-| settings-screentime-limits | 8.0.1 | 8.0.1-oculus.2 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
+| settings-screentime-limits | 8.0.1 | 8.0.1-oculus.3 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
 | appcenter | 8.4.0 | 8.4.0-oculus.3 | Software: upstream `main` + `oculus/flatpak-only`; Flatpak-only, Oculus remote default, never touches host RPMs |
-| installer | 8.1.3 | 8.1.3-oculus.1 | upstream `main` + `oculus/bootc`: distinst replaced by a Fedora bootc backend (LUKS2, offline `bootc install to-filesystem`); Live ISO only, not in os-image; downstream only (elementary does not take AI-assisted patches) |
-| initial-setup | 8.0.1 | 8.0.1-oculus.2 | upstream `main` + `oculus/homed`: first-boot user creation with systemd-homed via a pkexec root helper; downstream only (elementary does not take AI-assisted patches) |
+| installer | 8.1.3 | 8.1.3-oculus.6 | upstream `main` + `oculus/bootc`: distinst replaced by a Fedora bootc backend (LUKS2, offline `bootc install to-filesystem`); Live ISO only, not in os-image; downstream only (elementary does not take AI-assisted patches) |
+| initial-setup | 8.0.1 | 8.0.1-oculus.3 | upstream `main` + `oculus/homed`: first-boot user creation with systemd-homed via a pkexec root helper; downstream only (elementary does not take AI-assisted patches) |

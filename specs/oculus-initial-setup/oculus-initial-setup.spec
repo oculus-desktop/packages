@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Oculus Desktop first-boot setup (systemd-homed accounts)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-initial-setup
-Source0:        %{url}/archive/refs/tags/8.0.1-oculus.2.tar.gz#/oculus-initial-setup-8.0.1-oculus.2.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.1-oculus.3.tar.gz#/oculus-initial-setup-8.0.1-oculus.3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -48,7 +48,7 @@ First-boot setup for Oculus Desktop, a downstream fork of elementary/initial-set
 first user account with systemd-homed through a small root helper started via pkexec.
 
 %prep
-%autosetup -n oculus-initial-setup-8.0.1-oculus.2
+%autosetup -n oculus-initial-setup-8.0.1-oculus.3
 
 %build
 %meson
@@ -59,34 +59,34 @@ first user account with systemd-homed through a small root helper started via pk
 
 %install
 %meson_install
-%find_lang io.oculusdesktop.initial-setup
+%find_lang com.oculusdesktop.initial-setup
 
-%files -f io.oculusdesktop.initial-setup.lang
+%files -f com.oculusdesktop.initial-setup.lang
 %license COPYING
 %doc README.md
-%{_bindir}/io.oculusdesktop.initial-setup
+%{_bindir}/com.oculusdesktop.initial-setup
 %{_libexecdir}/oculus-initial-setup-apply
 %{_userunitdir}/gnome-session@oculus-initial-setup.target.d/session.conf
-%{_userunitdir}/io.oculusdesktop.initial-setup.compositor@wayland.service
-%{_userunitdir}/io.oculusdesktop.initial-setup.service
-%{_userunitdir}/io.oculusdesktop.initial-setup.target
-%{_datadir}/applications/io.oculusdesktop.initial-setup.desktop
+%{_userunitdir}/com.oculusdesktop.initial-setup.compositor@wayland.service
+%{_userunitdir}/com.oculusdesktop.initial-setup.service
+%{_userunitdir}/com.oculusdesktop.initial-setup.target
+%{_datadir}/applications/com.oculusdesktop.initial-setup.desktop
 %{_datadir}/gnome-session/sessions/oculus-initial-setup.session
-%{_datadir}/icons/hicolor/16x16/apps/io.oculusdesktop.initial-setup.svg
-%{_datadir}/icons/hicolor/16x16@2/apps/io.oculusdesktop.initial-setup.svg
-%{_datadir}/icons/hicolor/24x24/apps/io.oculusdesktop.initial-setup.svg
-%{_datadir}/icons/hicolor/24x24@2/apps/io.oculusdesktop.initial-setup.svg
-%{_datadir}/icons/hicolor/32x32/apps/io.oculusdesktop.initial-setup.svg
-%{_datadir}/icons/hicolor/32x32@2/apps/io.oculusdesktop.initial-setup.svg
-%{_datadir}/icons/hicolor/48x48/apps/io.oculusdesktop.initial-setup.svg
-%{_datadir}/icons/hicolor/48x48@2/apps/io.oculusdesktop.initial-setup.svg
-%{_datadir}/icons/hicolor/64x64/apps/io.oculusdesktop.initial-setup.svg
-%{_datadir}/icons/hicolor/64x64@2/apps/io.oculusdesktop.initial-setup.svg
-%{_datadir}/icons/hicolor/128x128/apps/io.oculusdesktop.initial-setup.svg
-%{_datadir}/icons/hicolor/128x128@2/apps/io.oculusdesktop.initial-setup.svg
-%{_datadir}/metainfo/io.oculusdesktop.initial-setup.metainfo.xml
-%{_datadir}/polkit-1/actions/io.oculusdesktop.initial-setup.policy
-%{_datadir}/polkit-1/rules.d/io.oculusdesktop.initial-setup.rules
+%{_datadir}/icons/hicolor/16x16/apps/com.oculusdesktop.initial-setup.svg
+%{_datadir}/icons/hicolor/16x16@2/apps/com.oculusdesktop.initial-setup.svg
+%{_datadir}/icons/hicolor/24x24/apps/com.oculusdesktop.initial-setup.svg
+%{_datadir}/icons/hicolor/24x24@2/apps/com.oculusdesktop.initial-setup.svg
+%{_datadir}/icons/hicolor/32x32/apps/com.oculusdesktop.initial-setup.svg
+%{_datadir}/icons/hicolor/32x32@2/apps/com.oculusdesktop.initial-setup.svg
+%{_datadir}/icons/hicolor/48x48/apps/com.oculusdesktop.initial-setup.svg
+%{_datadir}/icons/hicolor/48x48@2/apps/com.oculusdesktop.initial-setup.svg
+%{_datadir}/icons/hicolor/64x64/apps/com.oculusdesktop.initial-setup.svg
+%{_datadir}/icons/hicolor/64x64@2/apps/com.oculusdesktop.initial-setup.svg
+%{_datadir}/icons/hicolor/128x128/apps/com.oculusdesktop.initial-setup.svg
+%{_datadir}/icons/hicolor/128x128@2/apps/com.oculusdesktop.initial-setup.svg
+%{_datadir}/metainfo/com.oculusdesktop.initial-setup.metainfo.xml
+%{_datadir}/polkit-1/actions/com.oculusdesktop.initial-setup.policy
+%{_datadir}/polkit-1/rules.d/com.oculusdesktop.initial-setup.rules
 %{_datadir}/wayland-sessions/oculus-initial-setup.desktop
 
 %changelog
