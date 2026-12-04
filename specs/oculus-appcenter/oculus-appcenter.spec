@@ -2,7 +2,7 @@
 
 Name:           oculus-appcenter
 Version:        8.4.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Software, the Oculus Desktop app store (Pantheon AppCenter fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
@@ -71,12 +71,19 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
     -e 's|\n *<screenshot[^>]*>\n\( *<caption>[^<]*</caption>\n\)\? *<image>[^<]*screenshot-updates.png</image>\n *</screenshot>||' \
     -e 's|\n *<screenshot[^>]*>\n\( *<caption>[^<]*</caption>\n\)\? *<image>[^<]*screenshot-payment.png</image>\n *</screenshot>||' {} +
+# Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
+for f in COPYING* LICENSE* COPYRIGHT*; do
+    if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
+done
 # TODO: replace the generated file list with explicit %files entries.
-find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
+find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e 's|^\(/usr/share/licenses/.*\)$|%license \1|' -e '/ /s|.*|"&"|' > %{name}.files
 
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-8
+- Ship the upstream license text with the package
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-7
 - AppStream metadata: keep the Oculus AppCenter screenshot; drop the updates and payment ones that still show elementary OS
 

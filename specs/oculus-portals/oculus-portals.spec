@@ -3,7 +3,7 @@
 
 Name:           oculus-portals
 Version:        8.2.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon portals (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-portals
@@ -82,12 +82,19 @@ org.freedesktop.impl.portal.Secret=oo7-portal;
 org.freedesktop.impl.portal.Settings=io.elementary.settings-daemon;gtk;*;
 org.freedesktop.impl.portal.Wallpaper=pantheon;
 EOF
+# Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
+for f in COPYING* LICENSE* COPYRIGHT*; do
+    if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
+done
 # TODO: replace the generated file list with explicit %files entries.
-find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
+find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e 's|^\(/usr/share/licenses/.*\)$|%license \1|' -e '/ /s|.*|"&"|' > %{name}.files
 
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-6
+- Ship the upstream license text with the package
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-5
 - AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
 
