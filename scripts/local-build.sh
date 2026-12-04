@@ -31,6 +31,7 @@ while read -r n; do
   else
   rm -f /out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-debug*.rpm   # drop stale builds of this package
   curl -sfL https://github.com/oculus-desktop/oculus-$repo/archive/refs/tags/$v.tar.gz -o ~/rpmbuild/SOURCES/oculus-$repo-$v.tar.gz || { echo "FAIL(source) $n"; continue; }
+  spectool -g -C ~/rpmbuild/SOURCES $spec >/dev/null 2>&1   # extra sources (Source1...) of the spec; Source0 is already there
   fi
   { dnf -y --refresh builddep $spec && rpmbuild -bb $spec; } > $L 2>&1 \
     && { cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \

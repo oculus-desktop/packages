@@ -40,7 +40,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-network | 8.2.0 | 8.2.0 |  |
 | settings-sound | 8.0.3 | 8.0.3 |  |
 | settings-system | 8.2.3 | 8.2.3-oculus.7 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
-| settings-useraccounts | 8.0.1 | 8.0.1-oculus.3 | guest session UI and `guest-session-toggle` CLI removed (LightDM-only, wrote `/etc/lightdm`); downstream only |
+| settings-useraccounts | 8.0.1 | 8.0.1-oculus.2 | guest session UI and `guest-session-toggle` CLI removed (LightDM-only, wrote `/etc/lightdm`); downstream only |
 | settings-power | 8.1.0 | 8.1.0-oculus.2 | brightness via `io.elementary.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
 | settings-security-privacy | 8.0.2 | 8.0.2-oculus.2 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); downstream only |
 | settings-locale | 8.0.3 | 8.0.3-oculus.1 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
@@ -49,7 +49,16 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-applications | 8.3.0 | 8.3.0 |  |
 | settings-bluetooth | 8.0.2 | 8.0.2 |  |
 | settings-mouse-touchpad | 8.1.0 | 8.1.0 |  |
-| settings-screentime-limits | 8.0.1 | 8.0.1-oculus.3 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
+| settings-screentime-limits | 8.0.1 | 8.0.1-oculus.2 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
 | appcenter | 8.4.0 | 8.4.0-oculus.3 | Software: upstream `main` + `oculus/flatpak-only`; Flatpak-only, Oculus remote default, never touches host RPMs |
 | installer | 8.1.3 | 8.1.3-oculus.7 | upstream `main` + `oculus/bootc`: distinst replaced by a Fedora bootc backend (LUKS2, offline `bootc install to-filesystem`); Live ISO only, not in os-image; downstream only (elementary does not take AI-assisted patches) |
 | initial-setup | 8.0.1 | 8.0.1-oculus.3 | upstream `main` + `oculus/homed`: first-boot user creation with systemd-homed via a pkexec root helper; downstream only (elementary does not take AI-assisted patches) |
+| sideload | 6.3.1 | 6.3.1-oculus.1 | upstream `main` (6.3.1, no patches yet); handles `.flatpakref`/`.flatpak` files; installs into Flatpak installations only (`/var`, `~`), so read-only `/usr` is unaffected; downstream only (elementary does not take AI-assisted patches) |
+| settings-notifications | 8.0.1 | 8.0.1-oculus.1 | upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
+| settings-onlineaccounts | 8.0.2 | 8.0.2-oculus.2 | upstream `main`; CalDAV/IMAP only upstream. `oculus/goa`: Google and Microsoft entries in Add Account, run through Fedora gnome-online-accounts (libgoa-backend dialog parented on the Switchboard window; GOA-backed rows edit/remove via GOA); pinned to the Fedora GOA version (unstable API); downstream only (elementary does not take AI-assisted patches) |
+| settings-printers | 8.0.2 | 8.0.2-oculus.1 | upstream `main`, no patches; needs cups + cups-pk-helper (polkit-gated); downstream only (elementary does not take AI-assisted patches) |
+| settings-sharing | 8.0.3 | 8.0.3-oculus.3 | upstream `main`; per-user rygel (DLNA). `oculus/rygel-fixed-port`: rygel HTTP port pinned to 8200, plus `oculus/dlna-firewall`: after a confirmation dialog, a polkit-gated helper (`/usr/libexec/oculus-sharing-firewall`) opens firewalld `ssdp` + `minidlna` in the default zone only while sharing is on and closes them when the last sharing user turns it off; downstream only (elementary does not take AI-assisted patches) |
+| settings-wacom | 8.0.2 | 8.0.2-oculus.1 | upstream `main`, no patches; needs libwacom; downstream only (elementary does not take AI-assisted patches) |
+| monitor | 8.0.1 | 8.0.1-oculus.1 | System Monitor with its Wingpanel indicator and NVIDIA GPU stats (libXNVCtrl from Fedora): upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
+| contractor | 0.3.5 | 0.3.5-oculus.1 | desktop-wide extension service (Files/Open With actions): upstream `master`, no patches; downstream only (elementary does not take AI-assisted patches) |
+| shortcut-overlay | 8.1.0 | 8.1.0-oculus.1 | OS-wide keyboard shortcut overlay (granite 9, pantheon-wayland): upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
