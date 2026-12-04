@@ -2,7 +2,7 @@
 
 Name:           oculus-appcenter
 Version:        8.4.0
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Software, the Oculus Desktop app store (Pantheon AppCenter fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
@@ -69,8 +69,8 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
     -e '/\n  <description>/!s|\(\n  <summary>[^\n]*</summary>\)|\1\n  <description>\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' {} +
 # Oculus Desktop: keep only the Oculus screenshots; drop the ones that still show elementary OS or an empty/headless state.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
-    -e 's|\n *<screenshot[^>]*>\n\( *<caption>[^<]*</caption>\n\)\? *<image>[^<]*screenshot-updates.png</image>\n *</screenshot>||' \
-    -e 's|\n *<screenshot[^>]*>\n\( *<caption>[^<]*</caption>\n\)\? *<image>[^<]*screenshot-payment.png</image>\n *</screenshot>||' {} +
+    -e 's|\n *<screenshot[^>]*>\n\( *<caption[^>]*>[^<]*</caption>\n\)* *<image>[^<]*screenshot-updates.png</image>\n *</screenshot>||' \
+    -e 's|\n *<screenshot[^>]*>\n\( *<caption[^>]*>[^<]*</caption>\n\)* *<image>[^<]*screenshot-payment.png</image>\n *</screenshot>||' {} +
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
 for f in COPYING* LICENSE* COPYRIGHT*; do
     if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
@@ -81,6 +81,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-9
+- AppStream metadata: also drop the stock screenshots when they carry translated captions
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-8
 - Ship the upstream license text with the package
 
