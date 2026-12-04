@@ -513,5 +513,98 @@
   "libadwaita-1",
   "libical-glib",
   "switchboard-3"
+ ],
+ "sideload": [
+  "flatpak",
+  "glib-2.0",
+  "gobject-2.0",
+  "granite-7",
+  "gtk4",
+  "libxml-2.0"
+ ],
+ "settings-notifications": [
+  "gio-2.0",
+  "glib-2.0",
+  "gobject-2.0",
+  "granite-7",
+  "gtk4",
+  "libadwaita-1",
+  "switchboard-3"
+ ],
+ "settings-onlineaccounts": [
+  "camel-1.2",
+  "glib-2.0",
+  "goa-1.0",
+  "goa-backend-1.0",
+  "gobject-2.0",
+  "granite-7",
+  "gtk4",
+  "libadwaita-1",
+  "libedataserver-1.2",
+  "switchboard-3"
+ ],
+ "settings-printers": [
+  "gio-2.0",
+  "glib-2.0",
+  "gobject-2.0",
+  "granite-7",
+  "gtk4",
+  "libadwaita-1",
+  "switchboard-3"
+ ],
+ "settings-sharing": [
+  "gio-2.0",
+  "glib-2.0",
+  "gobject-2.0",
+  "granite-7",
+  "gtk4",
+  "libadwaita-1",
+  "switchboard-3"
+ ],
+ "settings-wacom": [
+  "gio-2.0",
+  "glib-2.0",
+  "gobject-2.0",
+  "granite-7",
+  "gtk4",
+  "gtk4-wayland",
+  "gtk4-x11",
+  "gudev-1.0",
+  "libadwaita-1",
+  "libwacom",
+  "switchboard-3",
+  "x11",
+  "xi"
+ ],
+ "monitor": [
+  "flatpak",
+  "gee-0.8",
+  "gio-2.0",
+  "glib-2.0",
+  "gobject-2.0",
+  "granite-7",
+  "gtk4",
+  "gtk4-x11",
+  "json-glib-1.0",
+  "libadwaita-1",
+  "libgtop-2.0",
+  "libsystemd",
+  "udisks2",
+  "wingpanel-9"
+ ],
+ "contractor": [
+  "dbus-1",
+  "gee-0.8",
+  "gio-2.0",
+  "gio-unix-2.0",
+  "glib-2.0"
+ ],
+ "shortcut-overlay": [
+  "gee-0.8",
+  "glib-2.0",
+  "gobject-2.0",
+  "granite-9",
+  "gtk4",
+  "pantheon-wayland-1"
  ]
 }

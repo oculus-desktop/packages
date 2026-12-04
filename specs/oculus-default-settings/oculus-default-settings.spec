@@ -4,7 +4,7 @@
 %global debug_package %{nil}
 Name:           oculus-default-settings
 Version:        8.1.1
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon default-settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-default-settings
@@ -59,6 +59,8 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
     -e '/\n  <description>/!s|\(\n  <summary>[^\n]*</summary>\)|\1\n  <description>\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' {} +
 # pantheon-portals.conf is owned by oculus-portals (merged config); shipping it here too is a file conflict
 rm -f %{buildroot}%{_datadir}/xdg-desktop-portal/pantheon-portals.conf
+# Fedora's libcupsfilters (pulled in by cups, which the Printers panel needs) owns /usr/share/cups/data/default-testpage.pdf
+rm -f %{buildroot}%{_datadir}/cups/data/default-testpage.pdf
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
 for f in COPYING* LICENSE* COPYRIGHT*; do
     if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
@@ -69,9 +71,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-8
+- Do not ship default-testpage.pdf: it conflicts with Fedora's libcupsfilters now that cups is installed for the Printers panel
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-7
 - Ship the upstream license text with the package
-
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-6
 - Do not seed a half-initialised user Flatpak repo in /etc/skel (-Dappcenter-flatpak=false): it has no objects/ directory, so every `flatpak run` failed with "opendir(objects): No such file or directory". System-wide appcenter and flathub remotes are unaffected.
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-5

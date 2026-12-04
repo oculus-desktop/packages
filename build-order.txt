@@ -48,5 +48,14 @@ settings-bluetooth
 settings-mouse-touchpad
 settings-screentime-limits
 appcenter
+sideload
+settings-notifications
+settings-onlineaccounts
+settings-printers
+settings-sharing
+settings-wacom
+monitor
+contractor
+shortcut-overlay
 installer
 initial-setup

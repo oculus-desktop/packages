@@ -49,3 +49,12 @@ appcenter	8.4.0	8.4.0-oculus.3
 granite6	6.2.0	6.2.0	granite
 installer	8.1.3	8.1.3-oculus.7
 initial-setup	8.0.1	8.0.1-oculus.3
+sideload	6.3.1	6.3.1-oculus.1
+settings-notifications	8.0.1	8.0.1-oculus.1
+settings-onlineaccounts	8.0.2	8.0.2-oculus.2
+settings-printers	8.0.2	8.0.2-oculus.1
+settings-sharing	8.0.3	8.0.3-oculus.3
+settings-wacom	8.0.2	8.0.2-oculus.1
+monitor	8.0.1	8.0.1-oculus.1
+contractor	0.3.5	0.3.5-oculus.1
+shortcut-overlay	8.1.0	8.1.0-oculus.1
