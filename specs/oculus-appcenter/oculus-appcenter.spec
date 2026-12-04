@@ -2,7 +2,7 @@
 
 Name:           oculus-appcenter
 Version:        8.4.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Software, the Oculus Desktop app store (Pantheon AppCenter fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
@@ -67,14 +67,19 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
     -e '/\n  <description>/s|\n  </description>|\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' \
     -e '/\n  <description>/!s|\(\n  <summary>[^\n]*</summary>\)|\1\n  <description>\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' {} +
-# Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
-find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
+# Oculus Desktop: keep only the Oculus screenshots; drop the ones that still show elementary OS or an empty/headless state.
+find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
+    -e 's|\n *<screenshot[^>]*>\n\( *<caption>[^<]*</caption>\n\)\? *<image>[^<]*screenshot-updates.png</image>\n *</screenshot>||' \
+    -e 's|\n *<screenshot[^>]*>\n\( *<caption>[^<]*</caption>\n\)\? *<image>[^<]*screenshot-payment.png</image>\n *</screenshot>||' {} +
 # TODO: replace the generated file list with explicit %files entries.
 find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
 
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-7
+- AppStream metadata: keep the Oculus AppCenter screenshot; drop the updates and payment ones that still show elementary OS
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-6
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 

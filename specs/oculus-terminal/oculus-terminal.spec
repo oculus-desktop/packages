@@ -3,7 +3,7 @@
 
 Name:           oculus-terminal
 Version:        8.1.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon terminal (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-terminal
@@ -61,14 +61,20 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
     -e '/\n  <description>/s|\n  </description>|\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' \
     -e '/\n  <description>/!s|\(\n  <summary>[^\n]*</summary>\)|\1\n  <description>\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' {} +
-# Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
-find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
+# Oculus Desktop: keep only the Oculus screenshots; drop the ones that still show elementary OS or an empty/headless state.
+find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
+    -e 's|\n *<screenshot[^>]*>\n\( *<caption>[^<]*</caption>\n\)\? *<image>[^<]*screenshot-high-contrast.png</image>\n *</screenshot>||' \
+    -e 's|\n *<screenshot[^>]*>\n\( *<caption>[^<]*</caption>\n\)\? *<image>[^<]*screenshot-paste-protection.png</image>\n *</screenshot>||' \
+    -e 's|\n *<screenshot[^>]*>\n\( *<caption>[^<]*</caption>\n\)\? *<image>[^<]*screenshot-custom-style.png</image>\n *</screenshot>||' {} +
 # TODO: replace the generated file list with explicit %files entries.
 find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
 
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-6
+- AppStream metadata: drop the three Terminal screenshots that still show elementary OS; keep the Oculus default, light and find captures
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-5
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
