@@ -4,7 +4,7 @@
 %global debug_package %{nil}
 Name:           oculus-default-settings
 Version:        8.1.1
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon default-settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-default-settings
@@ -32,7 +32,7 @@ fork of https://github.com/elementary/default-settings.
 %autosetup -n oculus-default-settings-8.1.1-oculus.1
 
 %build
-%meson 
+%meson -Dappcenter-flatpak=false
 %meson_build
 
 %install
@@ -65,6 +65,8 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-6
+- Do not seed a half-initialised user Flatpak repo in /etc/skel (-Dappcenter-flatpak=false): it has no objects/ directory, so every `flatpak run` failed with "opendir(objects): No such file or directory". System-wide appcenter and flathub remotes are unaffected.
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-5
 - AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
 
