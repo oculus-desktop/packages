@@ -11,7 +11,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | dock | 8.3.3 | 8.3.3 |  |
 | greeter | 8.1.2 | 8.1.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 8.1.0-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| settings-daemon | 8.6.0 | 8.6.0-oculus.4 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); sends no notifications (os-image `oculus-update-notifier` does); downstream only (elementary does not take AI-assisted patches) |
+| settings-daemon | 8.6.0 | 8.6.0-oculus.5 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); sends no notifications (os-image `oculus-update-notifier` does); downstream only (elementary does not take AI-assisted patches) |
 | settings | 8.0.3 | 8.0.3 |  |
 | applications-menu | 8.0.4 | 8.0.4-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | files | 7.3.3 | 7.3.3 |  |
