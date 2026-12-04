@@ -1,0 +1,419 @@
+diff --git a/src/Application.vala b/src/Application.vala
+index 1850039..7c9e1c9 100644
+--- a/src/Application.vala
++++ b/src/Application.vala
+@@ -153,6 +153,15 @@ public class AppCenter.App : Gtk.Application {
+             });
+         });
+ 
++        var show_sources_action = new SimpleAction ("show-sources", null);
++        show_sources_action.set_enabled (!Utils.is_running_in_guest_session ());
++        show_sources_action.activate.connect (() => {
++            var sources_dialog = new SourcesDialog () {
++                transient_for = active_window
++            };
++            sources_dialog.present ();
++        });
++
+         var update_all_action = new SimpleAction ("update-all", null);
+         update_all_action.set_enabled (update_manager.can_update_all);
+         update_manager.notify["can-update-all"].connect (() => update_all_action.set_enabled (update_manager.can_update_all));
+@@ -164,6 +173,7 @@ public class AppCenter.App : Gtk.Application {
+         add_action (show_updates_action);
+         add_action (refresh_action);
+         add_action (repair_action);
++        add_action (show_sources_action);
+         add_action (update_all_action);
+         set_accels_for_action ("app.quit", {"<Control>q"});
+         set_accels_for_action ("app.refresh", {"<Control>r"});
+diff --git a/src/Core/SoftwareSources.vala b/src/Core/SoftwareSources.vala
+new file mode 100644
+index 0000000..4ea8fa6
+--- /dev/null
++++ b/src/Core/SoftwareSources.vala
+@@ -0,0 +1,197 @@
++/*
++ * SPDX-License-Identifier: GPL-3.0-or-later
++ * SPDX-FileCopyrightText: 2026 Oculus Desktop
++ */
++
++/**
++ * The software sources (Flatpak remotes) that Software knows about.
++ * The Oculus remote is preinstalled by the image; the others are shipped as
++ * definitions under DEFINITIONS_DIR and are only added when the user asks.
++ */
++public class AppCenterCore.SoftwareSources : Object {
++    public const string DEFINITIONS_DIR = "/usr/share/oculus/remotes";
++    public const string FILTERS_DIR = "/usr/share/oculus/filters";
++
++    public enum Source {
++        OCULUS,
++        FEDORA,
++        FLATHUB_FILTERED,
++        FLATHUB;
++
++        public unowned string remote_name () {
++            switch (this) {
++                case OCULUS:
++                    return "oculus";
++                case FEDORA:
++                    return "fedora";
++                default:
++                    return "flathub";
++            }
++        }
++
++        public string title () {
++            switch (this) {
++                case OCULUS:
++                    return _("Oculus apps");
++                case FEDORA:
++                    return _("Fedora Flatpaks");
++                case FLATHUB_FILTERED:
++                    return _("Flathub (filtered)");
++                default:
++                    return _("Flathub (all apps)");
++            }
++        }
++
++        public string description () {
++            switch (this) {
++                case OCULUS:
++                    return _("Apps curated for Oculus Desktop");
++                case FEDORA:
++                    return _("Apps built and reviewed by Fedora");
++                case FLATHUB_FILTERED:
++                    return _("Flathub apps, minus ones Oculus excludes");
++                default:
++                    return _("Includes apps that aren't reviewed by Oculus");
++            }
++        }
++
++        public bool uses_filter () {
++            return this == FLATHUB_FILTERED;
++        }
++    }
++
++    private static Flatpak.Remote? find_remote (Flatpak.Installation installation, string name) {
++        try {
++            var remotes = installation.list_remotes ();
++            for (int i = 0; i < remotes.length; i++) {
++                if (remotes[i].get_name () == name) {
++                    return remotes[i];
++                }
++            }
++        } catch (Error e) {
++            warning ("Couldn't list remotes: %s", e.message);
++        }
++
++        return null;
++    }
++
++    /**
++     * Whether the source is currently enabled in the system installation.
++     */
++    public static bool is_enabled (Source source) {
++        unowned var installation = FlatpakBackend.system_installation;
++        if (installation == null) {
++            return false;
++        }
++
++        var remote = find_remote (installation, source.remote_name ());
++        if (remote == null || remote.get_disabled ()) {
++            return false;
++        }
++
++        switch (source) {
++            case Source.FLATHUB_FILTERED:
++                return remote.get_filter () != null && remote.get_filter () != "";
++            case Source.FLATHUB:
++                return remote.get_filter () == null || remote.get_filter () == "";
++            default:
++                return true;
++        }
++    }
++
++    /**
++     * Whether the source's remote can be added at all (a definition is shipped or it already exists).
++     */
++    public static bool is_available (Source source) {
++        unowned var installation = FlatpakBackend.system_installation;
++        if (installation == null) {
++            return false;
++        }
++
++        if (find_remote (installation, source.remote_name ()) != null) {
++            return true;
++        }
++
++        return FileUtils.test (definition_path (source), FileTest.EXISTS);
++    }
++
++    private static string definition_path (Source source) {
++        return Path.build_filename (DEFINITIONS_DIR, source.remote_name () + ".flatpakrepo");
++    }
++
++    private static string filter_path (Source source) {
++        return Path.build_filename (FILTERS_DIR, source.remote_name () + ".filter");
++    }
++
++    /**
++     * Turns a source on or off, asking for authorization through Flatpak's system helper.
++     * Flathub (filtered) and Flathub (all apps) are the same remote, so turning one on switches the other off.
++     */
++    public static async void set_enabled (Source source, bool enabled) throws Error {
++        unowned var installation = FlatpakBackend.system_installation;
++        if (installation == null) {
++            throw new IOError.NOT_SUPPORTED (_("The system software installation isn't available"));
++        }
++
++        SourceFunc callback = set_enabled.callback;
++        Error? thread_error = null;
++
++        new Thread<void> ("software-sources", () => {
++            try {
++                apply (installation, source, enabled);
++            } catch (Error e) {
++                thread_error = e;
++            }
++
++            Idle.add ((owned) callback);
++        });
++
++        yield;
++
++        if (thread_error != null) {
++            throw thread_error;
++        }
++    }
++
++    private static void apply (Flatpak.Installation installation, Source source, bool enabled) throws Error {
++        var name = source.remote_name ();
++        var remote = find_remote (installation, name);
++
++        if (!enabled) {
++            if (remote == null) {
++                return;
++            }
++
++            if (source == Source.OCULUS) {
++                // The Oculus remote is part of the image, so it is disabled, not removed
++                remote.set_disabled (true);
++                installation.modify_remote (remote, null);
++            } else {
++                installation.remove_remote (name, null);
++            }
++
++            return;
++        }
++
++        if (remote == null) {
++            uint8[] contents;
++            FileUtils.get_data (definition_path (source), out contents);
++            remote = new Flatpak.Remote.from_file (name, new Bytes (contents));
++            apply_filter (remote, source);
++            installation.add_remote (remote, true, null);
++            return;
++        }
++
++        remote.set_disabled (false);
++        apply_filter (remote, source);
++        installation.modify_remote (remote, null);
++    }
++
++    private static void apply_filter (Flatpak.Remote remote, Source source) {
++        if (source.uses_filter () && FileUtils.test (filter_path (source), FileTest.EXISTS)) {
++            remote.set_filter (filter_path (source));
++        } else if (source == Source.FLATHUB || source == Source.FEDORA) {
++            remote.set_filter ("");
++        }
++    }
++}
+diff --git a/src/Dialogs/SourcesDialog.vala b/src/Dialogs/SourcesDialog.vala
+new file mode 100644
+index 0000000..516cfae
+--- /dev/null
++++ b/src/Dialogs/SourcesDialog.vala
+@@ -0,0 +1,142 @@
++/*
++ * SPDX-License-Identifier: GPL-3.0-or-later
++ * SPDX-FileCopyrightText: 2026 Oculus Desktop
++ */
++
++public class AppCenter.SourcesDialog : Gtk.Window {
++    private class SourceRow : Adw.ActionRow {
++        public AppCenterCore.SoftwareSources.Source source { get; construct; }
++        public Gtk.Switch toggle { get; private set; }
++        public bool updating;
++
++        public SourceRow (AppCenterCore.SoftwareSources.Source source) {
++            Object (source: source);
++        }
++
++        construct {
++            title = source.title ();
++            subtitle = source.description ();
++
++            toggle = new Gtk.Switch () {
++                valign = CENTER,
++                active = AppCenterCore.SoftwareSources.is_enabled (source),
++                sensitive = AppCenterCore.SoftwareSources.is_available (source)
++            };
++
++            add_suffix (toggle);
++            activatable_widget = toggle;
++        }
++    }
++
++    private SourceRow[] rows;
++    private Gtk.Label error_label;
++
++    construct {
++        title = _("Software sources");
++        modal = true;
++        default_width = 440;
++        resizable = false;
++
++        var intro = new Gtk.Label (_("Choose where Software finds apps. Changes apply to everyone on this computer.")) {
++            wrap = true,
++            xalign = 0,
++            margin_top = 12,
++            margin_bottom = 12,
++            margin_start = 12,
++            margin_end = 12
++        };
++        intro.add_css_class (Granite.CssClass.DIM);
++
++        var list = new Gtk.ListBox () {
++            selection_mode = NONE
++        };
++        list.add_css_class (Granite.CssClass.CARD);
++        list.add_css_class ("rich-list");
++
++        foreach (var source in new AppCenterCore.SoftwareSources.Source[] {
++            AppCenterCore.SoftwareSources.Source.OCULUS,
++            AppCenterCore.SoftwareSources.Source.FEDORA,
++            AppCenterCore.SoftwareSources.Source.FLATHUB_FILTERED,
++            AppCenterCore.SoftwareSources.Source.FLATHUB
++        }) {
++            var row = new SourceRow (source);
++            row.toggle.notify["active"].connect (() => on_toggled.begin (row));
++            rows += row;
++            list.append (row);
++        }
++
++        error_label = new Gtk.Label ("") {
++            wrap = true,
++            xalign = 0,
++            visible = false,
++            margin_top = 6
++        };
++        error_label.add_css_class (Granite.CssClass.ERROR);
++
++        var footer = new Gtk.Label (_("Asks for your password")) {
++            xalign = 0,
++            margin_top = 12
++        };
++        footer.add_css_class (Granite.CssClass.DIM);
++
++        var done_button = new Gtk.Button.with_label (_("Done"));
++        done_button.clicked.connect (() => close ());
++
++        var action_box = new Gtk.Box (HORIZONTAL, 12) {
++            margin_top = 12
++        };
++        footer.hexpand = true;
++        action_box.append (footer);
++        action_box.append (done_button);
++
++        var box = new Gtk.Box (VERTICAL, 0) {
++            margin_bottom = 12,
++            margin_start = 12,
++            margin_end = 12
++        };
++        box.append (intro);
++        box.append (list);
++        box.append (error_label);
++        box.append (action_box);
++
++        var headerbar = new Gtk.HeaderBar () {
++            show_title_buttons = true
++        };
++
++        titlebar = headerbar;
++        child = box;
++    }
++
++    private async void on_toggled (SourceRow row) {
++        if (row.updating) {
++            return;
++        }
++
++        var enabled = row.toggle.active;
++        error_label.visible = false;
++        sensitize (false);
++
++        try {
++            yield AppCenterCore.SoftwareSources.set_enabled (row.source, enabled);
++        } catch (Error e) {
++            warning ("Couldn't change software source %s: %s", row.source.title (), e.message);
++            error_label.label = e.message;
++            error_label.visible = true;
++        }
++
++        // Reflect what actually happened, and keep the two Flathub rows exclusive
++        foreach (unowned var other in rows) {
++            other.updating = true;
++            other.toggle.active = AppCenterCore.SoftwareSources.is_enabled (other.source);
++            other.updating = false;
++        }
++
++        sensitize (true);
++    }
++
++    private void sensitize (bool value) {
++        foreach (unowned var row in rows) {
++            row.toggle.sensitive = value && AppCenterCore.SoftwareSources.is_available (row.source);
++        }
++    }
++}
+diff --git a/src/Views/AppListUpdateView.vala b/src/Views/AppListUpdateView.vala
+index 116b902..271703c 100644
+--- a/src/Views/AppListUpdateView.vala
++++ b/src/Views/AppListUpdateView.vala
+@@ -127,9 +127,16 @@ public class AppCenter.Views.AppListUpdateView : Adw.NavigationPage {
+         };
+         refresh_menuitem.add_css_class (Granite.STYLE_CLASS_MENUITEM);
+ 
++        var sources_menuitem = new Gtk.Button () {
++            action_name = "app.show-sources",
++            child = new Gtk.Label (_("Software Sources…")) { xalign = 0 }
++        };
++        sources_menuitem.add_css_class (Granite.STYLE_CLASS_MENUITEM);
++
+         var menu_popover_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+         menu_popover_box.append (automatic_updates_button);
+         menu_popover_box.append (refresh_menuitem);
++        menu_popover_box.append (sources_menuitem);
+ 
+         var menu_popover = new Gtk.Popover () {
+             child = menu_popover_box
+diff --git a/src/meson.build b/src/meson.build
+index 981e9cc..3865460 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -17,12 +17,14 @@ appcenter_files = files(
+     'Core/Package.vala',
+     'Core/ScreenshotCache.vala',
+     'Core/SearchEngine.vala',
++    'Core/SoftwareSources.vala',
+     'Core/SoupClient.vala',
+     'Core/Stripe.vala',
+     'Core/UpdateManager.vala',
+     'Dialogs/InstallFailDialog.vala',
+     'Dialogs' / 'ReleasesDialog.vala',
+     'Dialogs/RepairFailDialog.vala',
++    'Dialogs/SourcesDialog.vala',
+     'Dialogs/StripeDialog.vala',
+     'Dialogs/UninstallConfirmDialog.vala',
+     'Dialogs/UninstallFailDialog.vala',

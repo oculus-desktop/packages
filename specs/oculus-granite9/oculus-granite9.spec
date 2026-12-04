@@ -3,7 +3,7 @@
 
 Name:           oculus-granite9
 Version:        9.0.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon granite9 (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-granite
@@ -30,6 +30,15 @@ BuildRequires:  gobject-introspection-devel
 %description
 granite9 from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/granite.
+
+%package devel
+Summary:        Development files for %{name}
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+Requires:       pkgconfig(gtk4)
+Requires:       pkgconfig(libadwaita-1)
+
+%description devel
+Headers, pkg-config, Vala and GIR files for building against %{name}.
 
 %prep
 %autosetup -n oculus-granite-9.0.0-oculus.1
@@ -63,9 +72,18 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
 # TODO: replace the generated file list with explicit %files entries.
 find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
 
-%files -f %{name}.files
+# Split development files into -devel (installed in the SDK only, not the Platform).
+grep -E '^/usr/include/|/pkgconfig/|^/usr/share/vala/|^/usr/share/gir-1.0/|^/usr/lib64/lib[^/]*\.so$' %{name}.files > %{name}-devel.files || true
+grep -vxFf %{name}-devel.files %{name}.files > %{name}-main.files || cp %{name}.files %{name}-main.files
+
+%files -f %{name}-main.files
+
+%files devel -f %{name}-devel.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-5
+- Split development files into a -devel subpackage (SDK only; not installed on the system)
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-4
 - AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
 

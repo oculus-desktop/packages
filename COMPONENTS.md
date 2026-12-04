@@ -49,4 +49,4 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-bluetooth | 8.0.2 | 8.0.2 |  |
 | settings-mouse-touchpad | 8.1.0 | 8.1.0 |  |
 | settings-screentime-limits | 8.0.1 | 8.0.1-oculus.2 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
-| appcenter | 8.4.0 | 8.4.0-oculus.1 | upstream `main` + `oculus/flatpak-only`; Flatpak-only, never touches host RPMs |
+| appcenter | 8.4.0 | 8.4.0-oculus.3 | Software: upstream `main` + `oculus/flatpak-only`; Flatpak-only, Oculus remote default, never touches host RPMs |

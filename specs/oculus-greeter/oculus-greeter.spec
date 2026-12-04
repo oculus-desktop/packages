@@ -98,6 +98,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Fork tag 8.1.2-oculus.8: export XDG_CURRENT_DESKTOP (from the session file's DesktopNames) when starting the session, so System Settings and other Pantheon apps run
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-7
+- Fork tag 8.1.2-oculus.8: export XDG_CURRENT_DESKTOP (from the session file's DesktopNames) when starting the session, so System Settings and other Pantheon apps run; includes .7 (lock mode: authenticate only, show why unlock failed)
+
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-7
 - Fork tag 8.1.2-oculus.7: lock mode only runs pam_authenticate (no pam_acct_mgmt) and shows an error label when unlock fails
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-6

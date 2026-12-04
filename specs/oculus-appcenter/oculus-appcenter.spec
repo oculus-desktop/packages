@@ -2,11 +2,11 @@
 
 Name:           oculus-appcenter
 Version:        8.4.0
-Release:        4%{?dist}
-Summary:        Pantheon appcenter (Oculus Desktop fork)
+Release:        5%{?dist}
+Summary:        Software, the Oculus Desktop app store (Pantheon AppCenter fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
-Source0:        %{url}/archive/refs/tags/8.4.0-oculus.1.tar.gz#/oculus-appcenter-8.4.0-oculus.1.tar.gz
+Source0:        %{url}/archive/refs/tags/8.4.0-oculus.3.tar.gz#/oculus-appcenter-8.4.0-oculus.3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -39,10 +39,10 @@ from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/appcenter.
 
 %prep
-%autosetup -n oculus-appcenter-8.4.0-oculus.1
+%autosetup -n oculus-appcenter-8.4.0-oculus.3
 
 %build
-%meson 
+%meson -Dcurated=true -Dpayments=false -Druntime_name=com.oculusdesktop.Platform
 %meson_build
 
 %install
@@ -73,6 +73,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-5
+- Fork tag 8.4.0-oculus.3: rebrand to Software, Oculus remote only, optional Software sources dialog
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-4
 - AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
 
