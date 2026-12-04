@@ -57,7 +57,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 
 %changelog
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-2
-- Fork tag 8.2.3-oculus.6: remove the Sponsor Us card (and its elementary.io request) from the About page
+- Fork tags 8.2.3-oculus.4 to .6: remove the Sponsor Us card (and its elementary.io request) from the About page; read the root-published bootc status snapshot; hide the empty Automatic Updates row on bootc
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-1
 - Initial package from fork tag 8.2.3
