@@ -3,7 +3,7 @@
 
 Name:           oculus-granite
 Version:        7.8.1
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon granite (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-granite
@@ -68,8 +68,12 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
     -e '/\n  <description>/s|\n  </description>|\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' \
     -e '/\n  <description>/!s|\(\n  <summary>[^\n]*</summary>\)|\1\n  <description>\n    <p>Based on upstream work by elementary, Inc.</p>\n  </description>|' {} +
+# Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
+for f in COPYING* LICENSE* COPYRIGHT*; do
+    if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
+done
 # TODO: replace the generated file list with explicit %files entries.
-find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
+find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e 's|^\(/usr/share/licenses/.*\)$|%license \1|' -e '/ /s|.*|"&"|' > %{name}.files
 
 # Split development files into -devel (installed in the SDK only, not the Platform).
 grep -E '^/usr/include/|/pkgconfig/|^/usr/share/vala/|^/usr/share/gir-1.0/|^/usr/lib64/lib[^/]*\.so$' %{name}.files > %{name}-devel.files || true
@@ -80,6 +84,9 @@ grep -vxFf %{name}-devel.files %{name}.files > %{name}-main.files || cp %{name}.
 %files devel -f %{name}-devel.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.8.1-6
+- Ship the upstream license text with the package
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.8.1-5
 - Split development files into a -devel subpackage (SDK only; not installed on the system)
 

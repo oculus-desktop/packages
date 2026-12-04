@@ -162,8 +162,12 @@ find %{{buildroot}} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exe
 find %{{buildroot}} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -z -i \\
     -e '/\\n  <description>/s|\\n  </description>|\\n    <p>Based on upstream work by elementary, Inc.</p>\\n  </description>|' \\
     -e '/\\n  <description>/!s|\\(\\n  <summary>[^\\n]*</summary>\\)|\\1\\n  <description>\\n    <p>Based on upstream work by elementary, Inc.</p>\\n  </description>|' {{}} +
-{post}# TODO: replace the generated file list with explicit %files entries.
-find %{{buildroot}} -type f -o -type l | sed -e 's|^%{{buildroot}}||' -e 's|^\\(/usr/share/man/man.*\\)$|\\1*|' -e '/ /s|.*|"&"|' > %{{name}}.files
+{post}# Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
+for f in COPYING* LICENSE* COPYRIGHT*; do
+    if [ -f "$f" ]; then install -Dpm0644 "$f" "%{{buildroot}}%{{_licensedir}}/%{{name}}/$f"; fi
+done
+# TODO: replace the generated file list with explicit %files entries.
+find %{{buildroot}} -type f -o -type l | sed -e 's|^%{{buildroot}}||' -e 's|^\\(/usr/share/man/man.*\\)$|\\1*|' -e 's|^\\(/usr/share/licenses/.*\\)$|%license \\1|' -e '/ /s|.*|"&"|' > %{{name}}.files
 {split}
 %files -f %{{name}}{'-main' if name in DEVEL else ''}.files
 {devel_pkg}

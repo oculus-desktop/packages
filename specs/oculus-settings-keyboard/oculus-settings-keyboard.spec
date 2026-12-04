@@ -3,7 +3,7 @@
 
 Name:           oculus-settings-keyboard
 Version:        8.1.1
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon settings-keyboard (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-keyboard
@@ -67,12 +67,19 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
     -e 's|\n *<screenshot[^>]*>\n *<image>[^<]*screenshot-input-method.png</image>\n *</screenshot>||' \
     -e 's|\n *<screenshot[^>]*>\n *<image>[^<]*screenshot-behavior.png</image>\n *</screenshot>||' {} +
+# Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
+for f in COPYING* LICENSE* COPYRIGHT*; do
+    if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
+done
 # TODO: replace the generated file list with explicit %files entries.
-find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' > %{name}.files
+find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e 's|^\(/usr/share/licenses/.*\)$|%license \1|' -e '/ /s|.*|"&"|' > %{name}.files
 
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-7
+- Ship the upstream license text with the package
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-6
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
