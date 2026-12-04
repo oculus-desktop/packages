@@ -3,11 +3,11 @@
 
 Name:           oculus-settings-sharing
 Version:        8.0.3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon settings-sharing (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-sharing
-Source0:        %{url}/archive/refs/tags/8.0.3-oculus.3.tar.gz#/oculus-settings-sharing-8.0.3-oculus.3.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.3-oculus.4.tar.gz#/oculus-settings-sharing-8.0.3-oculus.4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -25,15 +25,13 @@ BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(switchboard-3)
 Requires:       rygel
-Requires:       polkit
-Requires:       firewalld
 
 %description
 settings-sharing from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-sharing.
 
 %prep
-%autosetup -n oculus-settings-sharing-8.0.3-oculus.3
+%autosetup -n oculus-settings-sharing-8.0.3-oculus.4
 
 %build
 %meson 
@@ -74,5 +72,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.3-2
+- Drop the DLNA firewall helper and its polkit/firewalld requirements (8.0.3-oculus.4): Oculus uses the FedoraWorkstation firewall zone
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.3-1
 - Initial package from fork tag 8.0.3

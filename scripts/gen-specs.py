@@ -43,7 +43,7 @@ RUNTIME = {
     # onboarding hard-aborts without the appcenter gschema
     "onboarding": ["oculus-appcenter"],
     "settings-printers": ["cups", "cups-pk-helper"],
-    "settings-sharing": ["rygel", "polkit", "firewalld"],
+    "settings-sharing": ["rygel"],
     "settings-onlineaccounts": ["evolution-data-server", "gnome-online-accounts", "gnome-online-accounts-gtk"],
     "settings-wacom": ["libwacom"],
     "sideload": ["flatpak"],
