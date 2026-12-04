@@ -7,7 +7,7 @@ Release:        1%{?dist}
 Summary:        Oculus Desktop installer (bootc backend)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-installer
-Source0:        %{url}/archive/refs/tags/8.1.3-oculus.9.tar.gz#/oculus-installer-8.1.3-oculus.9.tar.gz
+Source0:        %{url}/archive/refs/tags/8.1.3-oculus.10.tar.gz#/oculus-installer-8.1.3-oculus.10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -59,7 +59,7 @@ backend is replaced by a bootc backend: it partitions the target disk (optionall
 and runs bootc install to-filesystem from the offline os-image embedded in the Live ISO.
 
 %prep
-%autosetup -n oculus-installer-8.1.3-oculus.9
+%autosetup -n oculus-installer-8.1.3-oculus.10
 
 %build
 %meson
@@ -107,4 +107,4 @@ and runs bootc install to-filesystem from the offline os-image embedded in the L
 
 %changelog
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.3-1
-- Initial package from fork tag 8.1.3-oculus.9 (bootc backend replaces distinst)
+- Initial package from fork tag 8.1.3-oculus.10 (bootc backend replaces distinst)
