@@ -4,7 +4,7 @@
 %global debug_package %{nil}
 Name:           oculus-default-settings
 Version:        8.1.1
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Pantheon default-settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-default-settings
@@ -61,6 +61,12 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
 rm -f %{buildroot}%{_datadir}/xdg-desktop-portal/pantheon-portals.conf
 # Fedora's libcupsfilters (pulled in by cups, which the Printers panel needs) owns /usr/share/cups/data/default-testpage.pdf
 rm -f %{buildroot}%{_datadir}/cups/data/default-testpage.pdf
+# Oculus Desktop's only preinstalled Flatpak remote is Oculus Apps (shipped by the os-image); elementary's AppCenter and
+# Flathub remotes, the preinstall lists that install elementary's apps from them, and the daemon that runs those lists
+# are not wanted. Fedora and Flathub are offered as optional sources in Software instead.
+rm -f %{buildroot}%{_datadir}/flatpak/remotes.d/appcenter.flatpakrepo %{buildroot}%{_datadir}/flatpak/remotes.d/flathub.flatpakrepo
+rm -rf %{buildroot}%{_datadir}/flatpak/preinstall.d
+rm -f %{buildroot}%{_unitdir}/flatpak-preinstalld.service
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
 for f in COPYING* LICENSE* COPYRIGHT*; do
     if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
@@ -71,6 +77,8 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-9
+- Do not ship the appcenter and flathub remote definitions, the preinstall lists for elementary's apps, or flatpak-preinstalld.service: the Oculus Apps remote is the only preinstalled one
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-8
 - Do not ship default-testpage.pdf: it conflicts with Fedora's libcupsfilters now that cups is installed for the Printers panel
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-7
