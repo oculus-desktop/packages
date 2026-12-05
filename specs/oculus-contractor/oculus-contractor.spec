@@ -8,7 +8,7 @@ Release:        1%{?dist}
 Summary:        Pantheon contractor (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-contractor
-Source0:        %{url}/archive/refs/tags/27.0.1.tar.gz#/oculus-contractor-27.0.1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-contractor-27.0-1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -30,7 +30,7 @@ contractor from the elementary OS Pantheon desktop, built from the Oculus Deskto
 fork of https://github.com/elementary/contractor.
 
 %prep
-%autosetup -n oculus-contractor-27.0.1
+%autosetup -n oculus-contractor-27.0-1
 
 %build
 %meson 
@@ -72,7 +72,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 
 %changelog
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0.1 (upstream base 0.3.5); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 0.3.5); app IDs are com.oculusdesktop.*
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 0.3.5-1
 - Initial package from fork tag 0.3.5

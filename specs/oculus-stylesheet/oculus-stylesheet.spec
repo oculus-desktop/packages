@@ -9,7 +9,7 @@ Release:        1%{?dist}
 Summary:        Pantheon stylesheet (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-stylesheet
-Source0:        %{url}/archive/refs/tags/27.0.1.tar.gz#/oculus-stylesheet-27.0.1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-stylesheet-27.0-1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -27,7 +27,7 @@ stylesheet from the elementary OS Pantheon desktop, built from the Oculus Deskto
 fork of https://github.com/elementary/stylesheet.
 
 %prep
-%autosetup -n oculus-stylesheet-27.0.1
+%autosetup -n oculus-stylesheet-27.0-1
 
 %build
 %meson 
@@ -71,7 +71,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 
 %changelog
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0.1 (upstream base 8.2.2); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.2.2); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.2-6
 - AppStream metadata: describe the component for Oculus Desktop instead of elementary OS

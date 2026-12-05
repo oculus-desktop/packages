@@ -8,7 +8,7 @@ Release:        1%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0.1.tar.gz#/oculus-gala-27.0.1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-gala-27.0-1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -56,7 +56,7 @@ gala from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/gala.
 
 %prep
-%autosetup -n oculus-gala-27.0.1
+%autosetup -n oculus-gala-27.0-1
 
 %build
 %meson 
@@ -95,10 +95,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 
 %changelog
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0.1 (upstream base 8.6.2); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.6.2); app IDs are com.oculusdesktop.*
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.6.2-10
-- Server-side decorations: resize handles around the frame and the window menu on titlebar right-click (27.0.1)
+- Server-side decorations: resize handles around the frame and the window menu on titlebar right-click (27.0-1)
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.6.2-9
 - Require the mutter build with popup and transient placement for server-side decorations

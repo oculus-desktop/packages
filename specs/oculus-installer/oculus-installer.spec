@@ -8,7 +8,7 @@ Release:        1%{?dist}
 Summary:        Oculus Desktop installer (bootc backend)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-installer
-Source0:        %{url}/archive/refs/tags/27.0.1.tar.gz#/oculus-installer-27.0.1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-installer-27.0-1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -61,7 +61,7 @@ backend is replaced by a bootc backend: it partitions the target disk (optionall
 and runs bootc install to-filesystem from the offline os-image embedded in the Live ISO.
 
 %prep
-%autosetup -n oculus-installer-27.0.1
+%autosetup -n oculus-installer-27.0-1
 
 %build
 %meson
@@ -109,10 +109,10 @@ and runs bootc install to-filesystem from the offline os-image embedded in the L
 
 %changelog
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0.1 (upstream base 8.1.3); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.1.3); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.3-2
-- Fork tag 27.0.1: wipe stale signatures on new partitions (fixes reinstall failing with "unknown filesystem type 'swap'")
+- Fork tag 27.0-1: wipe stale signatures on new partitions (fixes reinstall failing with "unknown filesystem type 'swap'")
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.3-1
-- Initial package from fork tag 27.0.1 (bootc backend replaces distinst)
+- Initial package from fork tag 27.0-1 (bootc backend replaces distinst)

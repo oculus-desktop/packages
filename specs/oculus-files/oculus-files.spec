@@ -8,7 +8,7 @@ Release:        1%{?dist}
 Summary:        Pantheon files (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-files
-Source0:        %{url}/archive/refs/tags/27.0.1.tar.gz#/oculus-files-27.0.1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-files-27.0-1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -46,7 +46,7 @@ files from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/files.
 
 %prep
-%autosetup -n oculus-files-27.0.1
+%autosetup -n oculus-files-27.0-1
 
 %build
 %meson 
@@ -86,10 +86,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 
 %changelog
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0.1 (upstream base 7.3.3); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 7.3.3); app IDs are com.oculusdesktop.*
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.3.3-8
-- Report real storage usage on the composefs/bootc root (fork tag 27.0.1)
+- Report real storage usage on the composefs/bootc root (fork tag 27.0-1)
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.3.3-7
 - Ship the upstream license text with the package

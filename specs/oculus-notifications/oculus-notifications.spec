@@ -8,7 +8,7 @@ Release:        1%{?dist}
 Summary:        Pantheon notifications (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-notifications
-Source0:        %{url}/archive/refs/tags/27.0.1.tar.gz#/oculus-notifications-27.0.1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-notifications-27.0-1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -37,7 +37,7 @@ notifications from the elementary OS Pantheon desktop, built from the Oculus Des
 fork of https://github.com/elementary/notifications.
 
 %prep
-%autosetup -n oculus-notifications-27.0.1
+%autosetup -n oculus-notifications-27.0-1
 
 %build
 %meson 
@@ -76,7 +76,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 
 %changelog
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0.1 (upstream base 8.1.2); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.1.2); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-5
 - Ship the upstream license text with the package

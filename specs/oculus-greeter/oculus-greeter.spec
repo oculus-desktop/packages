@@ -8,7 +8,7 @@ Release:        1%{?dist}
 Summary:        Pantheon greeter (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-greeter
-Source0:        %{url}/archive/refs/tags/27.0.1.tar.gz#/oculus-greeter-27.0.1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-greeter-27.0-1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  pam-devel
@@ -43,7 +43,7 @@ greeter from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/greeter.
 
 %prep
-%autosetup -n oculus-greeter-27.0.1
+%autosetup -n oculus-greeter-27.0-1
 
 %build
 %meson 
@@ -84,7 +84,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 
 %changelog
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0.1 (upstream base 8.1.2); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.1.2); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-16
 - Ship the upstream license text with the package
@@ -102,7 +102,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-11
-- Fork tag 27.0.1: fallback wallpaper is /usr/share/backgrounds/oculus/default.png, so the greeter no longer writes picture-uri=elementaryos-default into the user's dconf
+- Fork tag 27.0-1: fallback wallpaper is /usr/share/backgrounds/oculus/default.png, so the greeter no longer writes picture-uri=elementaryos-default into the user's dconf
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-10
 - Fork tag 8.1.2-oculus.10: same fix as .9 (lock mode finds the logind session by seat), with the lookup written as a plain GDBus call because the tuple-array proxy method did not compile

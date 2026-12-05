@@ -8,7 +8,7 @@ Release:        1%{?dist}
 Summary:        Pantheon settings-sound (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-sound
-Source0:        %{url}/archive/refs/tags/27.0.1.tar.gz#/oculus-settings-sound-27.0.1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-settings-sound-27.0-1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -36,7 +36,7 @@ settings-sound from the elementary OS Pantheon desktop, built from the Oculus De
 fork of https://github.com/elementary/settings-sound.
 
 %prep
-%autosetup -n oculus-settings-sound-27.0.1
+%autosetup -n oculus-settings-sound-27.0-1
 
 %build
 %meson 
@@ -77,7 +77,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 
 %changelog
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0.1 (upstream base 8.0.3); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.3); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.3-6
 - Ship the upstream license text with the package

@@ -9,7 +9,7 @@ Release:        1%{?dist}
 Summary:        Pantheon sound-theme (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-sound-theme
-Source0:        %{url}/archive/refs/tags/27.0.1.tar.gz#/oculus-sound-theme-27.0.1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-sound-theme-27.0-1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -27,7 +27,7 @@ sound-theme from the elementary OS Pantheon desktop, built from the Oculus Deskt
 fork of https://github.com/elementary/sound-theme.
 
 %prep
-%autosetup -n oculus-sound-theme-27.0.1
+%autosetup -n oculus-sound-theme-27.0-1
 
 %build
 %meson 
@@ -66,7 +66,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 
 %changelog
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0.1 (upstream base 1.1.0); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 1.1.0); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1.0-5
 - Ship the upstream license text with the package

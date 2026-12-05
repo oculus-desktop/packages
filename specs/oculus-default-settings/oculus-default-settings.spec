@@ -9,7 +9,7 @@ Release:        1%{?dist}
 Summary:        Pantheon default-settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-default-settings
-Source0:        %{url}/archive/refs/tags/27.0.1.tar.gz#/oculus-default-settings-27.0.1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-default-settings-27.0-1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -30,7 +30,7 @@ default-settings from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/default-settings.
 
 %prep
-%autosetup -n oculus-default-settings-27.0.1
+%autosetup -n oculus-default-settings-27.0-1
 
 %build
 %meson -Dappcenter-flatpak=false
@@ -79,7 +79,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 
 %changelog
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0.1 (upstream base 8.1.1); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.1.1); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-9
 - Do not ship the appcenter and flathub remote definitions, the preinstall lists for elementary's apps, or flatpak-preinstalld.service: the Oculus Apps remote is the only preinstalled one
