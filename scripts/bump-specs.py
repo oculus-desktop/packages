@@ -5,7 +5,7 @@ usage: bump-specs.py [--version 27.0] [--rev 1] [--dry-run]
 
 For every component of components.tsv whose fork tag is an `<upstream>-oculus.N` tag (granite*, pantheon-wayland and
 components without a fork tag are left alone: library ABI series / unmodified upstream):
-  * the fork tag becomes `<version>.<rev>` (27.0-1) in components.tsv and upstream-bases.tsv,
+  * the fork tag becomes `<version>-<rev>` (27.0-1) in components.tsv and upstream-bases.tsv,
   * the spec gets `Version: 27.0`, `Release: 1`, `%global upstream_version <old>`, the new tag in Source0 and %autosetup,
     and a %changelog entry. The upstream base stays recorded in upstream-bases.tsv and `upstream_version`.
 The tags themselves are created in the forks (bump-version.py) and pushed by hand. Idempotent.
