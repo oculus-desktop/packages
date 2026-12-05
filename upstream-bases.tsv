@@ -10,7 +10,7 @@ settings-daemon	8.6.0-oculus.6	elementary/settings-daemon	20cc122b54605778d8ece5
 settings	8.0.3-oculus.1	elementary/settings	ced584b6aa16c17af5284cd5e26a56ca07672e0a	2026-12-01
 applications-menu	8.0.4-oculus.1	elementary/applications-menu	1d24efd1bf6c12e63f4567bd66d8b25ca908780b	2026-12-01
 files	7.3.3-oculus.2	elementary/files	c573e8295ab9df87309696d87ce6a2587c872d30	2026-12-02
-terminal	8.1.0-oculus.1	elementary/terminal	f76f862324b82e0fd47a574aac9da98b1403550f	2026-11-26
+terminal	8.1.0-oculus.2	elementary/terminal	f76f862324b82e0fd47a574aac9da98b1403550f	2026-11-26
 stylesheet	8.2.2-oculus.1	elementary/stylesheet	5955a2ce3992dfaf79742ed9025bb17335e893da	2026-11-15
 icons	9.0.0-oculus.1	elementary/icons	15f39396167bc8eb188d9e256bc79058ff4615f9	2026-11-22
 sound-theme	1.1.0-oculus.1	elementary/sound-theme	8515a06180a3a58101eb96bbfe067789843a72b4	2026-10-03
