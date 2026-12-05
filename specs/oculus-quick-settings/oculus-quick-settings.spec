@@ -7,7 +7,7 @@ Release:        6%{?dist}
 Summary:        Pantheon quick-settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-quick-settings
-Source0:        %{url}/archive/refs/tags/1.4.0-oculus.2.tar.gz#/oculus-quick-settings-1.4.0-oculus.2.tar.gz
+Source0:        %{url}/archive/refs/tags/1.4.0-oculus.3.tar.gz#/oculus-quick-settings-1.4.0-oculus.3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -37,7 +37,7 @@ quick-settings from the elementary OS Pantheon desktop, built from the Oculus De
 fork of https://github.com/elementary/quick-settings.
 
 %prep
-%autosetup -n oculus-quick-settings-1.4.0-oculus.2
+%autosetup -n oculus-quick-settings-1.4.0-oculus.3
 
 %build
 %meson 

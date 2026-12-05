@@ -12,7 +12,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | dock | 8.3.3 | 8.3.3-oculus.3 | Recent documents in item menus |
 | greeter | 8.1.2 | 8.1.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 8.1.0-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| settings-daemon | 8.6.0 | 8.6.0-oculus.7 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
+| settings-daemon | 8.6.0 | 8.6.0-oculus.8 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
 | settings | 8.0.3 | 8.0.3 |  |
 | applications-menu | 8.0.4 | 8.0.4-oculus.3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | files | 7.3.3 | 7.3.3 |  |
@@ -25,7 +25,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | pantheon-agent-polkit | 8.1.0 | 8.1.0 |  |
 | portals | 8.2.0 | 8.2.0-oculus.4 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend and a GlobalShortcuts backend; downstream only |
 | notifications | 8.1.2 | 8.1.2 |  |
-| quick-settings | 1.4.0 | 1.4.0-oculus.2 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session); downstream only |
+| quick-settings | 1.4.0 | 1.4.0-oculus.3 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session); downstream only |
 | onboarding | 8.1.0 | 8.1.0 |  |
 | panel-bluetooth | 8.0.0 | 8.0.0-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-datetime | 2.4.2 | 2.4.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
@@ -40,14 +40,14 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-display | 8.0.3 | 8.0.3-oculus.2 | Variable refresh rate setting |
 | settings-network | 8.2.0 | 8.2.0 |  |
 | settings-sound | 8.0.3 | 8.0.3 |  |
-| settings-system | 8.2.3 | 8.2.3-oculus.13 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
+| settings-system | 8.2.3 | 8.2.3-oculus.15 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
 | settings-useraccounts | 8.0.1 | 8.0.1-oculus.2 | guest session UI and `guest-session-toggle` CLI removed (LightDM-only, wrote `/etc/lightdm`); downstream only |
 | settings-power | 8.1.0 | 8.1.0-oculus.2 | brightness via `io.elementary.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
 | settings-security-privacy | 8.0.2 | 8.0.2-oculus.2 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); downstream only |
 | settings-locale | 8.0.3 | 8.0.3-oculus.1 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
 | settings-datetime | 8.1.0 | 8.1.0-oculus.1 | systemd-timedated + chronyd; NTP sync state; downstream only |
 | settings-keyboard | 8.1.1 | 8.1.1 |  |
-| settings-applications | 8.3.0 | 8.3.0 |  |
+| settings-applications | 8.3.0 | 8.3.0-oculus.2 |  |
 | settings-bluetooth | 8.0.2 | 8.0.2 |  |
 | settings-mouse-touchpad | 8.1.0 | 8.1.0 |  |
 | settings-screentime-limits | 8.0.1 | 8.0.1-oculus.2 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
