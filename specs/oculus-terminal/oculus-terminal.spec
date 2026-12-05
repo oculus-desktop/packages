@@ -3,11 +3,13 @@
 
 Name:           oculus-terminal
 Version:        8.1.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon terminal (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-terminal
 Source0:        %{url}/archive/refs/tags/8.1.0-oculus.1.tar.gz#/oculus-terminal-8.1.0-oculus.1.tar.gz
+# New Tab in Toolbox (menu, Ctrl+Alt+Shift+T, launcher action); fold into the fork repo on the next tag
+Patch0:         oculus-terminal-toolbox.patch
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -33,7 +35,7 @@ terminal from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/terminal.
 
 %prep
-%autosetup -n oculus-terminal-8.1.0-oculus.1
+%autosetup -p1 -n oculus-terminal-8.1.0-oculus.1
 
 %build
 %meson 
@@ -76,6 +78,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-8
+- New Tab in Toolbox: drop-down next to the new tab button, Ctrl+Alt+Shift+T, launcher action; Toolbox tabs get their own icon and tint
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-7
 - Ship the upstream license text with the package
 
