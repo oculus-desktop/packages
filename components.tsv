@@ -32,7 +32,7 @@ settings-desktop	8.3.0	8.3.0-oculus.1
 settings-display	8.0.3	8.0.3-oculus.1
 settings-network	8.2.0	8.2.0-oculus.2
 settings-sound	8.0.3	8.0.3-oculus.1
-settings-system	8.2.3	8.2.3-oculus.12
+settings-system	8.2.3	8.2.3-oculus.13
 settings-useraccounts	8.0.1	8.0.1-oculus.2
 settings-power	8.1.0	8.1.0-oculus.2
 settings-keyboard	8.1.1	8.1.1-oculus.1
@@ -48,7 +48,7 @@ settings-screentime-limits	8.0.1	8.0.1-oculus.2
 appcenter	8.4.0	8.4.0-oculus.5
 granite6	6.2.0	6.2.0	granite
 installer	8.1.3	8.1.3-oculus.11
-initial-setup	8.0.1	8.0.1-oculus.3
+initial-setup	8.0.1	8.0.1-oculus.4
 sideload	6.3.1	6.3.1-oculus.1
 settings-notifications	8.0.1	8.0.1-oculus.1
 settings-onlineaccounts	8.0.2	8.0.2-oculus.2
