@@ -1,12 +1,13 @@
 %global upstream_name appcenter
+%global upstream_version 8.4.0
 
 Name:           oculus-appcenter
-Version:        8.4.0
-Release:        11%{?dist}
+Version:        27.0
+Release:        1%{?dist}
 Summary:        Software, the Oculus Desktop app store (Pantheon AppCenter fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
-Source0:        %{url}/archive/refs/tags/8.4.0-oculus.6.tar.gz#/oculus-appcenter-8.4.0-oculus.6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0.1.tar.gz#/oculus-appcenter-27.0.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -40,7 +41,7 @@ from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/appcenter.
 
 %prep
-%autosetup -n oculus-appcenter-8.4.0-oculus.6
+%autosetup -n oculus-appcenter-27.0.1
 
 %build
 %meson -Dcurated=true -Dpayments=false -Druntime_name=com.oculusdesktop.Platform
@@ -82,6 +83,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
+- Oculus Desktop 27.0: version and fork tag 27.0.1 (upstream base 8.4.0); app IDs are com.oculusdesktop.*
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-11
 - Every app installs and updates like a free one: no prices, no paid/free distinction, no "Paid Apps" section; third-party donation links stay
 - "Automatically Update Apps" (was "Free & Purchased")

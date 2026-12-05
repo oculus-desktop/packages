@@ -1,13 +1,14 @@
 # Hand maintained (scripts/gen-specs.py skips it, see EXPLICIT there): explicit %files, no catch-all globs.
 %global upstream_name initial-setup
+%global upstream_version 8.0.1
 
 Name:           oculus-initial-setup
-Version:        8.0.1
+Version:        27.0
 Release:        1%{?dist}
 Summary:        Oculus Desktop first-boot setup (systemd-homed accounts)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-initial-setup
-Source0:        %{url}/archive/refs/tags/8.0.1-oculus.4.tar.gz#/oculus-initial-setup-8.0.1-oculus.4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0.1.tar.gz#/oculus-initial-setup-27.0.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -48,7 +49,7 @@ First-boot setup for Oculus Desktop, a downstream fork of elementary/initial-set
 first user account with systemd-homed through a small root helper started via pkexec.
 
 %prep
-%autosetup -n oculus-initial-setup-8.0.1-oculus.4
+%autosetup -n oculus-initial-setup-27.0.1
 
 %build
 %meson
@@ -90,5 +91,8 @@ first user account with systemd-homed through a small root helper started via pk
 %{_datadir}/wayland-sessions/oculus-initial-setup.desktop
 
 %changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
+- Oculus Desktop 27.0: version and fork tag 27.0.1 (upstream base 8.0.1); app IDs are com.oculusdesktop.*
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.1-1
 - Initial package from fork tag 8.0.1-oculus.1 (systemd-homed account creation)
