@@ -36,7 +36,7 @@ BuildRequires:  pkgconfig(libgtop-2.0)
 BuildRequires:  pkgconfig(libsystemd)
 BuildRequires:  pkgconfig(udisks2)
 BuildRequires:  pkgconfig(wingpanel-9)
-BuildRequires:  libXNVCtrl-devel
+BuildRequires:  pkgconfig(gmodule-2.0)
 BuildRequires:  pciutils-devel
 BuildRequires:  libXext-devel
 BuildRequires:  libX11-devel
