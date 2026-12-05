@@ -37,14 +37,15 @@ RUNTIME = {
     "panel-bluetooth": ["oculus-bluetooth-daemon"],
     "settings-bluetooth": ["oculus-bluetooth-daemon"],
     # Fedora bootc backends; "?name" emits Recommends instead of Requires
-    "settings-security-privacy": ["firewalld", "polkit", "systemd"],
+    # also needs the housekeeping gschema (and cleanup backend) from settings-daemon
+    "settings-security-privacy": ["firewalld", "polkit", "systemd", "oculus-settings-daemon"],
     "settings-locale": ["accountsservice", "systemd", "glibc-langpack-en"],
     "settings-datetime": ["systemd", "chrony"],
     # org.freedesktop.ibus.general schema (ships in ibus, not ibus-libs); settings aborts at startup without it
     "settings-keyboard": ["ibus"],
     "panel-keyboard": ["ibus"],
-    # onboarding hard-aborts without the appcenter gschema
-    "onboarding": ["oculus-appcenter"],
+    # onboarding hard-aborts without the appcenter and settings-daemon (housekeeping, system-update, ...) gschemas
+    "onboarding": ["oculus-appcenter", "oculus-settings-daemon"],
     "settings-printers": ["cups", "cups-pk-helper"],
     "settings-sharing": ["rygel"],
     "settings-onlineaccounts": ["evolution-data-server", "gnome-online-accounts", "gnome-online-accounts-gtk"],
@@ -108,7 +109,7 @@ POST_INSTALL.update({
     'settings-system': "# Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.\nfind %{buildroot} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -z -i -e 's|\\n *<screenshots>.*</screenshots>||' {} +\n",
 })
 SHOT = "# Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.\nfind %{buildroot} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -z -i -e 's|\\n *<screenshots>.*</screenshots>||' {} +\n"
-for _n in ("contractor", "shortcut-overlay", "monitor", "sideload", "settings-notifications", "settings-onlineaccounts", "settings-printers", "settings-sharing", "settings-wacom"):
+for _n in ("contractor", "feedback", "shortcut-overlay", "monitor", "sideload", "settings-notifications", "settings-onlineaccounts", "settings-printers", "settings-sharing", "settings-wacom"):
     POST_INSTALL[_n] = SHOT
 # Hand maintained specs with explicit %files: never regenerated.
 EXPLICIT = {"installer", "initial-setup", "monitor"}  # monitor: bundles the livechart-2 subproject (Source1)

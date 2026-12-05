@@ -606,5 +606,13 @@
   "granite-9",
   "gtk4",
   "pantheon-wayland-1"
+ ],
+ "feedback": [
+  "appstream",
+  "glib-2.0",
+  "gobject-2.0",
+  "granite-9",
+  "gtk4",
+  "libadwaita-1"
  ]
 }

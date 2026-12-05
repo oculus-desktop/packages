@@ -60,3 +60,4 @@ settings-wacom	8.0.2-oculus.1	elementary/settings-wacom	972d6b893937ff7f39dbd02e
 monitor	8.0.1-oculus.3	elementary/monitor	db7bdab2b89b8382c8492f6236af41416666c572	2026-12-03
 contractor	0.3.5-oculus.1	elementary/contractor	78d82ee992fc6a618fbdbad3080369e8e0c68d79	2026-08-25
 shortcut-overlay	8.1.0-oculus.1	elementary/shortcut-overlay	2e68b08f71488e39f3f8b283820a04f919e48563	2026-12-03
+feedback	8.1.1-oculus.1	elementary/feedback	397d6327a56df362ca9ee2049bc2ec4ac2bd2958	2026-11-17

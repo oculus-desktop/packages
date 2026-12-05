@@ -4,7 +4,7 @@
 %global debug_package %{nil}
 Name:           oculus-settings-security-privacy
 Version:        8.0.2
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Pantheon settings-security-privacy (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-security-privacy
@@ -29,6 +29,7 @@ BuildRequires:  pkgconfig(zeitgeist-2.0)
 Requires:       firewalld
 Requires:       polkit
 Requires:       systemd
+Requires:       oculus-settings-daemon
 
 %description
 settings-security-privacy from the elementary OS Pantheon desktop, built from the Oculus Desktop
@@ -75,6 +76,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-10
+- Require oculus-settings-daemon (the Housekeeping panel binds its gschema)
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-9
 - Ship the upstream license text with the package
 

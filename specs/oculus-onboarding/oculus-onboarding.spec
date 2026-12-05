@@ -3,7 +3,7 @@
 
 Name:           oculus-onboarding
 Version:        8.1.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon onboarding (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-onboarding
@@ -25,6 +25,7 @@ BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(pantheon-wayland-1)
 Requires:       oculus-appcenter
+Requires:       oculus-settings-daemon
 
 
 %description
@@ -72,6 +73,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-8
+- Require oculus-settings-daemon (onboarding binds its housekeeping, system-update and interface schemas)
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-7
 - Ship the upstream license text with the package
 

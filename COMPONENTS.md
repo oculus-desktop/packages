@@ -27,6 +27,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | notifications | 8.1.2 | 8.1.2 |  |
 | quick-settings | 1.4.0 | 1.4.0-oculus.3 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session); downstream only |
 | onboarding | 8.1.0 | 8.1.0 |  |
+| feedback | 8.1.1 | 8.1.1-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era); Oculus bug-report routing to the central tracker, Oculus app list, `com.oculusdesktop.feedback` ID; downstream only |
 | panel-bluetooth | 8.0.0 | 8.0.0-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-datetime | 2.4.2 | 2.4.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-keyboard | 2.4.2 | 2.4.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
