@@ -7,7 +7,7 @@ Release:        4%{?dist}
 Summary:        Pantheon monitor (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-monitor
-Source0:        %{url}/archive/refs/tags/8.0.1-oculus.4.tar.gz#/oculus-monitor-8.0.1-oculus.4.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.1-oculus.5.tar.gz#/oculus-monitor-8.0.1-oculus.5.tar.gz
 
 # elementary/live-chart is a meson subproject of monitor (wrap revision below), not packaged in Fedora. Fedora's %%meson
 # forbids wrap downloads, so it is vendored here and linked statically (not installed).
@@ -47,7 +47,7 @@ monitor from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/monitor.
 
 %prep
-%autosetup -n oculus-monitor-8.0.1-oculus.4
+%autosetup -n oculus-monitor-8.0.1-oculus.5
 mkdir -p subprojects/live-chart
 tar -xzf %{SOURCE1} -C subprojects/live-chart --strip-components=1
 # only the library is needed: skip its tests (need xvfb-run) and examples

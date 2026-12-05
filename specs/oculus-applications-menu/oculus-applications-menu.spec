@@ -7,7 +7,7 @@ Release:        7%{?dist}
 Summary:        Pantheon applications-menu (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-applications-menu
-Source0:        %{url}/archive/refs/tags/8.0.4-oculus.2.tar.gz#/oculus-applications-menu-8.0.4-oculus.2.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.4-oculus.3.tar.gz#/oculus-applications-menu-8.0.4-oculus.3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -39,7 +39,7 @@ applications-menu from the elementary OS Pantheon desktop, built from the Oculus
 fork of https://github.com/elementary/applications-menu.
 
 %prep
-%autosetup -n oculus-applications-menu-8.0.4-oculus.2
+%autosetup -n oculus-applications-menu-8.0.4-oculus.3
 
 %build
 %meson 

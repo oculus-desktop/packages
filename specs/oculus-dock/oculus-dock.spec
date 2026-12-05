@@ -7,7 +7,7 @@ Release:        6%{?dist}
 Summary:        Pantheon dock (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-dock
-Source0:        %{url}/archive/refs/tags/8.3.3-oculus.2.tar.gz#/oculus-dock-8.3.3-oculus.2.tar.gz
+Source0:        %{url}/archive/refs/tags/8.3.3-oculus.3.tar.gz#/oculus-dock-8.3.3-oculus.3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ dock from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/dock.
 
 %prep
-%autosetup -n oculus-dock-8.3.3-oculus.2
+%autosetup -n oculus-dock-8.3.3-oculus.3
 
 %build
 %meson 
