@@ -18,7 +18,7 @@ while read -r n; do
   if [ -f /pk/specs/oculus-$n/LOCAL ]; then   # in-tree package: sources vendored in the spec dir, hash covers all of them
     h=$(find /pk/specs/oculus-$n -type f | sort | xargs cat | sha256sum | cut -d" " -f1)
   else
-    h=$(cat $spec <(grep -P "^$n\t" /pk/components.tsv) | sha256sum | cut -d" " -f1)
+    h=$(cat $spec /pk/specs/oculus-$n/*.patch 2>/dev/null <(grep -P "^$n\t" /pk/components.tsv) | sha256sum | cut -d" " -f1)   # patches next to the spec are part of the hash
   fi
   [ "$(cat /out/repo/.done-$n 2>/dev/null)" = "$h" ] && { echo "skip $n"; continue; }
   rm -rf ~/rpmbuild; mkdir -p ~/rpmbuild/SOURCES
@@ -32,6 +32,7 @@ while read -r n; do
   rm -f /out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-debug*.rpm   # drop stale builds of this package
   curl -sfL https://github.com/oculus-desktop/oculus-$repo/archive/refs/tags/$v.tar.gz -o ~/rpmbuild/SOURCES/oculus-$repo-$v.tar.gz || { echo "FAIL(source) $n"; continue; }
   spectool -g -C ~/rpmbuild/SOURCES $spec >/dev/null 2>&1   # extra sources (Source1...) of the spec; Source0 is already there
+  cp /pk/specs/oculus-$n/*.patch ~/rpmbuild/SOURCES/ 2>/dev/null || true   # PatchN files that live next to the spec
   fi
   { dnf -y --refresh builddep $spec && rpmbuild -bb $spec; } > $L 2>&1 \
     && { cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \
