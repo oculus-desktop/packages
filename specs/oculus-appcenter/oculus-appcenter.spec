@@ -6,7 +6,7 @@ Release:        11%{?dist}
 Summary:        Software, the Oculus Desktop app store (Pantheon AppCenter fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
-Source0:        %{url}/archive/refs/tags/8.4.0-oculus.5.tar.gz#/oculus-appcenter-8.4.0-oculus.5.tar.gz
+Source0:        %{url}/archive/refs/tags/8.4.0-oculus.6.tar.gz#/oculus-appcenter-8.4.0-oculus.6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -40,7 +40,7 @@ from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/appcenter.
 
 %prep
-%autosetup -n oculus-appcenter-8.4.0-oculus.5
+%autosetup -n oculus-appcenter-8.4.0-oculus.6
 
 %build
 %meson -Dcurated=true -Dpayments=false -Druntime_name=com.oculusdesktop.Platform

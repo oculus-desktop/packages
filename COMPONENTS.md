@@ -26,7 +26,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | portals | 8.2.0 | 8.2.0-oculus.4 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend and a GlobalShortcuts backend; downstream only |
 | notifications | 8.1.2 | 8.1.2 |  |
 | quick-settings | 1.4.0 | 1.4.0-oculus.3 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session); downstream only |
-| onboarding | 8.1.0 | 8.1.0 |  |
+| onboarding | 8.1.0 | 8.1.0-oculus.3 |  |
 | feedback | 8.1.1 | 8.1.1-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era); Oculus bug-report routing to the central tracker, Oculus app list, `com.oculusdesktop.feedback` ID; downstream only |
 | panel-bluetooth | 8.0.0 | 8.0.0-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-datetime | 2.4.2 | 2.4.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
@@ -48,11 +48,11 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-locale | 8.0.3 | 8.0.3-oculus.1 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
 | settings-datetime | 8.1.0 | 8.1.0-oculus.1 | systemd-timedated + chronyd; NTP sync state; downstream only |
 | settings-keyboard | 8.1.1 | 8.1.1 |  |
-| settings-applications | 8.3.0 | 8.3.0-oculus.2 |  |
+| settings-applications | 8.3.0 | 8.3.0-oculus.3 |  |
 | settings-bluetooth | 8.0.2 | 8.0.2 |  |
 | settings-mouse-touchpad | 8.1.0 | 8.1.0 |  |
 | settings-screentime-limits | 8.0.1 | 8.0.1-oculus.2 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
-| appcenter | 8.4.0 | 8.4.0-oculus.5 | Software: upstream `main` + `oculus/flatpak-only`; Flatpak-only, Oculus remote default, never touches host RPMs |
+| appcenter | 8.4.0 | 8.4.0-oculus.6 | Software: upstream `main` + `oculus/flatpak-only`; Flatpak-only, Oculus remote default, never touches host RPMs |
 | installer | 8.1.3 | 8.1.3-oculus.12 | upstream `main` + `oculus/bootc`: distinst replaced by a Fedora bootc backend (LUKS2; network install: pulls the release stream image, then `bootc install to-filesystem`); Live ISO only, not in os-image; downstream only (elementary does not take AI-assisted patches) |
 | initial-setup | 8.0.1 | 8.0.1-oculus.4 | upstream `main` + `oculus/homed`: first-boot user creation with systemd-homed via a pkexec root helper; downstream only (elementary does not take AI-assisted patches) |
 | sideload | 6.3.1 | 6.3.1-oculus.1 | upstream `main` (6.3.1, no patches yet); handles `.flatpakref`/`.flatpak` files; installs into Flatpak installations only (`/var`, `~`), so read-only `/usr` is unaffected; downstream only (elementary does not take AI-assisted patches) |
