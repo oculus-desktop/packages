@@ -29,7 +29,7 @@ BuildRequires:  pkgconfig(switchboard-3)
 Requires:       oculus-gala
 Requires:       gnome-settings-daemon
 Requires:       upower
-Requires:       power-profiles-daemon
+Requires:       ppd-service
 Recommends:     iio-sensor-proxy
 
 %description

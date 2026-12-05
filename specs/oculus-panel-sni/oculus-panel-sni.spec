@@ -1,0 +1,54 @@
+# Oculus-original component (no upstream elementary repo): StatusNotifierItem tray for Wingpanel.
+%global upstream_name panel-sni
+
+Name:           oculus-panel-sni
+Version:        0.1.0
+Release:        1%{?dist}
+Summary:        StatusNotifierItem system tray indicator for Wingpanel (Oculus Desktop)
+License:        GPL-3.0-or-later
+URL:            https://github.com/oculus-desktop/oculus-panel-sni
+Source0:        %{url}/archive/refs/tags/0.1.0.tar.gz#/oculus-panel-sni-0.1.0.tar.gz
+
+BuildRequires:  meson
+BuildRequires:  gcc
+BuildRequires:  vala
+BuildRequires:  gettext
+BuildRequires:  desktop-file-utils
+BuildRequires:  libappstream-glib
+BuildRequires:  pkgconfig(gee-0.8)
+BuildRequires:  pkgconfig(gio-2.0)
+BuildRequires:  pkgconfig(glib-2.0)
+BuildRequires:  pkgconfig(gobject-2.0)
+BuildRequires:  pkgconfig(granite-7)
+BuildRequires:  pkgconfig(gtk4)
+BuildRequires:  pkgconfig(wingpanel-9)
+Requires:       oculus-wingpanel
+
+%description
+Wingpanel indicator that hosts org.kde.StatusNotifierWatcher and shows
+StatusNotifierItem tray icons, with com.canonical.dbusmenu menus rendered as
+native popovers. Lets apps such as Discord, Steam, 1Password, Nextcloud and OBS
+show their tray icons.
+
+%prep
+%autosetup -n oculus-panel-sni-0.1.0
+
+%build
+%meson
+%meson_build
+
+%check
+%meson_test
+
+%install
+%meson_install
+for f in COPYING* LICENSE* COPYRIGHT*; do
+    if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
+done
+find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e '/ /s|.*|"&"|' -e 's|^\(/usr/share/licenses/.*\)$|%%license \1|' > %{name}.files
+
+%files -f %{name}.files
+
+%changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 0.1.0-1
+- Initial package

@@ -8,6 +8,7 @@ icons
 sound-theme
 wallpapers
 default-settings
+mutter
 gala
 wingpanel
 settings
@@ -31,6 +32,7 @@ panel-network
 panel-nightlight
 panel-notifications
 panel-power
+panel-sni
 panel-sound
 settings-desktop
 settings-display

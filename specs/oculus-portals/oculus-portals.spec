@@ -3,11 +3,11 @@
 
 Name:           oculus-portals
 Version:        8.2.0
-Release:        6%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon portals (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-portals
-Source0:        %{url}/archive/refs/tags/8.2.0-oculus.2.tar.gz#/oculus-portals-8.2.0-oculus.2.tar.gz
+Source0:        %{url}/archive/refs/tags/8.2.0-oculus.4.tar.gz#/oculus-portals-8.2.0-oculus.4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -19,6 +19,7 @@ BuildRequires:  sassc
 BuildRequires:  git
 BuildRequires:  pkgconfig(accountsservice)
 BuildRequires:  pkgconfig(gio-2.0)
+BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
@@ -36,7 +37,7 @@ portals from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/portals.
 
 %prep
-%autosetup -n oculus-portals-8.2.0-oculus.2
+%autosetup -n oculus-portals-8.2.0-oculus.4
 
 %build
 %meson 
@@ -92,6 +93,12 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-8
+- GlobalShortcuts portal backend on Gala accelerators (oculus/global-shortcuts)
+
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-7
+- InputCapture portal backend wrapping mutter (oculus/input-capture)
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-6
 - Ship the upstream license text with the package
 

@@ -1,0 +1,335 @@
+From 6193b4dc76c3e627c1bc568ebc19c63d514d7f3b Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Sat, 5 Dec 2026 10:29:31 -0500
+Subject: [PATCH] oculus: server frame inset
+
+Adds meta_window_set_server_frame_inset() so a compositor can draw server-side
+decorations: the frame is the client geometry grown by the inset, configure sizes
+subtract it, and popup and transient placement is relative to the client geometry
+inside that frame.
+---
+ src/core/constraints.c               |  7 +++
+ src/core/window-private.h            |  4 ++
+ src/core/window.c                    | 44 +++++++++++++++++++
+ src/meta/window.h                    |  7 +++
+ src/wayland/meta-wayland-xdg-shell.c | 38 ++++++++++++++--
+ src/wayland/meta-window-wayland.c    | 65 +++++++++++++++++++++++-----
+ src/wayland/meta-window-wayland.h    |  5 +++
+ 7 files changed, 155 insertions(+), 15 deletions(-)
+
+diff --git a/src/core/constraints.c b/src/core/constraints.c
+index 54046ed..98af081 100644
+--- a/src/core/constraints.c
++++ b/src/core/constraints.c
+@@ -951,6 +951,13 @@ constrain_custom_rule (MetaWindow         *window,
+ 
+   parent = meta_window_get_transient_for (window);
+   parent_rect = meta_window_config_get_rect (parent->config);
++  /* Oculus: placement is relative to the parent's window geometry, which sits
++   * inside the parent's server-side frame inset (none while fullscreen). */
++  if (!meta_window_is_fullscreen (parent))
++    {
++      parent_rect.x += parent->server_frame_inset.left;
++      parent_rect.y += parent->server_frame_inset.top;
++    }
+   if (window->placement.state == META_PLACEMENT_STATE_CONSTRAINED_FINISHED)
+     {
+       placement_rule->parent_rect.x = parent_rect.x;
+diff --git a/src/core/window-private.h b/src/core/window-private.h
+index 00abada..e19d1fc 100644
+--- a/src/core/window-private.h
++++ b/src/core/window-private.h
+@@ -321,6 +321,10 @@ struct _MetaWindow
+ 
+   MetaFrameBorder custom_frame_extents;
+ 
++  /* Oculus: space the compositor reserves around the client's window geometry for
++   * server-side decorations. The frame rect is the geometry grown by this inset. */
++  MetaFrameBorder server_frame_inset;
++
+   /* The rectangles here are in "frame rect" coordinates. See the
+    * comment at the top of meta_window_move_resize_internal() for more
+    * information. */
+diff --git a/src/core/window.c b/src/core/window.c
+index c8bf540..6ff20b7 100644
+--- a/src/core/window.c
++++ b/src/core/window.c
+@@ -4970,6 +4970,50 @@ meta_window_get_frame_rect (const MetaWindow *window,
+   *rect = meta_window_config_get_rect (window->config);
+ }
+ 
++/**
++ * meta_window_set_server_frame_inset:
++ * @window: a #MetaWindow
++ * @left: width reserved on the left of the client's window geometry
++ * @right: width reserved on the right
++ * @top: height reserved above (for a titlebar)
++ * @bottom: height reserved below
++ *
++ * Oculus Desktop: reserves space around a Wayland client's window geometry that the
++ * compositor fills with server-side decorations. The frame rect becomes the client
++ * geometry grown by this inset, so maximize, tiling, placement and struts account for
++ * it. The inset is ignored while the window is fullscreen. No-op for X11 windows.
++ */
++void
++meta_window_set_server_frame_inset (MetaWindow *window,
++                                    int         left,
++                                    int         right,
++                                    int         top,
++                                    int         bottom)
++{
++  MetaFrameBorder inset;
++
++  g_return_if_fail (META_IS_WINDOW (window));
++
++  if (window->client_type != META_WINDOW_CLIENT_TYPE_WAYLAND)
++    return;
++
++  inset = (MetaFrameBorder) {
++    .left = MAX (left, 0),
++    .right = MAX (right, 0),
++    .top = MAX (top, 0),
++    .bottom = MAX (bottom, 0),
++  };
++
++  if (inset.left == window->server_frame_inset.left &&
++      inset.right == window->server_frame_inset.right &&
++      inset.top == window->server_frame_inset.top &&
++      inset.bottom == window->server_frame_inset.bottom)
++    return;
++
++  window->server_frame_inset = inset;
++  meta_window_wayland_reconfigure (window);
++}
++
+ /**
+  * meta_window_get_client_area_rect:
+  * @window: a #MetaWindow
+diff --git a/src/meta/window.h b/src/meta/window.h
+index f5b2883..321f9ff 100644
+--- a/src/meta/window.h
++++ b/src/meta/window.h
+@@ -125,6 +125,13 @@ void meta_window_frame_rect_to_client_rect (MetaWindow   *window,
+                                             MtkRectangle *frame_rect,
+                                             MtkRectangle *client_rect);
+ 
++META_EXPORT
++void meta_window_set_server_frame_inset (MetaWindow *window,
++                                          int         left,
++                                          int         right,
++                                          int         top,
++                                          int         bottom);
++
+ META_EXPORT
+ MetaDisplay *meta_window_get_display (MetaWindow *window);
+ 
+diff --git a/src/wayland/meta-wayland-xdg-shell.c b/src/wayland/meta-wayland-xdg-shell.c
+index 1c75e9a..f9ad169 100644
+--- a/src/wayland/meta-wayland-xdg-shell.c
++++ b/src/wayland/meta-wayland-xdg-shell.c
+@@ -911,10 +911,28 @@ meta_wayland_xdg_toplevel_send_configure (MetaWaylandXdgToplevel         *xdg_to
+       wl_array_release (&wm_capabilities);
+     }
+ 
+-  xdg_toplevel_send_configure (xdg_toplevel->resource,
+-                               configuration->width / configuration->scale,
+-                               configuration->height / configuration->scale,
+-                               &states);
++  {
++    /* Oculus: the client is sized to its geometry, i.e. the frame without the
++     * server-side decoration inset. A size of 0 stays 0 (client picks). */
++    MetaWaylandSurface *surface =
++      meta_wayland_surface_role_get_surface (META_WAYLAND_SURFACE_ROLE (xdg_toplevel));
++    MetaWindow *window = meta_wayland_surface_get_window (surface);
++    MetaFrameBorder inset = { 0 };
++    int width = configuration->width;
++    int height = configuration->height;
++
++    if (window)
++      meta_window_wayland_get_frame_inset (window, &inset);
++    if (width > 0)
++      width = MAX (width - inset.left - inset.right, 1);
++    if (height > 0)
++      height = MAX (height - inset.top - inset.bottom, 1);
++
++    xdg_toplevel_send_configure (xdg_toplevel->resource,
++                                 width / configuration->scale,
++                                 height / configuration->scale,
++                                 &states);
++  }
+   wl_array_release (&states);
+ 
+   meta_wayland_xdg_surface_send_configure (xdg_surface, configuration);
+@@ -2564,6 +2582,18 @@ meta_wayland_xdg_positioner_to_placement (MetaWaylandXdgPositioner *xdg_position
+                                           xdg_positioner->parent_height);
+     }
+ 
++  /* Oculus: positioner coordinates are relative to the parent's window
++   * geometry, which sits inside the parent's server-side frame inset. */
++  {
++    MetaFrameBorder parent_inset;
++
++    meta_window_wayland_get_frame_inset (parent_window, &parent_inset);
++    parent_rect.x += parent_inset.left;
++    parent_rect.y += parent_inset.top;
++    parent_rect.width -= parent_inset.left + parent_inset.right;
++    parent_rect.height -= parent_inset.top + parent_inset.bottom;
++  }
++
+   return (MetaPlacementRule) {
+     .anchor_rect = xdg_positioner->anchor_rect,
+     .gravity = positioner_gravity_to_placement_gravity (xdg_positioner->gravity),
+diff --git a/src/wayland/meta-window-wayland.c b/src/wayland/meta-window-wayland.c
+index daa7162..3900c93 100644
+--- a/src/wayland/meta-window-wayland.c
++++ b/src/wayland/meta-window-wayland.c
+@@ -1494,6 +1494,36 @@ meta_window_wayland_is_resize (MetaWindowWayland *wl_window,
+          old_height != height;
+ }
+ 
++/* Oculus: re-send the window's configuration after its server-side inset changed. */
++void
++meta_window_wayland_reconfigure (MetaWindow *window)
++{
++  MtkRectangle rect;
++
++  if (!META_WINDOW_WAYLAND (window)->last_sent_configuration)
++    return; /* not configured yet: the first commit picks up the inset */
++
++  rect = meta_window_config_get_rect (window->config);
++  meta_window_move_resize_internal (window,
++                                    META_MOVE_RESIZE_WAYLAND_FORCE_CONFIGURE |
++                                    META_MOVE_RESIZE_CONSTRAIN |
++                                    META_MOVE_RESIZE_RESIZE_ACTION,
++                                    META_PLACE_FLAG_NONE,
++                                    rect,
++                                    NULL);
++}
++
++/* Oculus: the server-side decoration inset in effect for this window; none while fullscreen. */
++void
++meta_window_wayland_get_frame_inset (MetaWindow      *window,
++                                     MetaFrameBorder *inset)
++{
++  if (meta_window_is_fullscreen (window))
++    *inset = (MetaFrameBorder) { 0 };
++  else
++    *inset = window->server_frame_inset;
++}
++
+ int
+ meta_window_wayland_get_geometry_scale (MetaWindow *window)
+ {
+@@ -1586,6 +1616,8 @@ meta_window_wayland_finish_move_resize (MetaWindow              *window,
+   gboolean is_client_resize;
+   MetaWindowDrag *window_drag;
+   MtkRectangle frame_rect;
++  MtkRectangle frame_geom;
++  MetaFrameBorder inset;
+   MetaWindowActor *window_actor;
+   MetaWaylandToplevelDrag *toplevel_drag;
+   MetaPlaceFlag place_flags = META_PLACE_FLAG_NONE;
+@@ -1608,17 +1640,20 @@ meta_window_wayland_finish_move_resize (MetaWindow              *window,
+   dx = pending->dx * geometry_scale;
+   dy = pending->dy * geometry_scale;
+ 
++  /* Oculus: with server-side decorations the frame is the geometry grown by the inset. */
++  meta_window_wayland_get_frame_inset (window, &inset);
++
+   /* XXX: Find a better place to store the window geometry offsets. */
+   if (meta_wayland_surface_get_buffer (surface))
+     {
+-      window->custom_frame_extents.left = new_geom.x;
+-      window->custom_frame_extents.top = new_geom.y;
++      window->custom_frame_extents.left = new_geom.x - inset.left;
++      window->custom_frame_extents.top = new_geom.y - inset.top;
+       window->custom_frame_extents.right =
+         meta_wayland_surface_get_width (surface) * geometry_scale -
+-        new_geom.x - new_geom.width;
++        new_geom.x - new_geom.width - inset.right;
+       window->custom_frame_extents.bottom =
+         meta_wayland_surface_get_height (surface) * geometry_scale -
+-        new_geom.y - new_geom.height;
++        new_geom.y - new_geom.height - inset.bottom;
+     }
+   else
+     {
+@@ -1670,12 +1705,17 @@ meta_window_wayland_finish_move_resize (MetaWindow              *window,
+   window_drag = meta_compositor_get_current_window_drag (display->compositor);
+   is_window_being_resized = is_drag_resizing_window (window_drag, window);
+ 
++  /* Oculus: new_geom is the client's window geometry; the frame also covers the inset */
++  frame_geom = new_geom;
++  frame_geom.width += inset.left + inset.right;
++  frame_geom.height += inset.top + inset.bottom;
++
+   frame_rect = meta_window_config_get_rect (window->config);
+   rect = (MtkRectangle) {
+     .x = frame_rect.x,
+     .y = frame_rect.y,
+-    .width = new_geom.width,
+-    .height = new_geom.height
++    .width = frame_geom.width,
++    .height = frame_geom.height
+   };
+ 
+   if (!is_window_being_resized)
+@@ -1686,11 +1726,14 @@ meta_window_wayland_finish_move_resize (MetaWindow              *window,
+             {
+               MetaWindow *parent;
+               MtkRectangle parent_rect;
++              MetaFrameBorder parent_inset;
+ 
+               parent = meta_window_get_transient_for (window);
+               parent_rect = meta_window_config_get_rect (parent->config);
+-              rect.x = parent_rect.x + acked_configuration->rel_x;
+-              rect.y = parent_rect.y + acked_configuration->rel_y;
++              /* Oculus: rel_x/rel_y are relative to the parent's window geometry */
++              meta_window_wayland_get_frame_inset (parent, &parent_inset);
++              rect.x = parent_rect.x + parent_inset.left + acked_configuration->rel_x;
++              rect.y = parent_rect.y + parent_inset.top + acked_configuration->rel_y;
+             }
+           else
+             {
+@@ -1709,11 +1752,11 @@ meta_window_wayland_finish_move_resize (MetaWindow              *window,
+                   has_position = TRUE;
+ 
+                   if (maybe_derive_position_from_drag (acked_configuration,
+-                                                       &new_geom,
++                                                       &frame_geom,
+                                                        &rect))
+                     window->placed = TRUE;
+                   else
+-                    calculate_position (acked_configuration, &new_geom, &rect);
++                    calculate_position (acked_configuration, &frame_geom, &rect);
+                 }
+             }
+         }
+@@ -1733,7 +1776,7 @@ meta_window_wayland_finish_move_resize (MetaWindow              *window,
+   else
+     {
+       if (acked_configuration && acked_configuration->has_position)
+-        calculate_position (acked_configuration, &new_geom, &rect);
++        calculate_position (acked_configuration, &frame_geom, &rect);
+     }
+ 
+   if (!has_position)
+diff --git a/src/wayland/meta-window-wayland.h b/src/wayland/meta-window-wayland.h
+index 0c3e7fb..4977092 100644
+--- a/src/wayland/meta-window-wayland.h
++++ b/src/wayland/meta-window-wayland.h
+@@ -43,6 +43,11 @@ void meta_window_wayland_finish_move_resize (MetaWindow              *window,
+ 
+ int meta_window_wayland_get_geometry_scale (MetaWindow *window);
+ 
++void meta_window_wayland_get_frame_inset (MetaWindow      *window,
++                                          MetaFrameBorder *inset);
++
++void meta_window_wayland_reconfigure (MetaWindow *window);
++
+ void meta_window_place_with_placement_rule (MetaWindow        *window,
+                                             MetaPlacementRule *placement_rule);
+ 
+-- 
+2.56.1
+

@@ -3,11 +3,11 @@
 
 Name:           oculus-panel-power
 Version:        8.0.2
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon panel-power (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-power
-Source0:        %{url}/archive/refs/tags/8.0.2-oculus.1.tar.gz#/oculus-panel-power-8.0.2-oculus.1.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.2-oculus.2.tar.gz#/oculus-panel-power-8.0.2-oculus.2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -31,7 +31,7 @@ panel-power from the elementary OS Pantheon desktop, built from the Oculus Deskt
 fork of https://github.com/elementary/panel-power.
 
 %prep
-%autosetup -n oculus-panel-power-8.0.2-oculus.1
+%autosetup -n oculus-panel-power-8.0.2-oculus.2
 
 %build
 %meson 
@@ -71,6 +71,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-7
+- Hold the performance power profile while GameMode is active (oculus/gamemode)
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-6
 - Ship the upstream license text with the package
 

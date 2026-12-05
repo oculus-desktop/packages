@@ -3,11 +3,11 @@
 
 Name:           oculus-applications-menu
 Version:        8.0.4
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon applications-menu (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-applications-menu
-Source0:        %{url}/archive/refs/tags/8.0.4-oculus.1.tar.gz#/oculus-applications-menu-8.0.4-oculus.1.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.4-oculus.2.tar.gz#/oculus-applications-menu-8.0.4-oculus.2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -29,6 +29,9 @@ BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(switchboard-3)
 BuildRequires:  pkgconfig(wingpanel-9)
 BuildRequires:  pkgconfig(zeitgeist-2.0)
+BuildRequires:  pkgconfig(tinysparql-3.0)
+Recommends:     localsearch
+Requires:       bc
 
 
 %description
@@ -36,7 +39,7 @@ applications-menu from the elementary OS Pantheon desktop, built from the Oculus
 fork of https://github.com/elementary/applications-menu.
 
 %prep
-%autosetup -n oculus-applications-menu-8.0.4-oculus.1
+%autosetup -n oculus-applications-menu-8.0.4-oculus.2
 
 %build
 %meson 
@@ -76,6 +79,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.4-7
+- Bootc Upgrade action, localsearch file search, tan/atan/log in the calculator (oculus/launcher-extras)
+- Require bc (the calculator plugin only loads when it is present)
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.4-6
 - Ship the upstream license text with the package
 

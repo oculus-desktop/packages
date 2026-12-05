@@ -7,14 +7,14 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | granite | 7.8.1 | 7.8.1 |  |
 | granite6 | 6.2.0 | 6.2.0 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
 | pantheon-wayland | 1.1.0 | 1.1.0 |  |
-| gala | 8.6.2 | 8.6.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| gala | 8.6.2 | 8.6.2-oculus.6 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | wingpanel | 8.0.4 | 8.0.4-oculus.7 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
-| dock | 8.3.3 | 8.3.3 |  |
+| dock | 8.3.3 | 8.3.3-oculus.2 | Recent documents in item menus |
 | greeter | 8.1.2 | 8.1.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 8.1.0-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | settings-daemon | 8.6.0 | 8.6.0-oculus.7 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
 | settings | 8.0.3 | 8.0.3 |  |
-| applications-menu | 8.0.4 | 8.0.4-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| applications-menu | 8.0.4 | 8.0.4-oculus.2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | files | 7.3.3 | 7.3.3 |  |
 | terminal | 8.1.0 | 8.1.0 |  |
 | stylesheet | 8.2.2 | 8.2.2 |  |
@@ -23,7 +23,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | wallpapers | 8.0.0 | 8.0.0 |  |
 | default-settings | 8.1.1 | 8.1.1 |  |
 | pantheon-agent-polkit | 8.1.0 | 8.1.0 |  |
-| portals | 8.2.0 | 8.2.0-oculus.2 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon); downstream only |
+| portals | 8.2.0 | 8.2.0-oculus.4 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend and a GlobalShortcuts backend; downstream only |
 | notifications | 8.1.2 | 8.1.2 |  |
 | quick-settings | 1.4.0 | 1.4.0-oculus.2 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session); downstream only |
 | onboarding | 8.1.0 | 8.1.0 |  |
@@ -33,10 +33,11 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | panel-network | 8.0.1 | 8.0.1-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-nightlight | 2.1.3 | 2.1.3-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-notifications | 7.1.1 | 7.1.1-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| panel-power | 8.0.2 | 8.0.2-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| panel-power | 8.0.2 | 8.0.2-oculus.2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| panel-sni | (none) | 0.1.0 | Oculus-original StatusNotifierItem tray for Wingpanel (no upstream elementary repo); downstream only |
 | panel-sound | 8.0.3 | 8.0.3-oculus.1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| settings-desktop | 8.3.0 | 8.3.0 |  |
-| settings-display | 8.0.3 | 8.0.3 |  |
+| settings-desktop | 8.3.0 | 8.3.0-oculus.2 | Window Controls selector |
+| settings-display | 8.0.3 | 8.0.3-oculus.2 | Variable refresh rate setting |
 | settings-network | 8.2.0 | 8.2.0 |  |
 | settings-sound | 8.0.3 | 8.0.3 |  |
 | settings-system | 8.2.3 | 8.2.3-oculus.13 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |

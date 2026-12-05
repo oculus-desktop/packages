@@ -3,11 +3,11 @@
 
 Name:           oculus-gala
 Version:        8.6.2
-Release:        5%{?dist}
+Release:        10%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/8.6.2-oculus.2.tar.gz#/oculus-gala-8.6.2-oculus.2.tar.gz
+Source0:        %{url}/archive/refs/tags/8.6.2-oculus.6.tar.gz#/oculus-gala-8.6.2-oculus.6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -47,12 +47,15 @@ BuildRequires:  pkgconfig(mutter-cogl-51)
 BuildRequires:  pkgconfig(mutter-clutter-51)
 
 
+# server-side decorations call meta_window_set_server_frame_inset(), added by our patched mutter (specs/oculus-mutter)
+Requires:       mutter >= 51.1-1.oculus2
+
 %description
 gala from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/gala.
 
 %prep
-%autosetup -n oculus-gala-8.6.2-oculus.2
+%autosetup -n oculus-gala-8.6.2-oculus.6
 
 %build
 %meson 
@@ -90,6 +93,22 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.6.2-10
+- Server-side decorations: resize handles around the frame and the window menu on titlebar right-click (8.6.2-oculus.6)
+
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.6.2-9
+- Require the mutter build with popup and transient placement for server-side decorations
+
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.6.2-8
+- Server-side window decorations via xdg-decoration with Pantheon-styled titlebars (oculus/server-decorations)
+- Requires the patched mutter from specs/oculus-mutter
+
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.6.2-7
+- AcceleratorDeactivated signal and refcounted accelerator grabs (oculus/global-shortcuts)
+
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.6.2-6
+- Game Mode suppression (animations, blur, idle inhibit) and a variable refresh rate policy, vrr-mode (oculus/gaming)
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.6.2-5
 - Ship the upstream license text with the package
 
