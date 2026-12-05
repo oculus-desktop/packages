@@ -3,11 +3,11 @@
 
 Name:           oculus-monitor
 Version:        8.0.1
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon monitor (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-monitor
-Source0:        %{url}/archive/refs/tags/8.0.1-oculus.2.tar.gz#/oculus-monitor-8.0.1-oculus.2.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.1-oculus.3.tar.gz#/oculus-monitor-8.0.1-oculus.3.tar.gz
 
 # elementary/live-chart is a meson subproject of monitor (wrap revision below), not packaged in Fedora. Fedora's %%meson
 # forbids wrap downloads, so it is vendored here and linked statically (not installed).
@@ -47,7 +47,7 @@ monitor from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/monitor.
 
 %prep
-%autosetup -n oculus-monitor-8.0.1-oculus.2
+%autosetup -n oculus-monitor-8.0.1-oculus.3
 mkdir -p subprojects/live-chart
 tar -xzf %{SOURCE1} -C subprojects/live-chart --strip-components=1
 # only the library is needed: skip its tests (need xvfb-run) and examples
@@ -92,8 +92,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.1-3
+- Fork tag 8.0.1-oculus.3: fix build error in loop-backed volume lookup
+
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.1-2
-- Report real storage usage on the composefs/bootc root (fork tag 8.0.1-oculus.2)
+- Report real storage usage on the composefs/bootc root (fork tag 8.0.1-oculus.3)
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.1-1
 - Initial package from fork tag 8.0.1
