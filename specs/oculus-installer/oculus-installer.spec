@@ -3,12 +3,12 @@
 %global upstream_version 8.1.3
 
 Name:           oculus-installer
-Version:        8.1.3
+Version:        27.0
 Release:        1%{?dist}
 Summary:        Oculus Desktop installer (bootc backend)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-installer
-Source0:        %{url}/archive/refs/tags/8.1.3-oculus.12.tar.gz#/oculus-installer-8.1.3-oculus.12.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-installer-27.0-1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -61,7 +61,7 @@ backend is replaced by a bootc backend: it partitions the target disk (optionall
 and runs bootc install to-filesystem from the offline os-image embedded in the Live ISO.
 
 %prep
-%autosetup -n oculus-installer-8.1.3-oculus.12
+%autosetup -n oculus-installer-27.0-1
 
 %build
 %meson
