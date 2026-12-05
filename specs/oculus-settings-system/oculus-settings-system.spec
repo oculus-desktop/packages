@@ -3,11 +3,11 @@
 
 Name:           oculus-settings-system
 Version:        8.2.3
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Pantheon settings-system (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-system
-Source0:        %{url}/archive/refs/tags/8.2.3-oculus.13.tar.gz#/oculus-settings-system-8.2.3-oculus.13.tar.gz
+Source0:        %{url}/archive/refs/tags/8.2.3-oculus.14.tar.gz#/oculus-settings-system-8.2.3-oculus.14.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -42,7 +42,7 @@ settings-system from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-system.
 
 %prep
-%autosetup -n oculus-settings-system-8.2.3-oculus.13
+%autosetup -n oculus-settings-system-8.2.3-oculus.14
 
 %build
 %meson 
@@ -82,6 +82,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-11
+- Fork tag 8.2.3-oculus.14: storage capacity fallback queries the home filesystem, not the composefs root
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-10
 - Ship the upstream license text with the package
 - Fork tag 8.2.3-oculus.11: Settings > System credits upstream work by elementary, Inc. with a link to the Credits page

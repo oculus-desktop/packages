@@ -3,11 +3,11 @@
 
 Name:           oculus-files
 Version:        7.3.3
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon files (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-files
-Source0:        %{url}/archive/refs/tags/7.3.3-oculus.1.tar.gz#/oculus-files-7.3.3-oculus.1.tar.gz
+Source0:        %{url}/archive/refs/tags/7.3.3-oculus.2.tar.gz#/oculus-files-7.3.3-oculus.2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -45,7 +45,7 @@ files from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/files.
 
 %prep
-%autosetup -n oculus-files-7.3.3-oculus.1
+%autosetup -n oculus-files-7.3.3-oculus.2
 
 %build
 %meson 
@@ -84,6 +84,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.3.3-8
+- Report real storage usage on the composefs/bootc root (fork tag 7.3.3-oculus.2)
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.3.3-7
 - Ship the upstream license text with the package
 

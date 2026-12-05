@@ -9,7 +9,7 @@ session-settings	8.1.0-oculus.1	elementary/session-settings	467f5c56e3c74d3974a0
 settings-daemon	8.6.0-oculus.6	elementary/settings-daemon	20cc122b54605778d8ece553eea7dc7e4e9d8db8	2026-12-03
 settings	8.0.3-oculus.1	elementary/settings	ced584b6aa16c17af5284cd5e26a56ca07672e0a	2026-12-01
 applications-menu	8.0.4-oculus.1	elementary/applications-menu	1d24efd1bf6c12e63f4567bd66d8b25ca908780b	2026-12-01
-files	7.3.3-oculus.1	elementary/files	c573e8295ab9df87309696d87ce6a2587c872d30	2026-12-02
+files	7.3.3-oculus.2	elementary/files	c573e8295ab9df87309696d87ce6a2587c872d30	2026-12-02
 terminal	8.1.0-oculus.1	elementary/terminal	f76f862324b82e0fd47a574aac9da98b1403550f	2026-11-26
 stylesheet	8.2.2-oculus.1	elementary/stylesheet	5955a2ce3992dfaf79742ed9025bb17335e893da	2026-11-15
 icons	9.0.0-oculus.1	elementary/icons	15f39396167bc8eb188d9e256bc79058ff4615f9	2026-11-22
@@ -33,7 +33,7 @@ settings-desktop	8.3.0-oculus.1	elementary/settings-desktop	fb6170b63f57de77607a
 settings-display	8.0.3-oculus.1	elementary/settings-display	ba29c52da182627b938999c8d456375b62611791	2026-12-01
 settings-network	8.2.0-oculus.2	elementary/settings-network	d76883b4f394bf5d444f1bd34c69a1aa138851bb	2026-12-03
 settings-sound	8.0.3-oculus.1	elementary/settings-sound	c99a5504a02d396c2471fe82585416d7ce560d98	2026-12-03
-settings-system	8.2.3-oculus.11	elementary/settings-system	171ded93a56af5dac3a7f5a143c9f01a01c17fec	2026-12-03
+settings-system	8.2.3-oculus.14	elementary/settings-system	171ded93a56af5dac3a7f5a143c9f01a01c17fec	2026-12-03
 settings-useraccounts	8.0.1-oculus.2	elementary/settings-useraccounts	17e9f448037c7ac5e67a333a0264e39281cdb6b3	2026-12-01
 settings-power	8.1.0-oculus.2	elementary/settings-power	a1991979c69901c718f3ba2cfee8ece356aacc78	2026-12-01
 settings-keyboard	8.1.1-oculus.1	elementary/settings-keyboard	f4725408c8d6a7b7ce934c1dd1df213b4c64e752	2026-12-01
@@ -56,6 +56,6 @@ settings-onlineaccounts	8.0.2-oculus.2	elementary/settings-onlineaccounts	438ed7
 settings-printers	8.0.2-oculus.1	elementary/settings-printers	a72e94d24066342e993f99def214c6578a331fce	2026-12-03
 settings-sharing	8.0.3-oculus.4	elementary/settings-sharing	26025a0c0c4527047f1fc8bb9d0e9b2e8ab0521d	2026-12-01
 settings-wacom	8.0.2-oculus.1	elementary/settings-wacom	972d6b893937ff7f39dbd02e8895c9f8a4140e11	2026-12-03
-monitor	8.0.1-oculus.1	elementary/monitor	db7bdab2b89b8382c8492f6236af41416666c572	2026-12-03
+monitor	8.0.1-oculus.2	elementary/monitor	db7bdab2b89b8382c8492f6236af41416666c572	2026-12-03
 contractor	0.3.5-oculus.1	elementary/contractor	78d82ee992fc6a618fbdbad3080369e8e0c68d79	2026-08-25
 shortcut-overlay	8.1.0-oculus.1	elementary/shortcut-overlay	2e68b08f71488e39f3f8b283820a04f919e48563	2026-12-03
