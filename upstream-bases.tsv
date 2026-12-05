@@ -32,7 +32,7 @@ panel-sni	0.1.0	-	-	-
 panel-sound	8.0.3-oculus.1	elementary/panel-sound	f0c11d2145392da64d82b557ea2f1b2029141a73	2026-11-28
 settings-desktop	8.3.0-oculus.2	elementary/settings-desktop	fb6170b63f57de77607a6fabaf1348d305e83980	2026-12-01
 settings-display	8.0.3-oculus.2	elementary/settings-display	ba29c52da182627b938999c8d456375b62611791	2026-12-01
-settings-network	8.2.0-oculus.4	elementary/settings-network	d76883b4f394bf5d444f1bd34c69a1aa138851bb	2026-12-03
+settings-network	8.2.0-oculus.2	elementary/settings-network	d76883b4f394bf5d444f1bd34c69a1aa138851bb	2026-12-03
 settings-sound	8.0.3-oculus.1	elementary/settings-sound	c99a5504a02d396c2471fe82585416d7ce560d98	2026-12-03
 settings-system	8.2.3-oculus.14	elementary/settings-system	171ded93a56af5dac3a7f5a143c9f01a01c17fec	2026-12-03
 settings-useraccounts	8.0.1-oculus.2	elementary/settings-useraccounts	17e9f448037c7ac5e67a333a0264e39281cdb6b3	2026-12-01
