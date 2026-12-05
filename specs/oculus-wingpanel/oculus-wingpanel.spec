@@ -3,11 +3,11 @@
 
 Name:           oculus-wingpanel
 Version:        8.0.4
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon wingpanel (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-wingpanel
-Source0:        %{url}/archive/refs/tags/8.0.4-oculus.7.tar.gz#/oculus-wingpanel-8.0.4-oculus.7.tar.gz
+Source0:        %{url}/archive/refs/tags/8.0.4-oculus.8.tar.gz#/oculus-wingpanel-8.0.4-oculus.8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -39,7 +39,7 @@ wingpanel from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/wingpanel.
 
 %prep
-%autosetup -n oculus-wingpanel-8.0.4-oculus.7
+%autosetup -n oculus-wingpanel-8.0.4-oculus.8
 
 %build
 %meson -Dexample=false
@@ -79,6 +79,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.4-7
+- Indicators without a popover widget (the tray) no longer open an empty popover (8.0.4-oculus.8)
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.4-6
 - Ship the upstream license text with the package
 
