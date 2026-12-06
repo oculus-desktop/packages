@@ -1,0 +1,2110 @@
+diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
+--- a/daemon/gvfsbackendgoogledrive.c	1969-12-31 19:00:00.000000000 -0500
++++ b/daemon/gvfsbackendgoogledrive.c	2026-12-06 15:27:17.605078267 -0500
+@@ -0,0 +1,2021 @@
++/* GIO - GLib Input, Output and Streaming Library
++ *
++ * Oculus Desktop: Google Drive backend built on the Drive v3 REST API
++ * (libsoup + json-glib), authenticated through the GNOME Online Accounts
++ * OAuth2 token. It replaces the libgdata based backend (libgdata is gone
++ * from Fedora) and mounts the google-drive:// URIs that GOA exposes when
++ * built with -Dgoogle_files=true.
++ *
++ * Design notes:
++ *  - Paths are resolved by listing the parent folder (cached for a short
++ *    time) and matching display names, so duplicate or odd Drive names get
++ *    deterministic, unique display names.
++ *  - Reads fetch 1 MiB ranges on demand; Google-native documents are
++ *    exported (docx/xlsx/pptx/pdf) in full at open time and are read only.
++ *  - Writes go to an unlinked temporary file and are uploaded with the
++ *    resumable upload protocol when the stream is closed.
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ */
++
++#include <config.h>
++
++#include <errno.h>
++#include <string.h>
++#include <unistd.h>
++
++#include <glib.h>
++#include <glib/gi18n.h>
++#include <gio/gio.h>
++#include <libsoup/soup.h>
++#include <json-glib/json-glib.h>
++
++#include "gvfsbackendgoogledrive.h"
++#include "gvfsjobopenforread.h"
++#include "gvfsjobenumerate.h"
++#include "gvfsjobcloseread.h"
++#include "gvfsjobread.h"
++#include "gvfsjobseekread.h"
++#include "gvfsjobopenforwrite.h"
++#include "gvfsjobwrite.h"
++#include "gvfsjobseekwrite.h"
++#include "gvfsjobclosewrite.h"
++#include "gvfsjobsetdisplayname.h"
++
++#define GOA_API_IS_SUBJECT_TO_CHANGE
++#include <goa/goa.h>
++
++#define API_BASE "https://www.googleapis.com/drive/v3"
++#define UPLOAD_BASE "https://www.googleapis.com/upload/drive/v3"
++#define FOLDER_MIME "application/vnd.google-apps.folder"
++#define SHORTCUT_MIME "application/vnd.google-apps.shortcut"
++#define APPS_MIME_PREFIX "application/vnd.google-apps."
++#define ROOT_ID "root"
++
++#define FILE_FIELDS "id,name,mimeType,size,modifiedTime,createdTime,parents,version," \
++                    "capabilities(canEdit,canTrash,canDelete,canRename,canAddChildren)," \
++                    "shortcutDetails(targetId,targetMimeType)"
++
++#define DIR_CACHE_TTL (30 * G_USEC_PER_SEC)
++#define READ_CHUNK_SIZE (1024 * 1024)
++#define MAX_EXPORT_SIZE (10 * 1024 * 1024)
++
++typedef struct
++{
++  const char *mime;
++  const char *export_mime;
++  const char *ext;
++} NativeType;
++
++static const NativeType native_types[] = {
++  { "application/vnd.google-apps.document",
++    "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx" },
++  { "application/vnd.google-apps.spreadsheet",
++    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "xlsx" },
++  { "application/vnd.google-apps.presentation",
++    "application/vnd.openxmlformats-officedocument.presentationml.presentation", "pptx" },
++  { "application/vnd.google-apps.drawing", "application/pdf", "pdf" },
++};
++
++typedef struct
++{
++  gint ref_count;
++  char *id;
++  char *drive_name;     /* name as stored in Drive */
++  char *display_name;   /* unique, slash free, with export extension */
++  char *mime;
++  char *parent_id;
++  const NativeType *native;
++  gboolean is_dir;
++  gint64 size;          /* -1 when unknown */
++  char *modified;
++  char *created;
++  char *version;
++  gboolean can_edit;
++  gboolean can_trash;
++  gboolean can_delete;
++  gboolean can_rename;
++  gboolean can_add;
++} Entry;
++
++typedef struct
++{
++  GPtrArray *entries;
++  gint64 stamp;
++} DirCache;
++
++struct _GVfsBackendGoogleDrive
++{
++  GVfsBackend parent;
++
++  GoaClient *client;
++  GoaObject *goa_object;
++  char *account_identity;
++  SoupSession *session;
++
++  GMutex mutex;
++  GHashTable *dir_cache; /* folder id -> DirCache */
++};
++
++typedef struct
++{
++  Entry *entry;
++  GBytes *whole;   /* exported document */
++  GBytes *chunk;
++  goffset chunk_offset;
++  goffset pos;
++} ReadHandle;
++
++typedef struct
++{
++  int fd;
++  char *parent_id;
++  char *name;       /* Drive name */
++  char *file_id;    /* NULL when creating */
++  char *dir_path;
++} WriteHandle;
++
++G_DEFINE_TYPE (GVfsBackendGoogleDrive, g_vfs_backend_google_drive, G_VFS_TYPE_BACKEND)
++
++/* ------------------------------------------------------------------------ */
++/* Entries                                                                  */
++/* ------------------------------------------------------------------------ */
++
++static Entry *
++entry_ref (Entry *e)
++{
++  g_atomic_int_inc (&e->ref_count);
++  return e;
++}
++
++static void
++entry_unref (Entry *e)
++{
++  if (!g_atomic_int_dec_and_test (&e->ref_count))
++    return;
++
++  g_free (e->id);
++  g_free (e->drive_name);
++  g_free (e->display_name);
++  g_free (e->mime);
++  g_free (e->parent_id);
++  g_free (e->modified);
++  g_free (e->created);
++  g_free (e->version);
++  g_free (e);
++}
++
++G_DEFINE_AUTOPTR_CLEANUP_FUNC (Entry, entry_unref)
++
++static char *
++sanitize_name (const char *name)
++{
++  GString *s = g_string_new (NULL);
++
++  for (; *name; name = g_utf8_next_char (name))
++    {
++      if (*name == '/')
++        g_string_append (s, "\xe2\x88\x95"); /* U+2215 DIVISION SLASH */
++      else
++        g_string_append_len (s, name, g_utf8_next_char (name) - name);
++    }
++
++  return g_string_free (s, FALSE);
++}
++
++static const NativeType *
++find_native (const char *mime)
++{
++  guint i;
++
++  for (i = 0; i < G_N_ELEMENTS (native_types); i++)
++    {
++      if (g_strcmp0 (native_types[i].mime, mime) == 0)
++        return &native_types[i];
++    }
++
++  return NULL;
++}
++
++static char *
++display_name_for (const char *name, const NativeType *native)
++{
++  g_autofree char *clean = sanitize_name (name);
++
++  if (native)
++    {
++      g_autofree char *suffix = g_strconcat (".", native->ext, NULL);
++
++      if (!g_str_has_suffix (clean, suffix))
++        return g_strconcat (clean, suffix, NULL);
++    }
++
++  return g_steal_pointer (&clean);
++}
++
++/* The name to store in Drive for a user supplied display name. */
++static char *
++drive_name_for (const Entry *e, const char *display_name)
++{
++  if (e && e->native)
++    {
++      g_autofree char *suffix = g_strconcat (".", e->native->ext, NULL);
++
++      if (g_str_has_suffix (display_name, suffix))
++        return g_strndup (display_name, strlen (display_name) - strlen (suffix));
++    }
++
++  return g_strdup (display_name);
++}
++
++static Entry *
++entry_new_from_json (JsonObject *o)
++{
++  Entry *e;
++  const char *id = json_object_get_string_member_with_default (o, "id", NULL);
++  const char *name = json_object_get_string_member_with_default (o, "name", NULL);
++  const char *mime = json_object_get_string_member_with_default (o, "mimeType", NULL);
++  gboolean shortcut = FALSE;
++  JsonObject *caps;
++  JsonArray *parents;
++
++  if (!id || !name || !mime)
++    return NULL;
++
++  if (g_strcmp0 (mime, SHORTCUT_MIME) == 0)
++    {
++      JsonObject *sd = json_object_has_member (o, "shortcutDetails") ?
++                       json_object_get_object_member (o, "shortcutDetails") : NULL;
++
++      if (!sd)
++        return NULL;
++
++      id = json_object_get_string_member_with_default (sd, "targetId", NULL);
++      mime = json_object_get_string_member_with_default (sd, "targetMimeType", NULL);
++      if (!id || !mime)
++        return NULL;
++      shortcut = TRUE;
++    }
++
++  e = g_new0 (Entry, 1);
++  e->ref_count = 1;
++  e->id = g_strdup (id);
++  e->drive_name = g_strdup (name);
++  e->mime = g_strdup (mime);
++  e->is_dir = g_strcmp0 (mime, FOLDER_MIME) == 0;
++  e->native = find_native (mime);
++
++  if (!e->is_dir && !e->native && g_str_has_prefix (mime, APPS_MIME_PREFIX))
++    {
++      /* Forms, sites, maps...: nothing we can read */
++      entry_unref (e);
++      return NULL;
++    }
++
++  e->display_name = display_name_for (name, e->native);
++  e->size = -1;
++  if (json_object_has_member (o, "size"))
++    {
++      const char *size = json_object_get_string_member_with_default (o, "size", NULL);
++
++      if (size)
++        e->size = g_ascii_strtoll (size, NULL, 10);
++    }
++  e->modified = g_strdup (json_object_get_string_member_with_default (o, "modifiedTime", NULL));
++  e->created = g_strdup (json_object_get_string_member_with_default (o, "createdTime", NULL));
++  e->version = g_strdup (json_object_get_string_member_with_default (o, "version", NULL));
++
++  parents = json_object_has_member (o, "parents") ? json_object_get_array_member (o, "parents") : NULL;
++  if (parents && json_array_get_length (parents) > 0)
++    e->parent_id = g_strdup (json_array_get_string_element (parents, 0));
++
++  caps = json_object_has_member (o, "capabilities") ? json_object_get_object_member (o, "capabilities") : NULL;
++  if (caps && !shortcut)
++    {
++      e->can_edit = json_object_get_boolean_member_with_default (caps, "canEdit", FALSE);
++      e->can_trash = json_object_get_boolean_member_with_default (caps, "canTrash", FALSE);
++      e->can_delete = json_object_get_boolean_member_with_default (caps, "canDelete", FALSE);
++      e->can_rename = json_object_get_boolean_member_with_default (caps, "canRename", FALSE);
++      e->can_add = json_object_get_boolean_member_with_default (caps, "canAddChildren", FALSE);
++    }
++  if (e->native)
++    e->can_edit = FALSE;
++
++  return e;
++}
++
++static Entry *
++root_entry_new (GVfsBackendGoogleDrive *self)
++{
++  Entry *e = g_new0 (Entry, 1);
++
++  e->ref_count = 1;
++  e->id = g_strdup (ROOT_ID);
++  e->drive_name = g_strdup ("/");
++  e->display_name = g_strdup (self->account_identity);
++  e->mime = g_strdup (FOLDER_MIME);
++  e->is_dir = TRUE;
++  e->size = -1;
++  e->can_edit = e->can_add = e->can_rename = FALSE;
++  e->can_trash = e->can_delete = FALSE;
++  e->can_add = TRUE;
++  e->can_edit = TRUE;
++
++  return e;
++}
++
++static void
++dir_cache_free (gpointer data)
++{
++  DirCache *dc = data;
++
++  g_ptr_array_unref (dc->entries);
++  g_free (dc);
++}
++
++/* ------------------------------------------------------------------------ */
++/* HTTP / API                                                               */
++/* ------------------------------------------------------------------------ */
++
++static char *
++get_access_token (GVfsBackendGoogleDrive  *self,
++                  gboolean                 refresh,
++                  GCancellable            *cancellable,
++                  GError                 **error)
++{
++  GoaAccount *account = goa_object_peek_account (self->goa_object);
++  GoaOAuth2Based *oauth2 = goa_object_peek_oauth2_based (self->goa_object);
++  char *token = NULL;
++
++  if (!oauth2)
++    {
++      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED,
++                           _("The account does not provide OAuth2 credentials"));
++      return NULL;
++    }
++
++  if (refresh && account)
++    goa_account_call_ensure_credentials_sync (account, NULL, cancellable, NULL);
++
++  if (!goa_oauth2_based_call_get_access_token_sync (oauth2, &token, NULL, cancellable, error))
++    return NULL;
++
++  return token;
++}
++
++static void
++set_http_error (GError **error, guint status, GBytes *body)
++{
++  g_autofree char *message = NULL;
++  GIOErrorEnum code;
++
++  if (body && g_bytes_get_size (body) > 0)
++    {
++      g_autoptr (JsonParser) parser = json_parser_new ();
++
++      if (json_parser_load_from_data (parser, g_bytes_get_data (body, NULL), g_bytes_get_size (body), NULL))
++        {
++          JsonNode *root = json_parser_get_root (parser);
++
++          if (root && JSON_NODE_HOLDS_OBJECT (root))
++            {
++              JsonObject *err = json_object_has_member (json_node_get_object (root), "error") ?
++                                json_object_get_object_member (json_node_get_object (root), "error") : NULL;
++
++              if (err)
++                message = g_strdup (json_object_get_string_member_with_default (err, "message", NULL));
++            }
++        }
++    }
++
++  switch (status)
++    {
++    case SOUP_STATUS_NOT_FOUND:
++      code = G_IO_ERROR_NOT_FOUND;
++      break;
++    case SOUP_STATUS_UNAUTHORIZED:
++    case SOUP_STATUS_FORBIDDEN:
++      code = (message && strstr (message, "uota")) ? G_IO_ERROR_NO_SPACE : G_IO_ERROR_PERMISSION_DENIED;
++      break;
++    case SOUP_STATUS_CONFLICT:
++    case SOUP_STATUS_PRECONDITION_FAILED:
++      code = G_IO_ERROR_EXISTS;
++      break;
++    case 429:
++      code = G_IO_ERROR_BUSY;
++      break;
++    default:
++      code = G_IO_ERROR_FAILED;
++      break;
++    }
++
++  g_set_error (error, G_IO_ERROR, code, _("Google Drive: %s (HTTP %u)"),
++               message ? message : soup_status_get_phrase (status), status);
++}
++
++/* Sends msg with a bearer token, retrying once with refreshed credentials
++ * on 401. Returns the response body (a successful 2xx status) or NULL. */
++static GBytes *
++api_send (GVfsBackendGoogleDrive  *self,
++          SoupMessage             *msg,
++          GCancellable            *cancellable,
++          GError                 **error)
++{
++  int attempt;
++
++  for (attempt = 0; attempt < 2; attempt++)
++    {
++      g_autofree char *token = NULL;
++      g_autofree char *auth = NULL;
++      GError *local = NULL;
++      GBytes *body;
++      guint status;
++
++      token = get_access_token (self, attempt > 0, cancellable, error);
++      if (!token)
++        return NULL;
++
++      auth = g_strdup_printf ("Bearer %s", token);
++      soup_message_headers_replace (soup_message_get_request_headers (msg), "Authorization", auth);
++
++      body = soup_session_send_and_read (self->session, msg, cancellable, &local);
++      if (!body)
++        {
++          g_propagate_error (error, local);
++          return NULL;
++        }
++
++      status = soup_message_get_status (msg);
++      if (status == SOUP_STATUS_UNAUTHORIZED && attempt == 0)
++        {
++          g_bytes_unref (body);
++          continue;
++        }
++
++      if (status >= 200 && status < 300)
++        return body;
++
++      set_http_error (error, status, body);
++      g_bytes_unref (body);
++      return NULL;
++    }
++
++  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, _("Authentication failed"));
++  return NULL;
++}
++
++static SoupMessage *
++message_with_json (const char *method, const char *url, JsonBuilder *builder)
++{
++  SoupMessage *msg = soup_message_new (method, url);
++
++  if (builder)
++    {
++      g_autoptr (JsonGenerator) gen = json_generator_new ();
++      g_autoptr (JsonNode) root = json_builder_get_root (builder);
++      gsize len = 0;
++      char *data;
++      g_autoptr (GBytes) bytes = NULL;
++
++      json_generator_set_root (gen, root);
++      data = json_generator_to_data (gen, &len);
++      bytes = g_bytes_new_take (data, len);
++      soup_message_set_request_body_from_bytes (msg, "application/json; charset=UTF-8", bytes);
++    }
++
++  return msg;
++}
++
++static JsonNode *
++api_json (GVfsBackendGoogleDrive  *self,
++          const char              *method,
++          const char              *url,
++          JsonBuilder             *body,
++          GCancellable            *cancellable,
++          GError                 **error)
++{
++  g_autoptr (SoupMessage) msg = message_with_json (method, url, body);
++  g_autoptr (GBytes) resp = api_send (self, msg, cancellable, error);
++  g_autoptr (JsonParser) parser = NULL;
++  JsonNode *root;
++
++  if (!resp)
++    return NULL;
++
++  if (g_bytes_get_size (resp) == 0)
++    return json_node_new (JSON_NODE_NULL);
++
++  parser = json_parser_new ();
++  if (!json_parser_load_from_data (parser, g_bytes_get_data (resp, NULL), g_bytes_get_size (resp), error))
++    return NULL;
++
++  root = json_parser_get_root (parser);
++  return root ? json_node_copy (root) : json_node_new (JSON_NODE_NULL);
++}
++
++static Entry *
++api_entry (GVfsBackendGoogleDrive  *self,
++           const char              *method,
++           const char              *url,
++           JsonBuilder             *body,
++           GCancellable            *cancellable,
++           GError                 **error)
++{
++  g_autoptr (JsonNode) node = api_json (self, method, url, body, cancellable, error);
++  Entry *e;
++
++  if (!node)
++    return NULL;
++
++  if (!JSON_NODE_HOLDS_OBJECT (node) || !(e = entry_new_from_json (json_node_get_object (node))))
++    {
++      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED, _("Unexpected response from Google Drive"));
++      return NULL;
++    }
++
++  return e;
++}
++
++/* ------------------------------------------------------------------------ */
++/* Directory listing and path resolution                                    */
++/* ------------------------------------------------------------------------ */
++
++static void
++invalidate_dir (GVfsBackendGoogleDrive *self, const char *folder_id)
++{
++  if (!folder_id)
++    return;
++
++  g_mutex_lock (&self->mutex);
++  g_hash_table_remove (self->dir_cache, folder_id);
++  g_mutex_unlock (&self->mutex);
++}
++
++static void
++make_names_unique (GPtrArray *entries)
++{
++  g_autoptr (GHashTable) seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
++  guint i;
++
++  for (i = 0; i < entries->len; i++)
++    {
++      Entry *e = g_ptr_array_index (entries, i);
++
++      if (g_hash_table_contains (seen, e->display_name))
++        {
++          size_t idlen = strlen (e->id);
++          g_autofree char *unique = g_strdup_printf ("%s (%s)", e->display_name,
++                                                     e->id + (idlen > 6 ? idlen - 6 : 0));
++
++          g_free (e->display_name);
++          e->display_name = g_steal_pointer (&unique);
++        }
++
++      g_hash_table_add (seen, g_strdup (e->display_name));
++    }
++}
++
++static GPtrArray *
++fetch_children (GVfsBackendGoogleDrive  *self,
++                const char              *folder_id,
++                GCancellable            *cancellable,
++                GError                 **error)
++{
++  GPtrArray *result = g_ptr_array_new_with_free_func ((GDestroyNotify) entry_unref);
++  g_autofree char *page_token = NULL;
++  g_autofree char *query = g_strdup_printf ("'%s' in parents and trashed = false", folder_id);
++  g_autofree char *eq = g_uri_escape_string (query, NULL, FALSE);
++  g_autofree char *fields = g_uri_escape_string ("nextPageToken,files(" FILE_FIELDS ")", NULL, FALSE);
++  g_autofree char *order = g_uri_escape_string ("folder,name,createdTime", NULL, FALSE);
++
++  do
++    {
++      g_autoptr (GString) url = g_string_new (NULL);
++      g_autoptr (JsonNode) node = NULL;
++      JsonObject *obj;
++      JsonArray *files;
++      guint i;
++
++      g_string_printf (url, API_BASE "/files?q=%s&fields=%s&orderBy=%s&pageSize=1000"
++                       "&supportsAllDrives=true&includeItemsFromAllDrives=true",
++                       eq, fields, order);
++      if (page_token)
++        {
++          g_autofree char *pt = g_uri_escape_string (page_token, NULL, FALSE);
++
++          g_string_append_printf (url, "&pageToken=%s", pt);
++        }
++
++      node = api_json (self, "GET", url->str, NULL, cancellable, error);
++      if (!node || !JSON_NODE_HOLDS_OBJECT (node))
++        {
++          if (node && error && !*error)
++            g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED, _("Unexpected response from Google Drive"));
++          g_ptr_array_unref (result);
++          return NULL;
++        }
++
++      obj = json_node_get_object (node);
++      files = json_object_has_member (obj, "files") ? json_object_get_array_member (obj, "files") : NULL;
++      for (i = 0; files && i < json_array_get_length (files); i++)
++        {
++          Entry *e = entry_new_from_json (json_array_get_object_element (files, i));
++
++          if (e)
++            g_ptr_array_add (result, e);
++        }
++
++      g_free (page_token);
++      page_token = g_strdup (json_object_get_string_member_with_default (obj, "nextPageToken", NULL));
++    }
++  while (page_token);
++
++  make_names_unique (result);
++  return result;
++}
++
++static GPtrArray *
++get_children (GVfsBackendGoogleDrive  *self,
++              const char              *folder_id,
++              gboolean                 force,
++              GCancellable            *cancellable,
++              GError                 **error)
++{
++  GPtrArray *entries = NULL;
++  DirCache *dc;
++
++  if (!force)
++    {
++      g_mutex_lock (&self->mutex);
++      dc = g_hash_table_lookup (self->dir_cache, folder_id);
++      if (dc && g_get_monotonic_time () - dc->stamp < DIR_CACHE_TTL)
++        entries = g_ptr_array_ref (dc->entries);
++      g_mutex_unlock (&self->mutex);
++
++      if (entries)
++        return entries;
++    }
++
++  entries = fetch_children (self, folder_id, cancellable, error);
++  if (!entries)
++    return NULL;
++
++  dc = g_new0 (DirCache, 1);
++  dc->entries = g_ptr_array_ref (entries);
++  dc->stamp = g_get_monotonic_time ();
++
++  g_mutex_lock (&self->mutex);
++  g_hash_table_replace (self->dir_cache, g_strdup (folder_id), dc);
++  g_mutex_unlock (&self->mutex);
++
++  return entries;
++}
++
++static Entry *
++resolve_path (GVfsBackendGoogleDrive  *self,
++              const char              *path,
++              GCancellable            *cancellable,
++              GError                 **error)
++{
++  g_auto (GStrv) parts = g_strsplit (path, "/", -1);
++  Entry *cur = root_entry_new (self);
++  guint i;
++
++  for (i = 0; parts[i]; i++)
++    {
++      g_autoptr (GPtrArray) kids = NULL;
++      Entry *next = NULL;
++      guint j;
++
++      if (parts[i][0] == '\0')
++        continue;
++
++      if (!cur->is_dir)
++        {
++          entry_unref (cur);
++          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_DIRECTORY, _("The file is not a directory"));
++          return NULL;
++        }
++
++      kids = get_children (self, cur->id, FALSE, cancellable, error);
++      if (!kids)
++        {
++          entry_unref (cur);
++          return NULL;
++        }
++
++      for (j = 0; j < kids->len; j++)
++        {
++          Entry *k = g_ptr_array_index (kids, j);
++
++          if (g_strcmp0 (k->display_name, parts[i]) == 0)
++            {
++              next = entry_ref (k);
++              break;
++            }
++        }
++
++      entry_unref (cur);
++      if (!next)
++        {
++          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, _("File doesn’t exist"));
++          return NULL;
++        }
++      cur = next;
++    }
++
++  return cur;
++}
++
++/* Resolves the folder containing path. Fails when it does not exist. */
++static gboolean
++resolve_parent (GVfsBackendGoogleDrive  *self,
++                const char              *path,
++                Entry                  **parent,
++                char                   **basename,
++                GCancellable            *cancellable,
++                GError                 **error)
++{
++  g_autofree char *dirname = g_path_get_dirname (path);
++  g_autofree char *base = g_path_get_basename (path);
++  Entry *p;
++
++  if (g_strcmp0 (base, "/") == 0)
++    {
++      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, _("Operation not supported on the root"));
++      return FALSE;
++    }
++
++  p = resolve_path (self, dirname, cancellable, error);
++  if (!p)
++    return FALSE;
++
++  if (!p->is_dir)
++    {
++      entry_unref (p);
++      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_DIRECTORY, _("The file is not a directory"));
++      return FALSE;
++    }
++
++  *parent = p;
++  *basename = g_steal_pointer (&base);
++  return TRUE;
++}
++
++static Entry *
++find_child (GVfsBackendGoogleDrive *self,
++            Entry                  *parent,
++            const char             *display_name,
++            GCancellable           *cancellable)
++{
++  g_autoptr (GPtrArray) kids = get_children (self, parent->id, FALSE, cancellable, NULL);
++  guint i;
++
++  for (i = 0; kids && i < kids->len; i++)
++    {
++      Entry *k = g_ptr_array_index (kids, i);
++
++      if (g_strcmp0 (k->display_name, display_name) == 0)
++        return entry_ref (k);
++    }
++
++  return NULL;
++}
++
++/* ------------------------------------------------------------------------ */
++/* GFileInfo                                                                */
++/* ------------------------------------------------------------------------ */
++
++static void
++fill_info (GVfsBackendGoogleDrive *self, Entry *e, GFileInfo *info, gboolean is_root)
++{
++  g_autofree char *content_type = NULL;
++  g_autoptr (GIcon) icon = NULL;
++  g_autoptr (GIcon) symbolic = NULL;
++
++  g_file_info_set_name (info, is_root ? "/" : e->display_name);
++  g_file_info_set_display_name (info, e->display_name);
++  g_file_info_set_edit_name (info, e->native ? e->drive_name : e->display_name);
++
++  if (e->is_dir)
++    {
++      content_type = g_strdup ("inode/directory");
++      g_file_info_set_file_type (info, G_FILE_TYPE_DIRECTORY);
++      icon = g_themed_icon_new ("folder");
++      symbolic = g_themed_icon_new ("folder-symbolic");
++    }
++  else
++    {
++      const char *mime = e->native ? e->native->export_mime : e->mime;
++
++      if (!mime || g_strcmp0 (mime, "application/octet-stream") == 0)
++        {
++          gboolean uncertain = FALSE;
++          g_autofree char *guess = g_content_type_guess (e->display_name, NULL, 0, &uncertain);
++
++          content_type = g_steal_pointer (&guess);
++        }
++      else
++        content_type = g_strdup (mime);
++
++      g_file_info_set_file_type (info, G_FILE_TYPE_REGULAR);
++      icon = g_content_type_get_icon (content_type);
++      symbolic = g_content_type_get_symbolic_icon (content_type);
++      if (e->size >= 0)
++        g_file_info_set_size (info, e->size);
++    }
++
++  g_file_info_set_content_type (info, content_type);
++  g_file_info_set_attribute_string (info, G_FILE_ATTRIBUTE_STANDARD_FAST_CONTENT_TYPE, content_type);
++  g_file_info_set_icon (info, icon);
++  g_file_info_set_symbolic_icon (info, symbolic);
++
++  if (e->modified)
++    {
++      GDateTime *dt = g_date_time_new_from_iso8601 (e->modified, NULL);
++
++      if (dt)
++        {
++          g_file_info_set_modification_date_time (info, dt);
++          g_date_time_unref (dt);
++        }
++    }
++  if (e->created)
++    {
++      GDateTime *dt = g_date_time_new_from_iso8601 (e->created, NULL);
++
++      if (dt)
++        {
++          g_file_info_set_attribute_uint64 (info, G_FILE_ATTRIBUTE_TIME_CREATED, g_date_time_to_unix (dt));
++          g_file_info_set_attribute_uint32 (info, G_FILE_ATTRIBUTE_TIME_CREATED_USEC,
++                                            g_date_time_get_microsecond (dt));
++          g_date_time_unref (dt);
++        }
++    }
++
++  g_file_info_set_attribute_string (info, G_FILE_ATTRIBUTE_ID_FILE, e->id);
++  if (e->version)
++    g_file_info_set_attribute_string (info, G_FILE_ATTRIBUTE_ETAG_VALUE, e->version);
++
++  g_file_info_set_attribute_boolean (info, G_FILE_ATTRIBUTE_ACCESS_CAN_READ, TRUE);
++  g_file_info_set_attribute_boolean (info, G_FILE_ATTRIBUTE_ACCESS_CAN_EXECUTE, e->is_dir);
++  g_file_info_set_attribute_boolean (info, G_FILE_ATTRIBUTE_ACCESS_CAN_WRITE, e->is_dir ? e->can_add : e->can_edit);
++  g_file_info_set_attribute_boolean (info, G_FILE_ATTRIBUTE_ACCESS_CAN_DELETE, e->can_delete || e->can_trash);
++  g_file_info_set_attribute_boolean (info, G_FILE_ATTRIBUTE_ACCESS_CAN_RENAME, e->can_rename);
++  g_file_info_set_attribute_boolean (info, G_FILE_ATTRIBUTE_ACCESS_CAN_TRASH, e->can_trash);
++}
++
++/* ------------------------------------------------------------------------ */
++/* Mount                                                                    */
++/* ------------------------------------------------------------------------ */
++
++static void
++g_vfs_backend_google_drive_mount (GVfsBackend  *_self,
++                                  GVfsJobMount *job,
++                                  GMountSpec   *spec,
++                                  GMountSource *source,
++                                  gboolean      is_automount)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (_self);
++  GCancellable *cancellable = G_VFS_JOB (job)->cancellable;
++  g_autoptr (GError) error = NULL;
++  g_autoptr (JsonNode) about = NULL;
++  g_autolist (GObject) accounts = NULL;
++  GMountSpec *real_spec;
++  const char *host, *user;
++  GList *l;
++
++  self->client = goa_client_new_sync (cancellable, &error);
++  if (error)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  host = g_mount_spec_get (spec, "host");
++  user = g_mount_spec_get (spec, "user");
++  if (!host)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("Invalid mount spec"));
++      return;
++    }
++  self->account_identity = user ? g_strconcat (user, "@", host, NULL) : g_strdup (host);
++
++  accounts = goa_client_get_accounts (self->client);
++  for (l = accounts; l; l = l->next)
++    {
++      GoaObject *object = GOA_OBJECT (l->data);
++      GoaAccount *account = goa_object_peek_account (object);
++
++      if (account &&
++          g_strcmp0 (goa_account_get_provider_type (account), "google") == 0 &&
++          g_strcmp0 (goa_account_get_identity (account), self->account_identity) == 0)
++        {
++          self->goa_object = g_object_ref (object);
++          break;
++        }
++    }
++
++  if (!self->goa_object)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("Invalid mount spec"));
++      return;
++    }
++
++  /* Check the credentials up front so a broken account fails the mount */
++  about = api_json (self, "GET", API_BASE "/about?fields=user", NULL, cancellable, &error);
++  if (!about)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  real_spec = g_mount_spec_new ("google-drive");
++  if (user)
++    g_mount_spec_set (real_spec, "user", user);
++  g_mount_spec_set (real_spec, "host", host);
++  g_vfs_backend_set_mount_spec (_self, real_spec);
++  g_mount_spec_unref (real_spec);
++
++  g_vfs_backend_set_display_name (_self, self->account_identity);
++  g_vfs_backend_set_icon_name (_self, "goa-account-google");
++  g_vfs_backend_set_symbolic_icon_name (_self, "goa-account-google-symbolic");
++
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++/* ------------------------------------------------------------------------ */
++/* Query                                                                    */
++/* ------------------------------------------------------------------------ */
++
++static void
++g_vfs_backend_google_drive_query_info (GVfsBackend           *_self,
++                                       GVfsJobQueryInfo      *job,
++                                       const char            *filename,
++                                       GFileQueryInfoFlags    flags,
++                                       GFileInfo             *info,
++                                       GFileAttributeMatcher *matcher)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (_self);
++  g_autoptr (GError) error = NULL;
++  g_autoptr (Entry) e = resolve_path (self, filename, G_VFS_JOB (job)->cancellable, &error);
++
++  if (!e)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  fill_info (self, e, info, g_strcmp0 (e->id, ROOT_ID) == 0);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++static void
++g_vfs_backend_google_drive_enumerate (GVfsBackend           *_self,
++                                      GVfsJobEnumerate      *job,
++                                      const char            *filename,
++                                      GFileAttributeMatcher *matcher,
++                                      GFileQueryInfoFlags    flags)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (_self);
++  GCancellable *cancellable = G_VFS_JOB (job)->cancellable;
++  g_autoptr (GError) error = NULL;
++  g_autoptr (Entry) dir = resolve_path (self, filename, cancellable, &error);
++  g_autoptr (GPtrArray) kids = NULL;
++  guint i;
++
++  if (!dir)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  if (!dir->is_dir)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_NOT_DIRECTORY, _("The file is not a directory"));
++      return;
++    }
++
++  /* Always show fresh contents when a folder is opened */
++  kids = get_children (self, dir->id, TRUE, cancellable, &error);
++  if (!kids)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++
++  for (i = 0; i < kids->len; i++)
++    {
++      g_autoptr (GFileInfo) info = g_file_info_new ();
++
++      fill_info (self, g_ptr_array_index (kids, i), info, FALSE);
++      g_vfs_job_enumerate_add_info (job, info);
++    }
++
++  g_vfs_job_enumerate_done (job);
++}
++
++static void
++g_vfs_backend_google_drive_query_fs_info (GVfsBackend           *_self,
++                                          GVfsJobQueryFsInfo    *job,
++                                          const char            *filename,
++                                          GFileInfo             *info,
++                                          GFileAttributeMatcher *matcher)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (_self);
++  g_autoptr (GError) error = NULL;
++  g_autoptr (JsonNode) node = NULL;
++
++  g_file_info_set_attribute_string (info, G_FILE_ATTRIBUTE_FILESYSTEM_TYPE, "google-drive");
++  g_file_info_set_attribute_boolean (info, G_FILE_ATTRIBUTE_FILESYSTEM_READONLY, FALSE);
++  g_file_info_set_attribute_boolean (info, G_FILE_ATTRIBUTE_FILESYSTEM_REMOTE, TRUE);
++  g_file_info_set_attribute_uint32 (info, G_FILE_ATTRIBUTE_FILESYSTEM_USE_PREVIEW, G_FILESYSTEM_PREVIEW_TYPE_IF_ALWAYS);
++
++  node = api_json (self, "GET", API_BASE "/about?fields=storageQuota", NULL, G_VFS_JOB (job)->cancellable, &error);
++  if (node && JSON_NODE_HOLDS_OBJECT (node) &&
++      json_object_has_member (json_node_get_object (node), "storageQuota"))
++    {
++      JsonObject *q = json_object_get_object_member (json_node_get_object (node), "storageQuota");
++      const char *limit = json_object_get_string_member_with_default (q, "limit", NULL);
++      const char *usage = json_object_get_string_member_with_default (q, "usage", NULL);
++
++      if (usage)
++        g_file_info_set_attribute_uint64 (info, G_FILE_ATTRIBUTE_FILESYSTEM_USED, g_ascii_strtoull (usage, NULL, 10));
++      if (limit)
++        {
++          guint64 size = g_ascii_strtoull (limit, NULL, 10);
++          guint64 used = usage ? g_ascii_strtoull (usage, NULL, 10) : 0;
++
++          g_file_info_set_attribute_uint64 (info, G_FILE_ATTRIBUTE_FILESYSTEM_SIZE, size);
++          g_file_info_set_attribute_uint64 (info, G_FILE_ATTRIBUTE_FILESYSTEM_FREE, size > used ? size - used : 0);
++        }
++    }
++
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++/* ------------------------------------------------------------------------ */
++/* Reading                                                                  */
++/* ------------------------------------------------------------------------ */
++
++static void
++read_handle_free (ReadHandle *rh)
++{
++  g_clear_pointer (&rh->entry, entry_unref);
++  g_clear_pointer (&rh->whole, g_bytes_unref);
++  g_clear_pointer (&rh->chunk, g_bytes_unref);
++  g_free (rh);
++}
++
++static void
++g_vfs_backend_google_drive_open_for_read (GVfsBackend        *_self,
++                                          GVfsJobOpenForRead *job,
++                                          const char         *filename)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (_self);
++  GCancellable *cancellable = G_VFS_JOB (job)->cancellable;
++  g_autoptr (GError) error = NULL;
++  g_autoptr (Entry) e = resolve_path (self, filename, cancellable, &error);
++  ReadHandle *rh;
++
++  if (!e)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  if (e->is_dir)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_IS_DIRECTORY, _("File is a directory"));
++      return;
++    }
++
++  rh = g_new0 (ReadHandle, 1);
++  rh->entry = entry_ref (e);
++
++  if (e->native)
++    {
++      g_autofree char *mime = g_uri_escape_string (e->native->export_mime, NULL, FALSE);
++      g_autofree char *url = g_strdup_printf (API_BASE "/files/%s/export?mimeType=%s", e->id, mime);
++      g_autoptr (SoupMessage) msg = soup_message_new ("GET", url);
++
++      rh->whole = api_send (self, msg, cancellable, &error);
++      if (!rh->whole)
++        {
++          read_handle_free (rh);
++          g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++          return;
++        }
++      if (g_bytes_get_size (rh->whole) > MAX_EXPORT_SIZE)
++        g_debug ("exported document is larger than expected");
++    }
++
++  g_vfs_job_open_for_read_set_handle (job, rh);
++  g_vfs_job_open_for_read_set_can_seek (job, TRUE);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++static gint64
++read_handle_size (ReadHandle *rh)
++{
++  return rh->whole ? (gint64) g_bytes_get_size (rh->whole) : rh->entry->size;
++}
++
++static void
++g_vfs_backend_google_drive_read (GVfsBackend       *_self,
++                                 GVfsJobRead       *job,
++                                 GVfsBackendHandle  handle,
++                                 char              *buffer,
++                                 gsize              bytes_requested)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (_self);
++  GCancellable *cancellable = G_VFS_JOB (job)->cancellable;
++  ReadHandle *rh = handle;
++  gint64 size = read_handle_size (rh);
++  const guchar *data;
++  gsize avail, n;
++
++  if (size >= 0 && rh->pos >= size)
++    {
++      g_vfs_job_read_set_size (job, 0);
++      g_vfs_job_succeeded (G_VFS_JOB (job));
++      return;
++    }
++
++  if (rh->whole)
++    {
++      gsize total;
++
++      data = g_bytes_get_data (rh->whole, &total);
++      avail = total - (gsize) rh->pos;
++      n = MIN (avail, bytes_requested);
++      memcpy (buffer, data + rh->pos, n);
++      rh->pos += n;
++      g_vfs_job_read_set_size (job, n);
++      g_vfs_job_succeeded (G_VFS_JOB (job));
++      return;
++    }
++
++  if (!rh->chunk || rh->pos < rh->chunk_offset ||
++      rh->pos >= rh->chunk_offset + (goffset) g_bytes_get_size (rh->chunk))
++    {
++      g_autoptr (GError) error = NULL;
++      g_autofree char *url = g_strdup_printf (API_BASE "/files/%s?alt=media&supportsAllDrives=true", rh->entry->id);
++      g_autoptr (SoupMessage) msg = soup_message_new ("GET", url);
++      goffset end = rh->pos + MAX (bytes_requested, (gsize) READ_CHUNK_SIZE) - 1;
++      GBytes *body;
++
++      if (size >= 0 && end >= size)
++        end = size - 1;
++
++      soup_message_headers_set_range (soup_message_get_request_headers (msg), rh->pos, end);
++      body = api_send (self, msg, cancellable, &error);
++      if (!body)
++        {
++          g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++          return;
++        }
++
++      g_clear_pointer (&rh->chunk, g_bytes_unref);
++      rh->chunk = body;
++      /* A server ignoring Range answers 200 with the whole file */
++      rh->chunk_offset = soup_message_get_status (msg) == SOUP_STATUS_PARTIAL_CONTENT ? rh->pos : 0;
++
++      if (rh->pos >= rh->chunk_offset + (goffset) g_bytes_get_size (rh->chunk))
++        {
++          g_vfs_job_read_set_size (job, 0);
++          g_vfs_job_succeeded (G_VFS_JOB (job));
++          return;
++        }
++    }
++
++  data = g_bytes_get_data (rh->chunk, NULL);
++  avail = g_bytes_get_size (rh->chunk) - (rh->pos - rh->chunk_offset);
++  n = MIN (avail, bytes_requested);
++  memcpy (buffer, data + (rh->pos - rh->chunk_offset), n);
++  rh->pos += n;
++
++  g_vfs_job_read_set_size (job, n);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++static void
++g_vfs_backend_google_drive_seek_on_read (GVfsBackend       *_self,
++                                         GVfsJobSeekRead   *job,
++                                         GVfsBackendHandle  handle,
++                                         goffset            offset,
++                                         GSeekType          type)
++{
++  ReadHandle *rh = handle;
++  gint64 size = read_handle_size (rh);
++  goffset target;
++
++  switch (type)
++    {
++    case G_SEEK_SET:
++      target = offset;
++      break;
++    case G_SEEK_CUR:
++      target = rh->pos + offset;
++      break;
++    case G_SEEK_END:
++      if (size < 0)
++        {
++          g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, _("Unknown file size"));
++          return;
++        }
++      target = size + offset;
++      break;
++    default:
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("Invalid seek type"));
++      return;
++    }
++
++  if (target < 0)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("Invalid seek request"));
++      return;
++    }
++
++  rh->pos = target;
++  g_vfs_job_seek_read_set_offset (job, target);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++static void
++g_vfs_backend_google_drive_close_read (GVfsBackend       *_self,
++                                       GVfsJobCloseRead  *job,
++                                       GVfsBackendHandle  handle)
++{
++  read_handle_free (handle);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++static void
++g_vfs_backend_google_drive_query_info_on_read (GVfsBackend           *_self,
++                                               GVfsJobQueryInfoRead  *job,
++                                               GVfsBackendHandle      handle,
++                                               GFileInfo             *info,
++                                               GFileAttributeMatcher *matcher)
++{
++  ReadHandle *rh = handle;
++
++  fill_info (G_VFS_BACKEND_GOOGLE_DRIVE (_self), rh->entry, info, FALSE);
++  if (rh->whole)
++    g_file_info_set_size (info, g_bytes_get_size (rh->whole));
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++/* ------------------------------------------------------------------------ */
++/* Writing                                                                  */
++/* ------------------------------------------------------------------------ */
++
++static void
++write_handle_free (WriteHandle *wh)
++{
++  if (wh->fd >= 0)
++    close (wh->fd);
++  g_free (wh->parent_id);
++  g_free (wh->name);
++  g_free (wh->file_id);
++  g_free (wh->dir_path);
++  g_free (wh);
++}
++
++static WriteHandle *
++write_handle_new (const char *parent_id, const char *name, const char *file_id, GError **error)
++{
++  g_autofree char *tmp = NULL;
++  WriteHandle *wh;
++  int fd = g_file_open_tmp ("gvfs-gdrive-XXXXXX", &tmp, error);
++
++  if (fd < 0)
++    return NULL;
++
++  unlink (tmp); /* keep only the descriptor */
++
++  wh = g_new0 (WriteHandle, 1);
++  wh->fd = fd;
++  wh->parent_id = g_strdup (parent_id);
++  wh->name = g_strdup (name);
++  wh->file_id = g_strdup (file_id);
++  return wh;
++}
++
++static void
++g_vfs_backend_google_drive_create (GVfsBackend        *_self,
++                                   GVfsJobOpenForWrite *job,
++                                   const char         *filename,
++                                   GFileCreateFlags    flags)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (_self);
++  GCancellable *cancellable = G_VFS_JOB (job)->cancellable;
++  g_autoptr (GError) error = NULL;
++  g_autoptr (Entry) parent = NULL;
++  g_autoptr (Entry) existing = NULL;
++  g_autofree char *base = NULL;
++  g_autofree char *name = NULL;
++  WriteHandle *wh;
++
++  if (!resolve_parent (self, filename, &parent, &base, cancellable, &error))
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  existing = find_child (self, parent, base, cancellable);
++  if (existing)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_EXISTS, _("Target file already exists"));
++      return;
++    }
++
++  if (!parent->can_add)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, _("Permission denied"));
++      return;
++    }
++
++  wh = write_handle_new (parent->id, base, NULL, &error);
++  if (!wh)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  g_vfs_job_open_for_write_set_handle (job, wh);
++  g_vfs_job_open_for_write_set_can_seek (job, TRUE);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++static void
++g_vfs_backend_google_drive_replace (GVfsBackend         *_self,
++                                    GVfsJobOpenForWrite *job,
++                                    const char          *filename,
++                                    const char          *etag,
++                                    gboolean             make_backup,
++                                    GFileCreateFlags     flags)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (_self);
++  GCancellable *cancellable = G_VFS_JOB (job)->cancellable;
++  g_autoptr (GError) error = NULL;
++  g_autoptr (Entry) parent = NULL;
++  g_autoptr (Entry) existing = NULL;
++  g_autofree char *base = NULL;
++  WriteHandle *wh;
++
++  if (make_backup)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_CANT_CREATE_BACKUP, _("Backups not supported"));
++      return;
++    }
++
++  if (!resolve_parent (self, filename, &parent, &base, cancellable, &error))
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  existing = find_child (self, parent, base, cancellable);
++  if (existing)
++    {
++      if (existing->is_dir)
++        {
++          g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_IS_DIRECTORY, _("Target file is a directory"));
++          return;
++        }
++      if (etag && existing->version && g_strcmp0 (etag, existing->version) != 0)
++        {
++          g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_WRONG_ETAG,
++                            _("The file was externally modified"));
++          return;
++        }
++      if (!existing->can_edit)
++        {
++          g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, _("Permission denied"));
++          return;
++        }
++    }
++  else if (!parent->can_add)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, _("Permission denied"));
++      return;
++    }
++
++  wh = write_handle_new (parent->id, base, existing ? existing->id : NULL, &error);
++  if (!wh)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  g_vfs_job_open_for_write_set_handle (job, wh);
++  g_vfs_job_open_for_write_set_can_seek (job, TRUE);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++static void
++g_vfs_backend_google_drive_write (GVfsBackend       *_self,
++                                  GVfsJobWrite      *job,
++                                  GVfsBackendHandle  handle,
++                                  char              *buffer,
++                                  gsize              buffer_size)
++{
++  WriteHandle *wh = handle;
++  ssize_t n;
++
++  do
++    n = write (wh->fd, buffer, buffer_size);
++  while (n < 0 && errno == EINTR);
++
++  if (n < 0)
++    {
++      g_vfs_job_failed_from_errno (G_VFS_JOB (job), errno);
++      return;
++    }
++
++  g_vfs_job_write_set_written_size (job, n);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++static void
++g_vfs_backend_google_drive_seek_on_write (GVfsBackend       *_self,
++                                          GVfsJobSeekWrite  *job,
++                                          GVfsBackendHandle  handle,
++                                          goffset            offset,
++                                          GSeekType          type)
++{
++  WriteHandle *wh = handle;
++  int whence = type == G_SEEK_CUR ? SEEK_CUR : type == G_SEEK_END ? SEEK_END : SEEK_SET;
++  off_t res = lseek (wh->fd, offset, whence);
++
++  if (res < 0)
++    {
++      g_vfs_job_failed_from_errno (G_VFS_JOB (job), errno);
++      return;
++    }
++
++  g_vfs_job_seek_write_set_offset (job, res);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++static void
++g_vfs_backend_google_drive_query_info_on_write (GVfsBackend           *_self,
++                                                GVfsJobQueryInfoWrite *job,
++                                                GVfsBackendHandle      handle,
++                                                GFileInfo             *info,
++                                                GFileAttributeMatcher *matcher)
++{
++  WriteHandle *wh = handle;
++  off_t cur = lseek (wh->fd, 0, SEEK_CUR);
++  off_t end = lseek (wh->fd, 0, SEEK_END);
++
++  if (cur >= 0)
++    lseek (wh->fd, cur, SEEK_SET);
++
++  g_file_info_set_name (info, wh->name);
++  g_file_info_set_display_name (info, wh->name);
++  g_file_info_set_file_type (info, G_FILE_TYPE_REGULAR);
++  if (end >= 0)
++    g_file_info_set_size (info, end);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++static gboolean
++upload_file (GVfsBackendGoogleDrive  *self,
++             WriteHandle             *wh,
++             Entry                  **out_entry,
++             GCancellable            *cancellable,
++             GError                 **error)
++{
++  const char fields[] = "fields=" "id,name,mimeType,size,modifiedTime,createdTime,parents,version,"
++                        "capabilities(canEdit,canTrash,canDelete,canRename,canAddChildren)";
++  g_autofree char *mime = NULL;
++  gboolean uncertain = FALSE;
++  off_t size = lseek (wh->fd, 0, SEEK_END);
++  gboolean creating = wh->file_id == NULL;
++  g_autoptr (JsonBuilder) builder = NULL;
++  g_autofree char *url = NULL;
++
++  if (size < 0)
++    {
++      g_set_error_literal (error, G_IO_ERROR, g_io_error_from_errno (errno), g_strerror (errno));
++      return FALSE;
++    }
++
++  mime = g_content_type_guess (wh->name, NULL, 0, &uncertain);
++  if (!mime || uncertain || g_strcmp0 (mime, "application/octet-stream") == 0)
++    {
++      g_free (mime);
++      mime = g_strdup ("application/octet-stream");
++    }
++
++  builder = json_builder_new ();
++  json_builder_begin_object (builder);
++  if (creating)
++    {
++      json_builder_set_member_name (builder, "name");
++      json_builder_add_string_value (builder, wh->name);
++      json_builder_set_member_name (builder, "parents");
++      json_builder_begin_array (builder);
++      json_builder_add_string_value (builder, wh->parent_id);
++      json_builder_end_array (builder);
++    }
++  json_builder_end_object (builder);
++
++  if (size == 0)
++    {
++      if (creating)
++        {
++          url = g_strdup_printf (API_BASE "/files?supportsAllDrives=true&%s", fields);
++          *out_entry = api_entry (self, "POST", url, builder, cancellable, error);
++        }
++      else
++        {
++          g_autoptr (SoupMessage) msg = NULL;
++          g_autoptr (GBytes) empty = g_bytes_new_static ("", 0);
++          g_autoptr (GBytes) resp = NULL;
++          g_autoptr (JsonParser) parser = NULL;
++
++          url = g_strdup_printf (UPLOAD_BASE "/files/%s?uploadType=media&supportsAllDrives=true&%s",
++                                 wh->file_id, fields);
++          msg = soup_message_new ("PATCH", url);
++          soup_message_set_request_body_from_bytes (msg, mime, empty);
++          resp = api_send (self, msg, cancellable, error);
++          if (!resp)
++            return FALSE;
++
++          parser = json_parser_new ();
++          if (!json_parser_load_from_data (parser, g_bytes_get_data (resp, NULL), g_bytes_get_size (resp), error))
++            return FALSE;
++          *out_entry = entry_new_from_json (json_node_get_object (json_parser_get_root (parser)));
++          if (!*out_entry)
++            g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED, _("Unexpected response from Google Drive"));
++        }
++      return *out_entry != NULL;
++    }
++  else
++    {
++      g_autoptr (SoupMessage) init = NULL;
++      g_autoptr (SoupMessage) put = NULL;
++      g_autoptr (GBytes) init_resp = NULL;
++      g_autoptr (GBytes) resp = NULL;
++      g_autoptr (GBytes) content = NULL;
++      g_autoptr (GMappedFile) map = NULL;
++      g_autoptr (JsonParser) parser = NULL;
++      g_autofree char *length = g_strdup_printf ("%" G_GINT64_FORMAT, (gint64) size);
++      SoupMessageHeaders *h;
++      const char *location;
++
++      if (creating)
++        url = g_strdup_printf (UPLOAD_BASE "/files?uploadType=resumable&supportsAllDrives=true&%s", fields);
++      else
++        url = g_strdup_printf (UPLOAD_BASE "/files/%s?uploadType=resumable&supportsAllDrives=true&%s",
++                               wh->file_id, fields);
++
++      init = message_with_json (creating ? "POST" : "PATCH", url, builder);
++      h = soup_message_get_request_headers (init);
++      soup_message_headers_replace (h, "X-Upload-Content-Type", mime);
++      soup_message_headers_replace (h, "X-Upload-Content-Length", length);
++
++      init_resp = api_send (self, init, cancellable, error);
++      if (!init_resp)
++        return FALSE;
++
++      location = soup_message_headers_get_one (soup_message_get_response_headers (init), "Location");
++      if (!location)
++        {
++          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED, _("Google Drive did not start the upload"));
++          return FALSE;
++        }
++
++      map = g_mapped_file_new_from_fd (wh->fd, FALSE, error);
++      if (!map)
++        return FALSE;
++      content = g_mapped_file_get_bytes (map);
++
++      put = soup_message_new ("PUT", location);
++      soup_message_set_request_body_from_bytes (put, mime, content);
++      resp = api_send (self, put, cancellable, error);
++      if (!resp)
++        return FALSE;
++
++      parser = json_parser_new ();
++      if (!json_parser_load_from_data (parser, g_bytes_get_data (resp, NULL), g_bytes_get_size (resp), error))
++        return FALSE;
++      *out_entry = entry_new_from_json (json_node_get_object (json_parser_get_root (parser)));
++      if (!*out_entry)
++        {
++          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED, _("Unexpected response from Google Drive"));
++          return FALSE;
++        }
++      return TRUE;
++    }
++}
++
++static void
++g_vfs_backend_google_drive_close_write (GVfsBackend       *_self,
++                                        GVfsJobCloseWrite *job,
++                                        GVfsBackendHandle  handle)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (_self);
++  WriteHandle *wh = handle;
++  g_autoptr (GError) error = NULL;
++  Entry *entry = NULL;
++
++  if (!upload_file (self, wh, &entry, G_VFS_JOB (job)->cancellable, &error))
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      write_handle_free (wh);
++      return;
++    }
++
++  invalidate_dir (self, wh->parent_id);
++  if (entry->version)
++    g_vfs_job_close_write_set_etag (job, entry->version);
++
++  entry_unref (entry);
++  write_handle_free (wh);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++/* ------------------------------------------------------------------------ */
++/* Namespace operations                                                     */
++/* ------------------------------------------------------------------------ */
++
++static void
++g_vfs_backend_google_drive_make_directory (GVfsBackend          *_self,
++                                           GVfsJobMakeDirectory *job,
++                                           const char           *filename)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (_self);
++  GCancellable *cancellable = G_VFS_JOB (job)->cancellable;
++  g_autoptr (GError) error = NULL;
++  g_autoptr (Entry) parent = NULL;
++  g_autoptr (Entry) existing = NULL;
++  g_autoptr (Entry) created = NULL;
++  g_autoptr (JsonBuilder) b = NULL;
++  g_autofree char *base = NULL;
++
++  if (!resolve_parent (self, filename, &parent, &base, cancellable, &error))
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  existing = find_child (self, parent, base, cancellable);
++  if (existing)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_EXISTS, _("Target file already exists"));
++      return;
++    }
++  if (!parent->can_add)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, _("Permission denied"));
++      return;
++    }
++
++  b = json_builder_new ();
++  json_builder_begin_object (b);
++  json_builder_set_member_name (b, "name");
++  json_builder_add_string_value (b, base);
++  json_builder_set_member_name (b, "mimeType");
++  json_builder_add_string_value (b, FOLDER_MIME);
++  json_builder_set_member_name (b, "parents");
++  json_builder_begin_array (b);
++  json_builder_add_string_value (b, parent->id);
++  json_builder_end_array (b);
++  json_builder_end_object (b);
++
++  created = api_entry (self, "POST", API_BASE "/files?supportsAllDrives=true&fields=" FILE_FIELDS, b, cancellable, &error);
++  if (!created)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  invalidate_dir (self, parent->id);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++static void
++g_vfs_backend_google_drive_delete (GVfsBackend   *_self,
++                                   GVfsJobDelete *job,
++                                   const char    *filename)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (_self);
++  GCancellable *cancellable = G_VFS_JOB (job)->cancellable;
++  g_autoptr (GError) error = NULL;
++  g_autoptr (Entry) e = resolve_path (self, filename, cancellable, &error);
++  g_autofree char *url = NULL;
++  g_autoptr (JsonNode) res = NULL;
++
++  if (!e)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  if (!e->can_delete)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, _("Permission denied"));
++      return;
++    }
++
++  if (e->is_dir)
++    {
++      g_autoptr (GPtrArray) kids = get_children (self, e->id, TRUE, cancellable, &error);
++
++      if (!kids)
++        {
++          g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++          return;
++        }
++      if (kids->len > 0)
++        {
++          g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_NOT_EMPTY, _("Directory not empty"));
++          return;
++        }
++    }
++
++  url = g_strdup_printf (API_BASE "/files/%s?supportsAllDrives=true", e->id);
++  res = api_json (self, "DELETE", url, NULL, cancellable, &error);
++  if (!res)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  invalidate_dir (self, e->parent_id);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++static void
++g_vfs_backend_google_drive_trash (GVfsBackend  *_self,
++                                  GVfsJobTrash *job,
++                                  const char   *filename)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (_self);
++  GCancellable *cancellable = G_VFS_JOB (job)->cancellable;
++  g_autoptr (GError) error = NULL;
++  g_autoptr (Entry) e = resolve_path (self, filename, cancellable, &error);
++  g_autoptr (JsonBuilder) b = NULL;
++  g_autoptr (JsonNode) res = NULL;
++  g_autofree char *url = NULL;
++
++  if (!e)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  if (!e->can_trash)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, _("Permission denied"));
++      return;
++    }
++
++  b = json_builder_new ();
++  json_builder_begin_object (b);
++  json_builder_set_member_name (b, "trashed");
++  json_builder_add_boolean_value (b, TRUE);
++  json_builder_end_object (b);
++
++  url = g_strdup_printf (API_BASE "/files/%s?supportsAllDrives=true&fields=id", e->id);
++  res = api_json (self, "PATCH", url, b, cancellable, &error);
++  if (!res)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  invalidate_dir (self, e->parent_id);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++static void
++g_vfs_backend_google_drive_set_display_name (GVfsBackend           *_self,
++                                             GVfsJobSetDisplayName *job,
++                                             const char            *filename,
++                                             const char            *display_name)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (_self);
++  GCancellable *cancellable = G_VFS_JOB (job)->cancellable;
++  g_autoptr (GError) error = NULL;
++  g_autoptr (Entry) e = resolve_path (self, filename, cancellable, &error);
++  g_autoptr (Entry) updated = NULL;
++  g_autoptr (JsonBuilder) b = NULL;
++  g_autofree char *url = NULL;
++  g_autofree char *new_name = NULL;
++  g_autofree char *dirname = NULL;
++  g_autofree char *new_path = NULL;
++
++  if (!e)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  if (!e->can_rename || g_strcmp0 (e->id, ROOT_ID) == 0)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, _("Permission denied"));
++      return;
++    }
++
++  new_name = drive_name_for (e, display_name);
++  b = json_builder_new ();
++  json_builder_begin_object (b);
++  json_builder_set_member_name (b, "name");
++  json_builder_add_string_value (b, new_name);
++  json_builder_end_object (b);
++
++  url = g_strdup_printf (API_BASE "/files/%s?supportsAllDrives=true&fields=" FILE_FIELDS, e->id);
++  updated = api_entry (self, "PATCH", url, b, cancellable, &error);
++  if (!updated)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  invalidate_dir (self, e->parent_id);
++  dirname = g_path_get_dirname (filename);
++  new_path = g_build_filename (dirname, updated->display_name, NULL);
++  g_vfs_job_set_display_name_set_new_path (job, new_path);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++static void
++g_vfs_backend_google_drive_move (GVfsBackend           *_self,
++                                 GVfsJobMove           *job,
++                                 const char            *source,
++                                 const char            *destination,
++                                 GFileCopyFlags         flags,
++                                 GFileProgressCallback  progress_callback,
++                                 gpointer               progress_callback_data)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (_self);
++  GCancellable *cancellable = G_VFS_JOB (job)->cancellable;
++  g_autoptr (GError) error = NULL;
++  g_autoptr (Entry) src = resolve_path (self, source, cancellable, &error);
++  g_autoptr (Entry) dest_parent = NULL;
++  g_autoptr (Entry) existing = NULL;
++  g_autoptr (Entry) updated = NULL;
++  g_autoptr (JsonBuilder) b = NULL;
++  g_autofree char *base = NULL;
++  g_autofree char *new_name = NULL;
++  g_autofree char *url = NULL;
++  GString *u;
++
++  if (!src)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  if (!src->can_rename || !src->parent_id)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, _("Permission denied"));
++      return;
++    }
++
++  if (!resolve_parent (self, destination, &dest_parent, &base, cancellable, &error))
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  existing = find_child (self, dest_parent, base, cancellable);
++  if (existing)
++    {
++      g_autoptr (JsonBuilder) tb = NULL;
++      g_autoptr (JsonNode) tres = NULL;
++      g_autofree char *turl = NULL;
++
++      if (g_strcmp0 (existing->id, src->id) == 0)
++        {
++          g_vfs_job_succeeded (G_VFS_JOB (job));
++          return;
++        }
++      if (!(flags & G_FILE_COPY_OVERWRITE))
++        {
++          g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_EXISTS, _("Target file already exists"));
++          return;
++        }
++      if (existing->is_dir || src->is_dir)
++        {
++          g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR,
++                            src->is_dir ? G_IO_ERROR_WOULD_MERGE : G_IO_ERROR_IS_DIRECTORY,
++                            _("Can’t move over directory"));
++          return;
++        }
++      if (!existing->can_trash)
++        {
++          g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, _("Permission denied"));
++          return;
++        }
++
++      tb = json_builder_new ();
++      json_builder_begin_object (tb);
++      json_builder_set_member_name (tb, "trashed");
++      json_builder_add_boolean_value (tb, TRUE);
++      json_builder_end_object (tb);
++      turl = g_strdup_printf (API_BASE "/files/%s?supportsAllDrives=true&fields=id", existing->id);
++      tres = api_json (self, "PATCH", turl, tb, cancellable, &error);
++      if (!tres)
++        {
++          g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++          return;
++        }
++    }
++
++  new_name = drive_name_for (src, base);
++  b = json_builder_new ();
++  json_builder_begin_object (b);
++  json_builder_set_member_name (b, "name");
++  json_builder_add_string_value (b, new_name);
++  json_builder_end_object (b);
++
++  u = g_string_new (NULL);
++  g_string_printf (u, API_BASE "/files/%s?supportsAllDrives=true&fields=" FILE_FIELDS, src->id);
++  if (g_strcmp0 (src->parent_id, dest_parent->id) != 0)
++    g_string_append_printf (u, "&addParents=%s&removeParents=%s", dest_parent->id, src->parent_id);
++  url = g_string_free (u, FALSE);
++
++  updated = api_entry (self, "PATCH", url, b, cancellable, &error);
++  if (!updated)
++    {
++      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++      return;
++    }
++
++  invalidate_dir (self, src->parent_id);
++  invalidate_dir (self, dest_parent->id);
++  g_vfs_job_succeeded (G_VFS_JOB (job));
++}
++
++/* ------------------------------------------------------------------------ */
++/* Object lifecycle                                                         */
++/* ------------------------------------------------------------------------ */
++
++static void
++g_vfs_backend_google_drive_finalize (GObject *object)
++{
++  GVfsBackendGoogleDrive *self = G_VFS_BACKEND_GOOGLE_DRIVE (object);
++
++  g_clear_object (&self->goa_object);
++  g_clear_object (&self->client);
++  g_clear_object (&self->session);
++  g_clear_pointer (&self->dir_cache, g_hash_table_unref);
++  g_clear_pointer (&self->account_identity, g_free);
++  g_mutex_clear (&self->mutex);
++
++  G_OBJECT_CLASS (g_vfs_backend_google_drive_parent_class)->finalize (object);
++}
++
++static void
++g_vfs_backend_google_drive_class_init (GVfsBackendGoogleDriveClass *klass)
++{
++  GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
++  GVfsBackendClass *backend_class = G_VFS_BACKEND_CLASS (klass);
++
++  gobject_class->finalize = g_vfs_backend_google_drive_finalize;
++
++  backend_class->mount = g_vfs_backend_google_drive_mount;
++  backend_class->query_info = g_vfs_backend_google_drive_query_info;
++  backend_class->enumerate = g_vfs_backend_google_drive_enumerate;
++  backend_class->query_fs_info = g_vfs_backend_google_drive_query_fs_info;
++  backend_class->open_for_read = g_vfs_backend_google_drive_open_for_read;
++  backend_class->read = g_vfs_backend_google_drive_read;
++  backend_class->seek_on_read = g_vfs_backend_google_drive_seek_on_read;
++  backend_class->close_read = g_vfs_backend_google_drive_close_read;
++  backend_class->query_info_on_read = g_vfs_backend_google_drive_query_info_on_read;
++  backend_class->create = g_vfs_backend_google_drive_create;
++  backend_class->replace = g_vfs_backend_google_drive_replace;
++  backend_class->write = g_vfs_backend_google_drive_write;
++  backend_class->seek_on_write = g_vfs_backend_google_drive_seek_on_write;
++  backend_class->query_info_on_write = g_vfs_backend_google_drive_query_info_on_write;
++  backend_class->close_write = g_vfs_backend_google_drive_close_write;
++  backend_class->make_directory = g_vfs_backend_google_drive_make_directory;
++  backend_class->delete = g_vfs_backend_google_drive_delete;
++  backend_class->trash = g_vfs_backend_google_drive_trash;
++  backend_class->set_display_name = g_vfs_backend_google_drive_set_display_name;
++  backend_class->move = g_vfs_backend_google_drive_move;
++}
++
++static void
++g_vfs_backend_google_drive_init (GVfsBackendGoogleDrive *self)
++{
++  g_mutex_init (&self->mutex);
++  self->dir_cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, dir_cache_free);
++  self->session = soup_session_new ();
++}
+diff -ruN a/daemon/gvfsbackendgoogledrive.h b/daemon/gvfsbackendgoogledrive.h
+--- a/daemon/gvfsbackendgoogledrive.h	1969-12-31 19:00:00.000000000 -0500
++++ b/daemon/gvfsbackendgoogledrive.h	2026-12-06 15:22:48.260726364 -0500
+@@ -0,0 +1,30 @@
++/* GIO - GLib Input, Output and Streaming Library
++ *
++ * Oculus Desktop: Google Drive backend built on the Drive v3 REST API
++ * (libsoup + json-glib), replacing the libgdata based backend that is no
++ * longer available.
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ */
++
++#ifndef __G_VFS_BACKEND_GOOGLE_DRIVE_H__
++#define __G_VFS_BACKEND_GOOGLE_DRIVE_H__
++
++#include <gvfsbackend.h>
++
++G_BEGIN_DECLS
++
++#define G_VFS_TYPE_BACKEND_GOOGLE_DRIVE (g_vfs_backend_google_drive_get_type ())
++G_DECLARE_FINAL_TYPE (GVfsBackendGoogleDrive, g_vfs_backend_google_drive, G_VFS, BACKEND_GOOGLE_DRIVE, GVfsBackend)
++
++G_END_DECLS
++
++#endif /* __G_VFS_BACKEND_GOOGLE_DRIVE_H__ */
+diff -ruN a/daemon/meson.build b/daemon/meson.build
+--- a/daemon/meson.build	2026-09-11 04:05:50.000000000 -0400
++++ b/daemon/meson.build	2026-12-06 15:26:06.688140548 -0500
+@@ -373,16 +373,17 @@
+ if enable_google
+   deps = [
+     goa_dep,
+-    libgdata_dep,
++    gdrive_soup_dep,
++    gdrive_json_dep,
+   ]
+ 
+   cflags = [
+-    '-DBACKEND_HEADER=gvfsbackendgoogle.h',
++    '-DBACKEND_HEADER=gvfsbackendgoogledrive.h',
+     '-DDEFAULT_BACKEND_TYPE=google-drive',
+-    '-DBACKEND_TYPES="google-drive", G_VFS_TYPE_BACKEND_GOOGLE,',
++    '-DBACKEND_TYPES="google-drive", G_VFS_TYPE_BACKEND_GOOGLE_DRIVE,',
+   ]
+ 
+-  programs += {'gvfsd-google': {'sources': files('gvfsbackendgoogle.c'), 'dependencies': deps, 'c_args': cflags}}
++  programs += {'gvfsd-google': {'sources': files('gvfsbackendgoogledrive.c'), 'dependencies': deps, 'c_args': cflags}}
+   mounts += ['google']
+ endif
+ 
+diff -ruN a/meson.build b/meson.build
+--- a/meson.build	2026-09-11 04:05:50.000000000 -0400
++++ b/meson.build	2026-12-06 15:26:02.257617107 -0500
+@@ -431,7 +431,9 @@
+ if enable_google
+   assert(enable_goa, 'Google backend requested but GOA is required')
+ 
+-  libgdata_dep = dependency('libgdata', version: '>= 0.18.0')
++  # Oculus Desktop: Drive v3 backend on libsoup + json-glib, no libgdata
++  gdrive_soup_dep = dependency('libsoup-3.0', version: '>= 3.0.0')
++  gdrive_json_dep = dependency('json-glib-1.0')
+ endif
+ 
+ # *** Check if we should build with OneDrive backend ***
+diff -ruN a/meson_options.txt b/meson_options.txt
+--- a/meson_options.txt	2026-09-11 04:05:50.000000000 -0400
++++ b/meson_options.txt	2026-12-06 15:26:06.688560810 -0500
+@@ -10,7 +10,7 @@
+ option('cdda', type: 'boolean', value: true, description: 'build with cdda backend')
+ option('dnssd', type: 'boolean', value: true, description: 'build with dnssd backend')
+ option('goa', type: 'boolean', value: true, description: 'build with goa volume monitor')
+-option('google', type: 'boolean', value: false, description: 'build with google backend', deprecated: true)
++option('google', type: 'boolean', value: false, description: 'build with Google Drive backend (Drive v3 API, requires GOA built with google_files)')
+ option('gphoto2', type: 'boolean', value: true, description: 'build with gphoto2 backend and volume monitor')
+ option('http', type: 'boolean', value: true, description: 'build with http/dav backends')
+ option('mtp', type: 'boolean', value: true, description: 'build with mtp backend and volume monitor')

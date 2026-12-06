@@ -1,0 +1,121 @@
+From bce2cdc57ee9c9cb8b799996230e5ed2294dd512 Mon Sep 17 00:00:00 2001
+From: Ondrej Holy <oholy@redhat.com>
+Date: Fri, 16 Oct 2026 10:47:42 +0200
+Subject: [PATCH] build: Add an option to start an SSH agent before GVfs
+
+Currently, GVfs can start before the session's SSH agent exports its socket.
+This leaves the daemon without `SSH_AUTH_SOCK`. Let's add
+`systemd_ssh_agent_unit` to order agent startup before GVfs. Distributors
+using GCR should set `-Dsystemd_ssh_agent_unit=gcr-ssh-agent.socket`.
+
+Related: https://gitlab.gnome.org/GNOME/gvfs/-/work_items/886
+
+Co-Authored-By: GPT-6.1 Sol <noreply@openai.com>
+---
+ daemon/gvfs-daemon.service.in |  2 +-
+ daemon/meson.build            |  7 ++++++-
+ docs/documentation.md         | 15 +++++++++++++++
+ meson.build                   |  8 ++++++++
+ meson_options.txt             |  1 +
+ 5 files changed, 31 insertions(+), 2 deletions(-)
+
+diff --git a/daemon/gvfs-daemon.service.in b/daemon/gvfs-daemon.service.in
+index a70ee3af..40e60ccc 100644
+--- a/daemon/gvfs-daemon.service.in
++++ b/daemon/gvfs-daemon.service.in
+@@ -1,7 +1,7 @@
+ [Unit]
+ Description=Virtual filesystem service
+ PartOf=graphical-session.target
+-
++@ssh_agent_dependencies@
+ [Service]
+ ExecStart=@libexecdir@/gvfsd
+ Type=dbus
+diff --git a/daemon/meson.build b/daemon/meson.build
+index b3416b2e..469b9333 100644
+--- a/daemon/meson.build
++++ b/daemon/meson.build
+@@ -8,10 +8,15 @@ dbus_systemd_service = ''
+ if install_systemd_systemduserunitdir
+   service = 'gvfs-daemon.service'
+ 
++  ssh_agent_dependencies = ''
++  if enable_systemd_ssh_agent
++    ssh_agent_dependencies = 'Wants=@0@\nAfter=@0@\n'.format(systemd_ssh_agent_unit)
++  endif
++
+   configure_file(
+     input: service + '.in',
+     output: '@BASENAME@',
+-    configuration: service_conf,
++    configuration: service_conf + {'ssh_agent_dependencies': ssh_agent_dependencies},
+     install: true,
+     install_dir: systemd_systemduserunitdir,
+   )
+diff --git a/docs/documentation.md b/docs/documentation.md
+index 2355af5c..42ad522e 100644
+--- a/docs/documentation.md
++++ b/docs/documentation.md
+@@ -32,6 +32,21 @@ using standard `GMountOperation` object.
+ All daemons are listening to session bus changes and will exit once the bus is
+ torn down. Should this not be true, please file a bug.
+ 
++### SSH agent integration
++
++SFTP uses the runtime `SSH_AUTH_SOCK` inherited from `gvfsd`, falling back to
++GNOME Keyring when unset or empty. For systemd sessions, configure agent startup
++ordering with:
++
++```
++meson setup build -Dsystemd_ssh_agent_unit=gcr-ssh-agent.socket
++```
++
++This adds `Wants=` and `After=` to `gvfs-daemon.service`. The selected unit must
++export `SSH_AUTH_SOCK` to the systemd user manager before startup completes,
++as GCR's socket does. The default is empty, adding no dependencies. The option
++only affects systemd-activated GVfs and is unrelated to `gcr` certificate support.
++
+ ## Environment variables
+ 
+ See also
+diff --git a/meson.build b/meson.build
+index 25973eb1..1a5b6d4a 100644
+--- a/meson.build
++++ b/meson.build
+@@ -273,6 +273,13 @@ gio_schemasdir = gio_dep.get_variable(
+ systemd_systemduserunitdir = get_option('systemduserunitdir')
+ install_systemd_systemduserunitdir = (systemd_systemduserunitdir != 'no')
+ 
++systemd_ssh_agent_unit = get_option('systemd_ssh_agent_unit')
++enable_systemd_ssh_agent = (systemd_ssh_agent_unit != '')
++if enable_systemd_ssh_agent
++  assert(systemd_ssh_agent_unit.endswith('.socket') or systemd_ssh_agent_unit.endswith('.service'),
++         'systemd_ssh_agent_unit must name a socket or service unit')
++endif
++
+ systemd_tmpfilesdir = get_option('tmpfilesdir')
+ install_systemd_tmpfilesdir = (systemd_tmpfilesdir != 'no')
+ 
+@@ -512,6 +519,7 @@ gnome.post_install(
+ summary({
+   'busy_processes_command': busy_processes_command,
+   'systemduserunitdir': systemd_systemduserunitdir,
++  'systemd_ssh_agent_unit': systemd_ssh_agent_unit,
+   'tmpfilesdir': systemd_tmpfilesdir,
+   'privileged_group': privileged_group,
+ }, section: 'Configuration')
+diff --git a/meson_options.txt b/meson_options.txt
+index 60ca4935..86ad4902 100644
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -1,5 +1,6 @@
+ option('busy_processes_command', type: 'combo', choices: ['lsof', 'fuser'], value: 'lsof', description: 'Command used to detect processes blocking unmount')
+ option('systemduserunitdir', type: 'string', value: '', description: 'custom directory for systemd user units, or \'no\' to disable')
++option('systemd_ssh_agent_unit', type: 'string', value: '', description: 'systemd unit exporting SSH_AUTH_SOCK (empty to use session environment)')
+ option('tmpfilesdir', type: 'string', value: '', description: 'custom directory for tmpfiles.d config files, or \'no\' to disable')
+ option('privileged_group', type: 'string', value: 'wheel', description: 'custom name for group that has elevated permissions')
+ 
+-- 
+2.56.0
+

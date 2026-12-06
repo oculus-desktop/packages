@@ -13,6 +13,7 @@ wallpapers
 default-settings
 mutter
 gnome-online-accounts
+gvfs
 gala
 wingpanel
 settings
