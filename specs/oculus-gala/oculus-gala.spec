@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-gala-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-gala-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -56,7 +56,7 @@ gala from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/gala.
 
 %prep
-%autosetup -n oculus-gala-27.0-2
+%autosetup -n oculus-gala-27.0-3
 
 %build
 %meson 
@@ -75,6 +75,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 06 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- Refuse icon lookups that would recurse forever in GTK when the theme lacks image-missing (stack overflow in the multitasking view) (fork tag 27.0-3)
+
 * Sun Dec 06 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - Fix compositor crash (SIGSEGV in clutter_actor_get_effect) when an X11 modal dialog is unmanaged after its parent window was destroyed; add regression test (fork tag 27.0-2)
 
