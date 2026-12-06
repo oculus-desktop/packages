@@ -5,7 +5,7 @@
 %global debug_package %{nil}
 Name:           oculus-icons
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon icons (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-icons
@@ -39,6 +39,8 @@ fork of https://github.com/elementary/icons.
 %meson_install
 # Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 rm -f %{buildroot}%{_datadir}/icons/elementary/places/symbolic/distributor-logo-symbolic.svg
+# The elementary theme is searched before hicolor, where oculus-release installs the Oculus logo: drop its own
+rm -f %{buildroot}%{_datadir}/icons/elementary/places/*/distributor-logo.svg
 # Oculus Desktop: these descriptions are about the whole system, not about a product we are not shipping.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -i \
     -e 's| for elementary OS and its desktop environment: Pantheon\.| for Oculus Desktop.|' \
@@ -54,6 +56,8 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Remove the elementary distributor-logo.svg so the Oculus logo is the one the About page finds
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 9.0.0); app IDs are com.oculusdesktop.*
 
