@@ -192,8 +192,8 @@ export CCACHE_DISABLE=1
 # The wasm2c-generated zig2.c is millions of lines; compiling it with the distro flags (-O2, -g, LTO,
 # annobin) needs far more memory than a 16 GB CI runner has (cc1 gets OOM-killed). It is only the
 # bootstrap compiler, so build it with light flags.
-export CFLAGS="-O1 -pipe -Wno-unused"
-export CXXFLAGS="-O1 -pipe -Wno-unused"
+export CFLAGS="-O1 -pipe -fPIE -Wno-unused"
+export CXXFLAGS="-O1 -pipe -fPIE -Wno-unused"
 
 # C_FLAGS: wasm2c output generates a lot of noise with -Wunused.
 # EXTRA_BUILD_ARGS: explicitly specify a build-id
