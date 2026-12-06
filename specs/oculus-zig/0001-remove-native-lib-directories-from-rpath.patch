@@ -1,0 +1,18 @@
+--- a/src/main.zig	2026-12-06 04:19:16.410355876 +0000
++++ b/src/main.zig	2026-12-06 04:19:16.433760136 +0000
+@@ -4242,6 +4242,15 @@
+                 appendLibDirOrWarnAllowMissing(io, &create_module.lib_directories, path);
+             }
+ 
++            for (paths.lib_dirs.items) |native_lib_dir| {
++                for (0.., create_module.rpath_list.items) |i, rpath_dir| {
++                    if (std.mem.eql(u8, native_lib_dir, rpath_dir)) {
++                        _ = create_module.rpath_list.orderedRemove(i);
++                        break;
++                    }
++                }
++            }
++
+             try create_module.framework_directories.ensureUnusedCapacity(arena, paths.framework_dirs.items.len);
+             for (paths.framework_dirs.items) |path| {
+                 appendLibDirOrWarnAllowMissing(io, &create_module.framework_directories, path);
