@@ -4,11 +4,11 @@
 
 Name:           oculus-terminal
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon terminal (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-terminal
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-terminal-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-terminal-27.0-2.tar.gz
 # New Tab in Toolbox (menu, Ctrl+Alt+Shift+T, launcher action); fold into the fork repo on the next tag
 
 BuildRequires:  meson
@@ -34,7 +34,7 @@ terminal from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/terminal.
 
 %prep
-%autosetup -p1 -n oculus-terminal-27.0-1
+%autosetup -p1 -n oculus-terminal-27.0-2
 
 %build
 %meson 
