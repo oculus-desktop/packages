@@ -12,6 +12,7 @@ sound-theme
 wallpapers
 default-settings
 mutter
+gnome-online-accounts
 gala
 wingpanel
 settings
