@@ -4,11 +4,11 @@
 
 Name:           oculus-installer
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Oculus Desktop installer (bootc backend)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-installer
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-installer-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-installer-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -61,7 +61,7 @@ backend is replaced by a bootc backend: it partitions the target disk (optionall
 and runs bootc install to-filesystem from the offline os-image embedded in the Live ISO.
 
 %prep
-%autosetup -n oculus-installer-27.0-1
+%autosetup -n oculus-installer-27.0-2
 
 %build
 %meson
