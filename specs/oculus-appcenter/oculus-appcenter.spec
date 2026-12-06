@@ -3,11 +3,11 @@
 
 Name:           oculus-appcenter
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Software, the Oculus Desktop app store (Pantheon AppCenter fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-appcenter-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-appcenter-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -41,7 +41,7 @@ from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/appcenter.
 
 %prep
-%autosetup -n oculus-appcenter-27.0-1
+%autosetup -n oculus-appcenter-27.0-2
 
 %build
 %meson -Dcurated=true -Dpayments=false -Druntime_name=com.oculusdesktop.Platform
@@ -64,6 +64,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 06 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Made for Oculus badge uses the Oculus logo with a fixed-colour checkmark; stale elementary OS badge strings removed from translations and release notes
+- All changes now live in the fork (tag 27.0-2); the old patches are removed
+
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.4.0); app IDs are com.oculusdesktop.*
 
