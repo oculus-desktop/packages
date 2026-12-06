@@ -1,7 +1,7 @@
-diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
+diff -ruN -x '*.orig' a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 --- a/daemon/gvfsbackendgoogledrive.c	1969-12-31 19:00:00.000000000 -0500
-+++ b/daemon/gvfsbackendgoogledrive.c	2026-12-06 17:44:55.470915152 -0500
-@@ -0,0 +1,2021 @@
++++ b/daemon/gvfsbackendgoogledrive.c	2026-12-06 18:23:08.086863340 -0500
+@@ -0,0 +1,2314 @@
 +/* GIO - GLib Input, Output and Streaming Library
 + *
 + * Oculus Desktop: Google Drive backend built on the Drive v3 REST API
@@ -69,6 +69,7 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +                    "shortcutDetails(targetId,targetMimeType)"
 +
 +#define DIR_CACHE_TTL (30 * G_USEC_PER_SEC)
++#define PENDING_TTL (180 * G_USEC_PER_SEC)
 +#define READ_CHUNK_SIZE (1024 * 1024)
 +#define MAX_EXPORT_SIZE (10 * 1024 * 1024)
 +
@@ -127,7 +128,22 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +
 +  GMutex mutex;
 +  GHashTable *dir_cache; /* folder id -> DirCache */
++  /* files.list is only eventually consistent: for a while after a change it can still return the old state. Changes
++   * we made ourselves are remembered here and applied on top of every listing. */
++  GPtrArray *pending_added;   /* PendingAdd */
++  GHashTable *pending_gone;   /* "folder id/file id" -> stamp (gint64 *) */
++  /* Writes between open and the end of the upload. FUSE closes files asynchronously, so apps routinely look at (or
++   * read) a file before its upload has even started. */
++  GHashTable *inflight;       /* "folder id/name" -> open count (gint *) */
++  GCond inflight_cond;
 +};
++
++typedef struct
++{
++  char *folder_id;
++  Entry *entry;
++  gint64 stamp;
++} PendingAdd;
 +
 +typedef struct
 +{
@@ -145,6 +161,7 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +  char *name;       /* Drive name */
 +  char *file_id;    /* NULL when creating */
 +  char *dir_path;
++  char *prov_id;    /* placeholder entry while creating */
 +} WriteHandle;
 +
 +G_DEFINE_TYPE (GVfsBackendGoogleDrive, g_vfs_backend_google_drive, G_VFS_TYPE_BACKEND)
@@ -564,6 +581,145 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +}
 +
 +static void
++pending_add_free (gpointer data)
++{
++  PendingAdd *pa = data;
++
++  g_free (pa->folder_id);
++  entry_unref (pa->entry);
++  g_free (pa);
++}
++
++/* Remember that @entry now lives in @folder_id, whatever the next listing says. */
++static void
++note_added (GVfsBackendGoogleDrive *self, const char *folder_id, Entry *entry)
++{
++  PendingAdd *pa;
++  guint i;
++
++  if (!folder_id || !entry)
++    return;
++
++  g_mutex_lock (&self->mutex);
++  for (i = 0; i < self->pending_added->len; i++)
++    {
++      PendingAdd *old = g_ptr_array_index (self->pending_added, i);
++
++      if (!strcmp (old->folder_id, folder_id) && !strcmp (old->entry->id, entry->id))
++        {
++          g_ptr_array_remove_index (self->pending_added, i);
++          break;
++        }
++    }
++  pa = g_new0 (PendingAdd, 1);
++  pa->folder_id = g_strdup (folder_id);
++  pa->entry = entry_ref (entry);
++  pa->stamp = g_get_monotonic_time ();
++  g_ptr_array_add (self->pending_added, pa);
++  /* it is here again, so any earlier "gone" mark is obsolete */
++  {
++    g_autofree char *key = g_strdup_printf ("%s/%s", folder_id, entry->id);
++
++    g_hash_table_remove (self->pending_gone, key);
++  }
++  g_mutex_unlock (&self->mutex);
++}
++
++/* Remember that file @file_id no longer lives in @folder_id. */
++static void
++note_gone (GVfsBackendGoogleDrive *self, const char *folder_id, const char *file_id)
++{
++  gint64 *stamp;
++  guint i;
++
++  if (!folder_id || !file_id)
++    return;
++
++  stamp = g_new (gint64, 1);
++  *stamp = g_get_monotonic_time ();
++
++  g_mutex_lock (&self->mutex);
++  g_hash_table_replace (self->pending_gone, g_strdup_printf ("%s/%s", folder_id, file_id), stamp);
++  for (i = 0; i < self->pending_added->len; i++)
++    {
++      PendingAdd *old = g_ptr_array_index (self->pending_added, i);
++
++      if (!strcmp (old->folder_id, folder_id) && !strcmp (old->entry->id, file_id))
++        {
++          g_ptr_array_remove_index (self->pending_added, i);
++          break;
++        }
++    }
++  g_mutex_unlock (&self->mutex);
++}
++
++static void make_names_unique (GPtrArray *entries);
++static void inflight_wait (GVfsBackendGoogleDrive *self, const char *parent_id, const char *name);
++
++/* Apply our own recent changes to a fresh listing of @folder_id. */
++static void
++apply_pending (GVfsBackendGoogleDrive *self, const char *folder_id, GPtrArray *entries)
++{
++  gint64 now = g_get_monotonic_time ();
++  GHashTableIter iter;
++  gpointer key, value;
++  guint i, j;
++
++  g_mutex_lock (&self->mutex);
++
++  g_hash_table_iter_init (&iter, self->pending_gone);
++  while (g_hash_table_iter_next (&iter, &key, &value))
++    {
++      if (now - *(gint64 *) value > PENDING_TTL)
++        g_hash_table_iter_remove (&iter);
++    }
++
++  for (i = self->pending_added->len; i > 0; i--)
++    {
++      PendingAdd *pa = g_ptr_array_index (self->pending_added, i - 1);
++
++      if (now - pa->stamp > PENDING_TTL)
++        g_ptr_array_remove_index (self->pending_added, i - 1);
++    }
++
++  for (j = entries->len; j > 0; j--)
++    {
++      Entry *e = g_ptr_array_index (entries, j - 1);
++      g_autofree char *k = g_strdup_printf ("%s/%s", folder_id, e->id);
++
++      if (g_hash_table_contains (self->pending_gone, k))
++        g_ptr_array_remove_index (entries, j - 1);
++    }
++
++  for (i = 0; i < self->pending_added->len; i++)
++    {
++      PendingAdd *pa = g_ptr_array_index (self->pending_added, i);
++      gboolean replaced = FALSE;
++
++      if (strcmp (pa->folder_id, folder_id) != 0)
++        continue;
++
++      for (j = 0; j < entries->len; j++)
++        {
++          Entry *e = g_ptr_array_index (entries, j);
++
++          if (!strcmp (e->id, pa->entry->id))
++            {
++              g_ptr_array_index (entries, j) = entry_ref (pa->entry);
++              entry_unref (e);
++              replaced = TRUE;
++              break;
++            }
++        }
++
++      if (!replaced)
++        g_ptr_array_add (entries, entry_ref (pa->entry));
++    }
++
++  g_mutex_unlock (&self->mutex);
++}
++
++static void
 +make_names_unique (GPtrArray *entries)
 +{
 +  g_autoptr (GHashTable) seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
@@ -671,6 +827,9 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +  entries = fetch_children (self, folder_id, cancellable, error);
 +  if (!entries)
 +    return NULL;
++
++  apply_pending (self, folder_id, entries);
++  make_names_unique (entries);
 +
 +  dc = g_new0 (DirCache, 1);
 +  dc->entries = g_ptr_array_ref (entries);
@@ -1104,6 +1263,26 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +      return;
 +    }
 +
++  /* a write to this file is still being uploaded: wait for it, then look again */
++  if (!e->native)
++    {
++      gboolean prov = g_str_has_prefix (e->id, "pending:");
++      g_autofree char *pid = g_strdup (e->parent_id);
++      g_autofree char *dn = g_strdup (e->drive_name);
++
++      inflight_wait (self, pid, dn);
++      if (prov)
++        {
++          g_clear_pointer (&e, entry_unref);
++          e = resolve_path (self, filename, cancellable, &error);
++          if (!e)
++            {
++              g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++              return;
++            }
++        }
++    }
++
 +  rh = g_new0 (ReadHandle, 1);
 +  rh->entry = entry_ref (e);
 +
@@ -1284,6 +1463,76 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +/* Writing                                                                  */
 +/* ------------------------------------------------------------------------ */
 +
++#define INFLIGHT_WAIT (60 * G_USEC_PER_SEC)
++
++static void
++inflight_begin (GVfsBackendGoogleDrive *self, const char *parent_id, const char *name)
++{
++  g_autofree char *key = g_strdup_printf ("%s/%s", parent_id, name);
++  gint *count;
++
++  g_mutex_lock (&self->mutex);
++  count = g_hash_table_lookup (self->inflight, key);
++  if (count)
++    (*count)++;
++  else
++    {
++      count = g_new (gint, 1);
++      *count = 1;
++      g_hash_table_insert (self->inflight, g_steal_pointer (&key), count);
++    }
++  g_mutex_unlock (&self->mutex);
++}
++
++static void
++inflight_end (GVfsBackendGoogleDrive *self, const char *parent_id, const char *name)
++{
++  g_autofree char *key = g_strdup_printf ("%s/%s", parent_id, name);
++  gint *count;
++
++  g_mutex_lock (&self->mutex);
++  count = g_hash_table_lookup (self->inflight, key);
++  if (count && --(*count) <= 0)
++    g_hash_table_remove (self->inflight, key);
++  g_cond_broadcast (&self->inflight_cond);
++  g_mutex_unlock (&self->mutex);
++}
++
++/* Block until no write to @parent_id/@name is open any more (or a timeout passes). */
++static void
++inflight_wait (GVfsBackendGoogleDrive *self, const char *parent_id, const char *name)
++{
++  g_autofree char *key = g_strdup_printf ("%s/%s", parent_id, name);
++  gint64 end = g_get_monotonic_time () + INFLIGHT_WAIT;
++
++  g_mutex_lock (&self->mutex);
++  while (g_hash_table_contains (self->inflight, key) &&
++         g_cond_wait_until (&self->inflight_cond, &self->mutex, end))
++    ;
++  g_mutex_unlock (&self->mutex);
++}
++
++/* Placeholder so a file that is still being created already shows up (empty) in lookups. */
++static Entry *
++provisional_entry_new (const char *parent_id, const char *name)
++{
++  static gint counter = 0;
++  g_autoptr (GDateTime) now = g_date_time_new_now_utc ();
++  Entry *e = g_new0 (Entry, 1);
++
++  e->ref_count = 1;
++  e->id = g_strdup_printf ("pending:%d", g_atomic_int_add (&counter, 1));
++  e->drive_name = g_strdup (name);
++  e->display_name = g_strdup (name);
++  e->mime = g_strdup ("application/octet-stream");
++  e->parent_id = g_strdup (parent_id);
++  e->size = 0;
++  e->modified = g_date_time_format_iso8601 (now);
++  e->created = g_strdup (e->modified);
++  e->can_edit = e->can_trash = e->can_delete = e->can_rename = e->can_add = TRUE;
++  return e;
++}
++
 +static void
 +write_handle_free (WriteHandle *wh)
 +{
@@ -1293,6 +1542,7 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +  g_free (wh->name);
 +  g_free (wh->file_id);
 +  g_free (wh->dir_path);
++  g_free (wh->prov_id);
 +  g_free (wh);
 +}
 +
@@ -1356,6 +1606,15 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
 +      return;
 +    }
++
++  {
++    g_autoptr (Entry) prov = provisional_entry_new (parent->id, base);
++
++    wh->prov_id = g_strdup (prov->id);
++    note_added (self, parent->id, prov);
++    invalidate_dir (self, parent->id);
++  }
++  inflight_begin (self, parent->id, base);
 +
 +  g_vfs_job_open_for_write_set_handle (job, wh);
 +  g_vfs_job_open_for_write_set_can_seek (job, TRUE);
@@ -1422,6 +1681,16 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
 +      return;
 +    }
++
++  if (!existing)
++    {
++      g_autoptr (Entry) prov = provisional_entry_new (parent->id, base);
++
++      wh->prov_id = g_strdup (prov->id);
++      note_added (self, parent->id, prov);
++      invalidate_dir (self, parent->id);
++    }
++  inflight_begin (self, parent->id, base);
 +
 +  g_vfs_job_open_for_write_set_handle (job, wh);
 +  g_vfs_job_open_for_write_set_can_seek (job, TRUE);
@@ -1639,12 +1908,20 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +
 +  if (!upload_file (self, wh, &entry, G_VFS_JOB (job)->cancellable, &error))
 +    {
++      if (wh->prov_id)
++        note_gone (self, wh->parent_id, wh->prov_id);
++      invalidate_dir (self, wh->parent_id);
++      inflight_end (self, wh->parent_id, wh->name);
 +      g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
 +      write_handle_free (wh);
 +      return;
 +    }
 +
++  if (wh->prov_id)
++    note_gone (self, wh->parent_id, wh->prov_id);
++  note_added (self, wh->parent_id, entry);
 +  invalidate_dir (self, wh->parent_id);
++  inflight_end (self, wh->parent_id, wh->name);
 +  if (entry->version)
 +    g_vfs_job_close_write_set_etag (job, entry->version);
 +
@@ -1708,6 +1985,7 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +      return;
 +    }
 +
++  note_added (self, parent->id, created);
 +  invalidate_dir (self, parent->id);
 +  g_vfs_job_succeeded (G_VFS_JOB (job));
 +}
@@ -1760,6 +2038,7 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +      return;
 +    }
 +
++  note_gone (self, e->parent_id, e->id);
 +  invalidate_dir (self, e->parent_id);
 +  g_vfs_job_succeeded (G_VFS_JOB (job));
 +}
@@ -1803,6 +2082,7 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +      return;
 +    }
 +
++  note_gone (self, e->parent_id, e->id);
 +  invalidate_dir (self, e->parent_id);
 +  g_vfs_job_succeeded (G_VFS_JOB (job));
 +}
@@ -1851,6 +2131,7 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +      return;
 +    }
 +
++  note_added (self, e->parent_id, updated);
 +  invalidate_dir (self, e->parent_id);
 +  dirname = g_path_get_dirname (filename);
 +  new_path = g_build_filename (dirname, updated->display_name, NULL);
@@ -1940,6 +2221,7 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +          g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
 +          return;
 +        }
++      note_gone (self, dest_parent->id, existing->id);
 +    }
 +
 +  new_name = drive_name_for (src, base);
@@ -1962,6 +2244,9 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +      return;
 +    }
 +
++  if (g_strcmp0 (src->parent_id, dest_parent->id) != 0)
++    note_gone (self, src->parent_id, src->id);
++  note_added (self, dest_parent->id, updated);
 +  invalidate_dir (self, src->parent_id);
 +  invalidate_dir (self, dest_parent->id);
 +  g_vfs_job_succeeded (G_VFS_JOB (job));
@@ -1980,7 +2265,11 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +  g_clear_object (&self->client);
 +  g_clear_object (&self->session);
 +  g_clear_pointer (&self->dir_cache, g_hash_table_unref);
++  g_clear_pointer (&self->pending_added, g_ptr_array_unref);
++  g_clear_pointer (&self->pending_gone, g_hash_table_unref);
 +  g_clear_pointer (&self->account_identity, g_free);
++  g_clear_pointer (&self->inflight, g_hash_table_unref);
++  g_cond_clear (&self->inflight_cond);
 +  g_mutex_clear (&self->mutex);
 +
 +  G_OBJECT_CLASS (g_vfs_backend_google_drive_parent_class)->finalize (object);
@@ -2020,12 +2309,16 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +g_vfs_backend_google_drive_init (GVfsBackendGoogleDrive *self)
 +{
 +  g_mutex_init (&self->mutex);
++  g_cond_init (&self->inflight_cond);
++  self->inflight = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
 +  self->dir_cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, dir_cache_free);
++  self->pending_added = g_ptr_array_new_with_free_func (pending_add_free);
++  self->pending_gone = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
 +  self->session = soup_session_new ();
 +}
-diff -ruN a/daemon/gvfsbackendgoogledrive.h b/daemon/gvfsbackendgoogledrive.h
+diff -ruN -x '*.orig' a/daemon/gvfsbackendgoogledrive.h b/daemon/gvfsbackendgoogledrive.h
 --- a/daemon/gvfsbackendgoogledrive.h	1969-12-31 19:00:00.000000000 -0500
-+++ b/daemon/gvfsbackendgoogledrive.h	2026-12-06 17:44:49.645559415 -0500
++++ b/daemon/gvfsbackendgoogledrive.h	2026-12-06 18:23:08.086863340 -0500
 @@ -0,0 +1,30 @@
 +/* GIO - GLib Input, Output and Streaming Library
 + *
@@ -2057,10 +2350,10 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.h b/daemon/gvfsbackendgoogledrive.h
 +G_END_DECLS
 +
 +#endif /* __G_VFS_BACKEND_GOOGLE_DRIVE_H__ */
-diff -ruN a/daemon/meson.build b/daemon/meson.build
---- a/daemon/meson.build	2026-09-11 04:05:50.000000000 -0400
-+++ b/daemon/meson.build	2026-12-06 17:44:49.645680738 -0500
-@@ -373,16 +373,17 @@
+diff -ruN -x '*.orig' a/daemon/meson.build b/daemon/meson.build
+--- a/daemon/meson.build	2026-12-06 18:06:42.152561035 -0500
++++ b/daemon/meson.build	2026-12-06 18:23:08.086863340 -0500
+@@ -378,16 +378,17 @@
  if enable_google
    deps = [
      goa_dep,
@@ -2082,10 +2375,10 @@ diff -ruN a/daemon/meson.build b/daemon/meson.build
    mounts += ['google']
  endif
  
-diff -ruN a/meson.build b/meson.build
---- a/meson.build	2026-09-11 04:05:50.000000000 -0400
-+++ b/meson.build	2026-12-06 17:44:49.646897923 -0500
-@@ -431,7 +431,9 @@
+diff -ruN -x '*.orig' a/meson.build b/meson.build
+--- a/meson.build	2026-12-06 18:06:42.152883542 -0500
++++ b/meson.build	2026-12-06 18:23:08.091860814 -0500
+@@ -438,7 +438,9 @@
  if enable_google
    assert(enable_goa, 'Google backend requested but GOA is required')
  
@@ -2096,10 +2389,10 @@ diff -ruN a/meson.build b/meson.build
  endif
  
  # *** Check if we should build with OneDrive backend ***
-diff -ruN a/meson_options.txt b/meson_options.txt
---- a/meson_options.txt	2026-09-11 04:05:50.000000000 -0400
-+++ b/meson_options.txt	2026-12-06 17:44:49.647153134 -0500
-@@ -10,7 +10,7 @@
+diff -ruN -x '*.orig' a/meson_options.txt b/meson_options.txt
+--- a/meson_options.txt	2026-12-06 18:06:42.152982754 -0500
++++ b/meson_options.txt	2026-12-06 18:23:08.091860814 -0500
+@@ -11,7 +11,7 @@
  option('cdda', type: 'boolean', value: true, description: 'build with cdda backend')
  option('dnssd', type: 'boolean', value: true, description: 'build with dnssd backend')
  option('goa', type: 'boolean', value: true, description: 'build with goa volume monitor')
@@ -2108,9 +2401,9 @@ diff -ruN a/meson_options.txt b/meson_options.txt
  option('gphoto2', type: 'boolean', value: true, description: 'build with gphoto2 backend and volume monitor')
  option('http', type: 'boolean', value: true, description: 'build with http/dav backends')
  option('mtp', type: 'boolean', value: true, description: 'build with mtp backend and volume monitor')
-diff -ruN a/monitor/goa/goavolume.c b/monitor/goa/goavolume.c
+diff -ruN -x '*.orig' a/monitor/goa/goavolume.c b/monitor/goa/goavolume.c
 --- a/monitor/goa/goavolume.c	2026-09-11 04:05:50.000000000 -0400
-+++ b/monitor/goa/goavolume.c	2026-12-06 17:44:37.537079664 -0500
++++ b/monitor/goa/goavolume.c	2026-12-06 18:23:08.087689159 -0500
 @@ -441,11 +441,40 @@
    return NULL;
  }
