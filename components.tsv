@@ -8,7 +8,7 @@ session-settings	8.1.0	27.0-1
 settings-daemon	8.6.0	27.0-1
 settings	8.0.3	27.0-1
 applications-menu	8.0.4	27.0-1
-files	7.3.3	27.0-1
+files	7.3.3	27.0-2
 terminal	8.1.0	27.0-1
 stylesheet	8.2.2	27.0-1
 icons	9.0.0	27.0-1
@@ -18,7 +18,7 @@ default-settings	8.1.1	27.0-1
 pantheon-agent-polkit	8.1.0	27.0-1
 portals	8.2.0	27.0-1
 notifications	8.1.2	27.0-1
-quick-settings	1.4.0	27.0-1
+quick-settings	1.4.0	27.0-2
 onboarding	8.1.0	27.0-1
 panel-bluetooth	8.0.0	27.0-1
 panel-datetime	2.4.2	27.0-1
@@ -30,10 +30,10 @@ panel-power	8.0.2	27.0-1
 panel-sni	0.1.1	0.1.1
 panel-sound	8.0.3	27.0-1
 settings-desktop	8.3.0	27.0-1
-settings-display	8.0.3	27.0-1
+settings-display	8.0.3	27.0-2
 settings-network	8.2.0	27.0-1
 settings-sound	8.0.3	27.0-1
-settings-system	8.2.3	27.0-1
+settings-system	8.2.3	27.0-2
 settings-useraccounts	8.0.1	27.0-1
 settings-power	8.1.0	27.0-1
 settings-keyboard	8.1.1	27.0-1

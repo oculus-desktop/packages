@@ -15,7 +15,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-daemon | 8.6.0 | 27.0-1 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
 | settings | 8.0.3 | 27.0-1 |  |
 | applications-menu | 8.0.4 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| files | 7.3.3 | 27.0-1 |  |
+| files | 7.3.3 | 27.0-2 |  |
 | terminal | 8.1.0 | 27.0-1 |  |
 | stylesheet | 8.2.2 | 27.0-1 |  |
 | icons | 9.0.0 | 27.0-1 |  |
@@ -25,7 +25,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | pantheon-agent-polkit | 8.1.0 | 27.0-1 |  |
 | portals | 8.2.0 | 27.0-1 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend and a GlobalShortcuts backend; downstream only |
 | notifications | 8.1.2 | 27.0-1 |  |
-| quick-settings | 1.4.0 | 27.0-1 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session); downstream only |
+| quick-settings | 1.4.0 | 27.0-2 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session); downstream only |
 | onboarding | 8.1.0 | 27.0-1 |  |
 | feedback | 8.1.1 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era); Oculus bug-report routing to the central tracker, Oculus app list, `com.oculusdesktop.feedback` ID; downstream only |
 | panel-bluetooth | 8.0.0 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
@@ -38,10 +38,10 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | panel-sni | 0.1.1 | 0.1.1 | Oculus-original StatusNotifierItem tray for Wingpanel (no upstream elementary repo); downstream only |
 | panel-sound | 8.0.3 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | settings-desktop | 8.3.0 | 27.0-1 | Window Controls selector |
-| settings-display | 8.0.3 | 27.0-1 | Variable refresh rate setting |
+| settings-display | 8.0.3 | 27.0-2 | Variable refresh rate setting |
 | settings-network | 8.2.0 | 27.0-1 |  |
 | settings-sound | 8.0.3 | 27.0-1 |  |
-| settings-system | 8.2.3 | 27.0-1 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
+| settings-system | 8.2.3 | 27.0-2 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
 | settings-useraccounts | 8.0.1 | 27.0-1 | guest session UI and `guest-session-toggle` CLI removed (LightDM-only, wrote `/etc/lightdm`); downstream only |
 | settings-power | 8.1.0 | 27.0-1 | brightness via `com.oculusdesktop.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
 | settings-security-privacy | 8.0.2 | 27.0-1 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); downstream only |
