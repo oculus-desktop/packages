@@ -7,12 +7,14 @@
 
 Name:           libghostty-gtk
 Version:        0.1.0
-Release:        1.oculus1%{?dist}
+Release:        2.oculus1%{?dist}
 Summary:        GTK4 terminal widget built on libghostty-vt
 
 License:        GPL-3.0-or-later
 URL:            https://github.com/arsfeld/libghostty-gtk
 Source0:        libghostty-gtk-%{shortcommit}.tar.gz
+# Blinking cursor (follows gtk-cursor-blink); upstream has none
+Patch0:         0001-cursor-blink.patch
 
 BuildRequires:  meson >= 1.0
 BuildRequires:  gcc
@@ -39,7 +41,7 @@ Headers, pkg-config file and Vala bindings (ghostty-gtk-%{api}.vapi) for
 developing against libghostty-gtk.
 
 %prep
-%autosetup -n libghostty-gtk-%{commit}
+%autosetup -p1 -n libghostty-gtk-%{commit}
 
 %build
 %meson -Dtests=false
@@ -60,5 +62,8 @@ developing against libghostty-gtk.
 %{_datadir}/vala/vapi/ghostty-gtk-%{api}.*
 
 %changelog
+* Sun Dec 06 2026 Oculus Desktop <oculus-desktop@users.noreply.github.com> - 0.1.0-2.oculus1
+- Add a blinking cursor (0001-cursor-blink.patch)
+
 * Sun Dec 06 2026 Oculus Desktop <oculus-desktop@users.noreply.github.com> - 0.1.0-1.oculus1
 - Initial package, snapshot d5e4683 (2026-11-13)

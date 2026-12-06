@@ -1,0 +1,84 @@
+diff -ru a/src/Input.vala b/src/Input.vala
+--- a/src/Input.vala	2026-12-06 11:36:48.588013702 -0500
++++ b/src/Input.vala	2026-12-06 11:36:52.581307825 -0500
+@@ -159,6 +159,7 @@
+ 
+         private bool on_key_pressed (Gtk.EventControllerKey controller, uint keyval, uint keycode,
+                                      Gdk.ModifierType state) {
++            terminal.blink_restart ();
+             return key_press (controller.get_current_event (), keyval, keycode, state);
+         }
+ 
+@@ -557,10 +558,12 @@
+         }
+ 
+         private void on_focus_enter () {
++            terminal.blink_restart ();
+             focus_changed (true);
+         }
+ 
+         private void on_focus_leave () {
++            terminal.blink_stop ();
+             focus_changed (false);
+         }
+ 
+diff -ru a/src/Renderer.vala b/src/Renderer.vala
+--- a/src/Renderer.vala	2026-12-06 11:36:48.588013702 -0500
++++ b/src/Renderer.vala	2026-12-06 11:36:48.600836051 -0500
+@@ -152,7 +152,7 @@
+             cache = next;
+             cache_generation = generation;
+ 
+-            if (has_cursor) {
++            if (has_cursor && (owner.cursor_on || !owner.has_focus)) {
+                 draw_cursor (s, cx, cy, cursor_style, has_cursor_color ? cursor_rgb : fg, bg);
+             }
+             engine.render_clean ();
+diff -ru a/src/Terminal.vala b/src/Terminal.vala
+--- a/src/Terminal.vala	2026-12-06 11:36:48.588013702 -0500
++++ b/src/Terminal.vala	2026-12-06 11:55:52.304692086 -0500
+@@ -192,6 +192,36 @@
+         public Terminal () {
+         }
+ 
++        /* ---- cursor blink (follows gtk-cursor-blink like VTE's SYSTEM mode) ---- */
++
++        /* A property, so the state lives in the private struct: a public or internal field would
++         * change the instance size that subclasses (compiled against the old header) rely on. */
++        internal bool cursor_on { get; set; default = true; }
++        private uint blink_id = 0;
++
++        /* Show the cursor and (re)start the blink cycle. The callers know the terminal has focus: has_focus is not set yet while the focus-enter event is delivered. */
++        internal void blink_restart () {
++            blink_stop ();
++            var settings = Gtk.Settings.get_default ();
++            if (!settings.gtk_cursor_blink) {
++                return;
++            }
++            var half = uint.max (200, (uint) settings.gtk_cursor_blink_time / 2);
++            blink_id = Timeout.add (half, () => {
++                cursor_on = !cursor_on;
++                queue_draw ();
++                return Source.CONTINUE;
++            });
++        }
++
++        internal void blink_stop () {
++            remove_source (ref blink_id);
++            if (!cursor_on) {
++                cursor_on = true;
++                queue_draw ();
++            }
++        }
++
+         public override void dispose () {
+             if (pty != null) {
+                 pty.close ();
+@@ -203,6 +233,7 @@
+             }
+             remove_source (ref idle_id);
+             remove_source (ref hold_timeout_id);
++            remove_source (ref blink_id);
+             if (search != null) {
+                 search.set_regex (null);
+             }
