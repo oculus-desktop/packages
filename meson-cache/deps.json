@@ -179,14 +179,13 @@
  ],
  "terminal": [
   "gee-0.8",
+  "ghostty-gtk-1",
   "gio-2.0",
   "glib-2.0",
   "gobject-2.0",
   "granite-7",
   "gtk4",
-  "libadwaita-1",
-  "libpcre2-8",
-  "vte-2.91-gtk4"
+  "libadwaita-1"
  ],
  "stylesheet": [],
  "icons": [],

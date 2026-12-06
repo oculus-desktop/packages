@@ -20,14 +20,13 @@ BuildRequires:  libappstream-glib
 BuildRequires:  sassc
 BuildRequires:  git
 BuildRequires:  pkgconfig(gee-0.8)
+BuildRequires:  pkgconfig(ghostty-gtk-1)
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
-BuildRequires:  pkgconfig(libpcre2-8)
-BuildRequires:  pkgconfig(vte-2.91-gtk4)
 
 
 %description

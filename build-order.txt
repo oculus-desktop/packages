@@ -2,6 +2,9 @@ release
 granite
 granite9
 granite6
+zig
+libghostty-vt
+libghostty-gtk
 pantheon-wayland
 stylesheet
 icons

@@ -26,7 +26,7 @@ while read -r n; do
     for p in $(cat /pk/specs/oculus-$n/LOCAL); do rm -f /out/repo/$p-[0-9]*.rpm; done
     cp -r /pk/specs/oculus-$n/. ~/rpmbuild/SOURCES/
   elif [ -f /pk/specs/oculus-$n/REBUILD ]; then   # patched rebuild of a Fedora package: sources are vendored in the spec dir
-    rm -f /out/repo/$n-[0-9]*.rpm /out/repo/$n-*-[0-9]*.rpm   # drop stale builds (all subpackages)
+    rm -f /out/repo/$n-[0-9]*.rpm /out/repo/$n-*-[0-9]*.rpm /out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-*-[0-9]*.rpm   # drop stale builds (all subpackages)
     cp /pk/specs/oculus-$n/* ~/rpmbuild/SOURCES/
   else
   rm -f /out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-debug*.rpm   # drop stale builds of this package
