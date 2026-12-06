@@ -1,6 +1,6 @@
 diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 --- a/daemon/gvfsbackendgoogledrive.c	1969-12-31 19:00:00.000000000 -0500
-+++ b/daemon/gvfsbackendgoogledrive.c	2026-12-06 15:27:17.605078267 -0500
++++ b/daemon/gvfsbackendgoogledrive.c	2026-12-06 17:44:55.470915152 -0500
 @@ -0,0 +1,2021 @@
 +/* GIO - GLib Input, Output and Streaming Library
 + *
@@ -950,8 +950,8 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +  g_mount_spec_unref (real_spec);
 +
 +  g_vfs_backend_set_display_name (_self, self->account_identity);
-+  g_vfs_backend_set_icon_name (_self, "goa-account-google");
-+  g_vfs_backend_set_symbolic_icon_name (_self, "goa-account-google-symbolic");
++  g_vfs_backend_set_icon_name (_self, "folder-google-drive");
++  g_vfs_backend_set_symbolic_icon_name (_self, "folder-google-drive-symbolic");
 +
 +  g_vfs_job_succeeded (G_VFS_JOB (job));
 +}
@@ -2025,7 +2025,7 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.c b/daemon/gvfsbackendgoogledrive.c
 +}
 diff -ruN a/daemon/gvfsbackendgoogledrive.h b/daemon/gvfsbackendgoogledrive.h
 --- a/daemon/gvfsbackendgoogledrive.h	1969-12-31 19:00:00.000000000 -0500
-+++ b/daemon/gvfsbackendgoogledrive.h	2026-12-06 15:22:48.260726364 -0500
++++ b/daemon/gvfsbackendgoogledrive.h	2026-12-06 17:44:49.645559415 -0500
 @@ -0,0 +1,30 @@
 +/* GIO - GLib Input, Output and Streaming Library
 + *
@@ -2059,7 +2059,7 @@ diff -ruN a/daemon/gvfsbackendgoogledrive.h b/daemon/gvfsbackendgoogledrive.h
 +#endif /* __G_VFS_BACKEND_GOOGLE_DRIVE_H__ */
 diff -ruN a/daemon/meson.build b/daemon/meson.build
 --- a/daemon/meson.build	2026-09-11 04:05:50.000000000 -0400
-+++ b/daemon/meson.build	2026-12-06 15:26:06.688140548 -0500
++++ b/daemon/meson.build	2026-12-06 17:44:49.645680738 -0500
 @@ -373,16 +373,17 @@
  if enable_google
    deps = [
@@ -2084,7 +2084,7 @@ diff -ruN a/daemon/meson.build b/daemon/meson.build
  
 diff -ruN a/meson.build b/meson.build
 --- a/meson.build	2026-09-11 04:05:50.000000000 -0400
-+++ b/meson.build	2026-12-06 15:26:02.257617107 -0500
++++ b/meson.build	2026-12-06 17:44:49.646897923 -0500
 @@ -431,7 +431,9 @@
  if enable_google
    assert(enable_goa, 'Google backend requested but GOA is required')
@@ -2098,7 +2098,7 @@ diff -ruN a/meson.build b/meson.build
  # *** Check if we should build with OneDrive backend ***
 diff -ruN a/meson_options.txt b/meson_options.txt
 --- a/meson_options.txt	2026-09-11 04:05:50.000000000 -0400
-+++ b/meson_options.txt	2026-12-06 15:26:06.688560810 -0500
++++ b/meson_options.txt	2026-12-06 17:44:49.647153134 -0500
 @@ -10,7 +10,7 @@
  option('cdda', type: 'boolean', value: true, description: 'build with cdda backend')
  option('dnssd', type: 'boolean', value: true, description: 'build with dnssd backend')
@@ -2108,3 +2108,57 @@ diff -ruN a/meson_options.txt b/meson_options.txt
  option('gphoto2', type: 'boolean', value: true, description: 'build with gphoto2 backend and volume monitor')
  option('http', type: 'boolean', value: true, description: 'build with http/dav backends')
  option('mtp', type: 'boolean', value: true, description: 'build with mtp backend and volume monitor')
+diff -ruN a/monitor/goa/goavolume.c b/monitor/goa/goavolume.c
+--- a/monitor/goa/goavolume.c	2026-09-11 04:05:50.000000000 -0400
++++ b/monitor/goa/goavolume.c	2026-12-06 17:44:37.537079664 -0500
+@@ -441,11 +441,40 @@
+   return NULL;
+ }
+ 
++/* Oculus Desktop: cloud providers get their own icon (the HIG folder icons shipped by oculus-icons) instead of the
++ * generic network-server one; the GOA provider icon and the generic icon are the fallbacks. */
++static GIcon *
++provider_icon (GVfsGoaVolume *self, gboolean symbolic)
++{
++  const gchar *names[4] = { NULL, NULL, NULL, NULL };
++  gchar *scheme = self->uuid != NULL ? g_uri_parse_scheme (self->uuid) : NULL;
++  GIcon *icon;
++
++  if (g_strcmp0 (scheme, "google-drive") == 0)
++    {
++      names[0] = symbolic ? "folder-google-drive-symbolic" : "folder-google-drive";
++      names[1] = symbolic ? "goa-account-google-symbolic" : "goa-account-google";
++    }
++  else if (g_strcmp0 (scheme, "onedrive") == 0)
++    {
++      names[0] = symbolic ? "folder-onedrive-symbolic" : "folder-onedrive";
++      names[1] = symbolic ? "goa-account-ms365-symbolic" : "goa-account-ms365";
++    }
++  g_free (scheme);
++
++  if (names[0] == NULL)
++    return g_themed_icon_new_with_default_fallbacks (symbolic ? self->symbolic_icon : self->icon);
++
++  names[2] = symbolic ? self->symbolic_icon : self->icon;
++  icon = g_themed_icon_new_from_names ((gchar **) names, -1);
++  return icon;
++}
++
+ static GIcon *
+ g_vfs_goa_volume_get_icon (GVolume *_self)
+ {
+   GVfsGoaVolume *self = G_VFS_GOA_VOLUME (_self);
+-  return g_themed_icon_new_with_default_fallbacks (self->icon);
++  return provider_icon (self, FALSE);
+ }
+ 
+ static char *
+@@ -486,7 +515,7 @@
+ g_vfs_goa_volume_get_symbolic_icon (GVolume *_self)
+ {
+   GVfsGoaVolume *self = G_VFS_GOA_VOLUME (_self);
+-  return g_themed_icon_new_with_default_fallbacks (self->symbolic_icon);
++  return provider_icon (self, TRUE);
+ }
+ 
+ static char *
