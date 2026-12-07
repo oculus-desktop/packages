@@ -15,6 +15,7 @@ mutter
 gnome-online-accounts
 gvfs
 gnome-settings-daemon
+rust-oo7
 gala
 wingpanel
 settings

@@ -9,6 +9,8 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 DNF_CACHE=${DNF_CACHE:-$HOME/.cache/oculus-dnf}; mkdir -p "$DNF_CACHE"
 exec podman run --rm --cgroups=disabled -e ONLY="${ONLY:-}" -v "$HERE":/pk:ro,Z -v "$OUT":/out:Z -v "$DNF_CACHE":/var/cache/libdnf5:Z quay.io/fedora/fedora:45 bash -c '
 echo "keepcache=True" >> /etc/dnf/dnf.conf
+# The container image installs without docs, but Rust crates include their README.md at compile time.
+sed -i "/^tsflags=/d" /etc/dnf/dnf.conf
 dnf -y -q install rpm-build rpmdevtools dnf5-plugins createrepo_c curl >/dev/null 2>&1
 printf "[local]\nname=local\nbaseurl=file:///out/repo\nenabled=1\ngpgcheck=0\npriority=1\n" > /etc/yum.repos.d/local.repo
 createrepo_c /out/repo >/dev/null

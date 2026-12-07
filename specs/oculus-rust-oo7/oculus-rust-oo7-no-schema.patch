@@ -1,0 +1,47 @@
+--- a/Cargo.toml	2026-12-07 10:32:23.975739323 -0500
++++ b/Cargo.toml	2026-12-07 10:32:23.988342820 -0500
+@@ -71,7 +71,6 @@
+     "dep:subtle",
+ ]
+ openssl_crypto = ["dep:openssl"]
+-schema = ["dep:oo7-macros"]
+ tokio = [
+     "zbus/tokio",
+     "dep:tokio",
+@@ -110,14 +109,6 @@
+     "tracing",
+ ]
+ 
+-[[example]]
+-name = "schema"
+-path = "examples/schema.rs"
+-required-features = [
+-    "tokio",
+-    "schema",
+-]
+-
+ [[test]]
+ name = "dbus_collection"
+ path = "tests/dbus_collection.rs"
+@@ -142,10 +133,6 @@
+ name = "keyring"
+ path = "tests/keyring.rs"
+ 
+-[[test]]
+-name = "schema"
+-path = "tests/schema.rs"
+-
+ [dependencies.aes]
+ version = "0.9"
+ features = ["zeroize"]
+@@ -208,10 +195,6 @@
+ version = "0.9"
+ features = ["zeroize"]
+ 
+-[dependencies.oo7-macros]
+-version = "0.7.3"
+-optional = true
+-
+ [dependencies.openssl]
+ version = "0.10"
+ optional = true
