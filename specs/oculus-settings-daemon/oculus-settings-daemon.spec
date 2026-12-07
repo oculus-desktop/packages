@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-daemon
 Version:        27.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon settings-daemon (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-daemon
-Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-settings-daemon-27.0-5.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-settings-daemon-27.0-6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -41,7 +41,7 @@ settings-daemon from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-daemon.
 
 %prep
-%autosetup -n oculus-settings-daemon-27.0-5
+%autosetup -n oculus-settings-daemon-27.0-6
 
 %build
 %meson 
@@ -60,6 +60,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- Remove the LightDM wallpaper path: the greeter always gets the wallpaper
+
 * Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - Fix Download: bootc rejects --progress-fd 1 and the daemon crashed on blank output lines; use the oculus-bootc-upgrade helper
 
