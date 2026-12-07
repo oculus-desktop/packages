@@ -19,7 +19,7 @@ default-settings	27.0-1	elementary/default-settings	915d1a0b63865ce3f0d44a68318d
 pantheon-agent-polkit	27.0-1	elementary/pantheon-agent-polkit	13464628f045361c8617e2b008f1c89e416a32ad	2026-12-03
 portals	27.0-1	elementary/portals	a3766f2b99824bb1b9932955cac0547df4921162	2026-12-05
 notifications	27.0-1	elementary/notifications	55ca0cef82f3054fdc29eaa72aea331d9295561c	2026-11-21
-quick-settings	27.0-1	elementary/quick-settings	4d8fa70c1b5d459458fe9a5abe205f3a9d512daf	2026-11-28
+quick-settings	27.0-3	elementary/quick-settings	4d8fa70c1b5d459458fe9a5abe205f3a9d512daf	2026-11-28
 onboarding	27.0-2	elementary/onboarding	f121b08d088fe76e31cf5aa286f186b1d44392ee	2026-12-03
 panel-bluetooth	27.0-1	elementary/panel-bluetooth	77bce233ec3153e96702780011d6f3df648b11af	2026-11-28
 panel-datetime	27.0-1	elementary/panel-datetime	d3351cc382c960ac71cc876149fcba583fd37d38	2026-11-28
