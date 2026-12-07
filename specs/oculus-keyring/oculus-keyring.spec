@@ -2,7 +2,7 @@
 Name:           oculus-keyring
 Version:        27.0
 Release:        1%{?dist}
-Summary:        Login keyring unlock, password prompts and keyring manager for Oculus Desktop
+Summary:        Login keyring unlock and keyring manager for Oculus Desktop
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-keyring
 Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-keyring-27.0-1.tar.gz
@@ -25,7 +25,6 @@ BuildRequires:  meson
 BuildRequires:  gcc
 BuildRequires:  vala
 BuildRequires:  desktop-file-utils
-BuildRequires:  pkgconfig(gcr-4)
 BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(granite-9)
@@ -37,11 +36,12 @@ Requires:       oo7-daemon >= 0.7.3
 Requires:       pam_oo7 >= 0.7.3
 Requires:       systemd
 Requires:       tpm2-tss
+# Shows the prompts for keyring passwords
+Requires:       oculus-pantheon-agent-polkit
 
 %description
 Seals the login keyring to the computer's TPM and moves existing keyrings over at login, asks for the previous
-password when the login password no longer opens the keyring, shows keyring password prompts
-(org.gnome.keyring.SystemPrompter), and provides a manager for saved passwords.
+password when the login password no longer opens the keyring, and provides a manager for saved passwords.
 
 %prep
 %autosetup -n oculus-keyring-27.0-1
@@ -69,14 +69,12 @@ cd helper
 %{_bindir}/com.oculusdesktop.keyring
 %{_libexecdir}/oculus-keyring
 %{_libexecdir}/oculus-keyring-pam-auth
-%{_libexecdir}/oculus-keyring-prompter
 %{_libexecdir}/oculus-keyring-unlock
 %{_sysconfdir}/xdg/autostart/com.oculusdesktop.keyring.unlock.desktop
 %{_datadir}/applications/com.oculusdesktop.keyring.desktop
-%{_datadir}/dbus-1/services/org.gnome.keyring.SystemPrompter.service
 %{_datadir}/glib-2.0/schemas/com.oculusdesktop.keyring.gschema.xml
 %{_datadir}/icons/hicolor/*/apps/com.oculusdesktop.keyring.svg
 
 %changelog
 * Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Initial package: TPM-backed login keyring, password prompter and keyring manager
+- Initial package: TPM-backed login keyring and keyring manager
