@@ -10,6 +10,8 @@ Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-keyring-27.0-1.ta
 BuildRequires:  cargo-rpm-macros >= 24
 # oo7 is our rebuild (specs/oculus-rust-oo7), at the version of the oo7 programs
 BuildRequires:  crate(oo7) = 0.7.3
+# Statically linked; the image build compares this with the installed oo7 programs
+Provides:       bundled(crate(oo7)) = 0.7.3
 BuildRequires:  crate(oo7/tokio) = 0.7.3
 BuildRequires:  crate(oo7/native_crypto) = 0.7.3
 BuildRequires:  (crate(getrandom) >= 0.4 with crate(getrandom) < 0.5~)
