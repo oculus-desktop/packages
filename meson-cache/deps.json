@@ -108,7 +108,6 @@
   "gtk4",
   "gtk4-wayland",
   "libadwaita-1",
-  "liblightdm-gobject-1",
   "wayland-client",
   "wayland-scanner"
  ],
