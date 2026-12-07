@@ -4,11 +4,11 @@
 
 Name:           oculus-files
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon files (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-files
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-files-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-files-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -47,7 +47,7 @@ files from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/files.
 
 %prep
-%autosetup -n oculus-files-27.0-4
+%autosetup -n oculus-files-27.0-5
 
 %build
 %meson 
@@ -67,6 +67,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- Tailscale logo on tailnet devices in the sidebar
+
 * Sun Dec 06 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - Send to Device submenu (Tailscale Taildrop plugin)
 

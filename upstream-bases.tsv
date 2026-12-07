@@ -9,7 +9,7 @@ session-settings	27.0-1	elementary/session-settings	467f5c56e3c74d3974a038635cde
 settings-daemon	27.0-1	elementary/settings-daemon	20cc122b54605778d8ece553eea7dc7e4e9d8db8	2026-12-03
 settings	27.0-1	elementary/settings	ced584b6aa16c17af5284cd5e26a56ca07672e0a	2026-12-01
 applications-menu	27.0-1	elementary/applications-menu	1d24efd1bf6c12e63f4567bd66d8b25ca908780b	2026-12-01
-files	27.0-1	elementary/files	c573e8295ab9df87309696d87ce6a2587c872d30	2026-12-02
+files	27.0-5	elementary/files	c573e8295ab9df87309696d87ce6a2587c872d30	2026-12-02
 terminal	27.0-1	elementary/terminal	f76f862324b82e0fd47a574aac9da98b1403550f	2026-11-26
 stylesheet	27.0-1	elementary/stylesheet	5955a2ce3992dfaf79742ed9025bb17335e893da	2026-11-15
 icons	27.0-1	elementary/icons	15f39396167bc8eb188d9e256bc79058ff4615f9	2026-11-22
@@ -62,4 +62,4 @@ monitor	27.0-1	elementary/monitor	db7bdab2b89b8382c8492f6236af41416666c572	2026-
 contractor	27.0-1	elementary/contractor	78d82ee992fc6a618fbdbad3080369e8e0c68d79	2026-08-25
 shortcut-overlay	27.0-1	elementary/shortcut-overlay	2e68b08f71488e39f3f8b283820a04f919e48563	2026-12-03
 feedback	27.0-1	elementary/feedback	397d6327a56df362ca9ee2049bc2ec4ac2bd2958	2026-11-17
-tailscale	27.0-3	-	-	-
+tailscale	27.0-4	-	-	-

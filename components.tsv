@@ -8,7 +8,7 @@ session-settings	8.1.0	27.0-2
 settings-daemon	8.6.0	27.0-4
 settings	8.0.3	27.0-1
 applications-menu	8.0.4	27.0-1
-files	7.3.3	27.0-4
+files	7.3.3	27.0-5
 terminal	8.1.0	27.0-5
 stylesheet	8.2.2	27.0-1
 icons	9.0.0	27.0-2
@@ -61,4 +61,4 @@ monitor	8.0.1	27.0-1
 contractor	0.3.5	27.0-1
 shortcut-overlay	8.1.0	27.0-1
 feedback	8.1.1	27.0-1
-tailscale	27.0	27.0-3
+tailscale	27.0	27.0-4
