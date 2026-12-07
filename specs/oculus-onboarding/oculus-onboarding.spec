@@ -4,11 +4,11 @@
 
 Name:           oculus-onboarding
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon onboarding (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-onboarding
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-onboarding-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-onboarding-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -34,7 +34,7 @@ onboarding from the elementary OS Pantheon desktop, built from the Oculus Deskto
 fork of https://github.com/elementary/onboarding.
 
 %prep
-%autosetup -n oculus-onboarding-27.0-2
+%autosetup -n oculus-onboarding-27.0-3
 
 %build
 %meson 
@@ -55,6 +55,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- Tailscale icon
+
 * Sun Dec 06 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - Use Tailscale onboarding page
 
