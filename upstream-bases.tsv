@@ -20,7 +20,7 @@ pantheon-agent-polkit	27.0-1	elementary/pantheon-agent-polkit	13464628f045361c86
 portals	27.0-1	elementary/portals	a3766f2b99824bb1b9932955cac0547df4921162	2026-12-05
 notifications	27.0-1	elementary/notifications	55ca0cef82f3054fdc29eaa72aea331d9295561c	2026-11-21
 quick-settings	27.0-1	elementary/quick-settings	4d8fa70c1b5d459458fe9a5abe205f3a9d512daf	2026-11-28
-onboarding	27.0-1	elementary/onboarding	f121b08d088fe76e31cf5aa286f186b1d44392ee	2026-12-03
+onboarding	27.0-2	elementary/onboarding	f121b08d088fe76e31cf5aa286f186b1d44392ee	2026-12-03
 panel-bluetooth	27.0-1	elementary/panel-bluetooth	77bce233ec3153e96702780011d6f3df648b11af	2026-11-28
 panel-datetime	27.0-1	elementary/panel-datetime	d3351cc382c960ac71cc876149fcba583fd37d38	2026-11-28
 panel-keyboard	27.0-1	elementary/panel-keyboard	234bab6665d3d1fb24e01a42f759d0903289cdd3	2026-11-28
@@ -32,7 +32,7 @@ panel-sni	0.1.1	-	-	-
 panel-sound	27.0-1	elementary/panel-sound	f0c11d2145392da64d82b557ea2f1b2029141a73	2026-11-28
 settings-desktop	27.0-1	elementary/settings-desktop	fb6170b63f57de77607a6fabaf1348d305e83980	2026-12-01
 settings-display	27.0-1	elementary/settings-display	ba29c52da182627b938999c8d456375b62611791	2026-12-01
-settings-network	27.0-1	elementary/settings-network	d76883b4f394bf5d444f1bd34c69a1aa138851bb	2026-12-03
+settings-network	27.0-2	elementary/settings-network	d76883b4f394bf5d444f1bd34c69a1aa138851bb	2026-12-03
 settings-sound	27.0-1	elementary/settings-sound	c99a5504a02d396c2471fe82585416d7ce560d98	2026-12-03
 settings-system	27.0-1	elementary/settings-system	171ded93a56af5dac3a7f5a143c9f01a01c17fec	2026-12-03
 settings-useraccounts	27.0-1	elementary/settings-useraccounts	17e9f448037c7ac5e67a333a0264e39281cdb6b3	2026-12-01
@@ -41,7 +41,7 @@ settings-keyboard	27.0-1	elementary/settings-keyboard	f4725408c8d6a7b7ce934c1dd1
 settings-applications	27.0-1	elementary/settings-applications	e62dbb489026219372e38b53a3838a28f561b8e3	2026-12-03
 settings-bluetooth	27.0-1	elementary/settings-bluetooth	8f8c130d07637cadf311c4b9ac7cdd2db6d8de9a	2026-12-01
 settings-mouse-touchpad	27.0-1	elementary/settings-mouse-touchpad	a605a48b231391ffd58440ad941d57b51ac3dd98	2026-12-01
-settings-security-privacy	27.0-1	elementary/settings-security-privacy	cfdd3dab7d54d7dfc217c1cefffb4768340294ed	2026-12-01
+settings-security-privacy	27.0-2	elementary/settings-security-privacy	cfdd3dab7d54d7dfc217c1cefffb4768340294ed	2026-12-01
 settings-locale	27.0-1	elementary/settings-locale	b9e47026f4ce01eb74257179e8309b062f244ad3	2026-12-03
 settings-datetime	27.0-1	elementary/settings-datetime	d0a55a3c42b680c58df4b7f2db8e9ca16b96f8a1	2026-12-01
 bluetooth-daemon	27.0-1	elementary/bluetooth-daemon	74c68bb2b443f624a26237c670adc76afd509a42	2026-11-13
@@ -62,3 +62,4 @@ monitor	27.0-1	elementary/monitor	db7bdab2b89b8382c8492f6236af41416666c572	2026-
 contractor	27.0-1	elementary/contractor	78d82ee992fc6a618fbdbad3080369e8e0c68d79	2026-08-25
 shortcut-overlay	27.0-1	elementary/shortcut-overlay	2e68b08f71488e39f3f8b283820a04f919e48563	2026-12-03
 feedback	27.0-1	elementary/feedback	397d6327a56df362ca9ee2049bc2ec4ac2bd2958	2026-11-17
+tailscale	27.0-1	-	-	-

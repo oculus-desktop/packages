@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-network
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon settings-network (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-network
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-settings-network-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-settings-network-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -27,6 +27,7 @@ BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(libnm)
 BuildRequires:  pkgconfig(libnma-gtk4)
 BuildRequires:  pkgconfig(switchboard-3)
+BuildRequires:  pkgconfig(json-glib-1.0)
 
 
 %description
@@ -34,7 +35,7 @@ settings-network from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/settings-network.
 
 %prep
-%autosetup -n oculus-settings-network-27.0-1
+%autosetup -n oculus-settings-network-27.0-2
 
 %build
 %meson 
@@ -55,8 +56,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
-* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.2.0); app IDs are com.oculusdesktop.*
+* Sun Dec 06 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Tailscale page in Network settings
+
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Oculus Desktop 27.0: version and fork tag 27.0-2 (upstream base 8.2.0); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-7
 - Ship the upstream license text with the package

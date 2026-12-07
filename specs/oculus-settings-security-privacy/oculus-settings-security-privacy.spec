@@ -5,11 +5,11 @@
 %global debug_package %{nil}
 Name:           oculus-settings-security-privacy
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon settings-security-privacy (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-security-privacy
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-settings-security-privacy-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-settings-security-privacy-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -27,6 +27,7 @@ BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(polkit-gobject-1)
 BuildRequires:  pkgconfig(switchboard-3)
 BuildRequires:  pkgconfig(zeitgeist-2.0)
+BuildRequires:  pkgconfig(libadwaita-1)
 Requires:       firewalld
 Requires:       polkit
 Requires:       systemd
@@ -37,7 +38,7 @@ settings-security-privacy from the elementary OS Pantheon desktop, built from th
 fork of https://github.com/elementary/settings-security-privacy.
 
 %prep
-%autosetup -n oculus-settings-security-privacy-27.0-1
+%autosetup -n oculus-settings-security-privacy-27.0-2
 
 %build
 %meson 
@@ -58,8 +59,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
-* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.2); app IDs are com.oculusdesktop.*
+* Sun Dec 06 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Firewall page rebuilt around firewalld zones and services
+
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Oculus Desktop 27.0: version and fork tag 27.0-2 (upstream base 8.0.2); app IDs are com.oculusdesktop.*
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-10
 - Require oculus-settings-daemon (the Housekeeping panel binds its gschema)
@@ -71,7 +75,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-7
-- Fork tag 27.0-1: Firewall Unlock now asks polkit for org.fedoraproject.FirewallD1.all (the custom action had been removed, so the button did nothing); errors are shown in the page
+- Fork tag 27.0-2: Firewall Unlock now asks polkit for org.fedoraproject.FirewallD1.all (the custom action had been removed, so the button did nothing); errors are shown in the page
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-6
 - AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes

@@ -68,3 +68,4 @@ contractor
 shortcut-overlay
 installer
 initial-setup
+tailscale
