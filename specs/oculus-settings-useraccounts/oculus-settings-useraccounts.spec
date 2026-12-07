@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-useraccounts
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon settings-useraccounts (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-useraccounts
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-useraccounts-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-settings-useraccounts-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -37,7 +37,7 @@ settings-useraccounts from the elementary OS Pantheon desktop, built from the Oc
 fork of https://github.com/elementary/settings-useraccounts.
 
 %prep
-%autosetup -n oculus-settings-useraccounts-27.0-4
+%autosetup -n oculus-settings-useraccounts-27.0-5
 
 %build
 %meson 
@@ -58,6 +58,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- Changing the account type of a systemd-homed user now takes effect
+
 * Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - Fix duplicate and unnamed accounts pages, a page for root, and the sidebar losing its selection
 
