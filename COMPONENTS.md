@@ -61,6 +61,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-printers | 8.0.2 | 27.0-1 | upstream `main`, no patches; needs cups + cups-pk-helper (polkit-gated); downstream only (elementary does not take AI-assisted patches) |
 | settings-sharing | 8.0.3 | 27.0-1 | upstream `main`; per-user rygel (DLNA). `oculus/rygel-fixed-port`: rygel HTTP port pinned to 8200 (reachable in the FedoraWorkstation firewall zone, no firewall helper); downstream only (elementary does not take AI-assisted patches) |
 | settings-wacom | 8.0.2 | 27.0-1 | upstream `main`, no patches; needs libwacom; downstream only (elementary does not take AI-assisted patches) |
+| settings-gamepad | 27.0 | 27.0-1 | Oculus Desktop's own Game Controllers plug (not a fork; `oculus-desktop/oculus-settings-gamepad`): libmanette device list, live input diagram, rumble test; hand-written spec; see `docs/adr/0013-game-controllers.md` |
 | monitor | 8.0.1 | 27.0-1 | System Monitor with its Wingpanel indicator and Intel, AMD and NVIDIA GPU stats (NVML, loaded at runtime), with per-process GPU usage: upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
 | contractor | 0.3.5 | 27.0-1 | desktop-wide extension service (Files/Open With actions): upstream `master`, no patches; downstream only (elementary does not take AI-assisted patches) |
 | shortcut-overlay | 8.1.0 | 27.0-1 | OS-wide keyboard shortcut overlay (granite 9, pantheon-wayland): upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |

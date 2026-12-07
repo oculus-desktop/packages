@@ -112,7 +112,7 @@ SHOT = "# Oculus Desktop: no stock screenshots (they show elementary OS); listin
 for _n in ("contractor", "feedback", "shortcut-overlay", "monitor", "sideload", "settings-notifications", "settings-onlineaccounts", "settings-printers", "settings-sharing", "settings-wacom"):
     POST_INSTALL[_n] = SHOT
 # Hand maintained specs with explicit %files: never regenerated.
-EXPLICIT = {"installer", "initial-setup", "monitor"}  # monitor: bundles the livechart-2 subproject (Source1)
+EXPLICIT = {"installer", "initial-setup", "monitor", "settings-gamepad"}  # settings-gamepad: Oculus' own plug, no upstream; monitor: bundles the livechart-2 subproject (Source1)
 SKIP = {"valac"}  # also skips *-windows-* deps
 for line in (root / "components.tsv").read_text().split("\n"):
     if not line.strip():
