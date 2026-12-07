@@ -1,0 +1,63 @@
+power: Let logind act on the lid with an external monitor
+
+gsd-power takes a handle-lid-switch inhibitor whenever an external monitor is
+attached, so logind's HandleLidSwitchDocked never takes effect. Keep the
+inhibitor only when that setting is "ignore" (the default). The safety delay
+after monitor changes is unchanged.
+
+Oculus Desktop: Power settings offers "Lid Close With External Display".
+Not submitted upstream. Remove when gnome-settings-daemon honours
+HandleLidSwitchDocked itself.
+
+--- a/plugins/power/gsd-power-manager.c
++++ b/plugins/power/gsd-power-manager.c
+@@ -1563,10 +1563,48 @@
+         return -1;
+ }
+ 
++/* Whether logind has something to do when the lid closes with an external
++ * monitor attached. Read on every call: logind does not signal changes to this
++ * property when its configuration is reloaded. */
++static gboolean
++logind_handles_docked_lid_close (GsdPowerManager *manager)
++{
++        g_autoptr (GVariant) reply = NULL;
++        g_autoptr (GVariant) value = NULL;
++        g_autoptr (GError) error = NULL;
++
++        if (manager->logind_proxy == NULL)
++                return FALSE;
++
++        reply = g_dbus_connection_call_sync (g_dbus_proxy_get_connection (manager->logind_proxy),
++                                             SYSTEMD_DBUS_NAME,
++                                             SYSTEMD_DBUS_PATH,
++                                             "org.freedesktop.DBus.Properties",
++                                             "Get",
++                                             g_variant_new ("(ss)",
++                                                            SYSTEMD_DBUS_INTERFACE,
++                                                            "HandleLidSwitchDocked"),
++                                             G_VARIANT_TYPE ("(v)"),
++                                             G_DBUS_CALL_FLAGS_NONE,
++                                             1000,
++                                             NULL,
++                                             &error);
++        if (reply == NULL) {
++                g_warning ("Could not read HandleLidSwitchDocked: %s", error->message);
++                return FALSE;
++        }
++
++        g_variant_get (reply, "(v)", &value);
++
++        return g_strcmp0 (g_variant_get_string (value, NULL), "ignore") != 0;
++}
++
+ static gboolean
+ suspend_on_lid_close (GsdPowerManager *manager)
+ {
+-        return !external_monitor_is_connected () || !manager->session_is_active;
++        return !external_monitor_is_connected () ||
++               !manager->session_is_active ||
++               logind_handles_docked_lid_close (manager);
+ }
+ 
+ static gboolean

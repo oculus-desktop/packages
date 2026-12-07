@@ -14,6 +14,7 @@ default-settings
 mutter
 gnome-online-accounts
 gvfs
+gnome-settings-daemon
 gala
 wingpanel
 settings
