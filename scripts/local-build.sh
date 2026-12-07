@@ -39,4 +39,5 @@ while read -r n; do
   { dnf -y --refresh builddep $spec && rpmbuild -bb $spec; } > $L 2>&1 \
     && { cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \
     || echo "FAIL $n  ($(grep -m1 -E "ERROR|No match|error:" $L | cut -c1-140))"
-done < <(if [ -n "$ONLY" ]; then echo $ONLY | tr " " "\n"; else cat /pk/build-order.txt; fi)'
+done < <(if [ -n "$ONLY" ]; then echo $ONLY | tr " " "\n"; else cat /pk/build-order.txt; fi)
+[ -n "$ONLY" ] || { bash /pk/scripts/prune-repo.sh /out/repo /pk/specs && createrepo_c /out/repo >/dev/null; }'
