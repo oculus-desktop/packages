@@ -16,6 +16,7 @@ gnome-online-accounts
 gvfs
 gnome-settings-daemon
 rust-oo7
+keyring
 gala
 wingpanel
 settings
