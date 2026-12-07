@@ -127,6 +127,7 @@
   "granite-7",
   "gtk4",
   "libgeoclue-2.0",
+  "manette-0.2",
   "packagekit-glib2",
   "systemd"
  ],

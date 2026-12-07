@@ -29,6 +29,7 @@ BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libgeoclue-2.0)
+BuildRequires:  pkgconfig(manette-0.2)
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  geoclue2-devel
 
