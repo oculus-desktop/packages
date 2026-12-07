@@ -41,7 +41,7 @@ settings-keyboard	27.0-1	elementary/settings-keyboard	f4725408c8d6a7b7ce934c1dd1
 settings-applications	27.0-1	elementary/settings-applications	e62dbb489026219372e38b53a3838a28f561b8e3	2026-12-03
 settings-bluetooth	27.0-1	elementary/settings-bluetooth	8f8c130d07637cadf311c4b9ac7cdd2db6d8de9a	2026-12-01
 settings-mouse-touchpad	27.0-1	elementary/settings-mouse-touchpad	a605a48b231391ffd58440ad941d57b51ac3dd98	2026-12-01
-settings-security-privacy	27.0-3	elementary/settings-security-privacy	cfdd3dab7d54d7dfc217c1cefffb4768340294ed	2026-12-01
+settings-security-privacy	27.0-4	elementary/settings-security-privacy	cfdd3dab7d54d7dfc217c1cefffb4768340294ed	2026-12-01
 settings-locale	27.0-1	elementary/settings-locale	b9e47026f4ce01eb74257179e8309b062f244ad3	2026-12-03
 settings-datetime	27.0-1	elementary/settings-datetime	d0a55a3c42b680c58df4b7f2db8e9ca16b96f8a1	2026-12-01
 bluetooth-daemon	27.0-1	elementary/bluetooth-daemon	74c68bb2b443f624a26237c670adc76afd509a42	2026-11-13

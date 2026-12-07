@@ -1,6 +1,6 @@
 granite	7.8.1	7.8.1
 pantheon-wayland	1.1.0	1.1.0-oculus.1
-gala	8.6.2	27.0-3
+gala	8.6.2	27.0-4
 wingpanel	8.0.4	27.0-1
 dock	8.3.3	27.0-1
 greeter	8.1.2	27.0-1
@@ -40,7 +40,7 @@ settings-keyboard	8.1.1	27.0-1
 settings-applications	8.3.0	27.0-3
 settings-bluetooth	8.0.1	27.0-2
 settings-mouse-touchpad	8.1.0	27.0-1
-settings-security-privacy	8.0.2	27.0-3
+settings-security-privacy	8.0.2	27.0-4
 settings-locale	8.0.3	27.0-1
 settings-datetime	8.1.0	27.0-1
 bluetooth-daemon	1.1.0	27.0-1
