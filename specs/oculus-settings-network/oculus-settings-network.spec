@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-network
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon settings-network (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-network
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-settings-network-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-network-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ settings-network from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/settings-network.
 
 %prep
-%autosetup -n oculus-settings-network-27.0-3
+%autosetup -n oculus-settings-network-27.0-4
 
 %build
 %meson 
@@ -56,6 +56,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- Wait for the administrator prompt during Tailscale sign-in
+
 * Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - Tailscale icon
 

@@ -32,7 +32,7 @@ panel-sni	0.1.1	-	-	-
 panel-sound	27.0-1	elementary/panel-sound	f0c11d2145392da64d82b557ea2f1b2029141a73	2026-11-28
 settings-desktop	27.0-1	elementary/settings-desktop	fb6170b63f57de77607a6fabaf1348d305e83980	2026-12-01
 settings-display	27.0-1	elementary/settings-display	ba29c52da182627b938999c8d456375b62611791	2026-12-01
-settings-network	27.0-3	elementary/settings-network	d76883b4f394bf5d444f1bd34c69a1aa138851bb	2026-12-03
+settings-network	27.0-4	elementary/settings-network	d76883b4f394bf5d444f1bd34c69a1aa138851bb	2026-12-03
 settings-sound	27.0-1	elementary/settings-sound	c99a5504a02d396c2471fe82585416d7ce560d98	2026-12-03
 settings-system	27.0-1	elementary/settings-system	171ded93a56af5dac3a7f5a143c9f01a01c17fec	2026-12-03
 settings-useraccounts	27.0-1	elementary/settings-useraccounts	17e9f448037c7ac5e67a333a0264e39281cdb6b3	2026-12-01
@@ -62,4 +62,4 @@ monitor	27.0-1	elementary/monitor	db7bdab2b89b8382c8492f6236af41416666c572	2026-
 contractor	27.0-1	elementary/contractor	78d82ee992fc6a618fbdbad3080369e8e0c68d79	2026-08-25
 shortcut-overlay	27.0-1	elementary/shortcut-overlay	2e68b08f71488e39f3f8b283820a04f919e48563	2026-12-03
 feedback	27.0-1	elementary/feedback	397d6327a56df362ca9ee2049bc2ec4ac2bd2958	2026-11-17
-tailscale	27.0-4	-	-	-
+tailscale	27.0-5	-	-	-

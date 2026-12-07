@@ -31,7 +31,7 @@ panel-sni	0.1.1	0.1.1
 panel-sound	8.0.3	27.0-1
 settings-desktop	8.3.0	27.0-1
 settings-display	8.0.3	27.0-2
-settings-network	8.2.0	27.0-3
+settings-network	8.2.0	27.0-4
 settings-sound	8.0.3	27.0-1
 settings-system	8.2.3	27.0-3
 settings-useraccounts	8.0.1	27.0-1
@@ -61,4 +61,4 @@ monitor	8.0.1	27.0-1
 contractor	0.3.5	27.0-1
 shortcut-overlay	8.1.0	27.0-1
 feedback	8.1.1	27.0-1
-tailscale	27.0	27.0-4
+tailscale	27.0	27.0-5
