@@ -9,7 +9,7 @@ session-settings	27.0-1	elementary/session-settings	467f5c56e3c74d3974a038635cde
 settings-daemon	27.0-1	elementary/settings-daemon	20cc122b54605778d8ece553eea7dc7e4e9d8db8	2026-12-03
 settings	27.0-1	elementary/settings	ced584b6aa16c17af5284cd5e26a56ca07672e0a	2026-12-01
 applications-menu	27.0-1	elementary/applications-menu	1d24efd1bf6c12e63f4567bd66d8b25ca908780b	2026-12-01
-files	27.0-5	elementary/files	c573e8295ab9df87309696d87ce6a2587c872d30	2026-12-02
+files	27.0-6	elementary/files	c573e8295ab9df87309696d87ce6a2587c872d30	2026-12-02
 terminal	27.0-1	elementary/terminal	f76f862324b82e0fd47a574aac9da98b1403550f	2026-11-26
 stylesheet	27.0-1	elementary/stylesheet	5955a2ce3992dfaf79742ed9025bb17335e893da	2026-11-15
 icons	27.0-1	elementary/icons	15f39396167bc8eb188d9e256bc79058ff4615f9	2026-11-22
@@ -17,7 +17,7 @@ sound-theme	27.0-1	elementary/sound-theme	8515a06180a3a58101eb96bbfe067789843a72
 wallpapers	27.0-1	elementary/wallpapers	e5d614c1ad9190c2b2568f88ee9614a787c686ed	2026-11-17
 default-settings	27.0-1	elementary/default-settings	915d1a0b63865ce3f0d44a68318d55ef9ca90fe6	2026-10-13
 pantheon-agent-polkit	27.0-1	elementary/pantheon-agent-polkit	13464628f045361c8617e2b008f1c89e416a32ad	2026-12-03
-portals	27.0-1	elementary/portals	a3766f2b99824bb1b9932955cac0547df4921162	2026-12-05
+portals	27.0-2	elementary/portals	a3766f2b99824bb1b9932955cac0547df4921162	2026-12-05
 notifications	27.0-1	elementary/notifications	55ca0cef82f3054fdc29eaa72aea331d9295561c	2026-11-21
 quick-settings	27.0-4	elementary/quick-settings	4d8fa70c1b5d459458fe9a5abe205f3a9d512daf	2026-11-28
 onboarding	27.0-3	elementary/onboarding	f121b08d088fe76e31cf5aa286f186b1d44392ee	2026-12-03

@@ -8,7 +8,7 @@ session-settings	8.1.0	27.0-2
 settings-daemon	8.6.0	27.0-6
 settings	8.0.3	27.0-1
 applications-menu	8.0.4	27.0-1
-files	7.3.3	27.0-5
+files	7.3.3	27.0-6
 terminal	8.1.0	27.0-5
 stylesheet	8.2.2	27.0-1
 icons	9.0.0	27.0-2
@@ -16,7 +16,7 @@ sound-theme	1.1.0	27.0-1
 wallpapers	8.0.0	27.0-1
 default-settings	8.1.1	27.0-2
 pantheon-agent-polkit	8.1.0	27.0-2
-portals	8.2.0	27.0-1
+portals	8.2.0	27.0-2
 notifications	8.1.2	27.0-1
 quick-settings	1.4.0	27.0-4
 onboarding	8.1.0	27.0-4

@@ -15,7 +15,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-daemon | 8.6.0 | 27.0-6 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
 | settings | 8.0.3 | 27.0-1 |  |
 | applications-menu | 8.0.4 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| files | 7.3.3 | 27.0-3 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |
+| files | 7.3.3 | 27.0-6 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |
 | terminal | 8.1.0 | 27.0-5 |  |
 | stylesheet | 8.2.2 | 27.0-1 |  |
 | icons | 9.0.0 | 27.0-2 |  |
@@ -23,7 +23,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | wallpapers | 8.0.0 | 27.0-1 |  |
 | default-settings | 8.1.1 | 27.0-2 |  |
 | pantheon-agent-polkit | 8.1.0 | 27.0-2 |  |
-| portals | 8.2.0 | 27.0-1 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend, a GlobalShortcuts backend and a Print backend (used instead of xdg-desktop-portal-gtk's, which stops printing after a cancelled dialog); downstream only |
+| portals | 8.2.0 | 27.0-2 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend, a GlobalShortcuts backend and a Print backend (used instead of xdg-desktop-portal-gtk's, which stops printing after a cancelled dialog); downstream only |
 | notifications | 8.1.2 | 27.0-1 |  |
 | quick-settings | 1.4.0 | 27.0-2 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session); downstream only |
 | onboarding | 8.1.0 | 27.0-4 |  |
