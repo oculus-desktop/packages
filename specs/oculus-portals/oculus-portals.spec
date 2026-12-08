@@ -28,6 +28,7 @@ BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(gtk4-wayland)
 BuildRequires:  pkgconfig(gtk4-x11)
 BuildRequires:  pkgconfig(libadwaita-1)
+BuildRequires:  pkgconfig(gtk4-unix-print)
 BuildRequires:  pkgconfig(pantheon-wayland-1)
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  pkgconfig(x11)
@@ -59,6 +60,7 @@ org.freedesktop.impl.portal.Account=pantheon;
 org.freedesktop.impl.portal.AppChooser=pantheon;
 org.freedesktop.impl.portal.Background=pantheon;
 org.freedesktop.impl.portal.FileChooser=com.oculusdesktop.files;
+org.freedesktop.impl.portal.Print=pantheon;
 org.freedesktop.impl.portal.ScreenCast=pantheon;
 org.freedesktop.impl.portal.Screenshot=pantheon;
 org.freedesktop.impl.portal.Secret=oo7-portal;
