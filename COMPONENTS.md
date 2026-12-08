@@ -12,7 +12,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | dock | 8.3.3 | 27.0-1 | Recent documents in item menus |
 | greeter | 8.1.2 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| settings-daemon | 8.6.0 | 27.0-6 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
+| settings-daemon | 8.6.0 | 27.0-7 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
 | settings | 8.0.3 | 27.0-1 |  |
 | applications-menu | 8.0.4 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | files | 7.3.3 | 27.0-6 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |
@@ -56,7 +56,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | installer | 8.1.3 | 27.0-3 | upstream `main` + `oculus/bootc`: distinst replaced by a Fedora bootc backend (LUKS2; network install: pulls the release stream image, then `bootc install to-filesystem`); Live ISO only, not in os-image; downstream only (elementary does not take AI-assisted patches) |
 | initial-setup | 8.0.1 | 27.0-2 | upstream `main` + `oculus/homed`: first-boot user creation with systemd-homed via a pkexec root helper; downstream only (elementary does not take AI-assisted patches) |
 | sideload | 6.3.1 | 27.0-1 | upstream `main` (6.3.1, no patches yet); handles `.flatpakref`/`.flatpak` files; installs into Flatpak installations only (`/var`, `~`), so read-only `/usr` is unaffected; downstream only (elementary does not take AI-assisted patches) |
-| settings-notifications | 8.0.1 | 27.0-1 | upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
+| settings-notifications | 8.0.1 | 27.0-2 | upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
 | settings-onlineaccounts | 8.0.2 | 27.0-2 | upstream `main`; CalDAV/IMAP only upstream. `oculus/goa`: Google and Microsoft entries in Add Account, run through Fedora gnome-online-accounts (libgoa-backend dialog parented on the Switchboard window; GOA-backed rows edit/remove via GOA); pinned to the Fedora GOA version (unstable API); downstream only (elementary does not take AI-assisted patches) |
 | settings-printers | 8.0.2 | 27.0-1 | upstream `main`, no patches; needs cups + cups-pk-helper (polkit-gated); downstream only (elementary does not take AI-assisted patches) |
 | settings-sharing | 8.0.3 | 27.0-1 | upstream `main`; per-user rygel (DLNA). `oculus/rygel-fixed-port`: rygel HTTP port pinned to 8200 (reachable in the FedoraWorkstation firewall zone, no firewall helper); downstream only (elementary does not take AI-assisted patches) |
