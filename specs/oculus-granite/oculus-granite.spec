@@ -3,11 +3,11 @@
 
 Name:           oculus-granite
 Version:        7.8.1
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon granite (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-granite
-Source0:        %{url}/archive/refs/tags/7.8.1.tar.gz#/oculus-granite-7.8.1.tar.gz
+Source0:        %{url}/archive/refs/tags/7.8.1-oculus.2.tar.gz#/oculus-granite-7.8.1-oculus.2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -40,7 +40,7 @@ Requires:       pkgconfig(gtk4)
 Headers, pkg-config, Vala and GIR files for building against %{name}.
 
 %prep
-%autosetup -n oculus-granite-7.8.1
+%autosetup -n oculus-granite-7.8.1-oculus.2
 
 %build
 %meson -Ddocumentation=false -Ddemo=false
@@ -70,6 +70,9 @@ grep -vxFf %{name}-devel.files %{name}.files > %{name}-main.files || cp %{name}.
 %files devel -f %{name}-devel.files
 
 %changelog
+* Tue Dec 08 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.8.1-8
+- Follow the upstream granite-7 branch: reach Contractor under its io.elementary name
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.8.1-7
 - AppStream metadata: describe the component for Oculus Desktop instead of elementary OS
 

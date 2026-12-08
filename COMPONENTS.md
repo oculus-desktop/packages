@@ -4,16 +4,16 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 
 | Component | Upstream release | Built from | Notes |
 |---|---|---|---|
-| granite | 7.8.1 | 7.8.1 |  |
-| granite6 | 6.2.0 | 6.2.0 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
+| granite | 7.8.1 | 7.8.1-oculus.2 |  |
+| granite6 | 6.2.1 | 6.2.1-oculus.1 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
 | pantheon-wayland | 1.1.0 | 1.1.0-oculus.1 |  |
 | gala | 8.6.2 | 27.0-5 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | wingpanel | 8.0.4 | 27.0-1 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
 | dock | 8.3.3 | 27.0-1 | Recent documents in item menus |
 | greeter | 8.1.2 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| settings-daemon | 8.6.0 | 27.0-7 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
-| settings | 8.0.3 | 27.0-1 |  |
+| settings-daemon | 9.0.0 | 27.0-8 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
+| settings | 9.0.0 | 27.0-2 |  |
 | applications-menu | 8.0.4 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | files | 7.3.3 | 27.0-6 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |
 | terminal | 8.1.0 | 27.0-5 |  |
@@ -23,7 +23,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | wallpapers | 8.0.0 | 27.0-1 |  |
 | default-settings | 8.1.1 | 27.0-2 |  |
 | pantheon-agent-polkit | 8.1.0 | 27.0-2 |  |
-| portals | 8.2.0 | 27.0-3 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend, a GlobalShortcuts backend and a Print backend (used instead of xdg-desktop-portal-gtk's, which stops printing after a cancelled dialog); downstream only |
+| portals | 8.2.0 | 27.0-4 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend, a GlobalShortcuts backend and a Print backend (used instead of xdg-desktop-portal-gtk's, which stops printing after a cancelled dialog); downstream only |
 | notifications | 8.1.2 | 27.0-1 |  |
 | quick-settings | 1.4.0 | 27.0-2 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session); downstream only |
 | onboarding | 8.1.0 | 27.0-4 |  |
@@ -42,18 +42,18 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-network | 8.2.0 | 27.0-1 |  |
 | settings-sound | 8.0.3 | 27.0-1 |  |
 | settings-system | 8.2.3 | 27.0-5 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
-| settings-useraccounts | 8.0.1 | 27.0-5 | guest session UI and `guest-session-toggle` CLI removed (the greeter has no guest session); downstream only |
-| settings-power | 8.1.0 | 27.0-2 | brightness via `com.oculusdesktop.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
-| settings-security-privacy | 8.0.2 | 27.0-1 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); downstream only |
-| settings-locale | 8.0.3 | 27.0-1 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
-| settings-datetime | 8.1.0 | 27.0-1 | systemd-timedated + chronyd; NTP sync state; downstream only |
+| settings-useraccounts | 9.0.0 | 27.0-6 | guest session UI and `guest-session-toggle` CLI removed (the greeter has no guest session); downstream only |
+| settings-power | 9.0.0 | 27.0-3 | brightness via `com.oculusdesktop.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
+| settings-security-privacy | 8.0.3 | 27.0-5 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); downstream only |
+| settings-locale | 8.0.4 | 27.0-2 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
+| settings-datetime | 9.0.0 | 27.0-2 | systemd-timedated + chronyd; NTP sync state; downstream only |
 | settings-keyboard | 8.1.1 | 27.0-2 |  |
 | settings-applications | 8.3.0 | 27.0-3 |  |
 | settings-bluetooth | 8.0.1 | 27.0-1 |  |
 | settings-mouse-touchpad | 8.1.0 | 27.0-1 |  |
-| settings-screentime-limits | 8.0.1 | 27.0-1 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
+| settings-screentime-limits | 8.0.2 | 27.0-2 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
 | appcenter | 8.4.0 | 27.0-3 | Software: upstream `main` + `oculus/flatpak-only`; Flatpak-only, Oculus remote default, never touches host RPMs |
-| installer | 8.1.3 | 27.0-3 | upstream `main` + `oculus/bootc`: distinst replaced by a Fedora bootc backend (LUKS2; network install: pulls the release stream image, then `bootc install to-filesystem`); Live ISO only, not in os-image; downstream only (elementary does not take AI-assisted patches) |
+| installer | 9.0.0 | 27.0-4 | upstream `main` + `oculus/bootc`: distinst replaced by a Fedora bootc backend (LUKS2; network install: pulls the release stream image, then `bootc install to-filesystem`); Live ISO only, not in os-image; downstream only (elementary does not take AI-assisted patches) |
 | initial-setup | 8.0.1 | 27.0-2 | upstream `main` + `oculus/homed`: first-boot user creation with systemd-homed via a pkexec root helper; downstream only (elementary does not take AI-assisted patches) |
 | sideload | 6.3.1 | 27.0-1 | upstream `main` (6.3.1, no patches yet); handles `.flatpakref`/`.flatpak` files; installs into Flatpak installations only (`/var`, `~`), so read-only `/usr` is unaffected; downstream only (elementary does not take AI-assisted patches) |
 | settings-notifications | 8.0.1 | 27.0-2 | upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |

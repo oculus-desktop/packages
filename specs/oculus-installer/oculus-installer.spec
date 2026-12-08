@@ -1,14 +1,14 @@
 # Hand maintained (scripts/gen-specs.py skips it, see EXPLICIT there): explicit %files, no catch-all globs.
 %global upstream_name installer
-%global upstream_version 8.1.3
+%global upstream_version 9.0.0
 
 Name:           oculus-installer
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Oculus Desktop installer (bootc backend)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-installer
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-installer-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-installer-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -26,7 +26,6 @@ BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(gtk4-wayland)
-BuildRequires:  pkgconfig(gtk4-x11)
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libnm)
 BuildRequires:  pkgconfig(libadwaita-1)
@@ -34,7 +33,6 @@ BuildRequires:  pkgconfig(pangocairo)
 BuildRequires:  pkgconfig(pantheon-wayland-1)
 BuildRequires:  pkgconfig(pwquality)
 BuildRequires:  pkgconfig(systemd)
-BuildRequires:  pkgconfig(x11)
 BuildRequires:  pkgconfig(xkbregistry)
 
 # Runs on the Live ISO only: it wipes disks and deploys the offline os-image with bootc
@@ -61,7 +59,7 @@ backend is replaced by a bootc backend: it partitions the target disk (optionall
 and runs bootc install to-filesystem from the offline os-image embedded in the Live ISO.
 
 %prep
-%autosetup -n oculus-installer-27.0-3
+%autosetup -n oculus-installer-27.0-4
 
 %build
 %meson
@@ -108,6 +106,9 @@ and runs bootc install to-filesystem from the offline os-image embedded in the L
 %{_datadir}/wayland-sessions/installer.desktop
 
 %changelog
+* Tue Dec 08 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- Merge upstream elementary changes of 2026-12-08: drop X11 support
+
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.1.3); app IDs are com.oculusdesktop.*
 

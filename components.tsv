@@ -1,12 +1,12 @@
-granite	7.8.1	7.8.1
+granite	7.8.1	7.8.1-oculus.2
 pantheon-wayland	1.1.0	1.1.0-oculus.1
 gala	8.6.2	27.0-5
 wingpanel	8.0.4	27.0-1
 dock	8.3.3	27.0-1
 greeter	8.1.2	27.0-2
 session-settings	8.1.0	27.0-2
-settings-daemon	8.6.0	27.0-7
-settings	8.0.3	27.0-1
+settings-daemon	9.0.0	27.0-8
+settings	9.0.0	27.0-2
 applications-menu	8.0.4	27.0-1
 files	7.3.3	27.0-6
 terminal	8.1.0	27.0-5
@@ -16,7 +16,7 @@ sound-theme	1.1.0	27.0-1
 wallpapers	8.0.0	27.0-1
 default-settings	8.1.1	27.0-2
 pantheon-agent-polkit	8.1.0	27.0-2
-portals	8.2.0	27.0-3
+portals	8.2.0	27.0-4
 notifications	8.1.2	27.0-1
 quick-settings	1.4.0	27.0-4
 onboarding	8.1.0	27.0-4
@@ -34,21 +34,21 @@ settings-display	8.0.3	27.0-2
 settings-network	8.2.0	27.0-4
 settings-sound	8.0.3	27.0-1
 settings-system	8.2.3	27.0-5
-settings-useraccounts	8.0.1	27.0-5
-settings-power	8.1.0	27.0-2
+settings-useraccounts	9.0.0	27.0-6
+settings-power	9.0.0	27.0-3
 settings-keyboard	8.1.1	27.0-2
 settings-applications	8.3.0	27.0-3
 settings-bluetooth	8.0.1	27.0-2
 settings-mouse-touchpad	8.1.0	27.0-1
-settings-security-privacy	8.0.2	27.0-4
-settings-locale	8.0.3	27.0-1
-settings-datetime	8.1.0	27.0-1
-bluetooth-daemon	1.1.0	27.0-1
+settings-security-privacy	8.0.3	27.0-5
+settings-locale	8.0.4	27.0-2
+settings-datetime	9.0.0	27.0-2
+bluetooth-daemon	8.0.0	27.0-2
 granite9	9.0.0	9.0.0-oculus.1	granite
-settings-screentime-limits	8.0.1	27.0-1
+settings-screentime-limits	8.0.2	27.0-2
 appcenter	8.4.0	27.0-3
-granite6	6.2.0	6.2.0	granite
-installer	8.1.3	27.0-3
+granite6	6.2.1	6.2.1-oculus.1	granite
+installer	9.0.0	27.0-4
 initial-setup	8.0.1	27.0-2
 sideload	6.3.1	27.0-1
 settings-notifications	8.0.1	27.0-2

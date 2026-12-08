@@ -2,12 +2,12 @@
 %global upstream_name granite
 
 Name:           oculus-granite6
-Version:        6.2.0
-Release:        2%{?dist}
+Version:        6.2.1
+Release:        1%{?dist}
 Summary:        Pantheon granite 6, the GTK3 toolkit (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-granite
-Source0:        %{url}/archive/refs/tags/6.2.0.tar.gz#/oculus-granite-6.2.0.tar.gz
+Source0:        %{url}/archive/refs/tags/6.2.1-oculus.1.tar.gz#/oculus-granite-6.2.1-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -39,7 +39,7 @@ Requires:       pkgconfig(gtk+-3.0)
 Headers, pkg-config, Vala and GIR files for building against %{name}.
 
 %prep
-%autosetup -n oculus-granite-6.2.0
+%autosetup -n oculus-granite-6.2.1-oculus.1
 
 %build
 %meson -Ddocumentation=false
@@ -85,6 +85,9 @@ grep -vxFf %{name}-devel.files %{name}.files > %{name}-main.files || cp %{name}.
 %files devel -f %{name}-devel.files
 
 %changelog
+* Tue Dec 08 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 6.2.1-1
+- Granite 6.2.1 from upstream master: reach Contractor under its io.elementary name
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 6.2.0-2
 - Ship the upstream license text with the package
 
