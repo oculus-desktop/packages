@@ -48,7 +48,7 @@ bluetooth-daemon	27.0-2	elementary/bluetooth-daemon	b4f676ff428707ee831d29ea2a32
 granite9	9.0.0-oculus.1	elementary/granite	48ecfe4c35c2266244852d5eddfa2a49bd36f813	2026-12-03
 settings-screentime-limits	27.0-2	elementary/settings-screentime-limits	7ea324c9cd98d69846590db8e45e92a4e1671d49	2026-12-07
 appcenter	27.0-3	elementary/appcenter	c97a09003b59a842974c37535f05ab2d3d701662	2026-12-03
-granite6	6.2.1-oculus.1	elementary/granite	578369486e204065a714b92fd0c09892223cf2f8	2026-09-20
+granite6	6.2.1-oculus.1	elementary/granite	578369486e204065a714b92fd0c09892223cf2f8	2026-09-19
 installer	27.0-4	elementary/installer	1cbf7f68b36bfe181cc7cff5d1108b7b38bf0341	2026-12-08
 initial-setup	27.0-2	elementary/initial-setup	48bc641ab46464e98669c626e2a3bbbfe59a2060	2026-12-03
 sideload	27.0-1	elementary/sideload	f5e8721f32216220460ba5f968fb21e116199c87	2026-12-03
