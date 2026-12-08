@@ -23,7 +23,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | wallpapers | 8.0.0 | 27.0-1 |  |
 | default-settings | 8.1.1 | 27.0-2 |  |
 | pantheon-agent-polkit | 8.1.0 | 27.0-2 |  |
-| portals | 8.2.0 | 27.0-2 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend, a GlobalShortcuts backend and a Print backend (used instead of xdg-desktop-portal-gtk's, which stops printing after a cancelled dialog); downstream only |
+| portals | 8.2.0 | 27.0-3 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend, a GlobalShortcuts backend and a Print backend (used instead of xdg-desktop-portal-gtk's, which stops printing after a cancelled dialog); downstream only |
 | notifications | 8.1.2 | 27.0-1 |  |
 | quick-settings | 1.4.0 | 27.0-2 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session); downstream only |
 | onboarding | 8.1.0 | 27.0-4 |  |
