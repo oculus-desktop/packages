@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-onlineaccounts
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon settings-onlineaccounts (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-onlineaccounts
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-settings-onlineaccounts-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-settings-onlineaccounts-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -37,7 +37,7 @@ settings-onlineaccounts from the elementary OS Pantheon desktop, built from the 
 fork of https://github.com/elementary/settings-onlineaccounts.
 
 %prep
-%autosetup -n oculus-settings-onlineaccounts-27.0-1
+%autosetup -n oculus-settings-onlineaccounts-27.0-2
 
 %build
 %meson 
@@ -59,6 +59,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Tue Dec 08 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Closing a Google or Microsoft account dialog no longer shows an "Edit account failed" error
+
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.2); app IDs are com.oculusdesktop.*
 
