@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-system
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon settings-system (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-system
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-settings-system-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-system-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -43,7 +43,7 @@ settings-system from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-system.
 
 %prep
-%autosetup -n oculus-settings-system-27.0-3
+%autosetup -n oculus-settings-system-27.0-4
 
 %build
 %meson 
@@ -64,6 +64,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- The System title and device name no longer open selected; the device name can be changed (with a password prompt); the Hardware tab shows the vendor and model without /etc/oem.conf
+
 * Sun Dec 06 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - Useful update details for image updates (sizes, layers, package changes), an Installed Packages dialog, and a progress bar that shows as soon as a download starts
 
