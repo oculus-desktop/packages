@@ -7,7 +7,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | granite | 7.8.1 | 7.8.1 |  |
 | granite6 | 6.2.0 | 6.2.0 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
 | pantheon-wayland | 1.1.0 | 1.1.0-oculus.1 |  |
-| gala | 8.6.2 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| gala | 8.6.2 | 27.0-5 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | wingpanel | 8.0.4 | 27.0-1 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
 | dock | 8.3.3 | 27.0-1 | Recent documents in item menus |
 | greeter | 8.1.2 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
@@ -21,12 +21,12 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | icons | 9.0.0 | 27.0-2 |  |
 | sound-theme | 1.1.0 | 27.0-1 |  |
 | wallpapers | 8.0.0 | 27.0-1 |  |
-| default-settings | 8.1.1 | 27.0-1 |  |
+| default-settings | 8.1.1 | 27.0-2 |  |
 | pantheon-agent-polkit | 8.1.0 | 27.0-2 |  |
 | portals | 8.2.0 | 27.0-1 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend and a GlobalShortcuts backend; downstream only |
 | notifications | 8.1.2 | 27.0-1 |  |
 | quick-settings | 1.4.0 | 27.0-2 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session); downstream only |
-| onboarding | 8.1.0 | 27.0-1 |  |
+| onboarding | 8.1.0 | 27.0-4 |  |
 | feedback | 8.1.1 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era); Oculus bug-report routing to the central tracker, Oculus app list, `com.oculusdesktop.feedback` ID; downstream only |
 | panel-bluetooth | 8.0.0 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-datetime | 2.4.2 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
@@ -47,12 +47,12 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-security-privacy | 8.0.2 | 27.0-1 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); downstream only |
 | settings-locale | 8.0.3 | 27.0-1 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
 | settings-datetime | 8.1.0 | 27.0-1 | systemd-timedated + chronyd; NTP sync state; downstream only |
-| settings-keyboard | 8.1.1 | 27.0-1 |  |
+| settings-keyboard | 8.1.1 | 27.0-2 |  |
 | settings-applications | 8.3.0 | 27.0-3 |  |
 | settings-bluetooth | 8.0.1 | 27.0-1 |  |
 | settings-mouse-touchpad | 8.1.0 | 27.0-1 |  |
 | settings-screentime-limits | 8.0.1 | 27.0-1 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
-| appcenter | 8.4.0 | 27.0-1 | Software: upstream `main` + `oculus/flatpak-only`; Flatpak-only, Oculus remote default, never touches host RPMs |
+| appcenter | 8.4.0 | 27.0-3 | Software: upstream `main` + `oculus/flatpak-only`; Flatpak-only, Oculus remote default, never touches host RPMs |
 | installer | 8.1.3 | 27.0-3 | upstream `main` + `oculus/bootc`: distinst replaced by a Fedora bootc backend (LUKS2; network install: pulls the release stream image, then `bootc install to-filesystem`); Live ISO only, not in os-image; downstream only (elementary does not take AI-assisted patches) |
 | initial-setup | 8.0.1 | 27.0-2 | upstream `main` + `oculus/homed`: first-boot user creation with systemd-homed via a pkexec root helper; downstream only (elementary does not take AI-assisted patches) |
 | sideload | 6.3.1 | 27.0-1 | upstream `main` (6.3.1, no patches yet); handles `.flatpakref`/`.flatpak` files; installs into Flatpak installations only (`/var`, `~`), so read-only `/usr` is unaffected; downstream only (elementary does not take AI-assisted patches) |

@@ -1,6 +1,6 @@
 granite	7.8.1	7.8.1
 pantheon-wayland	1.1.0	1.1.0-oculus.1
-gala	8.6.2	27.0-4
+gala	8.6.2	27.0-5
 wingpanel	8.0.4	27.0-1
 dock	8.3.3	27.0-1
 greeter	8.1.2	27.0-2
@@ -14,12 +14,12 @@ stylesheet	8.2.2	27.0-1
 icons	9.0.0	27.0-2
 sound-theme	1.1.0	27.0-1
 wallpapers	8.0.0	27.0-1
-default-settings	8.1.1	27.0-1
+default-settings	8.1.1	27.0-2
 pantheon-agent-polkit	8.1.0	27.0-2
 portals	8.2.0	27.0-1
 notifications	8.1.2	27.0-1
 quick-settings	1.4.0	27.0-4
-onboarding	8.1.0	27.0-3
+onboarding	8.1.0	27.0-4
 panel-bluetooth	8.0.0	27.0-1
 panel-datetime	2.4.2	27.0-1
 panel-keyboard	2.4.2	27.0-1
@@ -36,7 +36,7 @@ settings-sound	8.0.3	27.0-1
 settings-system	8.2.3	27.0-4
 settings-useraccounts	8.0.1	27.0-5
 settings-power	8.1.0	27.0-2
-settings-keyboard	8.1.1	27.0-1
+settings-keyboard	8.1.1	27.0-2
 settings-applications	8.3.0	27.0-3
 settings-bluetooth	8.0.1	27.0-2
 settings-mouse-touchpad	8.1.0	27.0-1
@@ -46,7 +46,7 @@ settings-datetime	8.1.0	27.0-1
 bluetooth-daemon	1.1.0	27.0-1
 granite9	9.0.0	9.0.0-oculus.1	granite
 settings-screentime-limits	8.0.1	27.0-1
-appcenter	8.4.0	27.0-1
+appcenter	8.4.0	27.0-3
 granite6	6.2.0	6.2.0	granite
 installer	8.1.3	27.0-3
 initial-setup	8.0.1	27.0-2
