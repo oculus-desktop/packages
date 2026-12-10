@@ -4,11 +4,11 @@
 
 Name:           oculus-greeter
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon greeter (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-greeter
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-greeter-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-greeter-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  pam-devel
@@ -43,7 +43,7 @@ greeter from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/greeter.
 
 %prep
-%autosetup -n oculus-greeter-27.0-2
+%autosetup -n oculus-greeter-27.0-3
 
 %build
 %meson 
@@ -64,6 +64,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Wed Dec 09 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- Merge upstream elementary changes of 2026-12-09: Caps Lock and Num Lock state from Gala
+
 * Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - A wrong password no longer leaves the login or lock screen greyed out; a refused login no longer crashes the greeter
 
