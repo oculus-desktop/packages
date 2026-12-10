@@ -12,7 +12,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | dock | 9.0.0 | 27.0-2 | Recent documents in item menus |
 | greeter | 8.1.2 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| settings-daemon | 9.0.0 | 27.0-10 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
+| settings-daemon | 9.0.0 | 27.0-11 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
 | settings | 9.0.0 | 27.0-2 |  |
 | applications-menu | 8.0.4 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | files | 7.3.4 | 27.0-7 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |
@@ -41,7 +41,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-display | 9.0.0 | 27.0-3 | Variable refresh rate setting |
 | settings-network | 8.2.0 | 27.0-1 |  |
 | settings-sound | 8.0.3 | 27.0-1 |  |
-| settings-system | 8.2.3 | 27.0-5 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
+| settings-system | 8.2.3 | 27.0-6 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
 | settings-useraccounts | 9.0.0 | 27.0-6 | guest session UI and `guest-session-toggle` CLI removed (the greeter has no guest session); downstream only |
 | settings-power | 9.0.0 | 27.0-3 | brightness via `com.oculusdesktop.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
 | settings-security-privacy | 8.0.3 | 27.0-5 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); downstream only |

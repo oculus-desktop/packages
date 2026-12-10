@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-system
 Version:        27.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon settings-system (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-system
-Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-settings-system-27.0-5.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-settings-system-27.0-6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -64,6 +64,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 10 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- Updates Available shows a Refresh button next to Download
+
 * Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - The Hardware tab shows the firmware's boot logo when /etc/oem.conf provides none
 

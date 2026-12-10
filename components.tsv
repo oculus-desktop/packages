@@ -5,7 +5,7 @@ wingpanel	9.0.0	27.0-2
 dock	9.0.0	27.0-2
 greeter	8.1.2	27.0-3
 session-settings	8.1.0	27.0-2
-settings-daemon	9.0.0	27.0-10
+settings-daemon	9.0.0	27.0-11
 settings	9.0.0	27.0-2
 applications-menu	8.0.4	27.0-1
 files	7.3.4	27.0-7
@@ -33,7 +33,7 @@ settings-desktop	9.0.0	27.0-2
 settings-display	9.0.0	27.0-3
 settings-network	8.2.0	27.0-4
 settings-sound	8.0.3	27.0-1
-settings-system	8.2.3	27.0-5
+settings-system	8.2.3	27.0-6
 settings-useraccounts	9.0.0	27.0-6
 settings-power	9.0.0	27.0-3
 settings-keyboard	9.0.0	27.0-3
