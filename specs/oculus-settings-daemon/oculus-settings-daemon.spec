@@ -41,7 +41,7 @@ settings-daemon from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-daemon.
 
 %prep
-%autosetup -n oculus-settings-daemon-27.0-10
+%autosetup -n oculus-settings-daemon-27.0-11
 
 %build
 %meson 

@@ -29,7 +29,7 @@ icons from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/icons.
 
 %prep
-%autosetup -n oculus-icons-27.0-2
+%autosetup -n oculus-icons-27.0-3
 
 %build
 %meson 

@@ -43,7 +43,7 @@ settings-system from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-system.
 
 %prep
-%autosetup -n oculus-settings-system-27.0-5
+%autosetup -n oculus-settings-system-27.0-6
 
 %build
 %meson 
