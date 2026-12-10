@@ -4,11 +4,11 @@
 
 Name:           oculus-terminal
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon terminal (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-terminal
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-terminal-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-terminal-27.0-8.tar.gz
 # New Tab in Toolbox (menu, Ctrl+Alt+Shift+T, launcher action); fold into the fork repo on the next tag
 
 BuildRequires:  meson
@@ -58,6 +58,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 10 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- Force a UTF-8 locale in the shell environment so programs such as flatpak do not print ? for Unicode glyphs
+
 * Thu Dec 10 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - Launcher bridge (com.oculusdesktop.terminal.Launcher): sandboxed apps can open a tab that runs a program in their own sandbox; D-Bus activatable
 

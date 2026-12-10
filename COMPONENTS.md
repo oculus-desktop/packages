@@ -16,9 +16,9 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings | 9.0.0 | 27.0-2 |  |
 | applications-menu | 8.0.4 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | files | 7.3.4 | 27.0-7 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |
-| terminal | 8.1.1 | 27.0-7 |  |
+| terminal | 8.1.1 | 27.0-8 |  |
 | stylesheet | 8.2.2 | 27.0-1 |  |
-| icons | 9.0.0 | 27.0-2 |  |
+| icons | 9.0.0 | 27.0-3 |  |
 | sound-theme | 1.1.0 | 27.0-1 |  |
 | wallpapers | 8.0.0 | 27.0-1 |  |
 | default-settings | 8.1.1 | 27.0-2 |  |
