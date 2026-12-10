@@ -6,11 +6,11 @@ wingpanel	27.0-2	elementary/wingpanel	f3db70302cc6995cfdfd6c55a65db5f9f45b9db1	2
 dock	27.0-2	elementary/dock	c7becc59031e3b0d40d8dfd98ab3bab0ec5f84fe	2026-12-08
 greeter	27.0-3	elementary/greeter	e3aee05f53ff6d8b00d9ed3da7743a5260cb9859	2026-12-09
 session-settings	27.0-2	elementary/session-settings	467f5c56e3c74d3974a038635cde2b7a6bb16872	2026-11-19
-settings-daemon	27.0-9	elementary/settings-daemon	72307e857b47ef82ca972107ff909b3b56918913	2026-12-09
+settings-daemon	27.0-10	elementary/settings-daemon	72307e857b47ef82ca972107ff909b3b56918913	2026-12-09
 settings	27.0-2	elementary/settings	0381af7c534f3b9c50bcf4ba413235d7a9c850eb	2026-12-08
 applications-menu	27.0-1	elementary/applications-menu	1d24efd1bf6c12e63f4567bd66d8b25ca908780b	2026-12-01
 files	27.0-7	elementary/files	95c465a20d7b100421ffb6516d75b663a14b1033	2026-12-08
-terminal	27.0-6	elementary/terminal	637c62263053ac5b5b19aab5d02a88b1cab05f6b	2026-12-08
+terminal	27.0-7	elementary/terminal	637c62263053ac5b5b19aab5d02a88b1cab05f6b	2026-12-08
 stylesheet	27.0-1	elementary/stylesheet	5955a2ce3992dfaf79742ed9025bb17335e893da	2026-11-15
 icons	27.0-2	elementary/icons	15f39396167bc8eb188d9e256bc79058ff4615f9	2026-11-22
 sound-theme	27.0-1	elementary/sound-theme	8515a06180a3a58101eb96bbfe067789843a72b4	2026-10-03

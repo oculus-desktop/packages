@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-daemon
 Version:        27.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Pantheon settings-daemon (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-daemon
-Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-settings-daemon-27.0-9.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-settings-daemon-27.0-10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -41,7 +41,7 @@ settings-daemon from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-daemon.
 
 %prep
-%autosetup -n oculus-settings-daemon-27.0-9
+%autosetup -n oculus-settings-daemon-27.0-10
 
 %build
 %meson 
@@ -60,6 +60,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 10 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- App bridge (com.oculusdesktop.AppBridge): lets allowlisted sandboxed apps (Lutris) list and start installed Flatpak games and launchers without --talk-name=org.freedesktop.Flatpak; policy in /usr/share/oculus/app-bridge.conf
+
 * Wed Dec 09 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
 - Merge upstream elementary changes of 2026-12-09: release notes and translations
 
