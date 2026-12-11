@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-datetime
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon settings-datetime (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-datetime
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-settings-datetime-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-datetime-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -34,7 +34,7 @@ settings-datetime from the elementary OS Pantheon desktop, built from the Oculus
 fork of https://github.com/elementary/settings-datetime.
 
 %prep
-%autosetup -n oculus-settings-datetime-27.0-3
+%autosetup -n oculus-settings-datetime-27.0-4
 
 %build
 %meson 
@@ -55,6 +55,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 11 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- Merge upstream elementary changes of 2026-12-11: release notes and translations
+
 * Wed Dec 09 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - Merge upstream elementary changes of 2026-12-09: release notes and translations
 

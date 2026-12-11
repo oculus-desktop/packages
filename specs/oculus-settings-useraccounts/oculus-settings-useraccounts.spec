@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-useraccounts
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon settings-useraccounts (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-useraccounts
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-settings-useraccounts-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-settings-useraccounts-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -37,7 +37,7 @@ settings-useraccounts from the elementary OS Pantheon desktop, built from the Oc
 fork of https://github.com/elementary/settings-useraccounts.
 
 %prep
-%autosetup -n oculus-settings-useraccounts-27.0-6
+%autosetup -n oculus-settings-useraccounts-27.0-7
 
 %build
 %meson 
@@ -58,6 +58,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 11 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- Merge upstream elementary changes of 2026-12-11: release notes and translations
+
 * Tue Dec 08 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
 - Merge upstream elementary changes of 2026-12-08: release notes and translations
 

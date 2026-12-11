@@ -4,11 +4,11 @@
 
 Name:           oculus-bluetooth-daemon
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon bluetooth-daemon (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-bluetooth-daemon
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-bluetooth-daemon-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-bluetooth-daemon-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -28,7 +28,7 @@ bluetooth-daemon from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/bluetooth-daemon.
 
 %prep
-%autosetup -n oculus-bluetooth-daemon-27.0-2
+%autosetup -n oculus-bluetooth-daemon-27.0-3
 
 %build
 %meson 
@@ -47,6 +47,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 11 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- Merge upstream elementary changes of 2026-12-11: release notes and translations
+
 * Tue Dec 08 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - Merge upstream elementary changes of 2026-12-08: release notes and translations
 
