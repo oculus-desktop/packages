@@ -26,8 +26,8 @@
 %global mutter_api_version 51
 
 Name:          mutter
-Version:       51.1
-Release:       1.oculus2%{?dist}
+Version:       51.2
+Release:       1.oculus1%{?dist}
 Summary:       Window and compositing manager based on Clutter
 
 # Automatically converted from old format: GPLv2+ - review is highly recommended.
@@ -224,6 +224,9 @@ Viewer for nested mutter instances.
 %{_libexecdir}/mutter-devkit
 
 %changelog
+* Fri Dec 11 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus1
+- Rebase on Fedora mutter 51.2-1; the server frame inset patch is unchanged
+
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.1-1.oculus2
 - Popup and transient placement is relative to the client geometry inside the server-side frame
 
