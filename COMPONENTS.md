@@ -12,7 +12,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | dock | 9.0.0 | 27.0-2 | Recent documents in item menus |
 | greeter | 8.1.2 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| settings-daemon | 9.0.0 | 27.0-11 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
+| settings-daemon | 9.0.0 | 27.0-13 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
 | settings | 9.0.0 | 27.0-2 |  |
 | applications-menu | 8.0.4 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | files | 7.3.4 | 27.0-7 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |
