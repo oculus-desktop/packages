@@ -3,11 +3,11 @@
 
 Name:           oculus-granite
 Version:        7.8.1
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Pantheon granite (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-granite
-Source0:        %{url}/archive/refs/tags/7.8.1-oculus.2.tar.gz#/oculus-granite-7.8.1-oculus.2.tar.gz
+Source0:        %{url}/archive/refs/tags/7.8.1-oculus.3.tar.gz#/oculus-granite-7.8.1-oculus.3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -40,7 +40,7 @@ Requires:       pkgconfig(gtk4)
 Headers, pkg-config, Vala and GIR files for building against %{name}.
 
 %prep
-%autosetup -n oculus-granite-7.8.1-oculus.2
+%autosetup -n oculus-granite-7.8.1-oculus.3
 
 %build
 %meson -Ddocumentation=false -Ddemo=false
@@ -70,6 +70,9 @@ grep -vxFf %{name}-devel.files %{name}.files > %{name}-main.files || cp %{name}.
 %files devel -f %{name}-devel.files
 
 %changelog
+* Sat Dec 12 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.8.1-9
+- Follow the upstream granite-7 branch: fix color scheme synchronization with GTK 4.20 and later
+
 * Tue Dec 08 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.8.1-8
 - Follow the upstream granite-7 branch: reach Contractor under its io.elementary name
 

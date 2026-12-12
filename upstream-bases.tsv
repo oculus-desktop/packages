@@ -1,11 +1,11 @@
 component	fork tag	upstream repo	upstream base commit	commit date
-granite	7.8.1-oculus.2	elementary/granite	981a761bffe90644a1445a6b7a257648879c4b2d	2026-12-04
+granite	7.8.1-oculus.3	elementary/granite	03d437a858ee003bd10656fd1618709dc722cf58	2026-12-12
 pantheon-wayland	1.1.0-oculus.1	elementary/pantheon-wayland	74020b3651bd4a11b5b3d672454d6ee4064237f2	2026-04-24
-gala	27.0-6	elementary/gala	37eb32c0c3ea5d34c8b743030f9d0a4840c12609	2026-12-08
+gala	27.0-7	elementary/gala	7378160350c1469b43fee1de0ed00f260839b75a	2026-12-11
 wingpanel	27.0-2	elementary/wingpanel	f3db70302cc6995cfdfd6c55a65db5f9f45b9db1	2026-12-08
 dock	27.0-2	elementary/dock	c7becc59031e3b0d40d8dfd98ab3bab0ec5f84fe	2026-12-08
 greeter	27.0-3	elementary/greeter	e3aee05f53ff6d8b00d9ed3da7743a5260cb9859	2026-12-09
-session-settings	27.0-3	elementary/session-settings	7bd143485b5ddd392fdd8ab76e8034251b9fed24	2026-12-10
+session-settings	27.0-4	elementary/session-settings	4065ad2dbfa9ce30a33375a32bce78d4037d62b6	2026-12-12
 settings-daemon	27.0-11	elementary/settings-daemon	72307e857b47ef82ca972107ff909b3b56918913	2026-12-09
 settings	27.0-2	elementary/settings	0381af7c534f3b9c50bcf4ba413235d7a9c850eb	2026-12-08
 applications-menu	27.0-1	elementary/applications-menu	1d24efd1bf6c12e63f4567bd66d8b25ca908780b	2026-12-01
@@ -26,7 +26,7 @@ panel-datetime	27.0-2	elementary/panel-datetime	418dee41af8f8b7e13aef576352f65d2
 panel-keyboard	27.0-2	elementary/panel-keyboard	b14395754ba98f4622cb0fd3d947115e9e93414f	2026-12-10
 panel-network	27.0-4	elementary/panel-network	c267c47256d22820e6602a062b7147641c191472	2026-12-10
 panel-nightlight	27.0-2	elementary/panel-nightlight	502728863e832623b8ec6e339e62e14acd70fb8b	2026-12-10
-panel-notifications	27.0-2	elementary/panel-notifications	26db232973488a16401b08e75507220466e2dabe	2026-12-10
+panel-notifications	27.0-3	elementary/panel-notifications	de9c26b6f4bbdcba070421fa0db7be38d909e9d2	2026-12-12
 panel-power	27.0-2	elementary/panel-power	eb6db25f149bdc86638122ba3196e3bf6e52c688	2026-12-09
 panel-sni	0.1.1	-	-	-
 panel-sound	27.0-3	elementary/panel-sound	f9816951ee34a0638d5eb106e26fc74d614c5d32	2026-12-10

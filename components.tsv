@@ -1,10 +1,10 @@
-granite	7.8.1	7.8.1-oculus.2
+granite	7.8.1	7.8.1-oculus.3
 pantheon-wayland	1.1.0	1.1.0-oculus.1
-gala	9.0.0	27.0-6
+gala	9.0.0	27.0-7
 wingpanel	9.0.0	27.0-2
 dock	9.0.0	27.0-2
 greeter	8.1.2	27.0-3
-session-settings	8.1.0	27.0-3
+session-settings	8.1.0	27.0-4
 settings-daemon	9.0.0	27.0-13
 settings	9.0.0	27.0-2
 applications-menu	8.0.4	27.0-1
@@ -25,7 +25,7 @@ panel-datetime	9.0.0	27.0-2
 panel-keyboard	9.0.0	27.0-2
 panel-network	9.0.0	27.0-4
 panel-nightlight	9.0.0	27.0-2
-panel-notifications	9.0.0	27.0-2
+panel-notifications	9.0.0	27.0-3
 panel-power	8.0.2	27.0-2
 panel-sni	0.1.1	0.1.1
 panel-sound	9.0.0	27.0-3
