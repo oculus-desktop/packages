@@ -4,11 +4,11 @@
 
 Name:           oculus-applications-menu
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon applications-menu (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-applications-menu
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-applications-menu-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-applications-menu-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -40,7 +40,7 @@ applications-menu from the elementary OS Pantheon desktop, built from the Oculus
 fork of https://github.com/elementary/applications-menu.
 
 %prep
-%autosetup -n oculus-applications-menu-27.0-1
+%autosetup -n oculus-applications-menu-27.0-2
 
 %build
 %meson 
@@ -61,6 +61,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 12 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Open windows as search results, and a row of open windows before typing
+
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.4); app IDs are com.oculusdesktop.*
 

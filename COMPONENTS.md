@@ -7,14 +7,14 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | granite | 7.8.1 | 7.8.1-oculus.3 |  |
 | granite6 | 6.2.1 | 6.2.1-oculus.1 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
 | pantheon-wayland | 1.1.0 | 1.1.0-oculus.1 |  |
-| gala | 9.0.0 | 27.0-7 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| gala | 9.0.0 | 27.0-8 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | wingpanel | 9.0.0 | 27.0-2 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
 | dock | 9.0.0 | 27.0-2 | Recent documents in item menus |
 | greeter | 8.1.2 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 27.0-4 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | settings-daemon | 9.0.0 | 27.0-13 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
 | settings | 9.0.0 | 27.0-2 |  |
-| applications-menu | 8.0.4 | 27.0-1 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| applications-menu | 8.0.4 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | files | 7.3.4 | 27.0-7 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |
 | terminal | 8.1.1 | 27.0-8 |  |
 | stylesheet | 8.2.2 | 27.0-1 |  |
@@ -25,7 +25,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | pantheon-agent-polkit | 8.1.0 | 27.0-2 |  |
 | portals | 8.3.0 | 27.0-5 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend, a GlobalShortcuts backend and a Print backend (used instead of xdg-desktop-portal-gtk's, which stops printing after a cancelled dialog); downstream only |
 | notifications | 8.1.2 | 27.0-1 |  |
-| quick-settings | 1.4.0 | 27.0-2 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session); downstream only |
+| quick-settings | 1.4.0 | 27.0-5 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session); downstream only |
 | onboarding | 8.1.0 | 27.0-4 |  |
 | feedback | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era); Oculus bug-report routing to the central tracker, Oculus app list, `com.oculusdesktop.feedback` ID; downstream only |
 | panel-bluetooth | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
@@ -34,20 +34,20 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | panel-network | 9.0.0 | 27.0-4 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-nightlight | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-notifications | 9.0.0 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| panel-power | 8.0.2 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| panel-power | 8.0.2 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-sni | 0.1.1 | 0.1.1 | Oculus-original StatusNotifierItem tray for Wingpanel (no upstream elementary repo); downstream only |
 | panel-sound | 9.0.0 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| settings-desktop | 9.0.0 | 27.0-2 | Window Controls selector |
+| settings-desktop | 9.0.0 | 27.0-3 | Window Controls selector |
 | settings-display | 9.0.0 | 27.0-3 | Variable refresh rate setting |
 | settings-network | 8.2.0 | 27.0-1 |  |
 | settings-sound | 8.0.3 | 27.0-1 |  |
 | settings-system | 8.2.3 | 27.0-6 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
 | settings-useraccounts | 9.0.0 | 27.0-7 | guest session UI and `guest-session-toggle` CLI removed (the greeter has no guest session); downstream only |
-| settings-power | 9.0.0 | 27.0-3 | brightness via `com.oculusdesktop.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
+| settings-power | 9.0.0 | 27.0-4 | brightness via `com.oculusdesktop.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
 | settings-security-privacy | 8.0.3 | 27.0-5 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); downstream only |
 | settings-locale | 8.0.4 | 27.0-2 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
 | settings-datetime | 9.0.0 | 27.0-4 | systemd-timedated + chronyd; NTP sync state; downstream only |
-| settings-keyboard | 9.0.0 | 27.0-3 |  |
+| settings-keyboard | 9.0.0 | 27.0-4 |  |
 | settings-applications | 8.3.1 | 27.0-4 |  |
 | settings-bluetooth | 8.0.1 | 27.0-1 |  |
 | settings-mouse-touchpad | 9.0.0 | 27.0-2 |  |
@@ -64,7 +64,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-gamepad | 27.0 | 27.0-1 | Oculus Desktop's own Game Controllers plug (not a fork; `oculus-desktop/oculus-settings-gamepad`): libmanette device list, live input diagram, rumble test; hand-written spec; see `docs/adr/0013-game-controllers.md` |
 | monitor | 8.0.1 | 27.0-1 | System Monitor with its Wingpanel indicator and Intel, AMD and NVIDIA GPU stats (NVML, loaded at runtime), with per-process GPU usage: upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
 | contractor | 0.3.5 | 27.0-2 | desktop-wide extension service (Files/Open With actions): upstream `master`, no patches; downstream only (elementary does not take AI-assisted patches) |
-| shortcut-overlay | 8.1.0 | 27.0-1 | OS-wide keyboard shortcut overlay (granite 9, pantheon-wayland): upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
+| shortcut-overlay | 8.1.0 | 27.0-2 | OS-wide keyboard shortcut overlay (granite 9, pantheon-wayland): upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
 | gnome-online-accounts | 3.58.1 | 3.58.1-4.oculus1 | patched rebuild of Fedora's package (`specs/oculus-gnome-online-accounts`, REBUILD): `-Dgoogle_files=true` so the Google provider requests the Drive scope (GNOME client ID, consent verified) and exposes `org.gnome.OnlineAccounts.Files` (`google-drive://`); mounted by the gvfs rebuild below; drop when Fedora enables it |
 | gvfs | 1.62.0 | 1.62.0-4.oculus1 | patched rebuild of Fedora's package (`specs/oculus-gvfs`, REBUILD): new Google Drive backend (`gvfsd-google`, `google-drive://`) on the Drive v3 REST API (libsoup + json-glib, token from GOA) replacing the libgdata one Fedora dropped; ships in `gvfs-goa`; read/write/trash/move/rename, ranged reads, resumable uploads, Docs/Sheets/Slides exported read-only as docx/xlsx/pptx; no server-side copy, no Shared with me; drop when upstream/Fedora provides a Drive backend |
 | gnome-settings-daemon | 51.1 | 51.1-2.oculus1 | patched rebuild of Fedora's package (`specs/oculus-gnome-settings-daemon`, REBUILD): gsd-power no longer blocks logind's lid handling with an external monitor unless `HandleLidSwitchDocked` is `ignore`, so Power settings can set it. os-image takes it with `dnf upgrade`; rebase when Fedora updates the package |
