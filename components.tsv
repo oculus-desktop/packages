@@ -1,4 +1,4 @@
-granite	7.8.1	7.8.1-oculus.3
+granite	7.9.0	7.9.0-oculus.1
 pantheon-wayland	1.1.0	1.1.0-oculus.1
 gala	9.0.0	27.0-10
 wingpanel	9.0.0	27.0-2
@@ -46,8 +46,8 @@ settings-datetime	9.0.0	27.0-4
 bluetooth-daemon	8.0.0	27.0-3
 granite9	9.0.0	9.0.0-oculus.1	granite
 settings-screentime-limits	8.0.2	27.0-3
-appcenter	8.4.1	27.0-4
-granite6	6.2.1	6.2.1-oculus.1	granite
+appcenter	8.5.0	27.0-5
+granite6	6.3.0	6.3.0-oculus.1	granite
 installer	9.0.0	27.0-5
 initial-setup	8.0.1	27.0-4
 sideload	6.3.1	27.0-1
@@ -58,7 +58,7 @@ settings-sharing	8.0.3	27.0-1
 settings-wacom	9.0.0	27.0-2
 settings-gamepad	27.0	27.0-1
 monitor	8.0.1	27.0-1
-contractor	0.3.5	27.0-2
+contractor	9.0.0	27.0-3
 shortcut-overlay	8.1.0	27.0-2
 feedback	9.0.0	27.0-2
 tailscale	27.0	27.0-5
