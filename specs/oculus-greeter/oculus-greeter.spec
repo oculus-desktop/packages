@@ -4,11 +4,11 @@
 
 Name:           oculus-greeter
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon greeter (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-greeter
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-greeter-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-greeter-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  pam-devel
@@ -43,7 +43,7 @@ greeter from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/greeter.
 
 %prep
-%autosetup -n oculus-greeter-27.0-3
+%autosetup -n oculus-greeter-27.0-4
 
 %build
 %meson 
@@ -64,6 +64,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- Do not show a second user card when the user list reloads
+
 * Wed Dec 09 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - Merge upstream elementary changes of 2026-12-09: Caps Lock and Num Lock state from Gala
 

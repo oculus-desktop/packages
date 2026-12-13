@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        12%{?dist}
+Release:        13%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-12.tar.gz#/oculus-gala-27.0-12.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-13.tar.gz#/oculus-gala-27.0-13.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -56,7 +56,7 @@ gala from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/gala.
 
 %prep
-%autosetup -n oculus-gala-27.0-12
+%autosetup -n oculus-gala-27.0-13
 
 %build
 %meson 
@@ -75,6 +75,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
+- Keep the keyboard on the lock screen when a window opens behind it
+
 * Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
 - Add QuitApp: close an app's windows and offer to force quit it after 20 seconds
 
