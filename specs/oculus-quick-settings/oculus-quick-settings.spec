@@ -4,11 +4,11 @@
 
 Name:           oculus-quick-settings
 Version:        27.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon quick-settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-quick-settings
-Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-quick-settings-27.0-5.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-quick-settings-27.0-6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ quick-settings from the elementary OS Pantheon desktop, built from the Oculus De
 fork of https://github.com/elementary/quick-settings.
 
 %prep
-%autosetup -n oculus-quick-settings-27.0-5
+%autosetup -n oculus-quick-settings-27.0-6
 
 %build
 %meson 
@@ -59,6 +59,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- Screen sharing indicator with a Stop button
+
 * Sat Dec 12 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - Auto-tiling toggle; battery health (charge limit) toggle; Tailscale strings added to the translation files
 

@@ -1,6 +1,6 @@
 granite	7.9.0	7.9.0-oculus.1
 pantheon-wayland	1.1.0	1.1.0-oculus.1
-gala	9.0.0	27.0-13
+gala	9.0.0	27.0-14
 wingpanel	9.0.0	27.0-2
 dock	9.0.0	27.0-4
 greeter	8.1.2	27.0-4
@@ -16,9 +16,9 @@ sound-theme	1.1.0	27.0-1
 wallpapers	8.0.0	27.0-1
 default-settings	8.1.1	27.0-2
 pantheon-agent-polkit	8.1.0	27.0-2
-portals	8.3.0	27.0-6
+portals	8.3.0	27.0-7
 notifications	8.1.2	27.0-1
-quick-settings	1.4.0	27.0-5
+quick-settings	1.4.0	27.0-6
 onboarding	8.1.0	27.0-4
 panel-bluetooth	9.0.0	27.0-2
 panel-datetime	9.0.0	27.0-2

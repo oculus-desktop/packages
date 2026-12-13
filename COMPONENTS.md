@@ -7,7 +7,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | granite | 7.9.0 | 7.9.0-oculus.1 |  |
 | granite6 | 6.3.0 | 6.3.0-oculus.1 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
 | pantheon-wayland | 1.1.0 | 1.1.0-oculus.1 |  |
-| gala | 9.0.0 | 27.0-13 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| gala | 9.0.0 | 27.0-14 | upstream `main` (elementary OS 9 development branch; Wayland-era); reports screen sharing and remote control to the panel |
 | wingpanel | 9.0.0 | 27.0-2 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
 | dock | 9.0.0 | 27.0-4 | Recent documents in item menus |
 | greeter | 8.1.2 | 27.0-4 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
@@ -23,9 +23,9 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | wallpapers | 8.0.0 | 27.0-1 |  |
 | default-settings | 8.1.1 | 27.0-2 |  |
 | pantheon-agent-polkit | 8.1.0 | 27.0-2 |  |
-| portals | 8.3.0 | 27.0-6 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend, a GlobalShortcuts backend, a RemoteDesktop backend and a Print backend (used instead of xdg-desktop-portal-gtk's, which stops printing after a cancelled dialog); downstream only |
+| portals | 8.3.0 | 27.0-7 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend, a GlobalShortcuts backend, a RemoteDesktop backend and a Print backend (used instead of xdg-desktop-portal-gtk's, which stops printing after a cancelled dialog); downstream only |
 | notifications | 8.1.2 | 27.0-1 |  |
-| quick-settings | 1.4.0 | 27.0-5 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session); downstream only |
+| quick-settings | 1.4.0 | 27.0-6 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session), a screen sharing indicator; downstream only |
 | onboarding | 8.1.0 | 27.0-4 |  |
 | feedback | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era); Oculus bug-report routing to the central tracker, Oculus app list, `com.oculusdesktop.feedback` ID; downstream only |
 | panel-bluetooth | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
