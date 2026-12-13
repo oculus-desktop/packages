@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-keyboard
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon settings-keyboard (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-keyboard
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-keyboard-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-settings-keyboard-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -36,7 +36,7 @@ settings-keyboard from the elementary OS Pantheon desktop, built from the Oculus
 fork of https://github.com/elementary/settings-keyboard.
 
 %prep
-%autosetup -n oculus-settings-keyboard-27.0-4
+%autosetup -n oculus-settings-keyboard-27.0-5
 
 %build
 %meson 
@@ -59,6 +59,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- List the Hide all windows shortcut in the Windows section
+
 * Sat Dec 12 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - List the Gala auto-tiling shortcuts in the Windows section
 

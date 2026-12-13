@@ -7,7 +7,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | granite | 7.9.0 | 7.9.0-oculus.1 |  |
 | granite6 | 6.3.0 | 6.3.0-oculus.1 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
 | pantheon-wayland | 1.1.0 | 1.1.0-oculus.1 |  |
-| gala | 9.0.0 | 27.0-10 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| gala | 9.0.0 | 27.0-11 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | wingpanel | 9.0.0 | 27.0-2 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
 | dock | 9.0.0 | 27.0-3 | Recent documents in item menus |
 | greeter | 8.1.2 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
@@ -47,7 +47,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-security-privacy | 8.0.3 | 27.0-5 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); downstream only |
 | settings-locale | 8.0.4 | 27.0-2 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
 | settings-datetime | 9.0.0 | 27.0-4 | systemd-timedated + chronyd; NTP sync state; downstream only |
-| settings-keyboard | 9.0.0 | 27.0-4 |  |
+| settings-keyboard | 9.0.0 | 27.0-5 |  |
 | settings-applications | 8.3.1 | 27.0-5 |  |
 | settings-bluetooth | 8.0.1 | 27.0-1 |  |
 | settings-mouse-touchpad | 9.0.0 | 27.0-2 |  |
@@ -64,7 +64,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-gamepad | 27.0 | 27.0-1 | Oculus Desktop's own Game Controllers plug (not a fork; `oculus-desktop/oculus-settings-gamepad`): libmanette device list, live input diagram, rumble test; hand-written spec; see `docs/adr/0013-game-controllers.md` |
 | monitor | 8.0.1 | 27.0-1 | System Monitor with its Wingpanel indicator and Intel, AMD and NVIDIA GPU stats (NVML, loaded at runtime), with per-process GPU usage: upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
 | contractor | 9.0.0 | 27.0-3 | desktop-wide extension service (Files/Open With actions): upstream `master`, no patches; downstream only (elementary does not take AI-assisted patches) |
-| shortcut-overlay | 8.1.0 | 27.0-2 | OS-wide keyboard shortcut overlay (granite 9, pantheon-wayland): upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
+| shortcut-overlay | 8.1.0 | 27.0-3 | OS-wide keyboard shortcut overlay (granite 9, pantheon-wayland): upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
 | gnome-online-accounts | 3.58.1 | 3.58.1-4.oculus1 | patched rebuild of Fedora's package (`specs/oculus-gnome-online-accounts`, REBUILD): `-Dgoogle_files=true` so the Google provider requests the Drive scope (GNOME client ID, consent verified) and exposes `org.gnome.OnlineAccounts.Files` (`google-drive://`); mounted by the gvfs rebuild below; drop when Fedora enables it |
 | gvfs | 1.62.0 | 1.62.0-4.oculus1 | patched rebuild of Fedora's package (`specs/oculus-gvfs`, REBUILD): new Google Drive backend (`gvfsd-google`, `google-drive://`) on the Drive v3 REST API (libsoup + json-glib, token from GOA) replacing the libgdata one Fedora dropped; ships in `gvfs-goa`; read/write/trash/move/rename, ranged reads, resumable uploads, Docs/Sheets/Slides exported read-only as docx/xlsx/pptx; no server-side copy, no Shared with me; drop when upstream/Fedora provides a Drive backend |
 | gnome-settings-daemon | 51.1 | 51.1-2.oculus1 | patched rebuild of Fedora's package (`specs/oculus-gnome-settings-daemon`, REBUILD): gsd-power no longer blocks logind's lid handling with an external monitor unless `HandleLidSwitchDocked` is `ignore`, so Power settings can set it. os-image takes it with `dnf upgrade`; rebase when Fedora updates the package |

@@ -4,11 +4,11 @@
 
 Name:           oculus-shortcut-overlay
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon shortcut-overlay (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-shortcut-overlay
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-shortcut-overlay-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-shortcut-overlay-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -31,7 +31,7 @@ shortcut-overlay from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/shortcut-overlay.
 
 %prep
-%autosetup -n oculus-shortcut-overlay-27.0-2
+%autosetup -n oculus-shortcut-overlay-27.0-3
 
 %build
 %meson 
@@ -53,6 +53,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- Show the Hide all windows shortcut
+
 * Sat Dec 12 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - Auto-Tiling section listing the tiling shortcuts
 
