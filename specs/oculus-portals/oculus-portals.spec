@@ -4,11 +4,11 @@
 
 Name:           oculus-portals
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon portals (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-portals
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-portals-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-portals-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -39,7 +39,7 @@ portals from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/portals.
 
 %prep
-%autosetup -n oculus-portals-27.0-7
+%autosetup -n oculus-portals-27.0-8
 
 %build
 %meson 
@@ -62,6 +62,7 @@ org.freedesktop.impl.portal.Background=pantheon;
 org.freedesktop.impl.portal.FileChooser=com.oculusdesktop.files;
 org.freedesktop.impl.portal.Print=pantheon;
 org.freedesktop.impl.portal.RemoteDesktop=pantheon;
+org.freedesktop.impl.portal.Clipboard=pantheon;
 org.freedesktop.impl.portal.ScreenCast=pantheon;
 org.freedesktop.impl.portal.Screenshot=pantheon;
 org.freedesktop.impl.portal.Secret=oo7-portal;
@@ -78,6 +79,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- Clipboard sharing for remote desktop sessions
+
 * Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - Tell the app when the system ends its screen share
 
