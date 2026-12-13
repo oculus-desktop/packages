@@ -5,7 +5,7 @@ Release:        2%{?dist}
 Summary:        Login keyring, PIN sign-in and keyring manager for Oculus Desktop
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-keyring
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-keyring-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-keyring-27.0-2.tar.gz
 
 BuildRequires:  cargo-rpm-macros >= 24
 # oo7 is our rebuild (specs/oculus-rust-oo7), at the version of the oo7 programs
@@ -53,7 +53,7 @@ password when the login password no longer opens the keyring, provides a manager
 stand in for the password at the login screen and lock screen.
 
 %prep
-%autosetup -n oculus-keyring-27.0-1
+%autosetup -n oculus-keyring-27.0-2
 cd helper
 %cargo_prep
 

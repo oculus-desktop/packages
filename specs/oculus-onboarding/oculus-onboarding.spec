@@ -8,7 +8,7 @@ Release:        5%{?dist}
 Summary:        Pantheon onboarding (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-onboarding
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-onboarding-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-onboarding-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -34,7 +34,7 @@ onboarding from the elementary OS Pantheon desktop, built from the Oculus Deskto
 fork of https://github.com/elementary/onboarding.
 
 %prep
-%autosetup -n oculus-onboarding-27.0-4
+%autosetup -n oculus-onboarding-27.0-5
 
 %build
 %meson 
