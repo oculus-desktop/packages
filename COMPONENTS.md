@@ -10,7 +10,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | gala | 9.0.0 | 27.0-15 | upstream `main` (elementary OS 9 development branch; Wayland-era); reports screen sharing and remote control to the panel; locks for remote desktop clients |
 | wingpanel | 9.0.0 | 27.0-2 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
 | dock | 9.0.0 | 27.0-4 | Recent documents in item menus |
-| greeter | 8.1.2 | 27.0-6 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| greeter | 8.1.2 | 27.0-7 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 27.0-4 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | settings-daemon | 9.0.0 | 27.0-17 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
 | settings | 9.0.0 | 27.0-2 |  |
