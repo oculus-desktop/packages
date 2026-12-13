@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        14%{?dist}
+Release:        15%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-14.tar.gz#/oculus-gala-27.0-14.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-15.tar.gz#/oculus-gala-27.0-15.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -56,7 +56,7 @@ gala from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/gala.
 
 %prep
-%autosetup -n oculus-gala-27.0-14
+%autosetup -n oculus-gala-27.0-15
 
 %build
 %meson 
@@ -75,6 +75,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-15
+- Lock the session and turn the physical screens off while a remote desktop client is connected
+
 * Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-14
 - Report screen sharing and remote control to the panel, and stop them on request
 

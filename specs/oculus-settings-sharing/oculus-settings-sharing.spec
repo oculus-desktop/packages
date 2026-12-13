@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-sharing
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon settings-sharing (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-sharing
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-settings-sharing-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-settings-sharing-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -24,15 +24,18 @@ BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
+BuildRequires:  pkgconfig(libsecret-1)
 BuildRequires:  pkgconfig(switchboard-3)
 Requires:       rygel
+# The Remote Desktop page makes the server's certificate with it
+Requires:       openssl
 
 %description
 settings-sharing from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-sharing.
 
 %prep
-%autosetup -n oculus-settings-sharing-27.0-1
+%autosetup -n oculus-settings-sharing-27.0-2
 
 %build
 %meson 
@@ -54,6 +57,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Add a Remote Desktop page
+
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.3); app IDs are com.oculusdesktop.*
 

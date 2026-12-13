@@ -1,0 +1,423 @@
+diff --git a/src/grd-oculus.c b/src/grd-oculus.c
+new file mode 100644
+index 0000000..e378695
+--- /dev/null
++++ b/src/grd-oculus.c
+@@ -0,0 +1,260 @@
++/*
++ * Oculus Desktop: what the compositor has to know about a screen-sharing RDP client, and the other way round.
++ *
++ * While such a client is connected, Gala locks the session, turns the physical screens off and takes PIN sign-in
++ * off the lock screen. The clipboard stays out of the client's reach until the session is unlocked.
++ *
++ * Only clients on a local network or Tailscale are let in. The firewall cannot do that here, as the desktop's
++ * default zone leaves high ports open to everyone.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "config.h"
++
++#include "grd-oculus.h"
++
++#include <ifaddrs.h>
++#include <net/if.h>
++#include <netinet/in.h>
++#include <string.h>
++
++#include "grd-context.h"
++#include "grd-session.h"
++#include "grd-session-rdp.h"
++
++#define GALA_NAME "com.oculusdesktop.gala"
++#define GALA_PATH "/com/oculusdesktop/gala/RemoteAccess"
++#define GALA_INTERFACE "com.oculusdesktop.gala.RemoteAccess"
++#define GALA_TIMEOUT_MS 5000
++
++#define COUNTED_KEY "oculus-counted"
++
++/* Main thread only */
++static unsigned int connected_clients;
++
++static gboolean
++is_screen_share_client (GrdSession *session)
++{
++  GrdContext *context = grd_session_get_context (session);
++
++  return GRD_IS_SESSION_RDP (session) &&
++         grd_context_get_runtime_mode (context) == GRD_RUNTIME_MODE_SCREEN_SHARE;
++}
++
++/* Returns the address as 4 or 16 bytes, with an IPv4-mapped IPv6 address turned back into IPv4 */
++static size_t
++address_bytes (GSocketAddress *socket_address,
++               uint8_t         bytes[16])
++{
++  GInetAddress *address;
++  const uint8_t *raw;
++  size_t size;
++
++  if (!G_IS_INET_SOCKET_ADDRESS (socket_address))
++    return 0;
++
++  address = g_inet_socket_address_get_address (G_INET_SOCKET_ADDRESS (socket_address));
++  raw = g_inet_address_to_bytes (address);
++  size = g_inet_address_get_native_size (address);
++
++  if (size == 16 && IN6_IS_ADDR_V4MAPPED ((const struct in6_addr *) raw))
++    {
++      raw += 12;
++      size = 4;
++    }
++
++  memcpy (bytes, raw, size);
++
++  return size;
++}
++
++static const uint8_t *
++interface_bytes (const struct sockaddr *address,
++                 size_t                 size)
++{
++  if (!address)
++    return NULL;
++
++  if (size == 4 && address->sa_family == AF_INET)
++    return (const uint8_t *) &((const struct sockaddr_in *) address)->sin_addr;
++
++  if (size == 16 && address->sa_family == AF_INET6)
++    return (const uint8_t *) &((const struct sockaddr_in6 *) address)->sin6_addr;
++
++  return NULL;
++}
++
++/* Whether the peer reached us over Tailscale, or shares the subnet of the address it reached us on */
++static gboolean
++is_peer_on_link (const uint8_t *local,
++                 const uint8_t *peer,
++                 size_t         size)
++{
++  struct ifaddrs *interfaces;
++  struct ifaddrs *iface;
++  gboolean allowed = FALSE;
++
++  if (getifaddrs (&interfaces) != 0)
++    return FALSE;
++
++  for (iface = interfaces; iface && !allowed; iface = iface->ifa_next)
++    {
++      const uint8_t *address = interface_bytes (iface->ifa_addr, size);
++      const uint8_t *netmask = interface_bytes (iface->ifa_netmask, size);
++      gboolean same_subnet = TRUE;
++      gboolean has_netmask = FALSE;
++      size_t i;
++
++      if (!address || !netmask || memcmp (address, local, size) != 0)
++        continue;
++
++      for (i = 0; i < size; i++)
++        {
++          has_netmask |= netmask[i] != 0;
++          same_subnet &= (address[i] & netmask[i]) == (peer[i] & netmask[i]);
++        }
++
++      allowed = g_str_has_prefix (iface->ifa_name, "tailscale") ||
++                (has_netmask && same_subnet);
++    }
++
++  freeifaddrs (interfaces);
++
++  return allowed;
++}
++
++gboolean
++grd_oculus_is_peer_allowed (GrdContext        *context,
++                            GSocketConnection *connection)
++{
++  g_autoptr (GSocketAddress) local_address = NULL;
++  g_autoptr (GSocketAddress) peer_address = NULL;
++  g_autoptr (GInetAddress) peer_inet = NULL;
++  uint8_t local[16];
++  uint8_t peer[16];
++  size_t local_size;
++  size_t peer_size;
++
++  if (grd_context_get_runtime_mode (context) != GRD_RUNTIME_MODE_SCREEN_SHARE)
++    return TRUE;
++
++  local_address = g_socket_connection_get_local_address (connection, NULL);
++  peer_address = g_socket_connection_get_remote_address (connection, NULL);
++  if (!local_address || !peer_address)
++    return FALSE;
++
++  local_size = address_bytes (local_address, local);
++  peer_size = address_bytes (peer_address, peer);
++  if (!peer_size || peer_size != local_size)
++    return FALSE;
++
++  peer_inet = g_inet_address_new_from_bytes (peer, peer_size == 4 ?
++                                             G_SOCKET_FAMILY_IPV4 :
++                                             G_SOCKET_FAMILY_IPV6);
++  if (g_inet_address_get_is_loopback (peer_inet) ||
++      g_inet_address_get_is_link_local (peer_inet))
++    return TRUE;
++
++  /* Private ranges: 10/8, 172.16/12 and 192.168/16, or an IPv6 unique local address */
++  if (peer_size == 4 ? g_inet_address_get_is_site_local (peer_inet) :
++                       (peer[0] & 0xfe) == 0xfc)
++    return TRUE;
++
++  return is_peer_on_link (local, peer, peer_size);
++}
++
++static GVariant *
++call_gala (const char          *method,
++           GVariant            *parameters,
++           const GVariantType  *reply_type,
++           GError             **error)
++{
++  g_autoptr (GDBusConnection) bus = NULL;
++  g_autoptr (GVariant) floating = NULL;
++
++  if (parameters)
++    floating = g_variant_ref_sink (parameters);
++
++  bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, error);
++  if (!bus)
++    return NULL;
++
++  return g_dbus_connection_call_sync (bus, GALA_NAME, GALA_PATH, GALA_INTERFACE,
++                                      method, floating, reply_type,
++                                      G_DBUS_CALL_FLAGS_NONE, GALA_TIMEOUT_MS,
++                                      NULL, error);
++}
++
++static gboolean
++set_remote_desktop_client (gboolean   connected,
++                           GError   **error)
++{
++  g_autoptr (GVariant) reply = NULL;
++
++  reply = call_gala ("SetRemoteDesktopClient",
++                     g_variant_new ("(b)", connected), NULL, error);
++
++  return reply != NULL;
++}
++
++/*
++ * Returns FALSE if the client must not be let in, because the screen could not be locked.
++ * Has to be called before anything is shown to the client.
++ */
++gboolean
++grd_oculus_client_connected (GrdSession *session)
++{
++  g_autoptr (GError) error = NULL;
++
++  if (!is_screen_share_client (session))
++    return TRUE;
++
++  if (!set_remote_desktop_client (TRUE, &error))
++    {
++      g_warning ("Refusing RDP client, the session could not be locked: %s",
++                 error->message);
++      return FALSE;
++    }
++
++  connected_clients++;
++  g_object_set_data (G_OBJECT (session), COUNTED_KEY, GINT_TO_POINTER (TRUE));
++
++  return TRUE;
++}
++
++/* Has to be called while the client's virtual monitor still exists, so the lock comes first */
++void
++grd_oculus_client_disconnected (GrdSession *session)
++{
++  g_autoptr (GError) error = NULL;
++
++  if (!g_object_steal_data (G_OBJECT (session), COUNTED_KEY))
++    return;
++
++  g_assert (connected_clients > 0);
++  if (--connected_clients > 0)
++    return;
++
++  if (!set_remote_desktop_client (FALSE, &error))
++    g_warning ("Failed to report that the RDP client left: %s", error->message);
++}
++
++gboolean
++grd_oculus_is_clipboard_blocked (GrdSession *session)
++{
++  g_autoptr (GVariant) reply = NULL;
++  g_autoptr (GError) error = NULL;
++  gboolean locked = TRUE;
++
++  if (!is_screen_share_client (session))
++    return FALSE;
++
++  reply = call_gala ("GetLocked", NULL, G_VARIANT_TYPE ("(b)"), &error);
++  if (reply)
++    g_variant_get (reply, "(b)", &locked);
++  else
++    g_warning ("Keeping the clipboard back, lock state unknown: %s", error->message);
++
++  return locked;
++}
+diff --git a/src/grd-oculus.h b/src/grd-oculus.h
+new file mode 100644
+index 0000000..d2b5892
+--- /dev/null
++++ b/src/grd-oculus.h
+@@ -0,0 +1,20 @@
++/*
++ * Oculus Desktop: what the compositor has to know about a screen-sharing RDP client, and the other way round.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#pragma once
++
++#include <gio/gio.h>
++
++#include "grd-types.h"
++
++gboolean grd_oculus_is_peer_allowed (GrdContext        *context,
++                                     GSocketConnection *connection);
++
++gboolean grd_oculus_client_connected (GrdSession *session);
++
++void grd_oculus_client_disconnected (GrdSession *session);
++
++gboolean grd_oculus_is_clipboard_blocked (GrdSession *session);
+diff --git a/src/grd-rdp-server.c b/src/grd-rdp-server.c
+index 78cdbaf..90568e8 100644
+--- a/src/grd-rdp-server.c
++++ b/src/grd-rdp-server.c
+@@ -28,6 +28,7 @@
+ #include <winpr/ssl.h>
+ 
+ #include "grd-context.h"
++#include "grd-oculus.h"
+ #include "grd-hwaccel-nvidia.h"
+ #include "grd-hwaccel-vulkan.h"
+ #include "grd-rdp-routing-token.h"
+@@ -282,6 +283,12 @@ on_incoming (GSocketService    *service,
+ {
+   GrdRdpServer *rdp_server = GRD_RDP_SERVER (service);
+ 
++  if (!grd_oculus_is_peer_allowed (rdp_server->context, connection))
++    {
++      g_message ("Refusing an RDP connection from outside the local network");
++      return TRUE;
++    }
++
+   grd_throttler_handle_connection (rdp_server->throttler,
+                                    connection);
+   return TRUE;
+diff --git a/src/grd-session-rdp.c b/src/grd-session-rdp.c
+index 40adf04..2f67742 100644
+--- a/src/grd-session-rdp.c
++++ b/src/grd-session-rdp.c
+@@ -35,6 +35,7 @@
+ 
+ #include "grd-clipboard-rdp.h"
+ #include "grd-context.h"
++#include "grd-oculus.h"
+ #include "grd-rdp-cursor-renderer.h"
+ #include "grd-rdp-device-redirection.h"
+ #include "grd-rdp-dvc-audio-input.h"
+@@ -1363,6 +1364,11 @@ notify_post_connected (gpointer user_data)
+ 
+   grd_rdp_session_metrics_notify_phase_completion (session_rdp->session_metrics,
+                                                    GRD_RDP_PHASE_POST_CONNECT);
++  if (!grd_oculus_client_connected (GRD_SESSION (session_rdp)))
++    {
++      grd_session_stop (GRD_SESSION (session_rdp));
++      return;
++    }
+   if (grd_context_get_runtime_mode (grd_context) != GRD_RUNTIME_MODE_SYSTEM)
+     grd_session_start (GRD_SESSION (session_rdp));
+ 
+@@ -1951,6 +1957,8 @@ grd_session_rdp_stop (GrdSession *session)
+ 
+   g_debug ("Stopping RDP session");
+ 
++  grd_oculus_client_disconnected (session);
++
+   unset_rdp_peer_flag (session_rdp, RDP_PEER_ACTIVATED);
+   session_rdp->session_should_stop = TRUE;
+   SetEvent (session_rdp->stop_event);
+diff --git a/src/grd-session.c b/src/grd-session.c
+index 7f452d0..4dc067b 100644
+--- a/src/grd-session.c
++++ b/src/grd-session.c
+@@ -36,6 +36,7 @@
+ #include "grd-clipboard.h"
+ #include "grd-dbus-mutter-remote-desktop.h"
+ #include "grd-context.h"
++#include "grd-oculus.h"
+ #include "grd-private.h"
+ #include "grd-stream.h"
+ #include "grd-utils.h"
+@@ -894,7 +895,8 @@ grd_session_enable_clipboard (GrdSession   *session,
+   if (!priv->remote_desktop_session)
+     return FALSE;
+ 
+-  options_variant = serialize_clipboard_options (mime_type_tables);
++  options_variant = serialize_clipboard_options (
++    grd_oculus_is_clipboard_blocked (session) ? NULL : mime_type_tables);
+   if (!grd_dbus_mutter_remote_desktop_session_call_enable_clipboard_sync (
+          priv->remote_desktop_session, options_variant, NULL, &error))
+     {
+@@ -927,6 +929,9 @@ grd_session_set_selection (GrdSession *session,
+   GVariant *options_variant;
+   g_autoptr (GError) error = NULL;
+ 
++  if (grd_oculus_is_clipboard_blocked (session))
++    return;
++
+   options_variant = serialize_clipboard_options (mime_type_tables);
+ 
+   if (!grd_dbus_mutter_remote_desktop_session_call_set_selection_sync (
+@@ -1007,6 +1012,9 @@ grd_session_selection_read (GrdSession  *session,
+   int fd;
+   const char *mime_type_string;
+ 
++  if (grd_oculus_is_clipboard_blocked (session))
++    return -1;
++
+   mime_type_string = grd_mime_type_to_string (mime_type);
+   if (!grd_dbus_mutter_remote_desktop_session_call_selection_read_sync (
+          priv->remote_desktop_session, mime_type_string, NULL, &fd_variant,
+@@ -1181,7 +1189,7 @@ on_remote_desktop_session_selection_owner_changed (GrdDBusMutterRemoteDesktopSes
+   GrdMimeType mime_type;
+   GList *mime_type_list = NULL;
+ 
+-  if (!priv->clipboard)
++  if (!priv->clipboard || grd_oculus_is_clipboard_blocked (session))
+     return;
+ 
+   is_owner_variant = g_variant_lookup_value (options_variant, "session-is-owner",
+@@ -1229,7 +1237,7 @@ on_remote_desktop_session_selection_transfer (GrdDBusMutterRemoteDesktopSession
+     return;
+ 
+   mime_type = grd_mime_type_from_string (mime_type_string);
+-  if (mime_type == GRD_MIME_TYPE_NONE)
++  if (mime_type == GRD_MIME_TYPE_NONE || grd_oculus_is_clipboard_blocked (session))
+     {
+       grd_dbus_mutter_remote_desktop_session_call_selection_write_done (
+         priv->remote_desktop_session, serial, FALSE, NULL, NULL, NULL);
+diff --git a/src/meson.build b/src/meson.build
+index e38098e..527e259 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -58,6 +58,8 @@ daemon_sources = files([
+   'grd-egl-thread.h',
+   'grd-mime-type.c',
+   'grd-mime-type.h',
++  'grd-oculus.c',
++  'grd-oculus.h',
+   'grd-pipewire-utils.c',
+   'grd-pipewire-utils.h',
+   'grd-private.h',

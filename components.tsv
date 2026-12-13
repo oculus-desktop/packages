@@ -1,9 +1,9 @@
 granite	7.9.0	7.9.0-oculus.1
 pantheon-wayland	1.1.0	1.1.0-oculus.1
-gala	9.0.0	27.0-14
+gala	9.0.0	27.0-15
 wingpanel	9.0.0	27.0-2
 dock	9.0.0	27.0-4
-greeter	8.1.2	27.0-5
+greeter	8.1.2	27.0-6
 session-settings	8.1.0	27.0-4
 settings-daemon	9.0.0	27.0-17
 settings	9.0.0	27.0-2
@@ -54,7 +54,7 @@ sideload	6.3.1	27.0-1
 settings-notifications	8.0.1	27.0-2
 settings-onlineaccounts	8.0.2	27.0-2
 settings-printers	8.0.2	27.0-1
-settings-sharing	8.0.3	27.0-1
+settings-sharing	8.0.3	27.0-2
 settings-wacom	9.0.0	27.0-2
 settings-gamepad	27.0	27.0-1
 monitor	8.0.1	27.0-1
