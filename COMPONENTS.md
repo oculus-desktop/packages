@@ -23,7 +23,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | wallpapers | 8.0.0 | 27.0-1 |  |
 | default-settings | 8.1.1 | 27.0-2 |  |
 | pantheon-agent-polkit | 8.1.0 | 27.0-2 |  |
-| portals | 8.3.0 | 27.0-8 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend, a GlobalShortcuts backend, a RemoteDesktop backend with clipboard sharing and a Print backend (used instead of xdg-desktop-portal-gtk's, which stops printing after a cancelled dialog); downstream only |
+| portals | 8.3.0 | 27.0-9 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend, a GlobalShortcuts backend, a RemoteDesktop backend with clipboard sharing and a Print backend (used instead of xdg-desktop-portal-gtk's, which stops printing after a cancelled dialog); downstream only |
 | notifications | 8.1.2 | 27.0-1 |  |
 | quick-settings | 1.4.0 | 27.0-6 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session), a screen sharing indicator; downstream only |
 | onboarding | 8.1.0 | 27.0-5 |  |
@@ -44,7 +44,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-system | 8.2.3 | 27.0-6 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
 | settings-useraccounts | 9.0.0 | 27.0-8 | guest session UI and `guest-session-toggle` CLI removed (the greeter has no guest session); downstream only |
 | settings-power | 9.0.0 | 27.0-4 | brightness via `com.oculusdesktop.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
-| settings-security-privacy | 8.0.3 | 27.0-5 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); downstream only |
+| settings-security-privacy | 8.0.3 | 27.0-6 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); Remote Control page; downstream only |
 | settings-locale | 8.0.4 | 27.0-2 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
 | settings-datetime | 9.0.0 | 27.0-4 | systemd-timedated + chronyd; NTP sync state; downstream only |
 | settings-keyboard | 9.0.0 | 27.0-5 |  |
