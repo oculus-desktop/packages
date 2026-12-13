@@ -4,7 +4,7 @@
 
 Name:           oculus-onboarding
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon onboarding (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-onboarding
@@ -55,6 +55,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- Offer to set up PIN sign-in, also to accounts that finished onboarding before
+
 * Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - Cancelling the password prompt for a software source no longer reports a network problem
 
