@@ -7,12 +7,12 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | granite | 7.8.1 | 7.8.1-oculus.3 |  |
 | granite6 | 6.2.1 | 6.2.1-oculus.1 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
 | pantheon-wayland | 1.1.0 | 1.1.0-oculus.1 |  |
-| gala | 9.0.0 | 27.0-8 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| gala | 9.0.0 | 27.0-9 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | wingpanel | 9.0.0 | 27.0-2 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
 | dock | 9.0.0 | 27.0-2 | Recent documents in item menus |
 | greeter | 8.1.2 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 27.0-4 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| settings-daemon | 9.0.0 | 27.0-13 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
+| settings-daemon | 9.0.0 | 27.0-15 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
 | settings | 9.0.0 | 27.0-2 |  |
 | applications-menu | 8.0.4 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | files | 7.3.4 | 27.0-7 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |

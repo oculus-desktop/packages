@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-gala-27.0-8.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-gala-27.0-9.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -56,7 +56,7 @@ gala from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/gala.
 
 %prep
-%autosetup -n oculus-gala-27.0-8
+%autosetup -n oculus-gala-27.0-9
 
 %build
 %meson 
@@ -75,6 +75,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 12 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+- Let Steam game launchers claim Steam's windows
+
 * Sat Dec 12 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
 - Auto-tiling (Super+Y): per-workspace tiling with stacks, keyboard focus/move/resize, drag and drop, slide animation, a D-Bus toggle and GameMode floating; the dock can be shown on a chosen display
 
