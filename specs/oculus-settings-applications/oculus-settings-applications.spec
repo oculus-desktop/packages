@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-applications
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon settings-applications (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-applications
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-applications-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-settings-applications-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -33,7 +33,7 @@ settings-applications from the elementary OS Pantheon desktop, built from the Oc
 fork of https://github.com/elementary/settings-applications.
 
 %prep
-%autosetup -n oculus-settings-applications-27.0-4
+%autosetup -n oculus-settings-applications-27.0-5
 
 %build
 %meson 
@@ -57,6 +57,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 12 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- List Steam and Lutris games, to choose the graphics card each uses
+
 * Wed Dec 09 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - Merge upstream elementary changes of 2026-12-09: release notes and translations
 
