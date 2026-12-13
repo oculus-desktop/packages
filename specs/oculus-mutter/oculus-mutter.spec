@@ -27,7 +27,7 @@
 
 Name:          mutter
 Version:       51.2
-Release:       1.oculus1%{?dist}
+Release:       1.oculus2%{?dist}
 Summary:       Window and compositing manager based on Clutter
 
 # Automatically converted from old format: GPLv2+ - review is highly recommended.
@@ -36,6 +36,9 @@ URL:           http://www.gnome.org
 # Oculus Desktop: adds meta_window_set_server_frame_inset() so Gala can draw server-side titlebars
 # (xdg-decoration). Downstream only; drop when mutter or Gala gain server-side decorations upstream.
 Patch0:        0001-oculus-server-frame-inset.patch
+# Oculus Desktop: a Proton game could be left without keyboard input when mutter forgot it while the X
+# server still had the focus on it. Downstream only.
+Patch1:        0002-oculus-adopt-server-focus.patch
 Source0:       http://download.gnome.org/sources/%{name}/%{gnome_major_version}/%{name}-%{gnome_tarball_version}.tar.xz
 
 %gnome_check_version
@@ -224,6 +227,9 @@ Viewer for nested mutter instances.
 %{_libexecdir}/mutter-devkit
 
 %changelog
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus2
+- Give the keyboard back to a Wine or Proton window that already holds the X input focus
+
 * Fri Dec 11 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus1
 - Rebase on Fedora mutter 51.2-1; the server frame inset patch is unchanged
 
