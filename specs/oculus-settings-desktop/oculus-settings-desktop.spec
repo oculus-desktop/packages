@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-desktop
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon settings-desktop (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-desktop
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-settings-desktop-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-desktop-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -33,7 +33,7 @@ settings-desktop from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/settings-desktop.
 
 %prep
-%autosetup -n oculus-settings-desktop-27.0-3
+%autosetup -n oculus-settings-desktop-27.0-4
 
 %build
 %meson 
@@ -52,6 +52,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- Add the Applications page with the Home Screen settings; translation updates
+
 * Sat Dec 12 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - Auto-tiling options in Multitasking (default, gap, focus highlight); Show Dock On picker for the dock display
 

@@ -4,11 +4,11 @@
 
 Name:           oculus-applications-menu
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon applications-menu (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-applications-menu
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-applications-menu-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-applications-menu-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -31,6 +31,9 @@ BuildRequires:  pkgconfig(switchboard-3)
 BuildRequires:  pkgconfig(wingpanel-9)
 BuildRequires:  pkgconfig(zeitgeist-2.0)
 BuildRequires:  pkgconfig(tinysparql-3.0)
+BuildRequires:  pkgconfig(gtk4-wayland)
+BuildRequires:  pkgconfig(wayland-client)
+BuildRequires:  pkgconfig(wayland-scanner)
 Recommends:     localsearch
 Requires:       bc
 
@@ -40,7 +43,7 @@ applications-menu from the elementary OS Pantheon desktop, built from the Oculus
 fork of https://github.com/elementary/applications-menu.
 
 %prep
-%autosetup -n oculus-applications-menu-27.0-3
+%autosetup -n oculus-applications-menu-27.0-4
 
 %build
 %meson 
@@ -61,6 +64,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- Add the Home Screen, with arranging and folders; let apps be dragged from the menu to the Dock
+
 * Sat Dec 12 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - Say which app a graphics card was chosen for, so Steam and Lutris keep the choice
 
