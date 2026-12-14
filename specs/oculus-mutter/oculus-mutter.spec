@@ -27,7 +27,7 @@
 
 Name:          mutter
 Version:       51.2
-Release:       1.oculus3%{?dist}
+Release:       1.oculus4%{?dist}
 Summary:       Window and compositing manager based on Clutter
 
 # Automatically converted from old format: GPLv2+ - review is highly recommended.
@@ -36,9 +36,6 @@ URL:           http://www.gnome.org
 # Oculus Desktop: adds meta_window_set_server_frame_inset() so Gala can draw server-side titlebars
 # (xdg-decoration). Downstream only; drop when mutter or Gala gain server-side decorations upstream.
 Patch0:        0001-oculus-server-frame-inset.patch
-# Oculus Desktop: a Proton game could be left without keyboard input when mutter forgot it while the X
-# server still had the focus on it. Downstream only.
-Patch1:        0002-oculus-adopt-server-focus.patch
 # Oculus Desktop: upstream a8ba6a72 (mutter 52), for the ScreenCast portal's pipewire-serial
 Patch2:        0003-screen-cast-add-pipewire-stream-added-v2.patch
 Source0:       http://download.gnome.org/sources/%{name}/%{gnome_major_version}/%{name}-%{gnome_tarball_version}.tar.xz
@@ -229,6 +226,9 @@ Viewer for nested mutter instances.
 %{_libexecdir}/mutter-devkit
 
 %changelog
+* Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus4
+- Drop the adopt-server-focus patch; Gala no longer moves the focus while mutter handles a focus event
+
 * Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus3
 - Backport PipeWireStreamAddedV2, which reports the PipeWire node serial of a screen cast stream
 
