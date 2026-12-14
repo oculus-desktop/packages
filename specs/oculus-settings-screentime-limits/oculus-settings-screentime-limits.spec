@@ -3,11 +3,11 @@
 
 Name:           oculus-settings-screentime-limits
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon settings-screentime-limits (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-screentime-limits
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-settings-screentime-limits-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-screentime-limits-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -45,7 +45,7 @@ from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-screentime-limits.
 
 %prep
-%autosetup -n oculus-settings-screentime-limits-27.0-3
+%autosetup -n oculus-settings-screentime-limits-27.0-4
 
 %build
 %meson 

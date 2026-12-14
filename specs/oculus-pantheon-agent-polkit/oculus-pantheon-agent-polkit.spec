@@ -4,11 +4,11 @@
 
 Name:           oculus-pantheon-agent-polkit
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon pantheon-agent-polkit (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-pantheon-agent-polkit
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-pantheon-agent-polkit-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-pantheon-agent-polkit-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ pantheon-agent-polkit from the elementary OS Pantheon desktop, built from the Oc
 fork of https://github.com/elementary/pantheon-agent-polkit.
 
 %prep
-%autosetup -n oculus-pantheon-agent-polkit-27.0-2
+%autosetup -n oculus-pantheon-agent-polkit-27.0-3
 
 %build
 %meson 
