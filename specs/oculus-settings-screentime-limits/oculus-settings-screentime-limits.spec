@@ -16,6 +16,7 @@ BuildRequires:  gettext
 BuildRequires:  desktop-file-utils
 BuildRequires:  libappstream-glib
 BuildRequires:  pkgconfig(accountsservice)
+BuildRequires:  pkgconfig(appstream) >= 1.0
 BuildRequires:  pkgconfig(flatpak)
 BuildRequires:  pkgconfig(gee-0.8)
 BuildRequires:  pkgconfig(gio-2.0)

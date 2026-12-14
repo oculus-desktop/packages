@@ -13,6 +13,7 @@ BuildRequires:  vala
 BuildRequires:  libsodium-devel
 BuildRequires:  libxcrypt-devel
 BuildRequires:  pam-devel
+BuildRequires:  pkgconfig(appstream) >= 1.0
 BuildRequires:  pkgconfig(gee-0.8)
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(gio-unix-2.0)
