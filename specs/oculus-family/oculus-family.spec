@@ -38,6 +38,10 @@ Requires:       openssh-server
 Requires:       firewalld-filesystem
 # The web filter it reads and changes; ours, which covers subdomains
 Requires:       malcontent >= 0.14.0-8.oculus1
+# View Screen and a parent's own desktop
+Requires:       gnome-remote-desktop >= 51.0-2.oculus2
+Requires:       /usr/bin/pantheon-wayland-session
+Requires:       openssl
 
 %description
 System service that links a parent's computer to a child's over Tailscale (com.oculusdesktop.Family1): the parent gets
@@ -61,6 +65,9 @@ the link. Screen Time & Limits is its client.
 %license LICENSE
 %doc README.md
 %{_libexecdir}/oculus-familyd
+%{_libexecdir}/oculus-remote-desktop
+%{_unitdir}/oculus-remote-desktop@.service
+%{_prefix}/lib/pam.d/oculus-remote-desktop
 %{_libdir}/security/pam_oculus_family.so
 %{_unitdir}/oculus-familyd.service
 %{_datadir}/dbus-1/system-services/com.oculusdesktop.Family1.service

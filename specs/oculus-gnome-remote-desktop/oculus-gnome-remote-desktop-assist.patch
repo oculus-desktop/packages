@@ -1,0 +1,327 @@
+diff --git a/src/grd-daemon-user.c b/src/grd-daemon-user.c
+index 29b068f..1dbf50d 100644
+--- a/src/grd-daemon-user.c
++++ b/src/grd-daemon-user.c
+@@ -26,6 +26,7 @@
+ 
+ #include <glib/gi18n.h>
+ 
++#include "grd-oculus.h"
+ #include "grd-private.h"
+ #include "grd-prompt.h"
+ 
+@@ -208,7 +209,9 @@ grd_daemon_user_new (GrdRuntimeMode   runtime_mode,
+ 
+   daemon_user = g_object_new (GRD_TYPE_DAEMON_USER,
+                               "application-id", application_id,
+-                              "flags", G_APPLICATION_IS_SERVICE,
++                              /* The user's own server has the name */
++                              "flags", grd_oculus_is_assist () ? G_APPLICATION_NON_UNIQUE
++                                                               : G_APPLICATION_IS_SERVICE,
+                               "context", context,
+                               NULL);
+ 
+@@ -235,7 +238,8 @@ grd_daemon_user_startup (GApplication *app)
+                     G_CALLBACK (grd_daemon_maybe_enable_services), NULL);
+ 
+ #ifdef HAVE_RDP
+-  grd_dbus_remote_desktop_rdp_server_proxy_new_for_bus (
++  if (!grd_oculus_is_assist ())
++    grd_dbus_remote_desktop_rdp_server_proxy_new_for_bus (
+     G_BUS_TYPE_SYSTEM,
+     G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START,
+     REMOTE_DESKTOP_BUS_NAME,
+diff --git a/src/grd-daemon.c b/src/grd-daemon.c
+index dcdb425..96c06dc 100644
+--- a/src/grd-daemon.c
++++ b/src/grd-daemon.c
+@@ -22,6 +22,8 @@
+ 
+ #include "config.h"
+ 
++#include <string.h>
++
+ #include "grd-daemon.h"
+ 
+ #include <gio/gio.h>
+@@ -35,6 +37,7 @@
+ #include "grd-daemon-user.h"
+ #include "grd-dbus-mutter-remote-desktop.h"
+ #include "grd-dbus-remote-desktop.h"
++#include "grd-oculus.h"
+ #include "grd-private.h"
+ #include "grd-rdp-server.h"
+ #include "grd-settings-headless.h"
+@@ -424,6 +427,12 @@ start_rdp_server (GrdDaemon *daemon)
+     {
+       g_signal_emit (daemon, signals[RDP_SERVER_STARTED], 0);
+       g_message ("RDP server started");
++      /* Whoever started the assist server waits for this before pointing a client at it */
++      if (grd_oculus_is_assist ())
++        {
++          puts ("ready");
++          fflush (stdout);
++        }
+ 
+       if (runtime_mode == GRD_RUNTIME_MODE_HANDOVER ||
+           runtime_mode == GRD_RUNTIME_MODE_HEADLESS)
+@@ -1161,11 +1170,18 @@ main (int argc, char **argv)
+   g_autoptr (GrdDaemon) daemon = NULL;
+   g_autoptr (GError) error = NULL;
+   GrdRuntimeMode runtime_mode;
++  gboolean oculus_assist = FALSE;
++  const GOptionEntry oculus_entries[] = {
++    { "oculus-assist", 0, 0, G_OPTION_ARG_NONE, &oculus_assist,
++      "Let a parent see the screen; reads a user name and a password from standard input", NULL },
++    { NULL }
++  };
+ 
+   g_set_application_name (_("GNOME Remote Desktop"));
+ 
+   option_context = g_option_context_new (NULL);
+   g_option_context_add_main_entries (option_context, entries, GETTEXT_PACKAGE);
++  g_option_context_add_main_entries (option_context, oculus_entries, NULL);
+   if (!g_option_context_parse (option_context, &argc, &argv, &error))
+     {
+       g_printerr ("Invalid option: %s\n", error->message);
+@@ -1195,6 +1211,16 @@ main (int argc, char **argv)
+       return EXIT_FAILURE;
+     }
+ 
++  if (oculus_assist)
++    {
++      if (headless || system || handover)
++        {
++          g_printerr ("Invalid option: --oculus-assist is a screen-sharing mode\n");
++          return EXIT_FAILURE;
++        }
++      grd_oculus_set_assist ();
++    }
++
+   if (headless)
+     runtime_mode = GRD_RUNTIME_MODE_HEADLESS;
+   else if (system)
+@@ -1244,5 +1270,27 @@ main (int argc, char **argv)
+   grd_settings_override_max_parallel_connections (settings,
+                                                   max_parallel_connections);
+ 
++  if (oculus_assist)
++    {
++      char username[256];
++      char password[256];
++
++      if (!fgets (username, sizeof username, stdin) ||
++          !fgets (password, sizeof password, stdin))
++        {
++          g_printerr ("No user name and password on standard input\n");
++          return EXIT_FAILURE;
++        }
++      username[strcspn (username, "\n")] = '\0';
++      password[strcspn (password, "\n")] = '\0';
++
++      if (!grd_settings_set_rdp_credentials (settings, username, password, &error))
++        {
++          g_printerr ("Could not take the password: %s\n", error->message);
++          return EXIT_FAILURE;
++        }
++      memset (password, 0, sizeof password);
++    }
++
+   return g_application_run (G_APPLICATION (daemon), argc, argv);
+ }
+diff --git a/src/grd-oculus.c b/src/grd-oculus.c
+index e378695..7383535 100644
+--- a/src/grd-oculus.c
++++ b/src/grd-oculus.c
+@@ -17,6 +17,7 @@
+ #include <ifaddrs.h>
+ #include <net/if.h>
+ #include <netinet/in.h>
++#include <stdio.h>
+ #include <string.h>
+ 
+ #include "grd-context.h"
+@@ -38,7 +39,7 @@ is_screen_share_client (GrdSession *session)
+ {
+   GrdContext *context = grd_session_get_context (session);
+ 
+-  return GRD_IS_SESSION_RDP (session) &&
++  return !grd_oculus_is_assist () && GRD_IS_SESSION_RDP (session) &&
+          grd_context_get_runtime_mode (context) == GRD_RUNTIME_MODE_SCREEN_SHARE;
+ }
+ 
+@@ -152,6 +153,18 @@ grd_oculus_is_peer_allowed (GrdContext        *context,
+   peer_inet = g_inet_address_new_from_bytes (peer, peer_size == 4 ?
+                                              G_SOCKET_FAMILY_IPV4 :
+                                              G_SOCKET_FAMILY_IPV6);
++  if (grd_oculus_is_assist ())
++    {
++      const char *allowed = g_getenv ("OCULUS_ASSIST_PEER");
++      g_autoptr (GInetAddress) parent = NULL;
++
++      if (allowed)
++        parent = g_inet_address_new_from_string (allowed);
++
++      return g_inet_address_get_is_loopback (peer_inet) ||
++             (parent && g_inet_address_equal (parent, peer_inet));
++    }
++
+   if (g_inet_address_get_is_loopback (peer_inet) ||
+       g_inet_address_get_is_link_local (peer_inet))
+     return TRUE;
+@@ -198,6 +211,13 @@ set_remote_desktop_client (gboolean   connected,
+   return reply != NULL;
+ }
+ 
++static void
++tell_assist_owner (const char *what)
++{
++  puts (what);
++  fflush (stdout);
++}
++
+ /*
+  * Returns FALSE if the client must not be let in, because the screen could not be locked.
+  * Has to be called before anything is shown to the client.
+@@ -207,6 +227,15 @@ grd_oculus_client_connected (GrdSession *session)
+ {
+   g_autoptr (GError) error = NULL;
+ 
++  /* Whoever started the assist server says so to the person being looked at */
++  if (grd_oculus_is_assist ())
++    {
++      if (connected_clients++ == 0)
++        tell_assist_owner ("connected");
++      g_object_set_data (G_OBJECT (session), COUNTED_KEY, GINT_TO_POINTER (TRUE));
++      return TRUE;
++    }
++
+   if (!is_screen_share_client (session))
+     return TRUE;
+ 
+@@ -236,6 +265,12 @@ grd_oculus_client_disconnected (GrdSession *session)
+   if (--connected_clients > 0)
+     return;
+ 
++  if (grd_oculus_is_assist ())
++    {
++      tell_assist_owner ("disconnected");
++      return;
++    }
++
+   if (!set_remote_desktop_client (FALSE, &error))
+     g_warning ("Failed to report that the RDP client left: %s", error->message);
+ }
+@@ -247,6 +282,9 @@ grd_oculus_is_clipboard_blocked (GrdSession *session)
+   g_autoptr (GError) error = NULL;
+   gboolean locked = TRUE;
+ 
++  if (grd_oculus_is_assist ())
++    return !g_getenv ("OCULUS_ASSIST_CONTROL");
++
+   if (!is_screen_share_client (session))
+     return FALSE;
+ 
+diff --git a/src/grd-oculus.h b/src/grd-oculus.h
+index d2b5892..ec2a898 100644
+--- a/src/grd-oculus.h
++++ b/src/grd-oculus.h
+@@ -10,6 +10,17 @@
+ 
+ #include "grd-types.h"
+ 
++/*
++ * --oculus-assist: a second server beside the user's own, for a parent to see the screen (oculus-family). It takes a
++ * one-time user name and password on standard input, mirrors the primary monitor view-only, reads no settings of the
++ * user's, does not lock the session, and accepts connections from this computer and from the address in
++ * OCULUS_ASSIST_PEER only. It prints "ready" once it takes connections, then "connected" and "disconnected" as the parent comes and goes.
++ * With OCULUS_ASSIST_CONTROL set, the parent has the keyboard, the pointer and the clipboard too.
++ */
++void grd_oculus_set_assist (void);
++
++gboolean grd_oculus_is_assist (void);
++
+ gboolean grd_oculus_is_peer_allowed (GrdContext        *context,
+                                      GSocketConnection *connection);
+ 
+diff --git a/src/grd-settings-user.c b/src/grd-settings-user.c
+index 0f737fc..480ee86 100644
+--- a/src/grd-settings-user.c
++++ b/src/grd-settings-user.c
+@@ -22,6 +22,8 @@
+ 
+ #include "grd-settings-user.h"
+ 
++#include "grd-oculus.h"
++
+ #include <gio/gio.h>
+ 
+ #define GRD_RDP_SCHEMA_ID "org.gnome.desktop.remote-desktop.rdp"
+@@ -52,6 +54,23 @@ grd_settings_user_constructed (GObject *object)
+ {
+   GrdSettingsUser *settings = GRD_SETTINGS_USER (object);
+ 
++  if (grd_oculus_is_assist ())
++    {
++      /* Nothing of the user's own settings applies; the certificate comes from who started this */
++      G_OBJECT_CLASS (grd_settings_user_parent_class)->constructed (object);
++      g_object_set (object,
++                    "rdp-server-cert-path", g_getenv ("OCULUS_ASSIST_CERT"),
++                    "rdp-server-key-path", g_getenv ("OCULUS_ASSIST_KEY"),
++                    "rdp-negotiate-port", FALSE,
++                    /* Only a parent's own off-screen desktop is theirs to use */
++                    "rdp-view-only", !g_getenv ("OCULUS_ASSIST_CONTROL"),
++                    "rdp-screen-share-mode", GRD_RDP_SCREEN_SHARE_MODE_MIRROR_PRIMARY,
++                    "rdp-auth-methods", GRD_RDP_AUTH_METHOD_CREDENTIALS,
++                    "rdp-enabled", TRUE,
++                    NULL);
++      return;
++    }
++
+   g_settings_bind (settings->rdp_settings, "enable",
+                    settings, "rdp-enabled",
+                    G_SETTINGS_BIND_DEFAULT);
+diff --git a/src/grd-settings.c b/src/grd-settings.c
+index 649079a..73248af 100644
+--- a/src/grd-settings.c
++++ b/src/grd-settings.c
+@@ -31,6 +31,7 @@
+ #include "grd-credentials-file.h"
+ #include "grd-credentials-libsecret.h"
+ #include "grd-credentials-one-time.h"
++#include "grd-oculus.h"
+ #include "grd-credentials-tpm.h"
+ #include "grd-enum-types.h"
+ 
+@@ -311,6 +312,21 @@ grd_settings_clear_vnc_password (GrdSettings  *settings,
+                                 error);
+ }
+ 
++/* Here rather than in grd-oculus.c: grdctl and the other programs are built with the settings but not with that */
++static gboolean oculus_assist;
++
++void
++grd_oculus_set_assist (void)
++{
++  oculus_assist = TRUE;
++}
++
++gboolean
++grd_oculus_is_assist (void)
++{
++  return oculus_assist;
++}
++
+ static GrdCredentials *
+ create_headless_credentials (void)
+ {
+@@ -343,6 +359,9 @@ create_credentials (GrdRuntimeMode runtime_mode)
+     case GRD_RUNTIME_MODE_SYSTEM:
+       return create_headless_credentials ();
+     case GRD_RUNTIME_MODE_SCREEN_SHARE:
++      /* A parent's look at the screen keeps its password in memory only, and leaves the user's own alone */
++      if (grd_oculus_is_assist ())
++        return GRD_CREDENTIALS (grd_credentials_one_time_new ());
+       return GRD_CREDENTIALS (grd_credentials_libsecret_new ());
+     case GRD_RUNTIME_MODE_HANDOVER:
+       return GRD_CREDENTIALS (grd_credentials_one_time_new ());

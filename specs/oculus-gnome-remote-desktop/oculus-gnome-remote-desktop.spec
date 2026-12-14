@@ -15,7 +15,7 @@
 
 Name:           gnome-remote-desktop
 Version:        51.0
-Release:        2.oculus1%{?dist}
+Release:        2.oculus2%{?dist}
 Summary:        GNOME Remote Desktop screen share service
 
 License:        GPL-2.0-or-later
@@ -31,6 +31,8 @@ Patch1:         gnutls-anontls.patch
 
 # Oculus Desktop: tell Gala about screen-sharing RDP clients and keep the clipboard back while locked
 Patch100:       oculus-gnome-remote-desktop-gala.patch
+# Oculus: a parent can see a child's screen (oculus-desktop/oculus-family), beside the child's own server
+Patch101:       oculus-gnome-remote-desktop-assist.patch
 
 BuildRequires:  asciidoc
 BuildRequires:  gcc
@@ -167,6 +169,9 @@ GNOME desktop environment.
 
 
 %changelog
+* Mon Dec 14 2026 Justin Haygood <jhaygood86@gmail.com> - 51.0-2.oculus2
+- Add --oculus-assist for parental controls
+
 * Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.0-2.oculus1
 - Report screen-sharing RDP clients to Gala, which locks the session and turns the physical screens off
 - Keep the clipboard from those clients while the session is locked

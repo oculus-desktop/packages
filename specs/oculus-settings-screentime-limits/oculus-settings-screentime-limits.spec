@@ -29,6 +29,8 @@ BuildRequires:  pkgconfig(malcontent-0)
 BuildRequires:  pkgconfig(polkit-gobject-1)
 BuildRequires:  pkgconfig(switchboard-3)
 
+# View Screen on a managed computer
+Requires:       /usr/bin/xfreerdp
 Requires:       malcontent
 # Linking computers (the Other Computers page)
 Requires:       oculus-family
