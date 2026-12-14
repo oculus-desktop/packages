@@ -1,0 +1,162 @@
+From 5d9b5aa4de4481f3f40163c4ff72ee1867d2f6c3 Mon Sep 17 00:00:00 2001
+From: Carlos Bentzen <cadubentzen@igalia.com>
+Date: Mon, 14 Dec 2026 09:07:37 -0500
+Subject: [PATCH] screen-cast: Add PipeWireStreamAddedV2 with the node serial
+
+Backport of GNOME/mutter a8ba6a72e8e2aaa29602bfe45cb229c54ad2abcb
+(https://gitlab.gnome.org/GNOME/mutter/-/merge_requests/5467), so that the
+ScreenCast portal can report pipewire-serial. Drop at mutter 52.
+---
+ .../org.gnome.Mutter.ScreenCast.xml           | 23 ++++++++++++++++
+ src/backends/meta-screen-cast-stream.c        | 27 +++++++++++++++++++
+ src/backends/meta-screen-cast.c               |  2 +-
+ src/backends/meta-stream-source.c             | 13 +++++++++
+ src/backends/meta-stream-source.h             |  2 ++
+ 5 files changed, 66 insertions(+), 1 deletion(-)
+
+diff --git a/data/dbus-interfaces/org.gnome.Mutter.ScreenCast.xml b/data/dbus-interfaces/org.gnome.Mutter.ScreenCast.xml
+index cf12349..221e996 100644
+--- a/data/dbus-interfaces/org.gnome.Mutter.ScreenCast.xml
++++ b/data/dbus-interfaces/org.gnome.Mutter.ScreenCast.xml
+@@ -227,12 +227,35 @@
+ 
+         A signal emitted when PipeWire stream for the screen cast stream has
+         been created. The @node_id corresponds to the PipeWire stream node.
++
++        Deprecated since API version 5: use PipeWireStreamAddedV2.
+     -->
+     <signal name="PipeWireStreamAdded">
++      <annotation name="org.freedesktop.DBus.Deprecated" value="true"/>
+       <annotation name="org.gtk.GDBus.C.Name" value="pipewire-stream-added"/>
+       <arg name="node_id" type="u" direction="out" />
+     </signal>
+ 
++    <!--
++        PipeWireStreamAddedV2:
++        @short_description: Pipewire stream added
++
++        Like PipeWireStreamAdded, and emitted along with it, with the
++        properties of the PipeWire stream node.
++
++        Its properties, always present:
++
++        * "node-id" (u): The id of the node.
++        * "node-serial" (t): The object serial of the node, which unlike its
++                             id is never reused.
++
++        Available since API version 5.
++    -->
++    <signal name="PipeWireStreamAddedV2">
++      <annotation name="org.gtk.GDBus.C.Name" value="pipewire-stream-added-v2"/>
++      <arg name="properties" type="a{sv}" direction="out" />
++    </signal>
++
+     <!--
+         Parameters:
+         @short_description: Optional stream parameters
+diff --git a/src/backends/meta-screen-cast-stream.c b/src/backends/meta-screen-cast-stream.c
+index 59aa626..cc6fa41 100644
+--- a/src/backends/meta-screen-cast-stream.c
++++ b/src/backends/meta-screen-cast-stream.c
+@@ -101,6 +101,29 @@ on_stream_closed (MetaStream           *stream,
+   g_signal_emit (screen_cast_stream, signals[CLOSED], 0);
+ }
+ 
++static void
++emit_pipewire_stream_added_v2 (MetaScreenCastStream *screen_cast_stream,
++                               uint32_t              node_id,
++                               uint64_t              node_serial)
++{
++  MetaScreenCastStreamPrivate *priv =
++    meta_screen_cast_stream_get_instance_private (screen_cast_stream);
++  GVariantBuilder properties_builder;
++
++  g_variant_builder_init (&properties_builder, G_VARIANT_TYPE_VARDICT);
++  g_variant_builder_add (&properties_builder, "{sv}", "node-id",
++                         g_variant_new_uint32 (node_id));
++  g_variant_builder_add (&properties_builder, "{sv}", "node-serial",
++                         g_variant_new_uint64 (node_serial));
++  g_dbus_connection_emit_signal (priv->connection,
++                                 meta_screen_cast_session_get_peer_name (priv->session),
++                                 priv->object_path,
++                                 META_SCREEN_CAST_STREAM_DBUS_IFACE,
++                                 "PipeWireStreamAddedV2",
++                                 g_variant_new ("(a{sv})", &properties_builder),
++                                 NULL);
++}
++
+ static void
+ on_stream_ready (MetaStream           *stream,
+                  MetaScreenCastStream *screen_cast_stream)
+@@ -125,6 +148,10 @@ on_stream_ready (MetaStream           *stream,
+                                  "PipeWireStreamAdded",
+                                  g_variant_new ("(u)", node_id),
+                                  NULL);
++
++  emit_pipewire_stream_added_v2 (screen_cast_stream,
++                                 node_id,
++                                 meta_stream_source_get_node_serial (source));
+ }
+ 
+ MetaScreenCastSession *
+diff --git a/src/backends/meta-screen-cast.c b/src/backends/meta-screen-cast.c
+index 4ac6a91..760068a 100644
+--- a/src/backends/meta-screen-cast.c
++++ b/src/backends/meta-screen-cast.c
+@@ -38,7 +38,7 @@
+ 
+ #define META_SCREEN_CAST_DBUS_SERVICE "org.gnome.Mutter.ScreenCast"
+ #define META_SCREEN_CAST_DBUS_PATH "/org/gnome/Mutter/ScreenCast"
+-#define META_SCREEN_CAST_API_VERSION 4
++#define META_SCREEN_CAST_API_VERSION 5
+ 
+ struct _MetaScreenCast
+ {
+diff --git a/src/backends/meta-stream-source.c b/src/backends/meta-stream-source.c
+index 0f0eb13..0ced0e5 100644
+--- a/src/backends/meta-stream-source.c
++++ b/src/backends/meta-stream-source.c
+@@ -122,6 +122,7 @@ typedef struct _MetaStreamSourcePrivate
+   struct pw_stream *pipewire_stream;
+   struct spa_hook pipewire_stream_listener;
+   uint32_t node_id;
++  uint64_t node_serial;
+ 
+   struct spa_video_info_raw video_format;
+   ClutterColorState *color_state;
+@@ -2130,6 +2131,9 @@ on_stream_state_changed (void                 *data,
+       if (priv->node_id == SPA_ID_INVALID && priv->pipewire_stream)
+         {
+           priv->node_id = pw_stream_get_node_id (priv->pipewire_stream);
++          priv->node_serial =
++            pw_properties_get_uint64 (pw_stream_get_properties (priv->pipewire_stream),
++                                      PW_KEY_OBJECT_SERIAL, 0);
+           g_signal_emit (source, signals[READY], 0);
+         }
+       if (meta_stream_source_is_enabled (source))
+@@ -3459,3 +3463,12 @@ meta_stream_source_get_node_id (MetaStreamSource *source)
+ 
+   return priv->node_id;
+ }
++
++uint64_t
++meta_stream_source_get_node_serial (MetaStreamSource *source)
++{
++  MetaStreamSourcePrivate *priv =
++    meta_stream_source_get_instance_private (source);
++
++  return priv->node_serial;
++}
+diff --git a/src/backends/meta-stream-source.h b/src/backends/meta-stream-source.h
+index f67f2ea..91c182b 100644
+--- a/src/backends/meta-stream-source.h
++++ b/src/backends/meta-stream-source.h
+@@ -205,3 +205,5 @@ void meta_stream_source_renegotiate (MetaStreamSource *source);
+ ClutterColorState * meta_stream_source_get_color_state (MetaStreamSource *source);
+ 
+ uint32_t meta_stream_source_get_node_id (MetaStreamSource *source);
++
++uint64_t meta_stream_source_get_node_serial (MetaStreamSource *source);
+-- 
+2.56.1
+

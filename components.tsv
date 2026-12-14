@@ -16,7 +16,7 @@ sound-theme	1.1.0	27.0-1
 wallpapers	8.0.0	27.0-1
 default-settings	8.1.1	27.0-2
 pantheon-agent-polkit	8.1.0	27.0-2
-portals	8.3.0	27.0-9
+portals	8.3.0	27.0-10
 notifications	8.1.2	27.0-1
 quick-settings	1.4.0	27.0-6
 onboarding	8.1.0	27.0-5
@@ -40,7 +40,7 @@ settings-keyboard	9.0.0	27.0-5
 settings-applications	8.3.1	27.0-5
 settings-bluetooth	8.0.1	27.0-2
 settings-mouse-touchpad	9.0.0	27.0-2
-settings-security-privacy	8.0.3	27.0-6
+settings-security-privacy	8.0.3	27.0-7
 settings-locale	8.0.4	27.0-2
 settings-datetime	9.0.0	27.0-4
 bluetooth-daemon	8.0.0	27.0-3
