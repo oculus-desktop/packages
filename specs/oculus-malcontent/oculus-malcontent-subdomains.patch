@@ -1,0 +1,329 @@
+From: Oculus Desktop <noreply@oculus-desktop.invalid>
+Subject: [PATCH] Web filter entries cover subdomains
+
+Upstream matches each name exactly, so a block list naming example.com lets www.example.com through, and the
+published block lists assume parent domains are matched. Let block and allow entries cover subdomains (the most
+specific entry wins, allow beating block at the same level), and keep a block entry when safe search has a
+redirect for the same name. Downstream only.
+
+--- a/accounts-service/org.freedesktop.Malcontent.WebFilter.xml
++++ b/accounts-service/org.freedesktop.Malcontent.WebFilter.xml
+@@ -61,8 +61,8 @@
+ 
+       A block list which is defined inline as a list of domain names.
+ 
+-      Domain names are matched exactly (no prefix matching, globbing or regular
+-      expressions).
++      Each domain name also covers its subdomains. Globbing and regular
++      expressions are not supported.
+ 
+       This may be empty. If non-empty, it’s treated as if it were another list
+       in `BlockLists`.
+@@ -91,8 +91,8 @@
+ 
+       A allow list which is defined inline as a list of domain names.
+ 
+-      Domain names are matched exactly (no prefix matching, globbing or regular
+-      expressions).
++      Each domain name also covers its subdomains. Globbing and regular
++      expressions are not supported.
+ 
+       This may be empty. If non-empty, it’s treated as if it were another list
+       in `AllowLists`.
+--- a/libmalcontent-web/filter-updater.c
++++ b/libmalcontent-web/filter-updater.c
+@@ -1430,7 +1430,7 @@
+             {
+               if (cdb_make_put (&cdbm, safe_search_substitutions[j].hostname, strlen (safe_search_substitutions[j].hostname),
+                                 safe_search_substitutions[j].replacement, strlen (safe_search_substitutions[j].replacement),
+-                                CDB_PUT_REPLACE) != 0)
++                                CDB_PUT_INSERT) < 0)  /* keep a block entry for this hostname */
+                 {
+                   int errsv = errno;
+                   g_task_return_new_error (task,
+--- a/nss/nss-malcontent.c
++++ b/nss/nss-malcontent.c
+@@ -79,6 +79,14 @@
+  *  - A hostname prefixed with `~` as a key, with an empty value, indicates that
+  *    hostname should be _allowed_ (even if the `*` key is present in the file).
+  *
++ * Blocked and allowed entries also cover the hostname’s subdomains: an entry
++ * for `example.com` applies to `www.example.com` and `a.b.example.com`. A
++ * parent domain must contain a dot, so a single label such as `com` only ever
++ * matches itself. The most specific entry wins, and at the same level an allow
++ * entry beats a block entry. Redirects apply to the exact hostname only; a
++ * blocked parent domain overrides them, an allowed parent domain does not.
++ * Names are compared in lower case, ignoring a trailing dot.
++ *
+  * The hostname `use-application-dns.net` is *always* blocked to indicate to
+  * browsers that DNS-over-HTTPS should be disabled, as it bypasses this filter
+  * module. See the
+@@ -259,6 +267,34 @@
+     assert (0);  /* should not be reached */
+ }
+ 
++/* Looks up @key in the database. Returns true if it’s there, setting @vlen to
++ * the length of its value, which can then be read with cdb_bread(). */
++static bool
++filter_list_contains (int         filter_list_fd,
++                      const char *key,
++                      cdbi_t     *vlen)
++{
++  return filter_list_fd >= 0 &&
++         cdb_seek (filter_list_fd, key, strlen (key), vlen) > 0;
++}
++
++/* Copies @name to @out in the form used by the filter list keys: lower case,
++ * without a trailing dot. @out must be at least as long as @name. */
++static void
++normalize_hostname (const char *name,
++                    char       *out)
++{
++  size_t i;
++
++  for (i = 0; name[i] != '\0'; i++)
++    out[i] = (name[i] >= 'A' && name[i] <= 'Z') ? name[i] - 'A' + 'a' : name[i];
++
++  if (i > 0 && out[i - 1] == '.')
++    i--;
++
++  out[i] = '\0';
++}
++
+ /* As per https://elixir.bootlin.com/glibc/glibc-2.41/source/nss/getaddrinfo.c,
+  * glibc only calls gethostbyname4_r and gethostbyname3_r conditionally. If we
+  * want to support the most possible queries (and versions of glibc), provide
+@@ -321,12 +357,11 @@
+       int filter_list_fd __attribute__((__cleanup__(clear_fd))) = -1;
+       size_t name_len = strlen (name);
+       char allow_name[HOSTNAME_MAX + 2] = { '\0' };
+-      size_t allow_name_len = 0;
++      char normalized_name[HOSTNAME_MAX + 1] = { '\0' };
++      bool is_allowed = false, is_blocked = false, is_redirected = false;
+       cdbi_t vlen;
+       int open_filter_list_errno;
+ 
+-      /* Build the database key for the allowlist entry for @name by prefixing
+-       * with a tilde. */
+       if (name_len >= sizeof (allow_name) - 1)
+         {
+           *errnop = ENOMEM;
+@@ -334,9 +369,7 @@
+           return NSS_STATUS_UNAVAIL;
+         }
+ 
+-      allow_name[0] = '~';
+-      strcpy (allow_name + 1, name);
+-      allow_name_len = name_len + 1;
++      normalize_hostname (name, normalized_name);
+ 
+       /* Open the filter list. */
+       open_filter_list_errno = open_filter_list (&filter_list_fd);
+@@ -347,50 +380,81 @@
+           return NSS_STATUS_UNAVAIL;
+         }
+ 
+-      if (filter_list_fd >= 0 &&
+-          cdb_seek (filter_list_fd, name, name_len, &vlen) > 0)
++      /* Check the name itself, then each of its parent domains, most specific
++       * first. */
++      for (const char *domain = normalized_name; domain != NULL && *domain != '\0';)
+         {
+-          /* @name was found in the database. If the value is non-empty then
+-           * that’s a redirect destination. */
+-          if (vlen > 0 && vlen <= sizeof (redirect_hostname))
++          const bool is_exact = (domain == normalized_name);
++          const char *dot = strchr (domain, '.');
++
++          /* A top level domain never covers its subdomains */
++          if (!is_exact && dot == NULL)
++            break;
++
++          /* Allow list overrides block lists at the same level. The database
++           * key for an allow entry is prefixed with a tilde. */
++          allow_name[0] = '~';
++          strcpy (allow_name + 1, domain);
++
++          if (filter_list_contains (filter_list_fd, allow_name, &vlen))
+             {
+-              struct addrinfo hints;
+-              int retval;
++              is_allowed = true;
+ 
+-              memset (&hints, 0, sizeof (hints));
+-              hints.ai_family = af;
+-              hints.ai_flags = AI_V4MAPPED | AI_ADDRCONFIG;
++              /* An explicit allow of this very name also disables redirects */
++              if (is_exact)
++                is_redirected = false;
+ 
+-              retval = cdb_bread (filter_list_fd, redirect_hostname, vlen);
+-              if (retval == 0)
++              break;
++            }
++
++          if (filter_list_contains (filter_list_fd, domain, &vlen))
++            {
++              if (vlen == 0)
+                 {
+-                  recursing = true;
+-                  retval = getaddrinfo (redirect_hostname, NULL, &hints, &redirect_addrinfo);
+-                  recursing = false;
++                  is_blocked = true;
++                  break;
+                 }
+ 
+-              if (retval == 0)
+-                domain_action = REDIRECT;
+-              else
+-                domain_action = BLOCK;
+-            }
+-          else
+-            {
+-              domain_action = BLOCK;
++              /* A non-empty value is a redirect destination, which only
++               * applies to the exact name */
++              if (is_exact)
++                {
++                  if (vlen < sizeof (redirect_hostname) &&
++                      cdb_bread (filter_list_fd, redirect_hostname, vlen) == 0)
++                    is_redirected = true;
++                  else
++                    is_blocked = true;
++                }
+             }
++
++          domain = (dot != NULL) ? dot + 1 : NULL;
+         }
+ 
+-      if (filter_list_fd >= 0 &&
+-          cdb_seek (filter_list_fd, "*", strlen ("*"), &vlen) > 0)
++      /* Wildcard means that all websites are blocked by default. */
++      if (!is_allowed && filter_list_contains (filter_list_fd, "*", &vlen))
++        is_blocked = true;
++
++      if (is_blocked)
+         {
+-          /* Wildcard means that all websites are blocked by default. */
+           domain_action = BLOCK;
+         }
++      else if (is_redirected)
++        {
++          struct addrinfo hints;
++          int retval;
++
++          memset (&hints, 0, sizeof (hints));
++          hints.ai_family = af;
++          hints.ai_flags = AI_V4MAPPED | AI_ADDRCONFIG;
++
++          recursing = true;
++          retval = getaddrinfo (redirect_hostname, NULL, &hints, &redirect_addrinfo);
++          recursing = false;
+ 
+-      if (filter_list_fd >= 0 &&
+-          cdb_seek (filter_list_fd, allow_name, allow_name_len, &vlen) > 0)
++          domain_action = (retval == 0) ? REDIRECT : BLOCK;
++        }
++      else if (is_allowed)
+         {
+-          /* Allow list overrides block lists. */
+           domain_action = ALLOW;
+         }
+     }
+--- a/nss/tests/nss-malcontent.c
++++ b/nss/tests/nss-malcontent.c
+@@ -427,6 +427,84 @@
+ }
+ 
+ static void
++test_nss_malcontent_subdomains (void)
++{
++  g_autoptr(MockFilterListHandle) handle = NULL;
++
++  g_test_summary ("Test that entries cover subdomains, and the most specific one wins");
++
++  assert_load_nss_malcontent_module ();
++
++  handle = set_mock_filter_list ((const FilterListEntry[]) {
++    { "duckduckgo.com", NULL },
++    { "~help.duckduckgo.com", NULL },
++    { "ads.help.duckduckgo.com", NULL },
++    { "~example.org", NULL },
++    { "tracker.example.org", NULL },
++    { "com", NULL },
++    { NULL, NULL },
++  });
++
++  assert_lookup_is_sinkhole ("duckduckgo.com");
++  assert_lookup_is_sinkhole ("www.duckduckgo.com");
++  assert_lookup_is_sinkhole ("a.b.duckduckgo.com");
++  assert_lookup_is_sinkhole ("WWW.DuckDuckGo.com");
++  assert_lookup_is_not_sinkhole ("notduckduckgo.com");
++  assert_lookup_is_not_sinkhole ("duckduckgo.com.example.net");
++  assert_lookup_is_not_sinkhole ("help.duckduckgo.com");
++  assert_lookup_is_not_sinkhole ("www.help.duckduckgo.com");
++  assert_lookup_is_sinkhole ("ads.help.duckduckgo.com");
++  assert_lookup_is_not_sinkhole ("www.example.org");
++  assert_lookup_is_sinkhole ("tracker.example.org");
++  assert_lookup_is_not_sinkhole ("not-blocked.com");
++}
++
++static void
++test_nss_malcontent_subdomains_allowlist (void)
++{
++  g_autoptr(MockFilterListHandle) handle = NULL;
++
++  g_test_summary ("Test that allow entries cover subdomains when everything else is blocked");
++
++  assert_load_nss_malcontent_module ();
++
++  handle = set_mock_filter_list ((const FilterListEntry[]) {
++    { "*", NULL },
++    { "~duckduckgo.com", NULL },
++    { NULL, NULL },
++  });
++
++  assert_lookup_is_not_sinkhole ("www.duckduckgo.com");
++  assert_lookup_is_sinkhole ("google.com");
++  assert_lookup_is_sinkhole ("notduckduckgo.com");
++}
++
++static void
++test_nss_malcontent_subdomains_redirect (void)
++{
++  g_autoptr(MockFilterListHandle) handle = NULL;
++
++  g_test_summary ("Test how redirects combine with parent domain entries");
++
++  assert_load_nss_malcontent_module ();
++
++  handle = set_mock_filter_list ((const FilterListEntry[]) {
++    { "duckduckgo.com", "always-resolves.com" },
++    { "safe.example.org", "always-resolves.com" },
++    { "~example.org", NULL },
++    { "safe.example.net", "always-resolves.com" },
++    { "example.net", NULL },
++    { NULL, NULL },
++  });
++
++  /* A redirect isn’t inherited by subdomains */
++  assert_lookup_is_not_sinkhole ("www.duckduckgo.com");
++  /* An allowed parent keeps the redirect, a blocked parent overrides it */
++  assert_lookup_is_redirect ("safe.example.org", "always-resolves.com");
++  assert_lookup_is_sinkhole ("safe.example.net");
++}
++
++static void
+ test_nss_malcontent_unsupported_address_family (void)
+ {
+   g_autoptr(MockFilterListHandle) handle = NULL;
+@@ -619,6 +697,9 @@
+   g_test_add_func ("/nss-malcontent/basic-allowlist", test_nss_malcontent_basic_allowlist);
+   g_test_add_func ("/nss-malcontent/use-application-dns", test_malcontent_use_application_dns);
+   g_test_add_func ("/nss-malcontent/redirect", test_nss_malcontent_redirect);
++  g_test_add_func ("/nss-malcontent/subdomains", test_nss_malcontent_subdomains);
++  g_test_add_func ("/nss-malcontent/subdomains/allowlist", test_nss_malcontent_subdomains_allowlist);
++  g_test_add_func ("/nss-malcontent/subdomains/redirect", test_nss_malcontent_subdomains_redirect);
+   g_test_add_func ("/nss-malcontent/unsupported-address-family", test_nss_malcontent_unsupported_address_family);
+   g_test_add_func ("/nss-malcontent/too-long-hostname", test_nss_malcontent_too_long_hostname);
+   g_test_add_func ("/nss-malcontent/getpwuid-errors", test_nss_malcontent_getpwuid_errors);

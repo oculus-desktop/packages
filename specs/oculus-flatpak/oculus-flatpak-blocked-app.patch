@@ -1,0 +1,57 @@
+From: Oculus Desktop <noreply@oculus-desktop.invalid>
+Subject: flatpak-run: tell the Screen Time agent about an app refused by parental controls
+
+A blocked app started from the dock or the applications menu only printed an error nobody sees. The agent of
+oculus-desktop/oculus-family shows it, with a button to ask a parent. Downstream only.
+
+--- a/common/flatpak-run.c
++++ b/common/flatpak-run.c
+@@ -3054,6 +3054,30 @@
+ 
+ /* Check that this user is actually allowed to run this app. When running
+  * from the gnome-initial-setup session, an app filter might not be available. */
++#ifdef HAVE_LIBMALCONTENT
++/* Nothing is shown when an app launched from the desktop is refused: ask the Screen Time agent
++ * (oculus-desktop/oculus-family) to say so, and to offer asking a parent. Without it nothing happens. */
++static void
++tell_family_agent (const char *app_ref)
++{
++  g_autoptr(GDBusConnection) bus = NULL;
++  g_autoptr(GVariant) reply = NULL;
++  GVariantBuilder parameters;
++
++  bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
++  if (bus == NULL)
++    return;
++
++  g_variant_builder_init (&parameters, G_VARIANT_TYPE ("av"));
++  g_variant_builder_add (&parameters, "v", g_variant_new_string (app_ref));
++  reply = g_dbus_connection_call_sync (bus, "com.oculusdesktop.FamilyAgent", "/com/oculusdesktop/FamilyAgent",
++                                       "org.freedesktop.Application", "ActivateAction",
++                                       g_variant_new ("(sav@a{sv})", "blocked-app", &parameters,
++                                                      g_variant_new_array (G_VARIANT_TYPE ("{sv}"), NULL, 0)),
++                                       NULL, G_DBUS_CALL_FLAGS_NONE, 5000, NULL, NULL);
++}
++#endif  /* HAVE_LIBMALCONTENT */
++
+ static gboolean
+ check_parental_controls (FlatpakDecomposed *app_ref,
+                          FlatpakDeploy     *deploy,
+@@ -3143,10 +3167,13 @@
+                                                             G_APP_INFO (app_info));
+ 
+   if (!allowed)
+-    return flatpak_fail_error (error, FLATPAK_ERROR_PERMISSION_DENIED,
+-                               /* Translators: The placeholder is for an app ref. */
+-                               _("Running %s is not allowed by the policy set by your administrator"),
+-                               flatpak_decomposed_get_ref (app_ref));
++    {
++      tell_family_agent (flatpak_decomposed_get_ref (app_ref));
++      return flatpak_fail_error (error, FLATPAK_ERROR_PERMISSION_DENIED,
++                                 /* Translators: The placeholder is for an app ref. */
++                                 _("Running %s is not allowed by the policy set by your administrator"),
++                                 flatpak_decomposed_get_ref (app_ref));
++    }
+ #endif  /* HAVE_LIBMALCONTENT */
+ 
+   return TRUE;

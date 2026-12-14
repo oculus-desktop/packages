@@ -1,0 +1,254 @@
+From: Philip Withnall <pwithnall@gnome.org>
+Subject: flatpak-run: Add support for parental controls web filtering
+
+Upstream pull request https://github.com/flatpak/flatpak/pull/6436 (closed unmerged; see
+https://gitlab.freedesktop.org/pwithnall/malcontent/-/issues/101), carried by Oculus Desktop so that a child cannot
+switch the website filter off for an app: every sandbox with network access gets the host's NSS module and filter
+lists. Changed from upstream:
+ - the module's directory is named to ldconfig, so runtimes with their own ld.so.conf find it too
+ - the ld.so.cache checksum changes, so caches from before are not reused
+ - a runtime that lists `malcontent` itself is left alone, and otherwise it goes after `files` and `myhostname`
+ - the binds come after the app's filesystem permissions, so that nothing those hide or replace covers the filter
+ - a file without a `hosts:` line, or with one only in a comment, no longer stops the app from starting
+
+diff --git a/common/flatpak-run.c b/common/flatpak-run.c
+index 0bceca7..3c708f7 100644
+--- a/common/flatpak-run.c
++++ b/common/flatpak-run.c
+@@ -1444,6 +1444,187 @@ flatpak_run_add_dconf_args (FlatpakBwrap *bwrap,
+   return TRUE;
+ }
+ 
++static gboolean
++flatpak_run_add_nss_malcontent_library_args (FlatpakBwrap *bwrap)
++{
++#ifdef HAVE_LIBMALCONTENT
++  /* The SO version is set by glibc, so we only ever have to check for
++   * version 2 (until glibc breaks NSS API). It should always be in one of these
++   * two places on the host system. */
++  const char *nss_malcontent_library = "/lib/libnss_malcontent.so.2";
++  const char *nss_malcontent_library64 = "/lib64/libnss_malcontent.so.2";
++
++  /* Bind mount the malcontent NSS module into the sandbox, and list its bind
++   * location in ld.so.conf.d so it appears in the library load path. */
++  const char *ld_path_library = "/run/flatpak/nss-malcontent/lib/libnss_malcontent.so.2";
++
++  if (g_file_test (nss_malcontent_library64, G_FILE_TEST_EXISTS))
++    {
++      flatpak_bwrap_add_args (bwrap, "--ro-bind", nss_malcontent_library64, ld_path_library, NULL);
++    }
++  else if (g_file_test (nss_malcontent_library, G_FILE_TEST_EXISTS))
++    {
++      flatpak_bwrap_add_args (bwrap, "--ro-bind", nss_malcontent_library, ld_path_library, NULL);
++    }
++  else
++    {
++      g_debug ("%s or %s not found on host system; web filtering cannot be enabled",
++               nss_malcontent_library64, nss_malcontent_library);
++      return FALSE;
++    }
++#endif
++
++  return TRUE;
++}
++
++static void
++flatpak_run_add_nss_malcontent_args (FlatpakBwrap         *bwrap,
++                                     FlatpakContextShares  shares,
++                                     gboolean              use_ld_so_cache)
++{
++#ifdef HAVE_LIBMALCONTENT
++  /* We bind-mount the entire filter lists dir, so that a per-user blocklist can
++   * be created while this flatpak is running, without the sandbox having to be
++   * recreated to bind it. */
++  const char *nss_malcontent_filter_lists_dir = "/var/lib/malcontent-nss/filter-lists/";
++
++  /* If the app can’t use the network due to sandboxing, or malcontent doesn’t
++   * exist on the host system, don’t do anything. */
++  if (!(shares & FLATPAK_CONTEXT_SHARED_NETWORK) ||
++      !g_file_test (nss_malcontent_filter_lists_dir, G_FILE_TEST_EXISTS))
++    return;
++
++  /* Bind mount the malcontent NSS module into the sandbox, at the location
++   * pre-listed in `ld.so.conf` so it appears in the library load path. */
++  if (!flatpak_run_add_nss_malcontent_library_args (bwrap))
++    return;
++
++  /* If `ld.so.cache` isn’t being used, ensure the nss-malcontent module can
++   * still be found. */
++  if (!use_ld_so_cache)
++    flatpak_run_extend_ld_path (bwrap, "/run/flatpak/nss-malcontent/lib", NULL);
++
++  /* Actually bind the filter lists dir. /var/lib/malcontent-nss is a symlink on a real system: the bind follows it
++   * if the app's filesystem permissions put it in the sandbox, and makes a directory there otherwise. */
++  flatpak_bwrap_add_args (bwrap, "--ro-bind", nss_malcontent_filter_lists_dir, nss_malcontent_filter_lists_dir, NULL);
++#endif
++}
++
++static gboolean
++flatpak_run_add_nss_malcontent_args_late (FlatpakBwrap  *bwrap,
++                                          GFile         *runtime_files,
++                                          GError       **error)
++{
++#ifdef HAVE_LIBMALCONTENT
++  g_autofree char *runtime_etc_nsswitch_conf = NULL;
++  size_t runtime_etc_nsswitch_conf_len = 0;
++
++  /* Add the bwrap arguments necessary to override /etc/nsswitch.conf for the
++   * app. This is necessary to enable the libnss_malcontent.so.2 module for web
++   * filtering. It has to happen late in the app run process because it involves
++   *  1. Load `/etc/nsswitch.conf` from the runtime (or from the host system if
++   *     not provided by the runtime).
++   *  2. Parse and modify it to add `malcontent` to the `hosts:` line.
++   *  3. Bind the modified version into the sandbox on top of the version from
++   *     the runtime. This requires that the runtime’s files are already bound.
++   */
++  if (runtime_files != NULL)
++    {
++      g_autoptr(GFile) runtime_etc_nsswitch_conf_path = NULL;
++      g_autoptr(GError) local_error = NULL;
++
++      runtime_etc_nsswitch_conf_path = g_file_resolve_relative_path (runtime_files, "etc/nsswitch.conf");
++      if (!g_file_get_contents (g_file_peek_path (runtime_etc_nsswitch_conf_path), &runtime_etc_nsswitch_conf,
++                                &runtime_etc_nsswitch_conf_len, &local_error) &&
++          !g_error_matches (local_error, G_FILE_ERROR, G_FILE_ERROR_NOENT))
++        return FALSE;
++    }
++
++  /* Fall back to loading `/etc/nsswitch.conf` from the host if it’s not
++   * available in the runtime (which is unlikely). */
++  if (runtime_etc_nsswitch_conf == NULL)
++    {
++      if (!g_file_get_contents ("/etc/nsswitch.conf", &runtime_etc_nsswitch_conf,
++                                &runtime_etc_nsswitch_conf_len, error))
++        return FALSE;
++    }
++
++  /* Find the `hosts:` line (see man:nsswitch.conf(5) for details of the format): at the start of a line, not in a
++   * comment. An app must still start if there is none. */
++  const char *hosts = runtime_etc_nsswitch_conf;
++  while (hosts != NULL && !g_str_has_prefix (hosts, "hosts:"))
++    {
++      hosts = strchr (hosts, '\n');
++      if (hosts != NULL)
++        hosts++;
++    }
++  if (hosts == NULL)
++    {
++      g_debug ("No hosts: line in nsswitch.conf; web filtering cannot be enabled");
++      return TRUE;
++    }
++
++  /* A runtime that already lists the module is left as it is. */
++  const char *file_end = runtime_etc_nsswitch_conf + runtime_etc_nsswitch_conf_len;
++  const char *line_end = memchr (hosts, '\n', file_end - hosts);
++  if (line_end == NULL)
++    line_end = file_end;
++
++  g_autofree char *hosts_line = g_strndup (hosts, line_end - hosts);
++  if (strstr (hosts_line, "malcontent") != NULL)
++    return TRUE;
++
++  /* Insert after `files` and `myhostname` (and any action such as `[NOTFOUND=return]` belonging to them). */
++  const char *insertion_point = hosts + strlen ("hosts:");
++  while (TRUE)
++    {
++      while (insertion_point < line_end && (*insertion_point == ' ' || *insertion_point == '\t'))
++        insertion_point++;
++
++      const char *word_end = insertion_point;
++      if (word_end < line_end && *word_end == '[')
++        {
++          while (word_end < line_end && *word_end != ']')
++            word_end++;
++          if (word_end < line_end)
++            word_end++;
++        }
++      else
++        {
++          while (word_end < line_end && *word_end != ' ' && *word_end != '\t' && *word_end != '[')
++            word_end++;
++
++          g_autofree char *word = g_strndup (insertion_point, word_end - insertion_point);
++          if (!g_str_equal (word, "files") && !g_str_equal (word, "myhostname"))
++            break;
++        }
++      insertion_point = word_end;
++    }
++
++  g_assert (insertion_point <= file_end);
++
++  /* Build and bind a modified version of the file, inserting `malcontent `
++   * immediately after `insertion_point`. */
++  g_autoptr(GString) app_etc_nsswitch_conf = g_string_new ("");
++  g_string_append_len (app_etc_nsswitch_conf, runtime_etc_nsswitch_conf,
++                       insertion_point - runtime_etc_nsswitch_conf);
++  if (insertion_point[-1] != ' ' && insertion_point[-1] != '\t')
++    g_string_append_c (app_etc_nsswitch_conf, ' ');
++  g_string_append (app_etc_nsswitch_conf, "malcontent ");
++  g_string_append_len (app_etc_nsswitch_conf, insertion_point,
++                       runtime_etc_nsswitch_conf_len - (insertion_point - runtime_etc_nsswitch_conf));
++
++  return flatpak_bwrap_add_args_data (bwrap,
++                                      "nss-malcontent",
++                                      app_etc_nsswitch_conf->str,
++                                      app_etc_nsswitch_conf->len,
++                                      "/etc/nsswitch.conf",
++                                      error);
++#else
++  return TRUE;
++#endif
++}
++
+ static gboolean
+ flatpak_run_save_environ (const char * const  *run_environ,
+                           const char          *dir,
+@@ -2853,6 +3034,9 @@ calculate_ld_cache_checksum (GBytes   *app_deploy_data,
+     g_checksum_update (ld_so_checksum, (guchar *) app_extensions, -1);
+   if (runtime_extensions)
+     g_checksum_update (ld_so_checksum, (guchar *) runtime_extensions, -1);
++#ifdef HAVE_LIBMALCONTENT
++  g_checksum_update (ld_so_checksum, (guchar *) "nss-malcontent", -1);
++#endif
+ 
+   return g_strdup (g_checksum_get_string (ld_so_checksum));
+ }
+@@ -2967,6 +3151,11 @@ regenerate_ld_cache (GPtrArray    *base_argv_array,
+                             "--symlink", "../usr/etc/ld.so.conf", "/etc/ld.so.conf",
+                             NULL);
+ 
++  /* Ensure the nss-malcontent library is available for `ldconfig` to see, as
++   * it’s bound to a non-standard path to avoid clashing with the /lib directory
++   * from the runtime. */
++  flatpak_run_add_nss_malcontent_library_args (bwrap);
++
+   tmp_basename = g_strconcat (checksum, ".XXXXXX", NULL);
+   glnx_gen_temp_name (tmp_basename);
+ 
+@@ -2992,7 +3181,11 @@ regenerate_ld_cache (GPtrArray    *base_argv_array,
+     return -1;
+ 
+   flatpak_bwrap_add_args (bwrap,
+-                          "ldconfig", "-X", "-C", sandbox_cache_path, NULL);
++                          "ldconfig", "-X", "-C", sandbox_cache_path,
++#ifdef HAVE_LIBMALCONTENT
++                          "/run/flatpak/nss-malcontent/lib",
++#endif
++                          NULL);
+ 
+   flatpak_bwrap_finish (bwrap);
+ 
+@@ -3867,6 +4060,13 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
+     }
+ 
+   flatpak_run_add_socket_args_late (bwrap, shares);
++
++  /* After the app's filesystem permissions, so that nothing they hide or replace can cover the filter. */
++  flatpak_run_add_nss_malcontent_args (bwrap, shares, use_ld_so_cache);
++
++  if (!flatpak_run_add_nss_malcontent_args_late (bwrap, runtime_files, error))
++    return FALSE;
++
+   add_font_path_args (bwrap);
+   add_icon_path_args (bwrap);
+ 
