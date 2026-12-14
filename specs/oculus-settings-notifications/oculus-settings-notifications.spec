@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-notifications
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon settings-notifications (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-notifications
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-settings-notifications-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-settings-notifications-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -32,7 +32,7 @@ settings-notifications from the elementary OS Pantheon desktop, built from the O
 fork of https://github.com/elementary/settings-notifications.
 
 %prep
-%autosetup -n oculus-settings-notifications-27.0-2
+%autosetup -n oculus-settings-notifications-27.0-3
 
 %build
 %meson 
@@ -54,6 +54,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- Merge upstream elementary changes: CSS media queries for dark previews, Granite deprecations
+
 * Tue Dec 08 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - Add the "Silence while playing" switch
 
