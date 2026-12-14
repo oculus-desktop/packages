@@ -1,7 +1,7 @@
 component	fork tag	upstream repo	upstream base commit	commit date
 granite	7.9.0-oculus.1	elementary/granite	8dc2b718f4c8ee7aec87c69a66bc68c3faf820e2	2026-12-13
 pantheon-wayland	1.1.0-oculus.1	elementary/pantheon-wayland	74020b3651bd4a11b5b3d672454d6ee4064237f2	2026-04-24
-gala	27.0-16	elementary/gala	7378160350c1469b43fee1de0ed00f260839b75a	2026-12-11
+gala	27.0-17	elementary/gala	7378160350c1469b43fee1de0ed00f260839b75a	2026-12-11
 wingpanel	27.0-2	elementary/wingpanel	f3db70302cc6995cfdfd6c55a65db5f9f45b9db1	2026-12-08
 dock	27.0-4	elementary/dock	c7becc59031e3b0d40d8dfd98ab3bab0ec5f84fe	2026-12-08
 greeter	27.0-7	elementary/greeter	de9eed7dc37bd3edda2d22e68ddcdf8e96002b89	2026-12-11
@@ -17,7 +17,7 @@ sound-theme	27.0-1	elementary/sound-theme	8515a06180a3a58101eb96bbfe067789843a72
 wallpapers	27.0-1	elementary/wallpapers	e5d614c1ad9190c2b2568f88ee9614a787c686ed	2026-11-17
 default-settings	27.0-2	elementary/default-settings	915d1a0b63865ce3f0d44a68318d55ef9ca90fe6	2026-10-13
 pantheon-agent-polkit	27.0-2	elementary/pantheon-agent-polkit	13464628f045361c8617e2b008f1c89e416a32ad	2026-12-03
-portals	27.0-9	elementary/portals	b3c09155f835b28ce85ef36f48bb51b68d790cd5	2026-12-08
+portals	27.0-10	elementary/portals	b3c09155f835b28ce85ef36f48bb51b68d790cd5	2026-12-08
 notifications	27.0-1	elementary/notifications	55ca0cef82f3054fdc29eaa72aea331d9295561c	2026-11-21
 quick-settings	27.0-6	elementary/quick-settings	24a5608e2eeef71daaa2942f61725fa0811b38e1	2026-12-03
 onboarding	27.0-5	elementary/onboarding	f121b08d088fe76e31cf5aa286f186b1d44392ee	2026-12-03
@@ -36,12 +36,12 @@ settings-network	27.0-4	elementary/settings-network	d76883b4f394bf5d444f1bd34c69
 settings-sound	27.0-1	elementary/settings-sound	c99a5504a02d396c2471fe82585416d7ce560d98	2026-12-03
 settings-system	27.0-6	elementary/settings-system	171ded93a56af5dac3a7f5a143c9f01a01c17fec	2026-12-03
 settings-useraccounts	27.0-8	elementary/settings-useraccounts	f8bb6237bc12bbc32d882aa947368e8b820202d9	2026-12-10
-settings-power	27.0-4	elementary/settings-power	b59f596c61bb82ecaadfffbf48247d313c9182a6	2026-12-07
+settings-power	27.0-5	elementary/settings-power	97b90baf15d6f23c38bc18ab6afac2587cea6f38	2026-12-14
 settings-keyboard	27.0-5	elementary/settings-keyboard	151314c9abce7eefebd2e0e799d239e0b7051e89	2026-12-09
 settings-applications	27.0-5	elementary/settings-applications	acac1554a6df04c01681a2ac5d482cc0fe1e7feb	2026-12-08
 settings-bluetooth	27.0-2	elementary/settings-bluetooth	8f8c130d07637cadf311c4b9ac7cdd2db6d8de9a	2026-12-01
 settings-mouse-touchpad	27.0-2	elementary/settings-mouse-touchpad	5218506c27e2bc9426a60142657fced0706be7be	2026-12-09
-settings-security-privacy	27.0-6	elementary/settings-security-privacy	503bc5702d54d2531fac44fbb60bac134f3ffac9	2026-12-08
+settings-security-privacy	27.0-7	elementary/settings-security-privacy	503bc5702d54d2531fac44fbb60bac134f3ffac9	2026-12-08
 settings-locale	27.0-2	elementary/settings-locale	12cfadbddc7a4886a58c4be33a77bb9310e7ec4d	2026-12-08
 settings-datetime	27.0-4	elementary/settings-datetime	4c8b24665f3b3e6fadd8bbb818f2313eadb84454	2026-12-10
 bluetooth-daemon	27.0-3	elementary/bluetooth-daemon	b08a820e9b0cb44492da6e8a876ea922f295898c	2026-12-10
