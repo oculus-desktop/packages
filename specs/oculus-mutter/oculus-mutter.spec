@@ -47,6 +47,8 @@ Patch4:        0005-oculus-content-type.patch
 Patch5:        0006-oculus-toplevel-icon.patch
 # Oculus Desktop: wp_security_context_v1. Sandboxed clients see an allowlist of globals, plus the ones their desktop file grants with X-KDE-Wayland-Interfaces.
 Patch6:        0007-oculus-security-context.patch
+# Oculus Desktop: a sandboxed app that was not granted layer-shell is held until Gala has asked the user.
+Patch7:        0008-oculus-layer-shell-approval.patch
 Source0:       http://download.gnome.org/sources/%{name}/%{gnome_major_version}/%{name}-%{gnome_tarball_version}.tar.xz
 
 %gnome_check_version
@@ -240,6 +242,7 @@ Viewer for nested mutter instances.
 - Add wp-content-type-v1
 - Add xdg-toplevel-icon-v1
 - Add wp-security-context-v1: sandboxed clients see an allowlist of globals
+- Hold layer surfaces of sandboxed apps until the user answers (layer-shell-approval-requested)
 
 * Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus4
 - Drop the adopt-server-focus patch; Gala no longer moves the focus while mutter handles a focus event
