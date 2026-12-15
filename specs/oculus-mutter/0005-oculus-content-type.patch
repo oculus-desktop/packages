@@ -1,0 +1,449 @@
+From 9db178ed783967a5ac42576ad1ad027e930219ef Mon Sep 17 00:00:00 2001
+From: Justin Haygood <jhaygood86@gmail.com>
+Date: Tue, 15 Dec 2026 10:30:07 -0500
+Subject: [PATCH] oculus: wp-content-type-v1
+
+Signed-off-by: Justin Haygood <jhaygood86@gmail.com>
+---
+ src/core/window-private.h                  |   1 +
+ src/core/window.c                          |  22 +++
+ src/meson.build                            |   3 +
+ src/meta/window.h                          |   3 +
+ src/wayland/meta-wayland-content-type.c    | 210 +++++++++++++++++++++
+ src/wayland/meta-wayland-content-type.h    |  14 ++
+ src/wayland/meta-wayland-surface-private.h |   5 +
+ src/wayland/meta-wayland-surface.c         |  18 ++
+ src/wayland/meta-wayland-versions.h        |   1 +
+ src/wayland/meta-wayland.c                 |   2 +
+ 10 files changed, 279 insertions(+)
+ create mode 100644 src/wayland/meta-wayland-content-type.c
+ create mode 100644 src/wayland/meta-wayland-content-type.h
+
+diff --git a/src/core/window-private.h b/src/core/window-private.h
+index 37b30f7..b295a44 100644
+--- a/src/core/window-private.h
++++ b/src/core/window-private.h
+@@ -824,6 +824,7 @@ void meta_window_ensure_close_dialog_timeout (MetaWindow *window);
+ void meta_window_emit_size_changed (MetaWindow *window);
+ 
+ void meta_window_emit_layer_shell_changed (MetaWindow *window);
++void meta_window_emit_content_type_changed (MetaWindow *window);
+ 
+ void meta_window_emit_configure (MetaWindow       *window,
+                                  MetaWindowConfig *window_config);
+diff --git a/src/core/window.c b/src/core/window.c
+index 0ac26dc..54ed3cf 100644
+--- a/src/core/window.c
++++ b/src/core/window.c
+@@ -255,6 +255,7 @@ enum
+   HIGHEST_SCALE_MONITOR_CHANGED,
+   CONFIGURE,
+   LAYER_SHELL_CHANGED,
++  CONTENT_TYPE_CHANGED,
+ 
+   LAST_SIGNAL
+ };
+@@ -867,6 +868,21 @@ meta_window_class_init (MetaWindowClass *klass)
+                   0,
+                   NULL, NULL, NULL,
+                   G_TYPE_NONE, 0);
++
++  /**
++   * MetaWindow::content-type-changed:
++   * @window: a #MetaWindow
++   *
++   * Oculus Desktop: the wp_content_type_v1 hint of the window changed.
++   * See meta_window_get_content_type().
++   */
++  window_signals[CONTENT_TYPE_CHANGED] =
++    g_signal_new ("content-type-changed",
++                  G_TYPE_FROM_CLASS (object_class),
++                  G_SIGNAL_RUN_LAST,
++                  0,
++                  NULL, NULL, NULL,
++                  G_TYPE_NONE, 0);
+ }
+ 
+ static void
+@@ -8138,6 +8154,12 @@ meta_window_emit_layer_shell_changed (MetaWindow *window)
+   g_signal_emit (window, window_signals[LAYER_SHELL_CHANGED], 0);
+ }
+ 
++void
++meta_window_emit_content_type_changed (MetaWindow *window)
++{
++  g_signal_emit (window, window_signals[CONTENT_TYPE_CHANGED], 0);
++}
++
+ void
+ meta_window_force_restore_shortcuts (MetaWindow         *window,
+                                      ClutterInputDevice *source)
+diff --git a/src/meson.build b/src/meson.build
+index b0b58ac..002de16 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -496,6 +496,8 @@ mutter_sources += [
+   'wayland/meta-wayland-actor-surface.h',
+   'wayland/meta-wayland-background-effect.c',
+   'wayland/meta-wayland-background-effect.h',
++  'wayland/meta-wayland-content-type.c',
++  'wayland/meta-wayland-content-type.h',
+   'wayland/meta-wayland-buffer.c',
+   'wayland/meta-wayland-buffer.h',
+   'wayland/meta-wayland.c',
+@@ -1016,6 +1018,7 @@ wayland_protocols = [
+   ['cursor-shape', 'staging', 1, ],
+   ['drm-lease', 'staging', 1, ],
+   ['ext-background-effect', 'staging', 1, ],
++  ['content-type', 'staging', 1, ],
+   ['fractional-scale', 'staging', 1, ],
+   ['fifo', 'staging', 1, ],
+   ['gtk-shell', 'private', ],
+diff --git a/src/meta/window.h b/src/meta/window.h
+index 97f25b2..25c4d85 100644
+--- a/src/meta/window.h
++++ b/src/meta/window.h
+@@ -132,6 +132,9 @@ void meta_window_set_server_frame_inset (MetaWindow *window,
+                                           int         top,
+                                           int         bottom);
+ 
++META_EXPORT
++guint meta_window_get_content_type (MetaWindow *window);
++
+ META_EXPORT
+ gboolean meta_window_get_layer_shell_info (MetaWindow *window,
+                                            guint      *layer,
+diff --git a/src/wayland/meta-wayland-content-type.c b/src/wayland/meta-wayland-content-type.c
+new file mode 100644
+index 0000000..fe985e8
+--- /dev/null
++++ b/src/wayland/meta-wayland-content-type.c
+@@ -0,0 +1,210 @@
++/*
++ * Oculus Desktop: wp-content-type-v1. Downstream patch of mutter.
++ *
++ * A client can hint what its surface shows: a photo, a video or a game. The hint is double
++ * buffered with the surface state, and the compositor plugin reads it with
++ * meta_window_get_content_type() (and gets "content-type-changed" when it changes) to pick,
++ * for instance, a refresh rate policy.
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ */
++
++#include "config.h"
++
++#include "wayland/meta-wayland-content-type.h"
++
++#include <glib.h>
++#include <wayland-server.h>
++
++#include "core/window-private.h"
++#include "wayland/meta-wayland-private.h"
++#include "wayland/meta-wayland-surface-private.h"
++#include "wayland/meta-wayland-versions.h"
++#include "wayland/meta-window-wayland.h"
++
++#include "content-type-v1-server-protocol.h"
++
++#define CONTENT_TYPE_SURFACE_DATA "-meta-wayland-content-type-surface"
++
++typedef struct _MetaWaylandContentTypeSurface
++{
++  MetaWaylandSurface *surface;
++  gulong destroy_handler_id;
++} MetaWaylandContentTypeSurface;
++
++static void
++content_type_set_pending (MetaWaylandSurface *surface,
++                          uint32_t            content_type)
++{
++  MetaWaylandSurfaceState *pending;
++
++  if (!surface)
++    return;
++
++  pending = meta_wayland_surface_get_pending_state (surface);
++  if (!pending)
++    return;
++
++  pending->content_type = content_type;
++  pending->content_type_set = TRUE;
++}
++
++static void
++content_type_surface_destructor (struct wl_resource *resource)
++{
++  MetaWaylandContentTypeSurface *content_type_surface =
++    wl_resource_get_user_data (resource);
++
++  if (content_type_surface->surface)
++    {
++      /* Destroying the object takes the hint back, with the next commit */
++      content_type_set_pending (content_type_surface->surface, 0);
++
++      g_object_set_data (G_OBJECT (content_type_surface->surface),
++                         CONTENT_TYPE_SURFACE_DATA,
++                         NULL);
++      g_clear_signal_handler (&content_type_surface->destroy_handler_id,
++                              content_type_surface->surface);
++    }
++
++  g_free (content_type_surface);
++}
++
++static void
++content_type_surface_destroy (struct wl_client   *client,
++                              struct wl_resource *resource)
++{
++  wl_resource_destroy (resource);
++}
++
++static void
++content_type_surface_set_content_type (struct wl_client   *client,
++                                       struct wl_resource *resource,
++                                       uint32_t            content_type)
++{
++  MetaWaylandContentTypeSurface *content_type_surface =
++    wl_resource_get_user_data (resource);
++
++  /* The surface may be gone while the object lives on: the hint then has nothing to apply to */
++  content_type_set_pending (content_type_surface->surface, content_type);
++}
++
++static const struct wp_content_type_v1_interface
++  content_type_surface_implementation =
++{
++  content_type_surface_destroy,
++  content_type_surface_set_content_type,
++};
++
++static void
++content_type_manager_destroy (struct wl_client   *client,
++                              struct wl_resource *resource)
++{
++  wl_resource_destroy (resource);
++}
++
++static void
++on_surface_destroyed (MetaWaylandSurface            *surface,
++                      MetaWaylandContentTypeSurface *content_type_surface)
++{
++  content_type_surface->surface = NULL;
++}
++
++static void
++content_type_manager_get_surface_content_type (struct wl_client   *client,
++                                               struct wl_resource *resource,
++                                               uint32_t            id,
++                                               struct wl_resource *surface_resource)
++{
++  MetaWaylandSurface *surface = wl_resource_get_user_data (surface_resource);
++  MetaWaylandContentTypeSurface *content_type_surface;
++  struct wl_resource *content_type_resource;
++
++  if (g_object_get_data (G_OBJECT (surface), CONTENT_TYPE_SURFACE_DATA))
++    {
++      wl_resource_post_error (resource,
++                              WP_CONTENT_TYPE_MANAGER_V1_ERROR_ALREADY_CONSTRUCTED,
++                              "Surface already has a content type object");
++      return;
++    }
++
++  content_type_resource = wl_resource_create (client,
++                                              &wp_content_type_v1_interface,
++                                              wl_resource_get_version (resource),
++                                              id);
++
++  content_type_surface = g_new0 (MetaWaylandContentTypeSurface, 1);
++  content_type_surface->surface = surface;
++  content_type_surface->destroy_handler_id =
++    g_signal_connect (surface, "destroy",
++                      G_CALLBACK (on_surface_destroyed),
++                      content_type_surface);
++
++  g_object_set_data (G_OBJECT (surface),
++                     CONTENT_TYPE_SURFACE_DATA,
++                     content_type_surface);
++
++  wl_resource_set_implementation (content_type_resource,
++                                  &content_type_surface_implementation,
++                                  content_type_surface,
++                                  content_type_surface_destructor);
++}
++
++static const struct wp_content_type_manager_v1_interface
++  content_type_manager_implementation =
++{
++  content_type_manager_destroy,
++  content_type_manager_get_surface_content_type,
++};
++
++static void
++content_type_manager_bind (struct wl_client *client,
++                           void             *data,
++                           uint32_t          version,
++                           uint32_t          id)
++{
++  struct wl_resource *resource;
++
++  resource = wl_resource_create (client,
++                                 &wp_content_type_manager_v1_interface,
++                                 version,
++                                 id);
++  wl_resource_set_implementation (resource,
++                                  &content_type_manager_implementation,
++                                  NULL,
++                                  NULL);
++}
++
++void
++meta_wayland_init_content_type (MetaWaylandCompositor *compositor)
++{
++  if (!wl_global_create (compositor->wayland_display,
++                         &wp_content_type_manager_v1_interface,
++                         META_WP_CONTENT_TYPE_V1_VERSION,
++                         compositor,
++                         content_type_manager_bind))
++    g_error ("Failed to register a global wp_content_type_manager_v1 object");
++}
++
++/**
++ * meta_window_get_content_type:
++ * @window: a #MetaWindow
++ *
++ * Oculus Desktop: the wp_content_type_v1 hint of @window.
++ *
++ * Returns: 0 for no hint, 1 for a photo, 2 for a video, 3 for a game
++ */
++guint
++meta_window_get_content_type (MetaWindow *window)
++{
++  MetaWaylandSurface *surface;
++
++  if (!META_IS_WINDOW_WAYLAND (window))
++    return 0;
++
++  surface = meta_window_get_wayland_surface (window);
++  return surface ? surface->content_type : 0;
++}
+diff --git a/src/wayland/meta-wayland-content-type.h b/src/wayland/meta-wayland-content-type.h
+new file mode 100644
+index 0000000..b2c50f3
+--- /dev/null
++++ b/src/wayland/meta-wayland-content-type.h
+@@ -0,0 +1,14 @@
++/*
++ * Oculus Desktop: wp-content-type-v1. Downstream patch of mutter.
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ */
++
++#pragma once
++
++#include "wayland/meta-wayland-types.h"
++
++void meta_wayland_init_content_type (MetaWaylandCompositor *compositor);
+diff --git a/src/wayland/meta-wayland-surface-private.h b/src/wayland/meta-wayland-surface-private.h
+index e08cca7..f5d85a2 100644
+--- a/src/wayland/meta-wayland-surface-private.h
++++ b/src/wayland/meta-wayland-surface-private.h
+@@ -96,6 +96,10 @@ struct _MetaWaylandSurfaceState
+   MtkRegion *background_blur_region;
+   gboolean background_blur_region_set;
+ 
++  /* wp_content_type_v1 hint; 0 none, 1 photo, 2 video, 3 game */
++  uint32_t content_type;
++  gboolean content_type_set;
++
+   /* wl_surface.frame */
+   struct wl_list frame_callback_list;
+ 
+@@ -188,6 +192,7 @@ struct _MetaWaylandSurface
+   MtkRegion *input_region;
+   MtkRegion *opaque_region;
+   MtkRegion *background_blur_region;
++  uint32_t content_type;
+   int32_t offset_x, offset_y;
+   GHashTable *outputs;
+   MtkMonitorTransform buffer_transform;
+diff --git a/src/wayland/meta-wayland-surface.c b/src/wayland/meta-wayland-surface.c
+index 2921ffb..956961d 100644
+--- a/src/wayland/meta-wayland-surface.c
++++ b/src/wayland/meta-wayland-surface.c
+@@ -438,6 +438,8 @@ meta_wayland_surface_state_set_default (MetaWaylandSurfaceState *state)
+   state->opaque_region_set = FALSE;
+   state->background_blur_region = NULL;
+   state->background_blur_region_set = FALSE;
++  state->content_type = 0;
++  state->content_type_set = FALSE;
+ 
+   state->surface_damage = mtk_region_create ();
+   state->buffer_damage = mtk_region_create ();
+@@ -582,6 +584,12 @@ meta_wayland_surface_state_merge_into (MetaWaylandSurfaceState *from,
+       to->background_blur_region_set = TRUE;
+     }
+ 
++  if (from->content_type_set)
++    {
++      to->content_type = from->content_type;
++      to->content_type_set = TRUE;
++    }
++
+   if (from->has_new_geometry)
+     {
+       to->new_geometry = from->new_geometry;
+@@ -1034,6 +1042,16 @@ meta_wayland_surface_apply_state (MetaWaylandSurface      *surface,
+           mtk_region_ref (state->background_blur_region);
+     }
+ 
++  if (state->content_type_set && state->content_type != surface->content_type)
++    {
++      MetaWindow *content_type_window;
++
++      surface->content_type = state->content_type;
++      content_type_window = meta_wayland_surface_get_window (surface);
++      if (content_type_window)
++        meta_window_emit_content_type_changed (content_type_window);
++    }
++
+   if (state->input_region_set)
+     {
+       g_clear_pointer (&surface->input_region, mtk_region_unref);
+diff --git a/src/wayland/meta-wayland-versions.h b/src/wayland/meta-wayland-versions.h
+index f17a642..12c9780 100644
+--- a/src/wayland/meta-wayland-versions.h
++++ b/src/wayland/meta-wayland-versions.h
+@@ -71,3 +71,4 @@
+ #define META_WL_FIXES_VERSION 1
+ #define META_WP_POINTER_WARP_VERSION 1
+ #define META_EXT_BACKGROUND_EFFECT_V1_VERSION 1
++#define META_WP_CONTENT_TYPE_V1_VERSION 1
+diff --git a/src/wayland/meta-wayland.c b/src/wayland/meta-wayland.c
+index 58794f2..9c14d89 100644
+--- a/src/wayland/meta-wayland.c
++++ b/src/wayland/meta-wayland.c
+@@ -40,6 +40,7 @@
+ #include "core/meta-context-private.h"
+ #include "wayland/meta-wayland-activation.h"
+ #include "wayland/meta-wayland-background-effect.h"
++#include "wayland/meta-wayland-content-type.h"
+ #include "wayland/meta-wayland-buffer.h"
+ #include "wayland/meta-wayland-client-private.h"
+ #include "wayland/meta-wayland-color-management.h"
+@@ -1081,6 +1082,7 @@ meta_wayland_compositor_new (MetaContext *context)
+   meta_wayland_init_cursor_shape (compositor);
+   meta_wayland_init_color_representation (compositor);
+   meta_wayland_init_background_effect (compositor);
++  meta_wayland_init_content_type (compositor);
+   meta_wayland_init_fixes (compositor);
+ 
+ #ifdef HAVE_XWAYLAND
+-- 
+2.56.1
+
