@@ -1,8 +1,8 @@
 granite	7.9.0	7.9.0-oculus.1
 pantheon-wayland	1.1.0	1.1.0-oculus.1
-gala	9.0.0	27.0-21
+gala	9.0.0	27.0-22
 wingpanel	9.0.0	27.0-4
-dock	9.0.0	27.0-5
+dock	9.0.0	27.0-6
 greeter	8.1.2	27.0-8
 session-settings	8.1.0	27.0-4
 settings-daemon	9.0.0	27.0-17
