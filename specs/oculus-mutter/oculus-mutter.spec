@@ -45,6 +45,8 @@ Patch3:        0004-oculus-wlr-layer-shell.patch
 Patch4:        0005-oculus-content-type.patch
 # Oculus Desktop: xdg_toplevel_icon_v1; Gala shows the window icon in the switcher and the multitasking view.
 Patch5:        0006-oculus-toplevel-icon.patch
+# Oculus Desktop: wp_security_context_v1. Sandboxed clients see an allowlist of globals, plus the ones their desktop file grants with X-KDE-Wayland-Interfaces.
+Patch6:        0007-oculus-security-context.patch
 Source0:       http://download.gnome.org/sources/%{name}/%{gnome_major_version}/%{name}-%{gnome_tarball_version}.tar.xz
 
 %gnome_check_version
@@ -237,6 +239,7 @@ Viewer for nested mutter instances.
 - Add wlr-layer-shell (zwlr_layer_shell_v1 v5), including xdg_popup children
 - Add wp-content-type-v1
 - Add xdg-toplevel-icon-v1
+- Add wp-security-context-v1: sandboxed clients see an allowlist of globals
 
 * Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus4
 - Drop the adopt-server-focus patch; Gala no longer moves the focus while mutter handles a focus event
