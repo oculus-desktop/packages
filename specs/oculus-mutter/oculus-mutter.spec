@@ -43,6 +43,8 @@ Patch2:        0003-screen-cast-add-pipewire-stream-added-v2.patch
 Patch3:        0004-oculus-wlr-layer-shell.patch
 # Oculus Desktop: wp_content_type_v1; Gala reads the hint with meta_window_get_content_type() for its refresh rate policy.
 Patch4:        0005-oculus-content-type.patch
+# Oculus Desktop: xdg_toplevel_icon_v1; Gala shows the window icon in the switcher and the multitasking view.
+Patch5:        0006-oculus-toplevel-icon.patch
 Source0:       http://download.gnome.org/sources/%{name}/%{gnome_major_version}/%{name}-%{gnome_tarball_version}.tar.xz
 
 %gnome_check_version
@@ -234,6 +236,7 @@ Viewer for nested mutter instances.
 * Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus5
 - Add wlr-layer-shell (zwlr_layer_shell_v1 v5), including xdg_popup children
 - Add wp-content-type-v1
+- Add xdg-toplevel-icon-v1
 
 * Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus4
 - Drop the adopt-server-focus patch; Gala no longer moves the focus while mutter handles a focus event
