@@ -30,7 +30,7 @@ BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  pkgconfig(wayland-scanner)
 BuildRequires:  libcanberra-devel
 BuildRequires:  pkgconfig(libadwaita-1)
-Requires:       oculus-gala >= 27.0-20
+Requires:       oculus-gala >= 27.0-21
 
 
 %description

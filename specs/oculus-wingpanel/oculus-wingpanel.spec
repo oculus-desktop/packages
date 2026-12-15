@@ -34,7 +34,7 @@ BuildRequires:  pkgconfig(libmutter-51)
 BuildRequires:  pkgconfig(mutter-mtk-51)
 BuildRequires:  pkgconfig(mutter-cogl-51)
 BuildRequires:  pkgconfig(mutter-clutter-51)
-Requires:       oculus-gala >= 27.0-20
+Requires:       oculus-gala >= 27.0-21
 
 
 %description

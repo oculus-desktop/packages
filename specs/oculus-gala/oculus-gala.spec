@@ -4,7 +4,7 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        20%{?dist}
+Release:        21%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
@@ -57,7 +57,7 @@ gala from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/gala.
 
 %prep
-%autosetup -n oculus-gala-27.0-20
+%autosetup -n oculus-gala-27.0-21
 
 %build
 %meson 
@@ -76,6 +76,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-21
+- Fix the build of 27.0-20: a header was missing from the repository
+
 * Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-20
 - Add wlr-layer-shell policy: layer surfaces are stacked, give struts and take keyboard focus, and stay out of the switcher and Dock
 - Add oculus-surface-extras (hide mode, multitasking visibility, content insets and blur for layer-shell panels) and ext-background-effect blur

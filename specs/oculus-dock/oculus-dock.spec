@@ -30,7 +30,7 @@ BuildRequires:  pkgconfig(gtk4-layer-shell-0)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  pkgconfig(wayland-scanner)
-Requires:       oculus-gala >= 27.0-20
+Requires:       oculus-gala >= 27.0-21
 
 
 %description

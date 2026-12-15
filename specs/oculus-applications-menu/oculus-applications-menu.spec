@@ -34,7 +34,7 @@ BuildRequires:  pkgconfig(tinysparql-3.0)
 BuildRequires:  pkgconfig(gtk4-wayland)
 BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  pkgconfig(wayland-scanner)
-Requires:       oculus-gala >= 27.0-20
+Requires:       oculus-gala >= 27.0-21
 Recommends:     localsearch
 Requires:       bc
 # Apps are ranked by use, from the activity log
