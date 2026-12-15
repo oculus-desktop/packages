@@ -4,11 +4,11 @@
 
 Name:           oculus-files
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon files (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-files
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-files-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-files-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,16 +38,16 @@ BuildRequires:  pkgconfig(pango)
 BuildRequires:  pkgconfig(poppler-glib)
 BuildRequires:  pkgconfig(sqlite3)
 BuildRequires:  pkgconfig(systemd)
-BuildRequires:  pkgconfig(zeitgeist-2.0)
 BuildRequires:  pkgconfig(json-glib-1.0)
-
+# Past folders are recorded and searched in the activity log
+Requires:       oculus-activity
 
 %description
 files from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/files.
 
 %prep
-%autosetup -n oculus-files-27.0-7
+%autosetup -n oculus-files-27.0-8
 
 %build
 %meson 
@@ -67,6 +67,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- Record folders and opened files in the activity history instead of Zeitgeist
+
 * Wed Dec 09 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - Merge upstream elementary changes of 2026-12-09: release notes and translations
 

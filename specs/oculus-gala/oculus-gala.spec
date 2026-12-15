@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        18%{?dist}
+Release:        19%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-18.tar.gz#/oculus-gala-27.0-18.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-19.tar.gz#/oculus-gala-27.0-19.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -56,7 +56,7 @@ gala from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/gala.
 
 %prep
-%autosetup -n oculus-gala-27.0-18
+%autosetup -n oculus-gala-27.0-19
 
 %build
 %meson 
@@ -75,6 +75,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-19
+- Record the apps that are opened in the activity history
+
 * Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-17
 - Keep the keyboard on Wine and Proton games when they move to their own workspace
 

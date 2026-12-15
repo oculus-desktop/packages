@@ -75,4 +75,5 @@ shortcut-overlay
 installer
 initial-setup
 tailscale
+activity
 family

@@ -1,14 +1,14 @@
 granite	7.9.0	7.9.0-oculus.1
 pantheon-wayland	1.1.0	1.1.0-oculus.1
-gala	9.0.0	27.0-18
+gala	9.0.0	27.0-19
 wingpanel	9.0.0	27.0-2
 dock	9.0.0	27.0-4
 greeter	8.1.2	27.0-8
 session-settings	8.1.0	27.0-4
 settings-daemon	9.0.0	27.0-17
 settings	9.0.0	27.0-2
-applications-menu	8.0.4	27.0-4
-files	7.3.4	27.0-7
+applications-menu	8.0.4	27.0-5
+files	7.3.4	27.0-8
 terminal	8.1.1	27.0-8
 stylesheet	8.2.2	27.0-1
 icons	9.0.0	27.0-4
@@ -40,12 +40,12 @@ settings-keyboard	9.0.0	27.0-5
 settings-applications	8.3.1	27.0-5
 settings-bluetooth	8.0.1	27.0-2
 settings-mouse-touchpad	9.0.0	27.0-2
-settings-security-privacy	8.0.3	27.0-7
+settings-security-privacy	8.0.3	27.0-8
 settings-locale	8.0.4	27.0-2
 settings-datetime	9.0.0	27.0-4
 bluetooth-daemon	8.0.0	27.0-3
 granite9	9.0.0	9.0.0-oculus.1	granite
-settings-screentime-limits	8.0.2	27.0-4
+settings-screentime-limits	8.0.2	27.0-5
 appcenter	8.5.0	27.0-6
 granite6	6.3.0	6.3.0-oculus.1	granite
 installer	9.0.0	27.0-5
@@ -62,5 +62,6 @@ contractor	9.0.0	27.0-3
 shortcut-overlay	8.1.0	27.0-3
 feedback	9.0.0	27.0-2
 tailscale	27.0	27.0-6
-family	27.0	27.0-1
+activity	27.0	27.0-1
+family	27.0	27.0-2
 keyring	27.0	27.0-2

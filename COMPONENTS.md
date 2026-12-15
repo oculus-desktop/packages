@@ -7,15 +7,15 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | granite | 7.9.0 | 7.9.0-oculus.1 |  |
 | granite6 | 6.3.0 | 6.3.0-oculus.1 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
 | pantheon-wayland | 1.1.0 | 1.1.0-oculus.1 |  |
-| gala | 9.0.0 | 27.0-18 | upstream `main` (elementary OS 9 development branch; Wayland-era); reports screen sharing and remote control to the panel; locks for remote desktop clients; keeps the keyboard on Wine and Proton games |
+| gala | 9.0.0 | 27.0-19 | upstream `main` (elementary OS 9 development branch; Wayland-era); reports screen sharing and remote control to the panel; locks for remote desktop clients; keeps the keyboard on Wine and Proton games |
 | wingpanel | 9.0.0 | 27.0-2 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
 | dock | 9.0.0 | 27.0-4 | Recent documents in item menus |
 | greeter | 8.1.2 | 27.0-8 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 27.0-4 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | settings-daemon | 9.0.0 | 27.0-17 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
 | settings | 9.0.0 | 27.0-2 |  |
-| applications-menu | 8.0.4 | 27.0-4 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| files | 7.3.4 | 27.0-7 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |
+| applications-menu | 8.0.4 | 27.0-5 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| files | 7.3.4 | 27.0-8 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |
 | terminal | 8.1.1 | 27.0-8 |  |
 | stylesheet | 8.2.2 | 27.0-1 |  |
 | icons | 9.0.0 | 27.0-4 |  |
@@ -44,14 +44,14 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-system | 8.2.3 | 27.0-6 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
 | settings-useraccounts | 9.0.0 | 27.0-8 | guest session UI and `guest-session-toggle` CLI removed (the greeter has no guest session); downstream only |
 | settings-power | 9.0.0 | 27.0-5 | brightness via `com.oculusdesktop.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
-| settings-security-privacy | 8.0.3 | 27.0-7 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); Remote Control page; downstream only |
+| settings-security-privacy | 8.0.3 | 27.0-8 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); Remote Control page; downstream only |
 | settings-locale | 8.0.4 | 27.0-2 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
 | settings-datetime | 9.0.0 | 27.0-4 | systemd-timedated + chronyd; NTP sync state; downstream only |
 | settings-keyboard | 9.0.0 | 27.0-5 |  |
 | settings-applications | 8.3.1 | 27.0-5 |  |
 | settings-bluetooth | 8.0.1 | 27.0-1 |  |
 | settings-mouse-touchpad | 9.0.0 | 27.0-2 |  |
-| settings-screentime-limits | 8.0.2 | 27.0-4 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
+| settings-screentime-limits | 8.0.2 | 27.0-5 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
 | appcenter | 8.5.0 | 27.0-6 | Software: upstream `main` + `oculus/flatpak-only`; Flatpak-only, Oculus remote default, never touches host RPMs |
 | installer | 9.0.0 | 27.0-5 | upstream `main` + `oculus/bootc`: distinst replaced by a Fedora bootc backend (LUKS2; network install: pulls the release stream image, then `bootc install to-filesystem`); Live ISO only, not in os-image; downstream only (elementary does not take AI-assisted patches) |
 | initial-setup | 8.0.1 | 27.0-4 | upstream `main` + `oculus/homed`: first-boot user creation with systemd-homed via a pkexec root helper; downstream only (elementary does not take AI-assisted patches) |
@@ -67,7 +67,8 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | shortcut-overlay | 8.1.0 | 27.0-3 | OS-wide keyboard shortcut overlay (granite 9, pantheon-wayland): upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
 | gnome-online-accounts | 3.58.1 | 3.58.1-4.oculus1 | patched rebuild of Fedora's package (`specs/oculus-gnome-online-accounts`, REBUILD): `-Dgoogle_files=true` so the Google provider requests the Drive scope (GNOME client ID, consent verified) and exposes `org.gnome.OnlineAccounts.Files` (`google-drive://`); mounted by the gvfs rebuild below; drop when Fedora enables it |
 | gvfs | 1.62.0 | 1.62.0-4.oculus1 | patched rebuild of Fedora's package (`specs/oculus-gvfs`, REBUILD): new Google Drive backend (`gvfsd-google`, `google-drive://`) on the Drive v3 REST API (libsoup + json-glib, token from GOA) replacing the libgdata one Fedora dropped; ships in `gvfs-goa`; read/write/trash/move/rename, ranged reads, resumable uploads, Docs/Sheets/Slides exported read-only as docx/xlsx/pptx; no server-side copy, no Shared with me; drop when upstream/Fedora provides a Drive backend |
-| family | | 27.0-1 | parental controls across devices: links a parent's computer to a child's over Tailscale; downstream only |
+| activity | | 27.0-1 | the activity history: what was watched, visited and opened, per account; replaces Zeitgeist; our own component |
+| family | | 27.0-2 | parental controls across devices: links a parent's computer to a child's over Tailscale; downstream only |
 | malcontent | 0.14.0 | 0.14.0-8.oculus1 | patched rebuild of Fedora's package (`specs/oculus-malcontent`, REBUILD): web filter block and allow entries also cover subdomains (upstream matches exact names, so `www.` got through), and safe search no longer replaces a block entry; the Oculus Flatpak runtime ships the same NSS module; drop if upstream adopts subdomain matching |
 | flatpak | 1.18.6 | 1.19.0^really1.18.6-1.oculus1 | patched rebuild of Fedora's package (`specs/oculus-flatpak`, REBUILD): every sandbox with network access gets the host's malcontent NSS module and filter lists, so a child cannot switch website filtering off with an override; upstream's flatpak/flatpak#6436, closed unmerged; drop if upstream filters sandboxes itself |
 | gnome-remote-desktop | 51.0 | 51.0-2.oculus1 | patched rebuild of Fedora's package (`specs/oculus-gnome-remote-desktop`, REBUILD): screen-sharing RDP clients are reported to Gala (which locks the session), get the clipboard only while it is unlocked, and are accepted from local networks and Tailscale only; VNC off; needs the Gala that offers `RemoteAccess.SetRemoteDesktopClient` |
