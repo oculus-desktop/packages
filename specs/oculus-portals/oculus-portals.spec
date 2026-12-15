@@ -8,7 +8,7 @@ Release:        11%{?dist}
 Summary:        Pantheon portals (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-portals
-Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-portals-27.0-11.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-11.tar.gz#/oculus-portals-27.0-11.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc

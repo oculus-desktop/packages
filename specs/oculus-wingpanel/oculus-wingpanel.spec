@@ -8,7 +8,7 @@ Release:        4%{?dist}
 Summary:        Pantheon wingpanel (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-wingpanel
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-wingpanel-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-wingpanel-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc

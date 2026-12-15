@@ -8,7 +8,7 @@ Release:        21%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-19.tar.gz#/oculus-gala-27.0-20.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-21.tar.gz#/oculus-gala-27.0-21.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
