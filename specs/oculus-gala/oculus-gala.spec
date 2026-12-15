@@ -49,7 +49,8 @@ BuildRequires:  pkgconfig(mutter-clutter-51)
 
 
 # server-side decorations call meta_window_set_server_frame_inset(), added by our patched mutter (specs/oculus-mutter)
-Requires:       mutter >= 51.1-1.oculus2
+# wlr-layer-shell: LayerShellWindow calls meta_window_get_layer_shell_info(), added in 51.2-1.oculus5
+Requires:       mutter >= 51.2-1.oculus5
 
 %description
 gala from the elementary OS Pantheon desktop, built from the Oculus Desktop

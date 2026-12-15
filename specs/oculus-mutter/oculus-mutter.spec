@@ -27,7 +27,7 @@
 
 Name:          mutter
 Version:       51.2
-Release:       1.oculus4%{?dist}
+Release:       1.oculus5%{?dist}
 Summary:       Window and compositing manager based on Clutter
 
 # Automatically converted from old format: GPLv2+ - review is highly recommended.
@@ -38,6 +38,9 @@ URL:           http://www.gnome.org
 Patch0:        0001-oculus-server-frame-inset.patch
 # Oculus Desktop: upstream a8ba6a72 (mutter 52), for the ScreenCast portal's pipewire-serial
 Patch2:        0003-screen-cast-add-pipewire-stream-added-v2.patch
+# Oculus Desktop: zwlr_layer_shell_v1, so bars, launchers and wallpaper tools made for wlroots compositors can run.
+# Gala reads the layer state with meta_window_get_layer_shell_info(). Downstream only; drop when mutter gains layer-shell upstream.
+Patch3:        0004-oculus-wlr-layer-shell.patch
 Source0:       http://download.gnome.org/sources/%{name}/%{gnome_major_version}/%{name}-%{gnome_tarball_version}.tar.xz
 
 %gnome_check_version
@@ -226,6 +229,9 @@ Viewer for nested mutter instances.
 %{_libexecdir}/mutter-devkit
 
 %changelog
+* Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus5
+- Add wlr-layer-shell (zwlr_layer_shell_v1 v5), including xdg_popup children
+
 * Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus4
 - Drop the adopt-server-focus patch; Gala no longer moves the focus while mutter handles a focus event
 

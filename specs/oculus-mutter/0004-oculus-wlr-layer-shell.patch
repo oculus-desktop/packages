@@ -1,0 +1,1623 @@
+From 23524d4e6605ce1ae4d91b2627a50ac4a1333678 Mon Sep 17 00:00:00 2001
+From: Justin Haygood <jhaygood86@gmail.com>
+Date: Tue, 15 Dec 2026 09:56:33 -0500
+Subject: [PATCH] oculus: wlr-layer-shell
+
+Adds zwlr_layer_shell_v1 (v5). A layer surface is a MetaWaylandShellSurface role
+backed by a MetaWindow (DOCK, or DESKTOP for the background layer) that mutter
+sizes and positions from the anchors, margins and size. The compositor plugin
+reads the state with meta_window_get_layer_shell_info() and does the stacking,
+exclusive zones and focus. xdg_popup children are not supported yet.
+
+Signed-off-by: Justin Haygood <jhaygood86@gmail.com>
+---
+ src/core/window-private.h                     |   2 +
+ src/core/window.c                             |  22 +
+ src/meson.build                               |   3 +
+ src/meta/window.h                             |   8 +
+ src/wayland/meta-wayland-layer-shell.c        | 888 ++++++++++++++++++
+ src/wayland/meta-wayland-layer-shell.h        |  16 +
+ src/wayland/meta-wayland-surface.c            |   2 +
+ src/wayland/meta-wayland-xdg-shell.c          |  80 +-
+ src/wayland/meta-wayland-xdg-shell.h          |   3 +
+ .../protocol/wlr-layer-shell-unstable-v1.xml  | 407 ++++++++
+ 10 files changed, 1407 insertions(+), 24 deletions(-)
+ create mode 100644 src/wayland/meta-wayland-layer-shell.c
+ create mode 100644 src/wayland/meta-wayland-layer-shell.h
+ create mode 100644 src/wayland/protocol/wlr-layer-shell-unstable-v1.xml
+
+diff --git a/src/core/window-private.h b/src/core/window-private.h
+index e19d1fc..37b30f7 100644
+--- a/src/core/window-private.h
++++ b/src/core/window-private.h
+@@ -823,6 +823,8 @@ void meta_window_ensure_close_dialog_timeout (MetaWindow *window);
+ 
+ void meta_window_emit_size_changed (MetaWindow *window);
+ 
++void meta_window_emit_layer_shell_changed (MetaWindow *window);
++
+ void meta_window_emit_configure (MetaWindow       *window,
+                                  MetaWindowConfig *window_config);
+ 
+diff --git a/src/core/window.c b/src/core/window.c
+index 1abc03a..0ac26dc 100644
+--- a/src/core/window.c
++++ b/src/core/window.c
+@@ -254,6 +254,7 @@ enum
+   SHOWN,
+   HIGHEST_SCALE_MONITOR_CHANGED,
+   CONFIGURE,
++  LAYER_SHELL_CHANGED,
+ 
+   LAST_SIGNAL
+ };
+@@ -851,6 +852,21 @@ meta_window_class_init (MetaWindowClass *klass)
+                   NULL, NULL, NULL,
+                   G_TYPE_NONE, 1,
+                   META_TYPE_WINDOW_CONFIG);
++
++  /**
++   * MetaWindow::layer-shell-changed:
++   * @window: a #MetaWindow
++   *
++   * Oculus Desktop: the wlr-layer-shell state of the window changed.
++   * See meta_window_get_layer_shell_info().
++   */
++  window_signals[LAYER_SHELL_CHANGED] =
++    g_signal_new ("layer-shell-changed",
++                  G_TYPE_FROM_CLASS (object_class),
++                  G_SIGNAL_RUN_LAST,
++                  0,
++                  NULL, NULL, NULL,
++                  G_TYPE_NONE, 0);
+ }
+ 
+ static void
+@@ -8116,6 +8132,12 @@ meta_window_emit_configure (MetaWindow       *window,
+   g_signal_emit (window, window_signals[CONFIGURE], 0, window_config);
+ }
+ 
++void
++meta_window_emit_layer_shell_changed (MetaWindow *window)
++{
++  g_signal_emit (window, window_signals[LAYER_SHELL_CHANGED], 0);
++}
++
+ void
+ meta_window_force_restore_shortcuts (MetaWindow         *window,
+                                      ClutterInputDevice *source)
+diff --git a/src/meson.build b/src/meson.build
+index dc198d9..b0b58ac 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -534,6 +534,8 @@ mutter_sources += [
+   'wayland/meta-wayland-fractional-scale.c',
+   'wayland/meta-wayland-fractional-scale.h',
+   'wayland/meta-wayland-gtk-shell.c',
++  'wayland/meta-wayland-layer-shell.c',
++  'wayland/meta-wayland-layer-shell.h',
+   'wayland/meta-wayland-gtk-shell.h',
+   'wayland/meta-wayland.h',
+   'wayland/meta-wayland-idle-inhibit.c',
+@@ -1017,6 +1019,7 @@ wayland_protocols = [
+   ['fractional-scale', 'staging', 1, ],
+   ['fifo', 'staging', 1, ],
+   ['gtk-shell', 'private', ],
++  ['wlr-layer-shell-unstable-v1', 'private', ],
+   ['idle-inhibit', 'unstable', 1, ],
+   ['keyboard-shortcuts-inhibit', 'unstable', 1, ],
+   ['linux-dmabuf', 'stable', 1, ],
+diff --git a/src/meta/window.h b/src/meta/window.h
+index 321f9ff..97f25b2 100644
+--- a/src/meta/window.h
++++ b/src/meta/window.h
+@@ -132,6 +132,14 @@ void meta_window_set_server_frame_inset (MetaWindow *window,
+                                           int         top,
+                                           int         bottom);
+ 
++META_EXPORT
++gboolean meta_window_get_layer_shell_info (MetaWindow *window,
++                                           guint      *layer,
++                                           guint      *anchor,
++                                           int        *exclusive_zone,
++                                           guint      *exclusive_edge,
++                                           guint      *keyboard_interactivity);
++
+ META_EXPORT
+ MetaDisplay *meta_window_get_display (MetaWindow *window);
+ 
+diff --git a/src/wayland/meta-wayland-layer-shell.c b/src/wayland/meta-wayland-layer-shell.c
+new file mode 100644
+index 0000000..3f87563
+--- /dev/null
++++ b/src/wayland/meta-wayland-layer-shell.c
+@@ -0,0 +1,888 @@
++/*
++ * Copyright (C) 2026 Oculus Desktop
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ */
++
++/*
++ * Oculus Desktop: wlr-layer-shell-unstable-v1.
++ *
++ * A layer surface is a Wayland role that mutter gives a MetaWindow. The window
++ * is a DOCK (DESKTOP for the background layer), positioned from the anchor,
++ * margins and size the client asked for. The policy (stacking per layer,
++ * exclusive zones, keyboard focus) is done by the compositor plugin, which
++ * reads the state with meta_window_get_layer_shell_info().
++ */
++
++#include "config.h"
++
++#include "wayland/meta-wayland-layer-shell.h"
++
++#include <glib.h>
++
++#include "backends/meta-logical-monitor-private.h"
++#include "backends/meta-monitor-manager-private.h"
++#include "backends/meta-monitor-private.h"
++#include "compositor/meta-surface-actor-wayland.h"
++#include "core/window-private.h"
++#include "meta/meta-backend.h"
++#include "meta/meta-context.h"
++#include "wayland/meta-wayland-outputs.h"
++#include "wayland/meta-wayland-private.h"
++#include "wayland/meta-wayland-shell-surface.h"
++#include "wayland/meta-wayland-surface-private.h"
++#include "wayland/meta-wayland-window-configuration.h"
++#include "wayland/meta-wayland-xdg-shell.h"
++#include "wayland/meta-window-wayland.h"
++
++#include "wlr-layer-shell-unstable-v1-server-protocol.h"
++
++#define META_WLR_LAYER_SHELL_VERSION 5
++
++#define ANCHOR_ALL (ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP | \
++                    ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM | \
++                    ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT | \
++                    ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT)
++
++typedef struct _LayerState
++{
++  uint32_t layer;
++  uint32_t anchor;
++  int32_t exclusive_zone;
++  int32_t margin_top;
++  int32_t margin_right;
++  int32_t margin_bottom;
++  int32_t margin_left;
++  uint32_t keyboard_interactivity;
++  uint32_t exclusive_edge;
++  uint32_t width;
++  uint32_t height;
++} LayerState;
++
++struct _MetaWaylandLayerSurface
++{
++  MetaWaylandShellSurface parent;
++
++  struct wl_resource *resource;
++  MetaWaylandOutput *output;
++  char *name_space;
++
++  LayerState pending;
++  LayerState current;
++
++  MetaContext *context;
++  gulong monitors_changed_id;
++
++  gboolean configure_sent;
++  gboolean first_buffer_attached;
++  gboolean has_current;
++};
++
++#define META_TYPE_WAYLAND_LAYER_SURFACE (meta_wayland_layer_surface_get_type ())
++G_DECLARE_FINAL_TYPE (MetaWaylandLayerSurface,
++                      meta_wayland_layer_surface,
++                      META, WAYLAND_LAYER_SURFACE,
++                      MetaWaylandShellSurface)
++
++G_DEFINE_FINAL_TYPE (MetaWaylandLayerSurface,
++                     meta_wayland_layer_surface,
++                     META_TYPE_WAYLAND_SHELL_SURFACE)
++
++static MetaWaylandSurface *
++surface_from_layer_surface (MetaWaylandLayerSurface *layer_surface)
++{
++  return meta_wayland_surface_role_get_surface (META_WAYLAND_SURFACE_ROLE (layer_surface));
++}
++
++static MetaDisplay *
++display_from_layer_surface (MetaWaylandLayerSurface *layer_surface)
++{
++  MetaWaylandSurface *surface = surface_from_layer_surface (layer_surface);
++  MetaContext *context =
++    meta_wayland_compositor_get_context (surface->compositor);
++
++  return meta_context_get_display (context);
++}
++
++static MetaWindow *
++window_from_layer_surface (MetaWaylandLayerSurface *layer_surface)
++{
++  return meta_wayland_surface_get_window (surface_from_layer_surface (layer_surface));
++}
++
++static MetaLogicalMonitor *
++get_logical_monitor (MetaWaylandLayerSurface *layer_surface)
++{
++  MetaBackend *backend = meta_context_get_backend (layer_surface->context);
++  MetaMonitorManager *monitor_manager = meta_backend_get_monitor_manager (backend);
++
++  if (layer_surface->output)
++    {
++      MetaMonitor *monitor = meta_wayland_output_get_monitor (layer_surface->output);
++
++      return monitor ? meta_monitor_get_logical_monitor (monitor) : NULL;
++    }
++
++  return meta_monitor_manager_get_primary_logical_monitor (monitor_manager);
++}
++
++static void
++on_output_destroyed (gpointer  data,
++                     GObject  *where_the_object_was)
++{
++  MetaWaylandLayerSurface *layer_surface = data;
++
++  layer_surface->output = NULL;
++}
++
++static void
++set_output (MetaWaylandLayerSurface *layer_surface,
++            MetaWaylandOutput       *output)
++{
++  if (layer_surface->output)
++    g_object_weak_unref (G_OBJECT (layer_surface->output),
++                         on_output_destroyed, layer_surface);
++
++  layer_surface->output = output;
++
++  if (output)
++    g_object_weak_ref (G_OBJECT (output), on_output_destroyed, layer_surface);
++}
++
++/*
++ * The rectangle the surface covers, from the anchors, margins and size. Returns
++ * FALSE when the size cannot be determined (the client must have set it).
++ */
++static gboolean
++calculate_rect (MetaWaylandLayerSurface *layer_surface,
++                const LayerState        *state,
++                MtkRectangle            *out_rect)
++{
++  MetaLogicalMonitor *logical_monitor = get_logical_monitor (layer_surface);
++  MtkRectangle monitor;
++  gboolean left, right, top, bottom;
++  int width, height, x, y;
++
++  if (!logical_monitor)
++    return FALSE;
++
++  monitor = meta_logical_monitor_get_layout (logical_monitor);
++
++  left = !!(state->anchor & ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT);
++  right = !!(state->anchor & ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT);
++  top = !!(state->anchor & ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP);
++  bottom = !!(state->anchor & ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM);
++
++  width = state->width;
++  height = state->height;
++
++  if (width == 0)
++    {
++      if (!left || !right)
++        return FALSE;
++      width = monitor.width - state->margin_left - state->margin_right;
++    }
++
++  if (height == 0)
++    {
++      if (!top || !bottom)
++        return FALSE;
++      height = monitor.height - state->margin_top - state->margin_bottom;
++    }
++
++  width = MAX (width, 1);
++  height = MAX (height, 1);
++
++  if (left && !right)
++    x = state->margin_left;
++  else if (right && !left)
++    x = monitor.width - width - state->margin_right;
++  else if (left && right)
++    x = state->margin_left +
++        (monitor.width - state->margin_left - state->margin_right - width) / 2;
++  else
++    x = (monitor.width - width) / 2;
++
++  if (top && !bottom)
++    y = state->margin_top;
++  else if (bottom && !top)
++    y = monitor.height - height - state->margin_bottom;
++  else if (top && bottom)
++    y = state->margin_top +
++        (monitor.height - state->margin_top - state->margin_bottom - height) / 2;
++  else
++    y = (monitor.height - height) / 2;
++
++  *out_rect = (MtkRectangle) {
++    .x = monitor.x + x,
++    .y = monitor.y + y,
++    .width = width,
++    .height = height,
++  };
++
++  return TRUE;
++}
++
++static void
++update_window_for_state (MetaWaylandLayerSurface *layer_surface)
++{
++  MetaWindow *window = window_from_layer_surface (layer_surface);
++  MetaWindowType type;
++
++  if (!window)
++    return;
++
++  /* Background and bottom surfaces sit below every window, like a desktop */
++  type = layer_surface->current.layer <= ZWLR_LAYER_SHELL_V1_LAYER_BOTTOM
++    ? META_WINDOW_DESKTOP : META_WINDOW_DOCK;
++  if (window->type != type)
++    meta_window_set_type (window, type);
++
++  /* A surface that never wants the keyboard must not be focusable */
++  window->input = layer_surface->current.keyboard_interactivity !=
++                  ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE;
++}
++
++static void
++send_closed (MetaWaylandLayerSurface *layer_surface)
++{
++  if (layer_surface->resource)
++    zwlr_layer_surface_v1_send_closed (layer_surface->resource);
++}
++
++/* Move and resize an already configured surface after its state, or the monitors, changed */
++static void
++update_placement (MetaWaylandLayerSurface *layer_surface)
++{
++  MetaWindow *window = window_from_layer_surface (layer_surface);
++  MtkRectangle rect;
++
++  if (!window || !layer_surface->configure_sent)
++    return;
++
++  if (!calculate_rect (layer_surface, &layer_surface->current, &rect))
++    {
++      send_closed (layer_surface);
++      return;
++    }
++
++  meta_window_move_resize_frame (window, FALSE,
++                                 rect.x, rect.y, rect.width, rect.height);
++}
++
++static void
++on_monitors_changed (MetaMonitorManager     *monitor_manager,
++                     MetaWaylandLayerSurface *layer_surface)
++{
++  if (!layer_surface->has_current)
++    return;
++
++  update_placement (layer_surface);
++}
++
++static void
++layer_surface_reset (MetaWaylandLayerSurface *layer_surface)
++{
++  MetaWaylandShellSurface *shell_surface =
++    META_WAYLAND_SHELL_SURFACE (layer_surface);
++  MetaWaylandSurface *surface = surface_from_layer_surface (layer_surface);
++  MetaWindow *window;
++
++  layer_surface->configure_sent = FALSE;
++  layer_surface->first_buffer_attached = FALSE;
++  layer_surface->has_current = FALSE;
++
++  meta_wayland_shell_surface_destroy_window (shell_surface);
++  meta_wayland_actor_surface_reset_actor (META_WAYLAND_ACTOR_SURFACE (layer_surface));
++  window = meta_window_wayland_new (display_from_layer_surface (layer_surface),
++                                    surface);
++  meta_wayland_shell_surface_set_window (shell_surface, window);
++}
++
++/* zwlr_layer_surface_v1 requests */
++
++static void
++layer_surface_set_size (struct wl_client   *client,
++                        struct wl_resource *resource,
++                        uint32_t            width,
++                        uint32_t            height)
++{
++  MetaWaylandLayerSurface *layer_surface = wl_resource_get_user_data (resource);
++
++  layer_surface->pending.width = width;
++  layer_surface->pending.height = height;
++}
++
++static void
++layer_surface_set_anchor (struct wl_client   *client,
++                          struct wl_resource *resource,
++                          uint32_t            anchor)
++{
++  MetaWaylandLayerSurface *layer_surface = wl_resource_get_user_data (resource);
++
++  if (anchor & ~ANCHOR_ALL)
++    {
++      wl_resource_post_error (resource,
++                              ZWLR_LAYER_SURFACE_V1_ERROR_INVALID_ANCHOR,
++                              "invalid anchor %u", anchor);
++      return;
++    }
++
++  layer_surface->pending.anchor = anchor;
++}
++
++static void
++layer_surface_set_exclusive_zone (struct wl_client   *client,
++                                  struct wl_resource *resource,
++                                  int32_t             zone)
++{
++  MetaWaylandLayerSurface *layer_surface = wl_resource_get_user_data (resource);
++
++  layer_surface->pending.exclusive_zone = zone;
++}
++
++static void
++layer_surface_set_margin (struct wl_client   *client,
++                          struct wl_resource *resource,
++                          int32_t             top,
++                          int32_t             right,
++                          int32_t             bottom,
++                          int32_t             left)
++{
++  MetaWaylandLayerSurface *layer_surface = wl_resource_get_user_data (resource);
++
++  layer_surface->pending.margin_top = top;
++  layer_surface->pending.margin_right = right;
++  layer_surface->pending.margin_bottom = bottom;
++  layer_surface->pending.margin_left = left;
++}
++
++static void
++layer_surface_set_keyboard_interactivity (struct wl_client   *client,
++                                          struct wl_resource *resource,
++                                          uint32_t            keyboard_interactivity)
++{
++  MetaWaylandLayerSurface *layer_surface = wl_resource_get_user_data (resource);
++
++  if (keyboard_interactivity > ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_ON_DEMAND)
++    {
++      wl_resource_post_error (resource,
++                              ZWLR_LAYER_SURFACE_V1_ERROR_INVALID_KEYBOARD_INTERACTIVITY,
++                              "invalid keyboard interactivity %u",
++                              keyboard_interactivity);
++      return;
++    }
++
++  layer_surface->pending.keyboard_interactivity = keyboard_interactivity;
++}
++
++static void
++layer_surface_get_popup (struct wl_client   *client,
++                         struct wl_resource *resource,
++                         struct wl_resource *popup_resource)
++{
++  MetaWaylandLayerSurface *layer_surface = wl_resource_get_user_data (resource);
++
++  if (!meta_wayland_xdg_popup_set_parent (popup_resource,
++                                          surface_from_layer_surface (layer_surface)))
++    {
++      wl_resource_post_error (resource,
++                              ZWLR_LAYER_SURFACE_V1_ERROR_INVALID_SURFACE_STATE,
++                              "get_popup needs an xdg_popup that has no parent yet");
++    }
++}
++
++static void
++layer_surface_ack_configure (struct wl_client   *client,
++                             struct wl_resource *resource,
++                             uint32_t            serial)
++{
++  MetaWaylandLayerSurface *layer_surface = wl_resource_get_user_data (resource);
++  MetaWaylandSurface *surface = surface_from_layer_surface (layer_surface);
++  MetaWaylandSurfaceState *pending;
++
++  pending = meta_wayland_surface_get_pending_state (surface);
++  if (!pending)
++    {
++      wl_resource_post_error (resource,
++                              ZWLR_LAYER_SURFACE_V1_ERROR_INVALID_SURFACE_STATE,
++                              "underlying wl_surface already destroyed");
++      return;
++    }
++
++  pending->has_acked_configure_serial = TRUE;
++  pending->acked_configure_serial = serial;
++}
++
++static void
++layer_surface_destroy (struct wl_client   *client,
++                       struct wl_resource *resource)
++{
++  wl_resource_destroy (resource);
++}
++
++static void
++layer_surface_set_layer (struct wl_client   *client,
++                         struct wl_resource *resource,
++                         uint32_t            layer)
++{
++  MetaWaylandLayerSurface *layer_surface = wl_resource_get_user_data (resource);
++
++  if (layer > ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY)
++    {
++      wl_resource_post_error (resource,
++                              ZWLR_LAYER_SHELL_V1_ERROR_INVALID_LAYER,
++                              "invalid layer %u", layer);
++      return;
++    }
++
++  layer_surface->pending.layer = layer;
++}
++
++static void
++layer_surface_set_exclusive_edge (struct wl_client   *client,
++                                  struct wl_resource *resource,
++                                  uint32_t            edge)
++{
++  MetaWaylandLayerSurface *layer_surface = wl_resource_get_user_data (resource);
++
++  if (edge != 0 && (edge & (edge - 1)) != 0)
++    {
++      wl_resource_post_error (resource,
++                              ZWLR_LAYER_SURFACE_V1_ERROR_INVALID_EXCLUSIVE_EDGE,
++                              "invalid exclusive edge %u", edge);
++      return;
++    }
++
++  layer_surface->pending.exclusive_edge = edge;
++}
++
++static const struct zwlr_layer_surface_v1_interface layer_surface_interface = {
++  layer_surface_set_size,
++  layer_surface_set_anchor,
++  layer_surface_set_exclusive_zone,
++  layer_surface_set_margin,
++  layer_surface_set_keyboard_interactivity,
++  layer_surface_get_popup,
++  layer_surface_ack_configure,
++  layer_surface_destroy,
++  layer_surface_set_layer,
++  layer_surface_set_exclusive_edge,
++};
++
++static void
++layer_surface_destructor (struct wl_resource *resource)
++{
++  MetaWaylandLayerSurface *layer_surface = wl_resource_get_user_data (resource);
++
++  layer_surface->resource = NULL;
++  layer_surface->configure_sent = FALSE;
++  layer_surface->has_current = FALSE;
++
++  meta_wayland_shell_surface_destroy_window (META_WAYLAND_SHELL_SURFACE (layer_surface));
++}
++
++/* MetaWaylandSurfaceRole */
++
++static void
++meta_wayland_layer_surface_assigned (MetaWaylandSurfaceRole *surface_role)
++{
++  MetaWaylandSurface *surface =
++    meta_wayland_surface_role_get_surface (surface_role);
++  MetaWaylandSurfaceRoleClass *parent_class =
++    META_WAYLAND_SURFACE_ROLE_CLASS (meta_wayland_layer_surface_parent_class);
++
++  parent_class->assigned (surface_role);
++
++  if (surface->buffer)
++    {
++      MetaWaylandLayerSurface *layer_surface =
++        META_WAYLAND_LAYER_SURFACE (surface_role);
++
++      if (layer_surface->resource)
++        {
++          wl_resource_post_error (layer_surface->resource,
++                                  ZWLR_LAYER_SHELL_V1_ERROR_ROLE,
++                                  "wl_surface@%d already has a buffer committed",
++                                  wl_resource_get_id (surface->resource));
++        }
++    }
++}
++
++static void
++send_initial_configure (MetaWaylandLayerSurface *layer_surface)
++{
++  MetaWaylandSurface *surface = surface_from_layer_surface (layer_surface);
++  MetaWindow *window = window_from_layer_surface (layer_surface);
++  g_autoptr (MetaWindowConfig) window_config = NULL;
++  MetaLogicalMonitor *logical_monitor;
++  MtkRectangle rect;
++
++  if (!calculate_rect (layer_surface, &layer_surface->current, &rect))
++    {
++      wl_resource_post_error (layer_surface->resource,
++                              ZWLR_LAYER_SURFACE_V1_ERROR_INVALID_SIZE,
++                              "width or height of 0 requires anchors on both opposite edges");
++      return;
++    }
++
++  window_config = meta_window_take_pending_config (window);
++  if (!window_config)
++    window_config = meta_window_config_new ();
++  meta_window_config_set_initial (window_config);
++  meta_window_config_set_rect (window_config, rect);
++
++  meta_window_emit_configure (window, window_config);
++
++  logical_monitor = get_logical_monitor (layer_surface);
++  if (logical_monitor)
++    meta_window_set_target_monitor (window, logical_monitor);
++
++  layer_surface->configure_sent = TRUE;
++
++  meta_window_notify_ready (window);
++  meta_window_process_config (window, window_config);
++
++  (void) surface;
++}
++
++static void
++meta_wayland_layer_surface_apply_state (MetaWaylandSurfaceRole  *surface_role,
++                                        MetaWaylandSurfaceState *pending)
++{
++  MetaWaylandLayerSurface *layer_surface =
++    META_WAYLAND_LAYER_SURFACE (surface_role);
++  MetaWaylandActorSurface *actor_surface =
++    META_WAYLAND_ACTOR_SURFACE (surface_role);
++  MetaWaylandSurface *surface =
++    meta_wayland_surface_role_get_surface (surface_role);
++  MetaWaylandSurfaceRoleClass *parent_class =
++    META_WAYLAND_SURFACE_ROLE_CLASS (meta_wayland_layer_surface_parent_class);
++  MetaWindow *window;
++  gboolean changed;
++
++  window = meta_wayland_surface_get_window (surface);
++  if (!window || !layer_surface->resource)
++    {
++      meta_wayland_actor_surface_queue_frame_callbacks (actor_surface, pending);
++      return;
++    }
++
++  if (!surface->buffer && layer_surface->first_buffer_attached)
++    {
++      /* The client unmapped it: back to the initial state */
++      layer_surface_reset (layer_surface);
++      meta_wayland_actor_surface_queue_frame_callbacks (actor_surface, pending);
++      return;
++    }
++
++  if (parent_class->apply_state)
++    parent_class->apply_state (surface_role, pending);
++
++  changed = !layer_surface->has_current ||
++            memcmp (&layer_surface->current, &layer_surface->pending,
++                    sizeof (LayerState)) != 0;
++  layer_surface->current = layer_surface->pending;
++  layer_surface->has_current = TRUE;
++
++  if (surface->buffer)
++    layer_surface->first_buffer_attached = TRUE;
++
++  update_window_for_state (layer_surface);
++
++  if (!layer_surface->configure_sent)
++    send_initial_configure (layer_surface);
++  else if (changed)
++    update_placement (layer_surface);
++
++  if (changed)
++    meta_window_emit_layer_shell_changed (window);
++}
++
++static void
++meta_wayland_layer_surface_post_apply_state (MetaWaylandSurfaceRole  *surface_role,
++                                             MetaWaylandSurfaceState *pending)
++{
++  MetaWaylandLayerSurface *layer_surface =
++    META_WAYLAND_LAYER_SURFACE (surface_role);
++  MetaWaylandSurface *surface =
++    meta_wayland_surface_role_get_surface (surface_role);
++  MetaWaylandSurfaceRoleClass *parent_class =
++    META_WAYLAND_SURFACE_ROLE_CLASS (meta_wayland_layer_surface_parent_class);
++  MetaWindow *window;
++  MtkRectangle geometry = { 0 };
++
++  window = meta_wayland_surface_get_window (surface);
++  if (!window)
++    return;
++
++  if (parent_class->post_apply_state)
++    parent_class->post_apply_state (surface_role, pending);
++
++  if (!layer_surface->resource || !meta_wayland_surface_get_buffer (surface))
++    return;
++
++  meta_wayland_shell_surface_calculate_geometry (META_WAYLAND_SHELL_SURFACE (layer_surface),
++                                                 &geometry);
++  if (geometry.width == 0 || geometry.height == 0)
++    return;
++
++  if (pending->derived.surface_size_changed ||
++      pending->has_acked_configure_serial)
++    meta_window_wayland_finish_move_resize (window, geometry, pending);
++}
++
++/* MetaWaylandShellSurface */
++
++static void
++meta_wayland_layer_surface_configure (MetaWaylandShellSurface        *shell_surface,
++                                      MetaWaylandWindowConfiguration *configuration)
++{
++  MetaWaylandLayerSurface *layer_surface =
++    META_WAYLAND_LAYER_SURFACE (shell_surface);
++
++  if (!layer_surface->resource)
++    return;
++
++  zwlr_layer_surface_v1_send_configure (layer_surface->resource,
++                                        configuration->serial,
++                                        configuration->width / configuration->scale,
++                                        configuration->height / configuration->scale);
++}
++
++static MetaWaylandSurface *
++meta_wayland_layer_surface_get_toplevel (MetaWaylandSurfaceRole *surface_role)
++{
++  return meta_wayland_surface_role_get_surface (surface_role);
++}
++
++static void
++meta_wayland_layer_surface_managed (MetaWaylandShellSurface *shell_surface,
++                                    MetaWindow              *window)
++{
++}
++
++static void
++meta_wayland_layer_surface_ping (MetaWaylandShellSurface *shell_surface,
++                                 uint32_t                 serial)
++{
++  /* The protocol has no ping, so a layer surface is never unresponsive */
++  meta_display_pong_for_serial (display_from_layer_surface (META_WAYLAND_LAYER_SURFACE (shell_surface)),
++                                serial);
++}
++
++static void
++meta_wayland_layer_surface_close (MetaWaylandShellSurface *shell_surface)
++{
++  send_closed (META_WAYLAND_LAYER_SURFACE (shell_surface));
++}
++
++static void
++meta_wayland_layer_surface_finalize (GObject *object)
++{
++  MetaWaylandLayerSurface *layer_surface = META_WAYLAND_LAYER_SURFACE (object);
++
++  if (layer_surface->monitors_changed_id)
++    {
++      MetaBackend *backend = meta_context_get_backend (layer_surface->context);
++
++      g_signal_handler_disconnect (meta_backend_get_monitor_manager (backend),
++                                   layer_surface->monitors_changed_id);
++    }
++
++  set_output (layer_surface, NULL);
++  g_clear_pointer (&layer_surface->name_space, g_free);
++  g_clear_pointer (&layer_surface->resource, wl_resource_destroy);
++
++  G_OBJECT_CLASS (meta_wayland_layer_surface_parent_class)->finalize (object);
++}
++
++static void
++meta_wayland_layer_surface_init (MetaWaylandLayerSurface *layer_surface)
++{
++}
++
++static void
++meta_wayland_layer_surface_class_init (MetaWaylandLayerSurfaceClass *klass)
++{
++  GObjectClass *object_class = G_OBJECT_CLASS (klass);
++  MetaWaylandSurfaceRoleClass *surface_role_class =
++    META_WAYLAND_SURFACE_ROLE_CLASS (klass);
++  MetaWaylandShellSurfaceClass *shell_surface_class =
++    META_WAYLAND_SHELL_SURFACE_CLASS (klass);
++
++  object_class->finalize = meta_wayland_layer_surface_finalize;
++
++  surface_role_class->assigned = meta_wayland_layer_surface_assigned;
++  surface_role_class->apply_state = meta_wayland_layer_surface_apply_state;
++  surface_role_class->post_apply_state = meta_wayland_layer_surface_post_apply_state;
++  surface_role_class->get_toplevel = meta_wayland_layer_surface_get_toplevel;
++
++  shell_surface_class->configure = meta_wayland_layer_surface_configure;
++  shell_surface_class->managed = meta_wayland_layer_surface_managed;
++  shell_surface_class->ping = meta_wayland_layer_surface_ping;
++  shell_surface_class->close = meta_wayland_layer_surface_close;
++}
++
++/* zwlr_layer_shell_v1 */
++
++static void
++layer_shell_get_layer_surface (struct wl_client   *client,
++                               struct wl_resource *resource,
++                               uint32_t            id,
++                               struct wl_resource *surface_resource,
++                               struct wl_resource *output_resource,
++                               uint32_t            layer,
++                               const char         *name_space)
++{
++  MetaWaylandCompositor *compositor = wl_resource_get_user_data (resource);
++  MetaWaylandSurface *surface = wl_resource_get_user_data (surface_resource);
++  MetaWaylandLayerSurface *layer_surface;
++  MetaBackend *backend;
++  MetaMonitorManager *monitor_manager;
++
++  if (layer > ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY)
++    {
++      wl_resource_post_error (resource,
++                              ZWLR_LAYER_SHELL_V1_ERROR_INVALID_LAYER,
++                              "invalid layer %u", layer);
++      return;
++    }
++
++  if (!meta_wayland_surface_assign_role (surface,
++                                         META_TYPE_WAYLAND_LAYER_SURFACE,
++                                         NULL))
++    {
++      wl_resource_post_error (resource, ZWLR_LAYER_SHELL_V1_ERROR_ROLE,
++                              "wl_surface@%d already has a different role",
++                              wl_resource_get_id (surface->resource));
++      return;
++    }
++
++  layer_surface = META_WAYLAND_LAYER_SURFACE (surface->role);
++  if (layer_surface->resource)
++    {
++      wl_resource_post_error (resource, ZWLR_LAYER_SHELL_V1_ERROR_ROLE,
++                              "wl_surface@%d already has a layer surface",
++                              wl_resource_get_id (surface->resource));
++      return;
++    }
++
++  layer_surface->context = meta_wayland_compositor_get_context (compositor);
++  layer_surface->pending = (LayerState) {
++    .layer = layer,
++    .keyboard_interactivity = ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE,
++  };
++  layer_surface->current = layer_surface->pending;
++
++  g_free (layer_surface->name_space);
++  layer_surface->name_space = g_strdup (name_space);
++
++  set_output (layer_surface,
++              output_resource ? wl_resource_get_user_data (output_resource) : NULL);
++
++  layer_surface->resource = wl_resource_create (client,
++                                                &zwlr_layer_surface_v1_interface,
++                                                wl_resource_get_version (resource),
++                                                id);
++  wl_resource_set_implementation (layer_surface->resource,
++                                  &layer_surface_interface,
++                                  layer_surface,
++                                  layer_surface_destructor);
++
++  backend = meta_context_get_backend (layer_surface->context);
++  monitor_manager = meta_backend_get_monitor_manager (backend);
++  if (!layer_surface->monitors_changed_id)
++    {
++      layer_surface->monitors_changed_id =
++        g_signal_connect (monitor_manager, "monitors-changed-internal",
++                          G_CALLBACK (on_monitors_changed), layer_surface);
++    }
++
++  layer_surface_reset (layer_surface);
++}
++
++static void
++layer_shell_destroy (struct wl_client   *client,
++                     struct wl_resource *resource)
++{
++  wl_resource_destroy (resource);
++}
++
++static const struct zwlr_layer_shell_v1_interface layer_shell_interface = {
++  layer_shell_get_layer_surface,
++  layer_shell_destroy,
++};
++
++static void
++bind_layer_shell (struct wl_client *client,
++                  void             *data,
++                  uint32_t          version,
++                  uint32_t          id)
++{
++  struct wl_resource *resource;
++
++  resource = wl_resource_create (client, &zwlr_layer_shell_v1_interface,
++                                 version, id);
++  wl_resource_set_implementation (resource, &layer_shell_interface, data, NULL);
++}
++
++void
++meta_wayland_layer_shell_init (MetaWaylandCompositor *compositor)
++{
++  if (!wl_global_create (compositor->wayland_display,
++                         &zwlr_layer_shell_v1_interface,
++                         META_WLR_LAYER_SHELL_VERSION,
++                         compositor, bind_layer_shell))
++    g_error ("Failed to register a global zwlr_layer_shell_v1 object");
++}
++
++/**
++ * meta_window_get_layer_shell_info:
++ * @window: a #MetaWindow
++ * @layer: (out) (optional): 0 background, 1 bottom, 2 top, 3 overlay
++ * @anchor: (out) (optional): bit mask of top 1, bottom 2, left 4, right 8
++ * @exclusive_zone: (out) (optional): the exclusive zone, -1 to ignore other zones
++ * @exclusive_edge: (out) (optional): the edge the zone applies to, or 0
++ * @keyboard_interactivity: (out) (optional): 0 none, 1 exclusive, 2 on demand
++ *
++ * Oculus Desktop: the wlr-layer-shell state of @window.
++ *
++ * Returns: %FALSE if @window is not a layer surface
++ */
++gboolean
++meta_window_get_layer_shell_info (MetaWindow *window,
++                                  guint      *layer,
++                                  guint      *anchor,
++                                  int        *exclusive_zone,
++                                  guint      *exclusive_edge,
++                                  guint      *keyboard_interactivity)
++{
++  MetaWaylandSurface *surface;
++  MetaWaylandLayerSurface *layer_surface;
++
++  if (!META_IS_WINDOW_WAYLAND (window))
++    return FALSE;
++
++  surface = meta_window_get_wayland_surface (window);
++  if (!surface || !META_IS_WAYLAND_LAYER_SURFACE (surface->role))
++    return FALSE;
++
++  layer_surface = META_WAYLAND_LAYER_SURFACE (surface->role);
++
++  if (layer)
++    *layer = layer_surface->current.layer;
++  if (anchor)
++    *anchor = layer_surface->current.anchor;
++  if (exclusive_zone)
++    *exclusive_zone = layer_surface->current.exclusive_zone;
++  if (exclusive_edge)
++    *exclusive_edge = layer_surface->current.exclusive_edge;
++  if (keyboard_interactivity)
++    *keyboard_interactivity = layer_surface->current.keyboard_interactivity;
++
++  return TRUE;
++}
+diff --git a/src/wayland/meta-wayland-layer-shell.h b/src/wayland/meta-wayland-layer-shell.h
+new file mode 100644
+index 0000000..a59db22
+--- /dev/null
++++ b/src/wayland/meta-wayland-layer-shell.h
+@@ -0,0 +1,16 @@
++/*
++ * Copyright (C) 2026 Oculus Desktop
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ */
++
++#pragma once
++
++#include "wayland/meta-wayland-types.h"
++
++/* Oculus Desktop: wlr-layer-shell-unstable-v1 */
++
++void meta_wayland_layer_shell_init (MetaWaylandCompositor *compositor);
+diff --git a/src/wayland/meta-wayland-surface.c b/src/wayland/meta-wayland-surface.c
+index fd84a75..2921ffb 100644
+--- a/src/wayland/meta-wayland-surface.c
++++ b/src/wayland/meta-wayland-surface.c
+@@ -49,6 +49,7 @@
+ #include "wayland/meta-wayland-subsurface.h"
+ #include "wayland/meta-wayland-transaction.h"
+ #include "wayland/meta-wayland-viewporter.h"
++#include "wayland/meta-wayland-layer-shell.h"
+ #include "wayland/meta-wayland-xdg-shell.h"
+ #include "wayland/meta-window-wayland.h"
+ #include "wayland/meta-wayland-linux-drm-syncobj.h"
+@@ -1928,6 +1929,7 @@ void
+ meta_wayland_shell_init (MetaWaylandCompositor *compositor)
+ {
+   meta_wayland_xdg_shell_init (compositor);
++  meta_wayland_layer_shell_init (compositor);
+   meta_wayland_init_gtk_shell (compositor);
+   meta_wayland_init_viewporter (compositor);
+   meta_wayland_init_fractional_scale (compositor);
+diff --git a/src/wayland/meta-wayland-xdg-shell.c b/src/wayland/meta-wayland-xdg-shell.c
+index f9ad169..8a544b9 100644
+--- a/src/wayland/meta-wayland-xdg-shell.c
++++ b/src/wayland/meta-wayland-xdg-shell.c
+@@ -142,6 +142,9 @@ struct _MetaWaylandXdgPopup
+ 
+   gboolean dismissed_by_client;
+ 
++  /* Oculus: created without a parent, which another protocol (wlr-layer-shell) sets before the first commit */
++  gboolean awaiting_parent;
++
+   struct {
+     MetaWaylandSurface *parent_surface;
+ 
+@@ -632,7 +635,7 @@ xdg_popup_grab (struct wl_client   *client,
+   MetaWaylandSurface *parent_surface;
+ 
+   parent_surface = xdg_popup->setup.parent_surface;
+-  if (!parent_surface)
++  if (!parent_surface && !xdg_popup->awaiting_parent)
+     {
+       wl_resource_post_error (resource,
+                               XDG_POPUP_ERROR_INVALID_GRAB,
+@@ -1520,6 +1523,14 @@ meta_wayland_xdg_popup_apply_state (MetaWaylandSurfaceRole  *surface_role,
+     meta_wayland_surface_role_get_surface (surface_role);
+   MetaWindow *window = meta_wayland_surface_get_window (surface);
+ 
++  if (xdg_popup->awaiting_parent)
++    {
++      wl_resource_post_error (xdg_popup->resource,
++                              XDG_WM_BASE_ERROR_INVALID_POPUP_PARENT,
++                              "xdg_popup committed before a parent was set");
++      return;
++    }
++
+   if (xdg_popup->setup.parent_surface)
+     finish_popup_setup (xdg_popup);
+ 
+@@ -2365,32 +2376,28 @@ xdg_surface_constructor_get_popup (struct wl_client   *client,
+   MetaWaylandXdgPopup *xdg_popup;
+   MetaWaylandXdgSurface *xdg_surface;
+ 
+-  if (!parent_resource)
+-    {
+-      wl_resource_post_error (xdg_wm_base_resource,
+-                              XDG_WM_BASE_ERROR_INVALID_POPUP_PARENT,
+-                              "Parent surface is null but Mutter does not yet "
+-                              "support specifying parent surfaces via other "
+-                              "protocols");
+-      return;
+-    }
++  parent_surface = NULL;
+ 
+-  parent_surface = surface_from_xdg_surface_resource (parent_resource);
+-  if (!parent_surface || !META_IS_WAYLAND_XDG_SURFACE (parent_surface->role))
++  /* Oculus: a popup without a parent gets it from wlr-layer-shell's get_popup */
++  if (parent_resource)
+     {
+-      wl_resource_post_error (xdg_wm_base_resource,
+-                              XDG_WM_BASE_ERROR_INVALID_POPUP_PARENT,
+-                              "Invalid popup parent role");
+-      return;
+-    }
++      parent_surface = surface_from_xdg_surface_resource (parent_resource);
++      if (!parent_surface || !META_IS_WAYLAND_XDG_SURFACE (parent_surface->role))
++        {
++          wl_resource_post_error (xdg_wm_base_resource,
++                                  XDG_WM_BASE_ERROR_INVALID_POPUP_PARENT,
++                                  "Invalid popup parent role");
++          return;
++        }
+ 
+-  parent_window = meta_wayland_surface_get_window (parent_surface);
+-  if (!parent_window)
+-    {
+-      wl_resource_post_error (xdg_wm_base_resource,
+-                              XDG_WM_BASE_ERROR_INVALID_POPUP_PARENT,
+-                              "Invalid popup parent window");
+-      return;
++      parent_window = meta_wayland_surface_get_window (parent_surface);
++      if (!parent_window)
++        {
++          wl_resource_post_error (xdg_wm_base_resource,
++                                  XDG_WM_BASE_ERROR_INVALID_POPUP_PARENT,
++                                  "Invalid popup parent window");
++          return;
++        }
+     }
+ 
+   if (!meta_wayland_surface_assign_role (surface,
+@@ -2422,6 +2429,7 @@ xdg_surface_constructor_get_popup (struct wl_client   *client,
+   xdg_positioner = wl_resource_get_user_data (positioner_resource);
+   xdg_popup->setup.xdg_positioner = *xdg_positioner;
+   xdg_popup->setup.parent_surface = parent_surface;
++  xdg_popup->awaiting_parent = parent_surface == NULL;
+ 
+   meta_wayland_xdg_surface_reset (xdg_surface);
+ }
+@@ -2942,6 +2950,30 @@ bind_xdg_wm_base (struct wl_client *client,
+                                   shell_client, xdg_wm_base_destructor);
+ }
+ 
++/*
++ * Oculus: sets the parent of an xdg_popup that was created without one, for
++ * wlr-layer-shell's zwlr_layer_surface_v1.get_popup.
++ */
++gboolean
++meta_wayland_xdg_popup_set_parent (struct wl_resource *popup_resource,
++                                   MetaWaylandSurface *parent_surface)
++{
++  MetaWaylandXdgPopup *xdg_popup;
++
++  if (!wl_resource_instance_of (popup_resource, &xdg_popup_interface,
++                                &meta_wayland_xdg_popup_interface))
++    return FALSE;
++
++  xdg_popup = META_WAYLAND_XDG_POPUP (wl_resource_get_user_data (popup_resource));
++  if (!xdg_popup->awaiting_parent)
++    return FALSE;
++
++  xdg_popup->setup.parent_surface = parent_surface;
++  xdg_popup->awaiting_parent = FALSE;
++
++  return TRUE;
++}
++
+ void
+ meta_wayland_xdg_shell_init (MetaWaylandCompositor *compositor)
+ {
+diff --git a/src/wayland/meta-wayland-xdg-shell.h b/src/wayland/meta-wayland-xdg-shell.h
+index b06bbb2..1d2f66e 100644
+--- a/src/wayland/meta-wayland-xdg-shell.h
++++ b/src/wayland/meta-wayland-xdg-shell.h
+@@ -47,6 +47,9 @@ G_DECLARE_FINAL_TYPE (MetaWaylandXdgPopup,
+ 
+ void meta_wayland_xdg_shell_init (MetaWaylandCompositor *compositor);
+ 
++gboolean meta_wayland_xdg_popup_set_parent (struct wl_resource *popup_resource,
++                                            MetaWaylandSurface *parent_surface);
++
+ struct wl_resource * meta_wayland_xdg_toplevel_get_resource (MetaWaylandXdgToplevel *xdg_toplevel);
+ 
+ void meta_wayland_xdg_toplevel_set_hint_restored (MetaWaylandXdgToplevel *xdg_toplevel);
+diff --git a/src/wayland/protocol/wlr-layer-shell-unstable-v1.xml b/src/wayland/protocol/wlr-layer-shell-unstable-v1.xml
+new file mode 100644
+index 0000000..e9f27e4
+--- /dev/null
++++ b/src/wayland/protocol/wlr-layer-shell-unstable-v1.xml
+@@ -0,0 +1,407 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<protocol name="wlr_layer_shell_unstable_v1">
++  <copyright>
++    Copyright © 2017 Drew DeVault
++
++    Permission to use, copy, modify, distribute, and sell this
++    software and its documentation for any purpose is hereby granted
++    without fee, provided that the above copyright notice appear in
++    all copies and that both that copyright notice and this permission
++    notice appear in supporting documentation, and that the name of
++    the copyright holders not be used in advertising or publicity
++    pertaining to distribution of the software without specific,
++    written prior permission.  The copyright holders make no
++    representations about the suitability of this software for any
++    purpose.  It is provided "as is" without express or implied
++    warranty.
++
++    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
++    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
++    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
++    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
++    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
++    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
++    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
++    THIS SOFTWARE.
++  </copyright>
++
++  <interface name="zwlr_layer_shell_v1" version="5">
++    <description summary="create surfaces that are layers of the desktop">
++      Clients can use this interface to assign the surface_layer role to
++      wl_surfaces. Such surfaces are assigned to a "layer" of the output and
++      rendered with a defined z-depth respective to each other. They may also be
++      anchored to the edges and corners of a screen and specify input handling
++      semantics. This interface should be suitable for the implementation of
++      many desktop shell components, and a broad number of other applications
++      that interact with the desktop.
++    </description>
++
++    <request name="get_layer_surface">
++      <description summary="create a layer_surface from a surface">
++        Create a layer surface for an existing surface. This assigns the role of
++        layer_surface, or raises a protocol error if another role is already
++        assigned.
++
++        Creating a layer surface from a wl_surface which has a buffer attached
++        or committed is a client error, and any attempts by a client to attach
++        or manipulate a buffer prior to the first layer_surface.configure call
++        must also be treated as errors.
++
++        After creating a layer_surface object and setting it up, the client
++        must perform an initial commit without any buffer attached.
++        The compositor will reply with a layer_surface.configure event.
++        The client must acknowledge it and is then allowed to attach a buffer
++        to map the surface.
++
++        You may pass NULL for output to allow the compositor to decide which
++        output to use. Generally this will be the one that the user most
++        recently interacted with.
++
++        Clients can specify a namespace that defines the purpose of the layer
++        surface.
++      </description>
++      <arg name="id" type="new_id" interface="zwlr_layer_surface_v1"/>
++      <arg name="surface" type="object" interface="wl_surface"/>
++      <arg name="output" type="object" interface="wl_output" allow-null="true"/>
++      <arg name="layer" type="uint" enum="layer" summary="layer to add this surface to"/>
++      <arg name="namespace" type="string" summary="namespace for the layer surface"/>
++    </request>
++
++    <enum name="error">
++      <entry name="role" value="0" summary="wl_surface has another role"/>
++      <entry name="invalid_layer" value="1" summary="layer value is invalid"/>
++      <entry name="already_constructed" value="2" summary="wl_surface has a buffer attached or committed"/>
++    </enum>
++
++    <enum name="layer">
++      <description summary="available layers for surfaces">
++        These values indicate which layers a surface can be rendered in. They
++        are ordered by z depth, bottom-most first. Traditional shell surfaces
++        will typically be rendered between the bottom and top layers.
++        Fullscreen shell surfaces are typically rendered at the top layer.
++        Multiple surfaces can share a single layer, and ordering within a
++        single layer is undefined.
++      </description>
++
++      <entry name="background" value="0"/>
++      <entry name="bottom" value="1"/>
++      <entry name="top" value="2"/>
++      <entry name="overlay" value="3"/>
++    </enum>
++
++    <!-- Version 3 additions -->
++
++    <request name="destroy" type="destructor" since="3">
++      <description summary="destroy the layer_shell object">
++        This request indicates that the client will not use the layer_shell
++        object any more. Objects that have been created through this instance
++        are not affected.
++      </description>
++    </request>
++  </interface>
++
++  <interface name="zwlr_layer_surface_v1" version="5">
++    <description summary="layer metadata interface">
++      An interface that may be implemented by a wl_surface, for surfaces that
++      are designed to be rendered as a layer of a stacked desktop-like
++      environment.
++
++      Layer surface state (layer, size, anchor, exclusive zone,
++      margin, interactivity) is double-buffered, and will be applied at the
++      time wl_surface.commit of the corresponding wl_surface is called.
++
++      Attaching a null buffer to a layer surface unmaps it.
++
++      Unmapping a layer_surface means that the surface cannot be shown by the
++      compositor until it is explicitly mapped again. The layer_surface
++      returns to the state it had right after layer_shell.get_layer_surface.
++      The client can re-map the surface by performing a commit without any
++      buffer attached, waiting for a configure event and handling it as usual.
++    </description>
++
++    <request name="set_size">
++      <description summary="sets the size of the surface">
++        Sets the size of the surface in surface-local coordinates. The
++        compositor will display the surface centered with respect to its
++        anchors.
++
++        If you pass 0 for either value, the compositor will assign it and
++        inform you of the assignment in the configure event. You must set your
++        anchor to opposite edges in the dimensions you omit; not doing so is a
++        protocol error. Both values are 0 by default.
++
++        Size is double-buffered, see wl_surface.commit.
++      </description>
++      <arg name="width" type="uint"/>
++      <arg name="height" type="uint"/>
++    </request>
++
++    <request name="set_anchor">
++      <description summary="configures the anchor point of the surface">
++        Requests that the compositor anchor the surface to the specified edges
++        and corners. If two orthogonal edges are specified (e.g. 'top' and
++        'left'), then the anchor point will be the intersection of the edges
++        (e.g. the top left corner of the output); otherwise the anchor point
++        will be centered on that edge, or in the center if none is specified.
++
++        Anchor is double-buffered, see wl_surface.commit.
++      </description>
++      <arg name="anchor" type="uint" enum="anchor"/>
++    </request>
++
++    <request name="set_exclusive_zone">
++      <description summary="configures the exclusive geometry of this surface">
++        Requests that the compositor avoids occluding an area with other
++        surfaces. The compositor's use of this information is
++        implementation-dependent - do not assume that this region will not
++        actually be occluded.
++
++        A positive value is only meaningful if the surface is anchored to one
++        edge or an edge and both perpendicular edges. If the surface is not
++        anchored, anchored to only two perpendicular edges (a corner), anchored
++        to only two parallel edges or anchored to all edges, a positive value
++        will be treated the same as zero.
++
++        A positive zone is the distance from the edge in surface-local
++        coordinates to consider exclusive.
++
++        Surfaces that do not wish to have an exclusive zone may instead specify
++        how they should interact with surfaces that do. If set to zero, the
++        surface indicates that it would like to be moved to avoid occluding
++        surfaces with a positive exclusive zone. If set to -1, the surface
++        indicates that it would not like to be moved to accommodate for other
++        surfaces, and the compositor should extend it all the way to the edges
++        it is anchored to.
++
++        For example, a panel might set its exclusive zone to 10, so that
++        maximized shell surfaces are not shown on top of it. A notification
++        might set its exclusive zone to 0, so that it is moved to avoid
++        occluding the panel, but shell surfaces are shown underneath it. A
++        wallpaper or lock screen might set their exclusive zone to -1, so that
++        they stretch below or over the panel.
++
++        The default value is 0.
++
++        Exclusive zone is double-buffered, see wl_surface.commit.
++      </description>
++      <arg name="zone" type="int"/>
++    </request>
++
++    <request name="set_margin">
++      <description summary="sets a margin from the anchor point">
++        Requests that the surface be placed some distance away from the anchor
++        point on the output, in surface-local coordinates. Setting this value
++        for edges you are not anchored to has no effect.
++
++        The exclusive zone includes the margin.
++
++        Margin is double-buffered, see wl_surface.commit.
++      </description>
++      <arg name="top" type="int"/>
++      <arg name="right" type="int"/>
++      <arg name="bottom" type="int"/>
++      <arg name="left" type="int"/>
++    </request>
++
++    <enum name="keyboard_interactivity">
++      <description summary="types of keyboard interaction possible for a layer shell surface">
++        Types of keyboard interaction possible for layer shell surfaces. The
++        rationale for this is twofold: (1) some applications are not interested
++        in keyboard events and not allowing them to be focused can improve the
++        desktop experience; (2) some applications will want to take exclusive
++        keyboard focus.
++      </description>
++
++      <entry name="none" value="0">
++        <description summary="no keyboard focus is possible">
++          This value indicates that this surface is not interested in keyboard
++          events and the compositor should never assign it the keyboard focus.
++
++          This is the default value, set for newly created layer shell surfaces.
++
++          This is useful for e.g. desktop widgets that display information or
++          only have interaction with non-keyboard input devices.
++        </description>
++      </entry>
++      <entry name="exclusive" value="1">
++        <description summary="request exclusive keyboard focus">
++          Request exclusive keyboard focus if this surface is above the shell surface layer.
++
++          For the top and overlay layers, the seat will always give
++          exclusive keyboard focus to the top-most layer which has keyboard
++          interactivity set to exclusive. If this layer contains multiple
++          surfaces with keyboard interactivity set to exclusive, the compositor
++          determines the one receiving keyboard events in an implementation-
++          defined manner. In this case, no guarantee is made when this surface
++          will receive keyboard focus (if ever).
++
++          For the bottom and background layers, the compositor is allowed to use
++          normal focus semantics.
++
++          This setting is mainly intended for applications that need to ensure
++          they receive all keyboard events, such as a lock screen or a password
++          prompt.
++        </description>
++      </entry>
++      <entry name="on_demand" value="2" since="4">
++        <description summary="request regular keyboard focus semantics">
++          This requests the compositor to allow this surface to be focused and
++          unfocused by the user in an implementation-defined manner. The user
++          should be able to unfocus this surface even regardless of the layer
++          it is on.
++
++          Typically, the compositor will want to use its normal mechanism to
++          manage keyboard focus between layer shell surfaces with this setting
++          and regular toplevels on the desktop layer (e.g. click to focus).
++          Nevertheless, it is possible for a compositor to require a special
++          interaction to focus or unfocus layer shell surfaces (e.g. requiring
++          a click even if focus follows the mouse normally, or providing a
++          keybinding to switch focus between layers).
++
++          This setting is mainly intended for desktop shell components (e.g.
++          panels) that allow keyboard interaction. Using this option can allow
++          implementing a desktop shell that can be fully usable without the
++          mouse.
++        </description>
++      </entry>
++    </enum>
++
++    <request name="set_keyboard_interactivity">
++      <description summary="requests keyboard events">
++        Set how keyboard events are delivered to this surface. By default,
++        layer shell surfaces do not receive keyboard events; this request can
++        be used to change this.
++
++        This setting is inherited by child surfaces set by the get_popup
++        request.
++
++        Layer surfaces receive pointer, touch, and tablet events normally. If
++        you do not want to receive them, set the input region on your surface
++        to an empty region.
++
++        Keyboard interactivity is double-buffered, see wl_surface.commit.
++      </description>
++      <arg name="keyboard_interactivity" type="uint" enum="keyboard_interactivity"/>
++    </request>
++
++    <request name="get_popup">
++      <description summary="assign this layer_surface as an xdg_popup parent">
++        This assigns an xdg_popup's parent to this layer_surface.  This popup
++        should have been created via xdg_surface::get_popup with the parent set
++        to NULL, and this request must be invoked before committing the popup's
++        initial state.
++
++        See the documentation of xdg_popup for more details about what an
++        xdg_popup is and how it is used.
++      </description>
++      <arg name="popup" type="object" interface="xdg_popup"/>
++    </request>
++
++    <request name="ack_configure">
++      <description summary="ack a configure event">
++        When a configure event is received, if a client commits the
++        surface in response to the configure event, then the client
++        must make an ack_configure request sometime before the commit
++        request, passing along the serial of the configure event.
++
++        If the client receives multiple configure events before it
++        can respond to one, it only has to ack the last configure event.
++
++        A client is not required to commit immediately after sending
++        an ack_configure request - it may even ack_configure several times
++        before its next surface commit.
++
++        A client may send multiple ack_configure requests before committing, but
++        only the last request sent before a commit indicates which configure
++        event the client really is responding to.
++      </description>
++      <arg name="serial" type="uint" summary="the serial from the configure event"/>
++    </request>
++
++    <request name="destroy" type="destructor">
++      <description summary="destroy the layer_surface">
++        This request destroys the layer surface.
++      </description>
++    </request>
++
++    <event name="configure">
++      <description summary="suggest a surface change">
++        The configure event asks the client to resize its surface.
++
++        Clients should arrange their surface for the new states, and then send
++        an ack_configure request with the serial sent in this configure event at
++        some point before committing the new surface.
++
++        The client is free to dismiss all but the last configure event it
++        received.
++
++        The width and height arguments specify the size of the window in
++        surface-local coordinates.
++
++        The size is a hint, in the sense that the client is free to ignore it if
++        it doesn't resize, pick a smaller size (to satisfy aspect ratio or
++        resize in steps of NxM pixels). If the client picks a smaller size and
++        is anchored to two opposite anchors (e.g. 'top' and 'bottom'), the
++        surface will be centered on this axis.
++
++        If the width or height arguments are zero, it means the client should
++        decide its own window dimension.
++      </description>
++      <arg name="serial" type="uint"/>
++      <arg name="width" type="uint"/>
++      <arg name="height" type="uint"/>
++    </event>
++
++    <event name="closed">
++      <description summary="surface should be closed">
++        The closed event is sent by the compositor when the surface will no
++        longer be shown. The output may have been destroyed or the user may
++        have asked for it to be removed. Further changes to the surface will be
++        ignored. The client should destroy the resource after receiving this
++        event, and create a new surface if they so choose.
++      </description>
++    </event>
++
++    <enum name="error">
++      <entry name="invalid_surface_state" value="0" summary="provided surface state is invalid"/>
++      <entry name="invalid_size" value="1" summary="size is invalid"/>
++      <entry name="invalid_anchor" value="2" summary="anchor bitfield is invalid"/>
++      <entry name="invalid_keyboard_interactivity" value="3" summary="keyboard interactivity is invalid"/>
++      <entry name="invalid_exclusive_edge" value="4" summary="exclusive edge is invalid given the surface anchors"/>
++    </enum>
++
++    <enum name="anchor" bitfield="true">
++      <entry name="top" value="1" summary="the top edge of the anchor rectangle"/>
++      <entry name="bottom" value="2" summary="the bottom edge of the anchor rectangle"/>
++      <entry name="left" value="4" summary="the left edge of the anchor rectangle"/>
++      <entry name="right" value="8" summary="the right edge of the anchor rectangle"/>
++    </enum>
++
++    <!-- Version 2 additions -->
++
++    <request name="set_layer" since="2">
++      <description summary="change the layer of the surface">
++        Change the layer that the surface is rendered on.
++
++        Layer is double-buffered, see wl_surface.commit.
++      </description>
++      <arg name="layer" type="uint" enum="zwlr_layer_shell_v1.layer" summary="layer to move this surface to"/>
++    </request>
++
++    <!-- Version 5 additions -->
++
++    <request name="set_exclusive_edge" since="5">
++      <description summary="set the edge the exclusive zone will be applied to">
++        Requests an edge for the exclusive zone to apply. The exclusive
++        edge will be automatically deduced from anchor points when possible,
++        but when the surface is anchored to a corner, it will be necessary
++        to set it explicitly to disambiguate, as it is not possible to deduce
++        which one of the two corner edges should be used.
++
++        The edge must be one the surface is anchored to, otherwise the
++        invalid_exclusive_edge protocol error will be raised.
++      </description>
++      <arg name="edge" type="uint" enum="anchor"/>
++    </request>
++  </interface>
++</protocol>
+-- 
+2.56.1
+
