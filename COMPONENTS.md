@@ -7,14 +7,14 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | granite | 7.9.0 | 7.9.0-oculus.1 |  |
 | granite6 | 6.3.0 | 6.3.0-oculus.1 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
 | pantheon-wayland | 1.1.0 | 1.1.0-oculus.1 |  |
-| gala | 9.0.0 | 27.0-23 | upstream `main` (elementary OS 9 development branch; Wayland-era); reports screen sharing and remote control to the panel; locks for remote desktop clients; keeps the keyboard on Wine and Proton games |
-| wingpanel | 9.0.0 | 27.0-4 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
-| dock | 9.0.0 | 27.0-6 | Recent documents in item menus |
-| greeter | 8.1.2 | 27.0-8 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| gala | 9.0.0 | 27.0-24 | upstream `main` (elementary OS 9 development branch; Wayland-era); reports screen sharing and remote control to the panel; locks for remote desktop clients; keeps the keyboard on Wine and Proton games |
+| wingpanel | 9.0.0 | 27.0-5 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
+| dock | 9.0.0 | 27.0-7 | Recent documents in item menus |
+| greeter | 8.1.2 | 27.0-9 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 27.0-4 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| settings-daemon | 9.0.0 | 27.0-17 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
+| settings-daemon | 9.0.0 | 27.0-18 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
 | settings | 9.0.0 | 27.0-2 |  |
-| applications-menu | 8.0.4 | 27.0-6 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| applications-menu | 8.0.4 | 27.0-7 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | files | 7.3.4 | 27.0-8 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |
 | terminal | 8.1.1 | 27.0-8 |  |
 | stylesheet | 8.2.2 | 27.0-1 |  |
@@ -23,14 +23,14 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | wallpapers | 8.0.0 | 27.0-1 |  |
 | default-settings | 8.1.1 | 27.0-2 |  |
 | pantheon-agent-polkit | 8.1.0 | 27.0-3 |  |
-| portals | 8.3.0 | 27.0-11 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend, a GlobalShortcuts backend, a RemoteDesktop backend with clipboard sharing, "Always allow" for screen sharing and remote control, ScreenCast version 6 and a Print backend (used instead of xdg-desktop-portal-gtk's, which stops printing after a cancelled dialog); downstream only |
+| portals | 8.3.0 | 27.0-12 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend, a GlobalShortcuts backend, a RemoteDesktop backend with clipboard sharing, "Always allow" for screen sharing and remote control, ScreenCast version 6 and a Print backend (used instead of xdg-desktop-portal-gtk's, which stops printing after a cancelled dialog); downstream only |
 | notifications | 8.1.2 | 27.0-2 |  |
 | quick-settings | 1.4.0 | 27.0-7 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session), a screen sharing indicator; downstream only |
 | onboarding | 8.1.0 | 27.0-6 |  |
 | feedback | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era); Oculus bug-report routing to the central tracker, Oculus app list, `com.oculusdesktop.feedback` ID; downstream only |
 | panel-bluetooth | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-datetime | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| panel-keyboard | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| panel-keyboard | 9.0.0 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-network | 9.0.0 | 27.0-5 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-nightlight | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-notifications | 9.0.0 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
@@ -47,7 +47,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-security-privacy | 8.0.3 | 27.0-8 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); Remote Control page; downstream only |
 | settings-locale | 8.0.4 | 27.0-2 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
 | settings-datetime | 9.0.0 | 27.0-4 | systemd-timedated + chronyd; NTP sync state; downstream only |
-| settings-keyboard | 9.0.0 | 27.0-5 |  |
+| settings-keyboard | 9.0.0 | 27.0-6 |  |
 | settings-applications | 8.3.1 | 27.0-5 |  |
 | settings-bluetooth | 8.0.1 | 27.0-1 |  |
 | settings-mouse-touchpad | 9.0.0 | 27.0-2 |  |
