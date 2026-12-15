@@ -25,7 +25,7 @@
 
 Name:           flatpak
 Version:        1.19.0^really%{real_flatpak_version}
-Release:        1.oculus2%{?dist}
+Release:        1.oculus3%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPL-2.1-or-later
@@ -303,6 +303,9 @@ fi
 
 
 %changelog
+* Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus3
+- Apply the web filter in runtimes whose nsswitch.conf is a symlink, such as ours
+
 * Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus2
 - Tell the Screen Time agent about an app refused by parental controls
 

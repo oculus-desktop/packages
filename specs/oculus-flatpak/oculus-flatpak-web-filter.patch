@@ -9,13 +9,15 @@ lists. Changed from upstream:
  - the ld.so.cache checksum changes, so caches from before are not reused
  - a runtime that lists `malcontent` itself is left alone, and otherwise it goes after `files` and `myhostname`
  - the binds come after the app's filesystem permissions, so that nothing those hide or replace covers the filter
+ - the runtime's nsswitch.conf is followed inside the runtime when it is a symlink: read from the host, a link to
+   authselect's file gave the host's contents, so no module was added and nothing was filtered
  - a file without a `hosts:` line, or with one only in a comment, no longer stops the app from starting
 
 diff --git a/common/flatpak-run.c b/common/flatpak-run.c
-index 0bceca7..3c708f7 100644
+index 0bceca7..247f0ba 100644
 --- a/common/flatpak-run.c
 +++ b/common/flatpak-run.c
-@@ -1444,6 +1444,187 @@ flatpak_run_add_dconf_args (FlatpakBwrap *bwrap,
+@@ -1444,6 +1444,246 @@ flatpak_run_add_dconf_args (FlatpakBwrap *bwrap,
    return TRUE;
  }
  
@@ -85,6 +87,47 @@ index 0bceca7..3c708f7 100644
 +#endif
 +}
 +
++/* The file the sandbox's /etc/nsswitch.conf leads to, as a path in the sandbox. It can be a symlink with an absolute
++ * target (to authselect's file, say). That has to be followed inside the runtime: following it from the host would read
++ * the host's file, which already lists the module, and leave the runtime's unchanged. *out_runtime_path is where that
++ * file is within the runtime. Returns NULL if it leads out of the runtime. */
++static char *
++flatpak_run_resolve_runtime_nsswitch_conf (GFile  *runtime_files,
++                                           char  **out_runtime_path)
++{
++  g_autofree char *path = g_strdup ("/etc/nsswitch.conf");
++
++  for (int depth = 0; depth < 8; depth++)
++    {
++      g_autoptr(GFile) file = NULL;
++      g_autofree char *runtime_path = NULL;
++      g_autofree char *target = NULL;
++      g_autofree char *dir = NULL;
++
++      /* The runtime's files are the sandbox's /usr, and its etc is also the sandbox's /etc */
++      if (g_str_has_prefix (path, "/etc/"))
++        runtime_path = g_strdup (path + 1);
++      else if (g_str_has_prefix (path, "/usr/"))
++        runtime_path = g_strdup (path + strlen ("/usr/"));
++      else
++        return NULL;
++
++      file = g_file_resolve_relative_path (runtime_files, runtime_path);
++      target = g_file_read_link (g_file_peek_path (file), NULL);
++      if (target == NULL)
++        {
++          *out_runtime_path = g_steal_pointer (&runtime_path);
++          return g_steal_pointer (&path);
++        }
++
++      dir = g_path_get_dirname (path);
++      g_free (path);
++      path = g_canonicalize_filename (target, dir);
++    }
++
++  return NULL;
++}
++
 +static gboolean
 +flatpak_run_add_nss_malcontent_args_late (FlatpakBwrap  *bwrap,
 +                                          GFile         *runtime_files,
@@ -93,6 +136,7 @@ index 0bceca7..3c708f7 100644
 +#ifdef HAVE_LIBMALCONTENT
 +  g_autofree char *runtime_etc_nsswitch_conf = NULL;
 +  size_t runtime_etc_nsswitch_conf_len = 0;
++  g_autofree char *nsswitch_conf_dest = g_strdup ("/etc/nsswitch.conf");
 +
 +  /* Add the bwrap arguments necessary to override /etc/nsswitch.conf for the
 +   * app. This is necessary to enable the libnss_malcontent.so.2 module for web
@@ -108,11 +152,28 @@ index 0bceca7..3c708f7 100644
 +      g_autoptr(GFile) runtime_etc_nsswitch_conf_path = NULL;
 +      g_autoptr(GError) local_error = NULL;
 +
-+      runtime_etc_nsswitch_conf_path = g_file_resolve_relative_path (runtime_files, "etc/nsswitch.conf");
-+      if (!g_file_get_contents (g_file_peek_path (runtime_etc_nsswitch_conf_path), &runtime_etc_nsswitch_conf,
-+                                &runtime_etc_nsswitch_conf_len, &local_error) &&
-+          !g_error_matches (local_error, G_FILE_ERROR, G_FILE_ERROR_NOENT))
-+        return FALSE;
++      g_autofree char *runtime_path = NULL;
++      g_autofree char *resolved = flatpak_run_resolve_runtime_nsswitch_conf (runtime_files, &runtime_path);
++
++      if (resolved != NULL)
++        {
++          runtime_etc_nsswitch_conf_path = g_file_resolve_relative_path (runtime_files, runtime_path);
++          if (!g_file_get_contents (g_file_peek_path (runtime_etc_nsswitch_conf_path), &runtime_etc_nsswitch_conf,
++                                    &runtime_etc_nsswitch_conf_len, &local_error))
++            {
++              if (!g_error_matches (local_error, G_FILE_ERROR, G_FILE_ERROR_NOENT))
++                {
++                  g_propagate_error (error, g_steal_pointer (&local_error));
++                  return FALSE;
++                }
++            }
++          else
++            {
++              /* Bind over the file itself, at the path the app reaches it by */
++              g_free (nsswitch_conf_dest);
++              nsswitch_conf_dest = g_steal_pointer (&resolved);
++            }
++        }
 +    }
 +
 +  /* Fall back to loading `/etc/nsswitch.conf` from the host if it’s not
@@ -193,7 +254,7 @@ index 0bceca7..3c708f7 100644
 +                                      "nss-malcontent",
 +                                      app_etc_nsswitch_conf->str,
 +                                      app_etc_nsswitch_conf->len,
-+                                      "/etc/nsswitch.conf",
++                                      nsswitch_conf_dest,
 +                                      error);
 +#else
 +  return TRUE;
@@ -203,7 +264,7 @@ index 0bceca7..3c708f7 100644
  static gboolean
  flatpak_run_save_environ (const char * const  *run_environ,
                            const char          *dir,
-@@ -2853,6 +3034,9 @@ calculate_ld_cache_checksum (GBytes   *app_deploy_data,
+@@ -2853,6 +3093,9 @@ calculate_ld_cache_checksum (GBytes   *app_deploy_data,
      g_checksum_update (ld_so_checksum, (guchar *) app_extensions, -1);
    if (runtime_extensions)
      g_checksum_update (ld_so_checksum, (guchar *) runtime_extensions, -1);
@@ -213,7 +274,7 @@ index 0bceca7..3c708f7 100644
  
    return g_strdup (g_checksum_get_string (ld_so_checksum));
  }
-@@ -2967,6 +3151,11 @@ regenerate_ld_cache (GPtrArray    *base_argv_array,
+@@ -2967,6 +3210,11 @@ regenerate_ld_cache (GPtrArray    *base_argv_array,
                              "--symlink", "../usr/etc/ld.so.conf", "/etc/ld.so.conf",
                              NULL);
  
@@ -225,7 +286,7 @@ index 0bceca7..3c708f7 100644
    tmp_basename = g_strconcat (checksum, ".XXXXXX", NULL);
    glnx_gen_temp_name (tmp_basename);
  
-@@ -2992,7 +3181,11 @@ regenerate_ld_cache (GPtrArray    *base_argv_array,
+@@ -2992,7 +3240,11 @@ regenerate_ld_cache (GPtrArray    *base_argv_array,
      return -1;
  
    flatpak_bwrap_add_args (bwrap,
@@ -238,7 +299,7 @@ index 0bceca7..3c708f7 100644
  
    flatpak_bwrap_finish (bwrap);
  
-@@ -3867,6 +4060,13 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
+@@ -3867,6 +4119,13 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
      }
  
    flatpak_run_add_socket_args_late (bwrap, shares);
