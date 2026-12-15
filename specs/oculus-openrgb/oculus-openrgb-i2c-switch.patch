@@ -1,0 +1,47 @@
+A switch for SMBus detection: with "oculus_detect_i2c": false in the Detectors
+settings, no I2C bus is opened. Upstream can only switch detectors off one by one.
+
+--- a/DetectionManager.cpp	2026-12-14 21:59:51.979243488 -0500
++++ d/DetectionManager.cpp	2026-12-14 22:06:17.880772177 -0500
+@@ -807,22 +807,29 @@
+     /*-----------------------------------------------------*\
+     | Detect I2C interfaces                                 |
+     \*-----------------------------------------------------*/
+-    BackgroundDetectI2CBuses();
+-
+     /*-----------------------------------------------------*\
+-    | Detect I2C devices                                    |
++    | Oculus: "oculus_detect_i2c": false leaves every SMBus |
++    | alone (motherboard, RAM and graphics card lighting)   |
+     \*-----------------------------------------------------*/
+-    BackgroundDetectI2CDevices(detector_settings);
++    if(!detector_settings.contains("oculus_detect_i2c") || (detector_settings["oculus_detect_i2c"] != false))
++    {
++        BackgroundDetectI2CBuses();
+ 
+-    /*-----------------------------------------------------*\
+-    | Detect I2C DRAM devices                               |
+-    \*-----------------------------------------------------*/
+-    BackgroundDetectI2CDRAMDevices(detector_settings);
++        /*-----------------------------------------------------*\
++        | Detect I2C devices                                    |
++        \*-----------------------------------------------------*/
++        BackgroundDetectI2CDevices(detector_settings);
+ 
+-    /*-----------------------------------------------------*\
+-    | Detect I2C PCI devices                                |
+-    \*-----------------------------------------------------*/
+-    BackgroundDetectI2CPCIDevices(detector_settings);
++        /*-----------------------------------------------------*\
++        | Detect I2C DRAM devices                               |
++        \*-----------------------------------------------------*/
++        BackgroundDetectI2CDRAMDevices(detector_settings);
++
++        /*-----------------------------------------------------*\
++        | Detect I2C PCI devices                                |
++        \*-----------------------------------------------------*/
++        BackgroundDetectI2CPCIDevices(detector_settings);
++    }
+ 
+     /*-----------------------------------------------------*\
+     | Detect HID devices                                    |

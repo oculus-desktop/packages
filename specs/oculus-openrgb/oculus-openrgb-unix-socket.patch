@@ -1,0 +1,112 @@
+Serve the SDK on a Unix socket with --server-host unix:/path, so that only the
+owner and group of the socket can reach it. Upstream serves TCP only, which every
+local account can connect to.
+
+--- a/NetworkServer.cpp	2026-12-14 21:59:51.980122128 -0500
++++ b/NetworkServer.cpp	2026-12-14 22:00:05.374824827 -0500
+@@ -17,6 +17,11 @@
+ #include "NetworkServer.h"
+ #include "StringUtils.h"
+ 
++#ifdef __linux__
++#include <sys/stat.h>
++#include <sys/un.h>
++#endif
++
+ #ifndef _WIN32
+ #include <sys/ioctl.h>
+ #include <netinet/tcp.h>
+@@ -485,6 +490,53 @@
+     }
+ #endif
+ 
++#ifdef __linux__
++    /*-----------------------------------------------------*\
++    | Oculus: "unix:/path" serves the SDK on a Unix socket  |
++    | only its owner and group can open, instead of TCP     |
++    \*-----------------------------------------------------*/
++    if(host.rfind("unix:", 0) == 0)
++    {
++        std::string         path = host.substr(5);
++        struct sockaddr_un  addr;
++
++        memset(&addr, 0, sizeof(addr));
++        addr.sun_family = AF_UNIX;
++
++        if(path.empty() || path.size() >= sizeof(addr.sun_path))
++        {
++            LOG_ERROR("[%s] Invalid Unix socket path.", NETWORKSERVER);
++            return;
++        }
++
++        memcpy(addr.sun_path, path.c_str(), path.size());
++        unlink(path.c_str());
++
++        server_sock[0] = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
++
++        if(server_sock[0] == INVALID_SOCKET)
++        {
++            LOG_ERROR("[%s] Network socket could not be created.", NETWORKSERVER);
++            return;
++        }
++
++        mode_t old_mask = umask(0117);
++        int    bound    = bind(server_sock[0], (struct sockaddr*)&addr, sizeof(addr));
++        umask(old_mask);
++
++        if(bound == SOCKET_ERROR)
++        {
++            LOG_ERROR("[%s] Could not bind Unix socket. Error code: %d.", NETWORKSERVER, errno);
++            closesocket(server_sock[0]);
++            return;
++        }
++
++        socket_count = 1;
++        StartServerThreads();
++        return;
++    }
++#endif
++
+     memset(&hints, 0, sizeof(hints));
+     hints.ai_family = AF_UNSPEC;
+     hints.ai_socktype = SOCK_STREAM;
+@@ -564,6 +616,11 @@
+     }
+ 
+     freeaddrinfo(result);
++    StartServerThreads();
++}
++
++void NetworkServer::StartServerThreads()
++{
+     server_online = true;
+ 
+     /*-----------------------------------------------------*\
+@@ -1018,7 +1075,16 @@
+         len = sizeof(tmp_addr);
+         getpeername(client_info->client_sock, (struct sockaddr*)&tmp_addr, &len);
+ 
+-        if(tmp_addr.ss_family == AF_INET)
++        if(tmp_addr.ss_family == AF_UNIX)
++        {
++            /*---------------------------------------------*\
++            | The socket file's permissions decide who      |
++            | connects, and they are all on this machine    |
++            \*---------------------------------------------*/
++            client_info->client_ip       = "unix";
++            client_info->client_is_local = true;
++        }
++        else if(tmp_addr.ss_family == AF_INET)
+         {
+             struct sockaddr_in *s_4 = (struct sockaddr_in *)&tmp_addr;
+             inet_ntop(AF_INET, &s_4->sin_addr, ipstr, sizeof(ipstr));
+--- a/NetworkServer.h	2026-12-14 21:59:51.980122128 -0500
++++ b/NetworkServer.h	2026-12-14 22:00:05.362493376 -0500
+@@ -155,6 +155,7 @@
+     | Server Control functions                              |
+     \*-----------------------------------------------------*/
+     void                                StartServer();
++    void                                StartServerThreads();
+     void                                StopServer();
+ 
+     /*-----------------------------------------------------*\

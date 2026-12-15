@@ -1,0 +1,29 @@
+Lenovo 4-zone keyboards: add the 2023 LOQ and 2024 product IDs that
+4JX/L5P-Keyboard-RGB drives with the same protocol. Not tested on hardware.
+
+--- a/Controllers/LenovoControllers/Lenovo4ZoneUSBController/LenovoDevices4Zone.h	2026-12-14 21:59:51.949388732 -0500
++++ c/Controllers/LenovoControllers/Lenovo4ZoneUSBController/LenovoDevices4Zone.h	2026-12-14 22:00:05.507455215 -0500
+@@ -18,6 +18,10 @@
+ | Keyboard product IDs                                  |
+ \*-----------------------------------------------------*/
+ #define IDEAPAD_315ACH6                         0xC963
++#define LEGION_5_2024_PID                       0xC995
++#define LEGION_5_2024_IDEAPAD_PID               0xC994
++#define LOQ_2024_PID                            0xC993
++#define LOQ_2023_PID                            0xC983
+ #define LEGION_5_2023_PID                       0xC985
+ #define LEGION_5_2023_IDEAPAD_PID               0xC984
+ #define LEGION_5_2022_PID                       0xC975
+--- a/Controllers/LenovoControllers/Lenovo4ZoneUSBController/Lenovo4ZoneUSBControllerDetect.cpp	2026-12-14 21:59:51.949388732 -0500
++++ c/Controllers/LenovoControllers/Lenovo4ZoneUSBController/Lenovo4ZoneUSBControllerDetect.cpp	2026-12-14 22:00:05.507578679 -0500
+@@ -46,6 +46,10 @@
+ }
+ 
+ REGISTER_HID_DETECTOR_PU("Lenovo Ideapad 3-15ach6", DetectLenovo4ZoneUSBControllers, ITE_VID, IDEAPAD_315ACH6,              LENOVO_PAGE, LENOVO_USAGE);
++REGISTER_HID_DETECTOR_PU("Lenovo 5 2024",           DetectLenovo4ZoneUSBControllers, ITE_VID, LEGION_5_2024_PID,            LENOVO_PAGE, LENOVO_USAGE);
++REGISTER_HID_DETECTOR_PU("Lenovo 5 2024 Ideapad",   DetectLenovo4ZoneUSBControllers, ITE_VID, LEGION_5_2024_IDEAPAD_PID,    LENOVO_PAGE, LENOVO_USAGE);
++REGISTER_HID_DETECTOR_PU("Lenovo LOQ 2024",         DetectLenovo4ZoneUSBControllers, ITE_VID, LOQ_2024_PID,                 LENOVO_PAGE, LENOVO_USAGE);
++REGISTER_HID_DETECTOR_PU("Lenovo LOQ 2023",         DetectLenovo4ZoneUSBControllers, ITE_VID, LOQ_2023_PID,                 LENOVO_PAGE, LENOVO_USAGE);
+ REGISTER_HID_DETECTOR_PU("Lenovo 5 2023",           DetectLenovo4ZoneUSBControllers, ITE_VID, LEGION_5_2023_PID,            LENOVO_PAGE, LENOVO_USAGE);
+ REGISTER_HID_DETECTOR_PU("Lenovo 5 2023 Ideapad",   DetectLenovo4ZoneUSBControllers, ITE_VID, LEGION_5_2023_IDEAPAD_PID,    LENOVO_PAGE, LENOVO_USAGE);
+ REGISTER_HID_DETECTOR_PU("Lenovo 5 2022",           DetectLenovo4ZoneUSBControllers, ITE_VID, LEGION_5_2022_PID,            LENOVO_PAGE, LENOVO_USAGE);

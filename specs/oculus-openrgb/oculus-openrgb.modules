@@ -1,0 +1,2 @@
+# SMBus access, for motherboard and RAM lighting
+i2c-dev

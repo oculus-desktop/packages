@@ -1,0 +1,42 @@
+# The SDK server behind Oculus Lighting. It is not upstream's unit, which runs as root and listens on TCP: this one
+# runs as its own user and only oculus-lightingd (in the oculus-rgb group) can open its socket.
+[Unit]
+Description=OpenRGB device server for Oculus Lighting
+After=systemd-modules-load.service systemd-udev-settle.service
+Wants=systemd-udev-settle.service
+
+[Service]
+User=oculus-rgb
+Group=oculus-rgb
+ExecStart=/usr/bin/openrgb --server --server-host unix:/run/oculus-rgb/openrgb.sock --noautoconnect --config /var/lib/oculus-rgb
+Environment=HOME=/var/lib/oculus-rgb
+RuntimeDirectory=oculus-rgb
+RuntimeDirectoryMode=0750
+StateDirectory=oculus-rgb
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/oculus-rgb
+UMask=0007
+Restart=on-failure
+RestartSec=5
+
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+# AF_NETLINK: udev's device events. No IP sockets at all.
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+# Lighting hardware only: HID, SMBus/I2C and USB devices (udev rules decide which of them this user may open).
+DevicePolicy=closed
+DeviceAllow=char-hidraw rw
+DeviceAllow=char-i2c rw
+DeviceAllow=char-usb_device rw

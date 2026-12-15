@@ -1,0 +1,25 @@
+Acer ENE keyboard: drop the "Shifting" mode, which sends mode 0x08. The protocol
+notes of the chip list 0x08 among the values not to send.
+
+--- a/Controllers/AcerNitroHidKeyboardController/RGBController_AcerNitroHidKeyboard.cpp	2026-12-14 21:59:51.919063375 -0500
++++ c/Controllers/AcerNitroHidKeyboardController/RGBController_AcerNitroHidKeyboard.cpp	2026-12-14 22:00:05.507204502 -0500
+@@ -105,19 +105,6 @@
+ 
+     modes.push_back(Wave);
+ 
+-    mode Shifting;
+-    Shifting.name               = "Shifting";
+-    Shifting.value              = ACER_HID_MODE_SHIFTING;
+-    Shifting.flags              = MODE_FLAG_REQUIRES_ENTIRE_DEVICE | MODE_FLAG_HAS_BRIGHTNESS | MODE_FLAG_HAS_SPEED;
+-    Shifting.color_mode         = MODE_COLORS_NONE;
+-    Shifting.brightness_min     = 0;
+-    Shifting.brightness_max     = 100;
+-    Shifting.brightness         = 100;
+-    Shifting.speed_min          = 1;
+-    Shifting.speed_max          = 9;
+-    Shifting.speed              = 4;
+-
+-    modes.push_back(Shifting);
+ 
+     mode Zoom;
+     Zoom.name                   = "Zoom";
