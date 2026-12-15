@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        22%{?dist}
+Release:        23%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-22.tar.gz#/oculus-gala-27.0-22.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-23.tar.gz#/oculus-gala-27.0-23.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -57,7 +57,7 @@ gala from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/gala.
 
 %prep
-%autosetup -n oculus-gala-27.0-22
+%autosetup -n oculus-gala-27.0-23
 
 %build
 %meson 
@@ -76,6 +76,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-23
+- Remove get_panel, get_widget and the global make_desktop from the private shell protocols (the request slots stay, so dialogs and the greeter built before keep working). Clients older than the layer-shell release no longer start panels
+
 * Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-22
 - Tell the Dock the icon a window gave itself (xdg-toplevel-icon)
 
