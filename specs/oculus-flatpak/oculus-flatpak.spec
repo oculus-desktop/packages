@@ -25,7 +25,7 @@
 
 Name:           flatpak
 Version:        1.19.0^really%{real_flatpak_version}
-Release:        1.oculus3%{?dist}
+Release:        1.oculus4%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPL-2.1-or-later
@@ -34,6 +34,11 @@ Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/
 # The website filter in every sandbox with network access (flatpak/flatpak#6436, closed unmerged upstream)
 Patch:          oculus-flatpak-web-filter.patch
 Patch:          oculus-flatpak-blocked-app.patch
+# Bind a policy over Firefox's and Chromium's own for users with a web filter: their DNS-over-HTTPS and proxy settings
+# would let a child round the name filter. The files are what it binds.
+Patch:          oculus-flatpak-browser-policy.patch
+Source2:        oculus-firefox-policies.json
+Source3:        oculus-chromium-policy.json
 
 %if 0%{?fedora}
 # Add Fedora flatpak repositories
@@ -191,6 +196,10 @@ install -d %{buildroot}%{_sysconfdir}/flatpak/remotes.d
 install -D -p -m 0644 -t %{buildroot}%{_unitdir} %{SOURCE1}
 %endif
 
+# Bound over the browsers' own by flatpak-run (oculus-flatpak-browser-policy.patch); /usr/share/oculus is the image's
+install -D -p -m 0644 %{SOURCE2} %{buildroot}%{_datadir}/oculus/browser-policies/firefox/policies.json
+install -D -p -m 0644 %{SOURCE3} %{buildroot}%{_datadir}/oculus/browser-policies/chromium/managed/oculus.json
+
 %find_lang %{name}
 
 
@@ -227,6 +236,7 @@ fi
 # Comply with the packaging guidelines about not mixing relative and absolute
 # paths in doc.
 %doc %{_pkgdocdir}
+%{_datadir}/oculus/browser-policies
 %{_bindir}/flatpak
 %{_bindir}/flatpak-bisect
 %{_bindir}/flatpak-coredumpctl
@@ -303,6 +313,8 @@ fi
 
 
 %changelog
+* Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus4
+- Bind Firefox and Chromium policies (DNS over HTTPS off, no proxy) for users with a web filter
 * Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus3
 - Apply the web filter in runtimes whose nsswitch.conf is a symlink, such as ours
 

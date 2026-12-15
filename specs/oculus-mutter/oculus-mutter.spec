@@ -49,6 +49,9 @@ Patch5:        0006-oculus-toplevel-icon.patch
 Patch6:        0007-oculus-security-context.patch
 # Oculus Desktop: a sandboxed app that was not granted layer-shell is held until Gala has asked the user.
 Patch7:        0008-oculus-layer-shell-approval.patch
+# Oculus Desktop: wp_tearing_control_v1 and asynchronous page flips for fullscreen games. Off unless
+# org.gnome.mutter.experimental tearing is true. Untested on real hardware.
+Patch8:        0009-oculus-tearing-control.patch
 Source0:       http://download.gnome.org/sources/%{name}/%{gnome_major_version}/%{name}-%{gnome_tarball_version}.tar.xz
 
 %gnome_check_version
@@ -242,6 +245,7 @@ Viewer for nested mutter instances.
 - Add wp-content-type-v1
 - Add xdg-toplevel-icon-v1
 - Add wp-security-context-v1: sandboxed clients see an allowlist of globals
+- Add wp-tearing-control-v1 with async page flips (experimental key tearing, off by default)
 - Hold layer surfaces of sandboxed apps until the user answers (layer-shell-approval-requested)
 
 * Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus4
