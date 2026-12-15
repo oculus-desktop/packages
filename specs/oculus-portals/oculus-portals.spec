@@ -4,11 +4,11 @@
 
 Name:           oculus-portals
 Version:        27.0
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Pantheon portals (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-portals
-Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-portals-27.0-10.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-portals-27.0-11.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -39,7 +39,7 @@ portals from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/portals.
 
 %prep
-%autosetup -n oculus-portals-27.0-10
+%autosetup -n oculus-portals-27.0-11
 
 %build
 %meson 
@@ -79,6 +79,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
+- Add the dialog that asks whether a sandboxed app may use layer-shell
+
 * Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
 - Always allow for screen sharing and remote control; ScreenCast portal version 6
 

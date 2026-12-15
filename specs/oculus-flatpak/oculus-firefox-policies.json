@@ -1,0 +1,15 @@
+{
+  "policies": {
+    "DNSOverHTTPS": { "Enabled": false, "Locked": true },
+    "Preferences": {
+      "network.trr.mode": { "Value": 0, "Status": "locked" },
+      "network.trr.uri": { "Value": "", "Status": "locked" },
+      "network.trr.custom_uri": { "Value": "", "Status": "locked" },
+      "network.trr.bootstrapAddr": { "Value": "", "Status": "locked" }
+    },
+    "Proxy": { "Mode": "none", "Locked": true },
+    "BlockAboutConfig": true,
+    "DisableSafeMode": true,
+    "ExtensionSettings": { "*": { "installation_mode": "blocked" } }
+  }
+}

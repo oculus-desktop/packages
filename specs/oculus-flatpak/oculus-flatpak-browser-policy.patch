@@ -1,0 +1,89 @@
+From: Oculus Desktop <noreply@oculus-desktop.invalid>
+Subject: flatpak-run: bind browser policies for users with a web filter
+
+The website filter works by name, through the NSS module. Firefox and Chromium can look names up themselves (DNS over
+HTTPS, their own resolver) or use a proxy, and a child can turn that on in the browser's settings. Both read an enterprise
+policy from files inside the app. For a user who has a filter list, and an app with the network, the files named in
+`browser_policies` are replaced by read-only binds of /usr/share/oculus/browser-policies/..., which turn those settings off
+and lock them. Done in flatpak itself, after the app's filesystem permissions, so nothing the user overrides can remove it.
+Nobody else gets the policies. An app without the placeholder file (not from the Oculus remote) is left alone.
+Downstream only.
+
+--- a/common/flatpak-run.c
++++ b/common/flatpak-run.c
+@@ -1510,6 +1510,65 @@
+ #endif
+ }
+ 
++#ifdef HAVE_LIBMALCONTENT
++/* Browsers have their own DNS-over-HTTPS and proxy settings, which a child can turn on to get round the name filter
++ * above. Firefox and Chromium read an enterprise policy from files in the app, so for a user with a web filter those
++ * files are replaced by ones that turn the settings off and lock them. Only for apps in this table, and only where the
++ * app has the placeholder (an image from the Oculus remote does): any other copy is left as it is. */
++static const struct
++{
++  const char *app_id;
++  const char *source;      /* on the host */
++  const char *app_path;    /* relative to the app's files; what is replaced */
++  gboolean    is_dir;
++} browser_policies[] = {
++  { "org.mozilla.firefox", "/usr/share/oculus/browser-policies/firefox/policies.json",
++    "lib64/firefox/distribution/policies.json", FALSE },
++  { "org.chromium.Chromium", "/usr/share/oculus/browser-policies/chromium/managed",
++    "chromium/policies/policies/managed", TRUE },
++};
++
++static void
++flatpak_run_add_browser_policy_args (FlatpakBwrap         *bwrap,
++                                     FlatpakContextShares  shares,
++                                     const char           *app_id,
++                                     GFile                *app_files)
++{
++  const char *user = g_get_user_name ();
++  g_autofree char *filter_list = NULL;
++
++  /* The same condition as the filter itself: the app has the network, and this user has a list */
++  if (app_files == NULL || user == NULL || strchr (user, '/') != NULL ||
++      !(shares & FLATPAK_CONTEXT_SHARED_NETWORK))
++    return;
++
++  filter_list = g_build_filename ("/var/lib/malcontent-nss/filter-lists", user, NULL);
++  if (!g_file_test (filter_list, G_FILE_TEST_IS_REGULAR))
++    return;
++
++  for (gsize i = 0; i < G_N_ELEMENTS (browser_policies); i++)
++    {
++      g_autofree char *inside = NULL;
++      g_autofree char *dest = NULL;
++
++      if (!g_str_equal (app_id, browser_policies[i].app_id))
++        continue;
++
++      inside = g_build_filename (flatpak_file_get_path_cached (app_files), browser_policies[i].app_path, NULL);
++      if (!g_file_test (browser_policies[i].source,
++                        browser_policies[i].is_dir ? G_FILE_TEST_IS_DIR : G_FILE_TEST_IS_REGULAR) ||
++          !g_file_test (inside, browser_policies[i].is_dir ? G_FILE_TEST_IS_DIR : G_FILE_TEST_IS_REGULAR))
++        {
++          g_debug ("No browser policy to bind for %s; its DNS settings are the user's", app_id);
++          continue;
++        }
++
++      dest = g_build_filename ("/app", browser_policies[i].app_path, NULL);
++      flatpak_bwrap_add_args (bwrap, "--ro-bind", browser_policies[i].source, dest, NULL);
++    }
++}
++#endif  /* HAVE_LIBMALCONTENT */
++
+ /* The file the sandbox's /etc/nsswitch.conf leads to, as a path in the sandbox. It can be a symlink with an absolute
+  * target (to authselect's file, say). That has to be followed inside the runtime: following it from the host would read
+  * the host's file, which already lists the module, and leave the runtime's unchanged. *out_runtime_path is where that
+@@ -4149,6 +4208,9 @@
+ 
+   /* After the app's filesystem permissions, so that nothing they hide or replace can cover the filter. */
+   flatpak_run_add_nss_malcontent_args (bwrap, shares, use_ld_so_cache);
++#ifdef HAVE_LIBMALCONTENT
++  flatpak_run_add_browser_policy_args (bwrap, shares, app_id, app_files);
++#endif
+ 
+   if (!flatpak_run_add_nss_malcontent_args_late (bwrap, runtime_files, error))
+     return FALSE;

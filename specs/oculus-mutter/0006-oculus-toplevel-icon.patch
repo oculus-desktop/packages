@@ -1,0 +1,573 @@
+From 9140309cc6d5846195239a81519c2819a180367e Mon Sep 17 00:00:00 2001
+From: Justin Haygood <jhaygood86@gmail.com>
+Date: Tue, 15 Dec 2026 10:32:44 -0500
+Subject: [PATCH] oculus: xdg-toplevel-icon-v1
+
+Signed-off-by: Justin Haygood <jhaygood86@gmail.com>
+---
+ src/core/window-private.h                    |   1 +
+ src/core/window.c                            |  22 ++
+ src/meson.build                              |   3 +
+ src/meta/window.h                            |   6 +
+ src/wayland/meta-wayland-surface-private.h   |   2 +
+ src/wayland/meta-wayland-surface.c           |   2 +
+ src/wayland/meta-wayland-versions.h          |   1 +
+ src/wayland/meta-wayland-xdg-toplevel-icon.c | 371 +++++++++++++++++++
+ src/wayland/meta-wayland-xdg-toplevel-icon.h |  14 +
+ src/wayland/meta-wayland.c                   |   2 +
+ 10 files changed, 424 insertions(+)
+ create mode 100644 src/wayland/meta-wayland-xdg-toplevel-icon.c
+ create mode 100644 src/wayland/meta-wayland-xdg-toplevel-icon.h
+
+diff --git a/src/core/window-private.h b/src/core/window-private.h
+index b295a44..6ca4aa4 100644
+--- a/src/core/window-private.h
++++ b/src/core/window-private.h
+@@ -825,6 +825,7 @@ void meta_window_emit_size_changed (MetaWindow *window);
+ 
+ void meta_window_emit_layer_shell_changed (MetaWindow *window);
+ void meta_window_emit_content_type_changed (MetaWindow *window);
++void meta_window_emit_toplevel_icon_changed (MetaWindow *window);
+ 
+ void meta_window_emit_configure (MetaWindow       *window,
+                                  MetaWindowConfig *window_config);
+diff --git a/src/core/window.c b/src/core/window.c
+index 54ed3cf..5ea203e 100644
+--- a/src/core/window.c
++++ b/src/core/window.c
+@@ -256,6 +256,7 @@ enum
+   CONFIGURE,
+   LAYER_SHELL_CHANGED,
+   CONTENT_TYPE_CHANGED,
++  TOPLEVEL_ICON_CHANGED,
+ 
+   LAST_SIGNAL
+ };
+@@ -883,6 +884,21 @@ meta_window_class_init (MetaWindowClass *klass)
+                   0,
+                   NULL, NULL, NULL,
+                   G_TYPE_NONE, 0);
++
++  /**
++   * MetaWindow::toplevel-icon-changed:
++   * @window: a #MetaWindow
++   *
++   * Oculus Desktop: the xdg_toplevel_icon_v1 icon of the window changed.
++   * See meta_window_get_toplevel_icon_name().
++   */
++  window_signals[TOPLEVEL_ICON_CHANGED] =
++    g_signal_new ("toplevel-icon-changed",
++                  G_TYPE_FROM_CLASS (object_class),
++                  G_SIGNAL_RUN_LAST,
++                  0,
++                  NULL, NULL, NULL,
++                  G_TYPE_NONE, 0);
+ }
+ 
+ static void
+@@ -8160,6 +8176,12 @@ meta_window_emit_content_type_changed (MetaWindow *window)
+   g_signal_emit (window, window_signals[CONTENT_TYPE_CHANGED], 0);
+ }
+ 
++void
++meta_window_emit_toplevel_icon_changed (MetaWindow *window)
++{
++  g_signal_emit (window, window_signals[TOPLEVEL_ICON_CHANGED], 0);
++}
++
+ void
+ meta_window_force_restore_shortcuts (MetaWindow         *window,
+                                      ClutterInputDevice *source)
+diff --git a/src/meson.build b/src/meson.build
+index 002de16..377bd49 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -638,6 +638,8 @@ mutter_sources += [
+   'wayland/meta-wayland-xdg-shell.h',
+   'wayland/meta-wayland-xdg-dialog.c',
+   'wayland/meta-wayland-xdg-dialog.h',
++  'wayland/meta-wayland-xdg-toplevel-icon.c',
++  'wayland/meta-wayland-xdg-toplevel-icon.h',
+   'wayland/meta-wayland-xdg-toplevel-tag.c',
+   'wayland/meta-wayland-xdg-toplevel-tag.h',
+   'wayland/meta-window-wayland.c',
+@@ -1046,6 +1048,7 @@ wayland_protocols = [
+   ['xdg-system-bell', 'staging', 1, ],
+   ['xdg-toplevel-drag', 'staging', 1, ],
+   ['xdg-toplevel-tag', 'staging', 1, ],
++  ['xdg-toplevel-icon', 'staging', 1, ],
+ ]
+ 
+ if have_xwayland
+diff --git a/src/meta/window.h b/src/meta/window.h
+index 25c4d85..58353fc 100644
+--- a/src/meta/window.h
++++ b/src/meta/window.h
+@@ -135,6 +135,12 @@ void meta_window_set_server_frame_inset (MetaWindow *window,
+ META_EXPORT
+ guint meta_window_get_content_type (MetaWindow *window);
+ 
++META_EXPORT
++const char *meta_window_get_toplevel_icon_name (MetaWindow *window);
++
++META_EXPORT
++GBytes *meta_window_get_toplevel_icon_png (MetaWindow *window);
++
+ META_EXPORT
+ gboolean meta_window_get_layer_shell_info (MetaWindow *window,
+                                            guint      *layer,
+diff --git a/src/wayland/meta-wayland-surface-private.h b/src/wayland/meta-wayland-surface-private.h
+index f5d85a2..435708a 100644
+--- a/src/wayland/meta-wayland-surface-private.h
++++ b/src/wayland/meta-wayland-surface-private.h
+@@ -193,6 +193,8 @@ struct _MetaWaylandSurface
+   MtkRegion *opaque_region;
+   MtkRegion *background_blur_region;
+   uint32_t content_type;
++  char *toplevel_icon_name;
++  GBytes *toplevel_icon_png;
+   int32_t offset_x, offset_y;
+   GHashTable *outputs;
+   MtkMonitorTransform buffer_transform;
+diff --git a/src/wayland/meta-wayland-surface.c b/src/wayland/meta-wayland-surface.c
+index 956961d..c6b41da 100644
+--- a/src/wayland/meta-wayland-surface.c
++++ b/src/wayland/meta-wayland-surface.c
+@@ -1800,6 +1800,8 @@ meta_wayland_surface_dispose (GObject *object)
+   g_clear_pointer (&surface->opaque_region, mtk_region_unref);
+   g_clear_pointer (&surface->input_region, mtk_region_unref);
+   g_clear_pointer (&surface->background_blur_region, mtk_region_unref);
++  g_clear_pointer (&surface->toplevel_icon_name, g_free);
++  g_clear_pointer (&surface->toplevel_icon_png, g_bytes_unref);
+ 
+   meta_wayland_compositor_remove_frame_callback_surface (compositor, surface);
+   meta_wayland_compositor_remove_presentation_feedback_surface (compositor,
+diff --git a/src/wayland/meta-wayland-versions.h b/src/wayland/meta-wayland-versions.h
+index 12c9780..0b532b1 100644
+--- a/src/wayland/meta-wayland-versions.h
++++ b/src/wayland/meta-wayland-versions.h
+@@ -72,3 +72,4 @@
+ #define META_WP_POINTER_WARP_VERSION 1
+ #define META_EXT_BACKGROUND_EFFECT_V1_VERSION 1
+ #define META_WP_CONTENT_TYPE_V1_VERSION 1
++#define META_XDG_TOPLEVEL_ICON_V1_VERSION 1
+diff --git a/src/wayland/meta-wayland-xdg-toplevel-icon.c b/src/wayland/meta-wayland-xdg-toplevel-icon.c
+new file mode 100644
+index 0000000..c394b19
+--- /dev/null
++++ b/src/wayland/meta-wayland-xdg-toplevel-icon.c
+@@ -0,0 +1,371 @@
++/*
++ * Oculus Desktop: xdg-toplevel-icon-v1. Downstream patch of mutter.
++ *
++ * A client can give an individual toplevel its own icon, by an icon name or by pixel buffers.
++ * The icon is kept on the surface (the name, and the biggest buffer as a PNG) and the compositor
++ * plugin reads it with meta_window_get_toplevel_icon_name() and meta_window_get_toplevel_icon_png(),
++ * and gets "toplevel-icon-changed" when it changes. The icon is applied when the client sets it
++ * rather than with the next commit of the toplevel.
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ */
++
++#include "config.h"
++
++#include "wayland/meta-wayland-xdg-toplevel-icon.h"
++
++#include <cairo.h>
++#include <glib.h>
++#include <wayland-server.h>
++
++#include "core/window-private.h"
++#include "wayland/meta-wayland-private.h"
++#include "wayland/meta-wayland-shell-surface.h"
++#include "wayland/meta-wayland-surface-private.h"
++#include "wayland/meta-wayland-versions.h"
++#include "wayland/meta-wayland-xdg-shell.h"
++#include "wayland/meta-window-wayland.h"
++
++#include "xdg-toplevel-icon-v1-server-protocol.h"
++
++/* Bigger than this is not an icon */
++#define MAX_ICON_SIZE 1024
++
++typedef struct _ToplevelIconBuffer
++{
++  struct wl_resource *buffer_resource;
++  struct wl_listener destroy_listener;
++  int scale;
++  int size;
++} ToplevelIconBuffer;
++
++typedef struct _ToplevelIcon
++{
++  struct wl_resource *resource;
++  char *name;
++  GPtrArray *buffers; /* ToplevelIconBuffer */
++  gboolean immutable;
++} ToplevelIcon;
++
++static void
++toplevel_icon_buffer_free (ToplevelIconBuffer *buffer)
++{
++  wl_list_remove (&buffer->destroy_listener.link);
++  g_free (buffer);
++}
++
++static void
++on_buffer_destroyed (struct wl_listener *listener,
++                     void                *data)
++{
++  ToplevelIconBuffer *buffer = wl_container_of (listener, buffer, destroy_listener);
++
++  /* The client has to keep the buffer alive; if it did not, this size is just not available */
++  buffer->buffer_resource = NULL;
++  wl_list_remove (&buffer->destroy_listener.link);
++  wl_list_init (&buffer->destroy_listener.link);
++}
++
++static void
++toplevel_icon_destructor (struct wl_resource *resource)
++{
++  ToplevelIcon *icon = wl_resource_get_user_data (resource);
++
++  g_free (icon->name);
++  g_ptr_array_free (icon->buffers, TRUE);
++  g_free (icon);
++}
++
++static void
++toplevel_icon_destroy (struct wl_client   *client,
++                       struct wl_resource *resource)
++{
++  wl_resource_destroy (resource);
++}
++
++static gboolean
++check_mutable (ToplevelIcon *icon)
++{
++  if (!icon->immutable)
++    return TRUE;
++
++  wl_resource_post_error (icon->resource,
++                          XDG_TOPLEVEL_ICON_V1_ERROR_IMMUTABLE,
++                          "The icon was already set on a toplevel");
++  return FALSE;
++}
++
++static void
++toplevel_icon_set_name (struct wl_client   *client,
++                        struct wl_resource *resource,
++                        const char         *icon_name)
++{
++  ToplevelIcon *icon = wl_resource_get_user_data (resource);
++
++  if (!check_mutable (icon))
++    return;
++
++  g_free (icon->name);
++  icon->name = g_strdup (icon_name);
++}
++
++static void
++toplevel_icon_add_buffer (struct wl_client   *client,
++                          struct wl_resource *resource,
++                          struct wl_resource *buffer_resource,
++                          int32_t             scale)
++{
++  ToplevelIcon *icon = wl_resource_get_user_data (resource);
++  struct wl_shm_buffer *shm_buffer;
++  ToplevelIconBuffer *buffer;
++  guint i;
++
++  if (!check_mutable (icon))
++    return;
++
++  shm_buffer = wl_shm_buffer_get (buffer_resource);
++  if (!shm_buffer ||
++      wl_shm_buffer_get_width (shm_buffer) != wl_shm_buffer_get_height (shm_buffer) ||
++      wl_shm_buffer_get_width (shm_buffer) <= 0 ||
++      wl_shm_buffer_get_width (shm_buffer) > MAX_ICON_SIZE ||
++      (wl_shm_buffer_get_format (shm_buffer) != WL_SHM_FORMAT_ARGB8888 &&
++       wl_shm_buffer_get_format (shm_buffer) != WL_SHM_FORMAT_XRGB8888) ||
++      scale < 1)
++    {
++      wl_resource_post_error (resource,
++                              XDG_TOPLEVEL_ICON_V1_ERROR_INVALID_BUFFER,
++                              "The icon buffer has to be a square shm ARGB8888 or XRGB8888 buffer");
++      return;
++    }
++
++  /* The same size and scale replaces the earlier buffer */
++  for (i = 0; i < icon->buffers->len; i++)
++    {
++      ToplevelIconBuffer *other = g_ptr_array_index (icon->buffers, i);
++
++      if (other->size == wl_shm_buffer_get_width (shm_buffer) &&
++          other->scale == scale)
++        {
++          g_ptr_array_remove_index (icon->buffers, i);
++          break;
++        }
++    }
++
++  buffer = g_new0 (ToplevelIconBuffer, 1);
++  buffer->buffer_resource = buffer_resource;
++  buffer->scale = scale;
++  buffer->size = wl_shm_buffer_get_width (shm_buffer);
++  buffer->destroy_listener.notify = on_buffer_destroyed;
++  wl_resource_add_destroy_listener (buffer_resource, &buffer->destroy_listener);
++  g_ptr_array_add (icon->buffers, buffer);
++}
++
++static cairo_status_t
++write_png (void                *closure,
++           const unsigned char *data,
++           unsigned int         length)
++{
++  g_byte_array_append (closure, data, length);
++  return CAIRO_STATUS_SUCCESS;
++}
++
++/* The biggest buffer, as a PNG */
++static GBytes *
++icon_to_png (ToplevelIcon *icon)
++{
++  ToplevelIconBuffer *best = NULL;
++  struct wl_shm_buffer *shm_buffer;
++  cairo_surface_t *image;
++  g_autoptr (GByteArray) png = NULL;
++  guint i;
++
++  for (i = 0; i < icon->buffers->len; i++)
++    {
++      ToplevelIconBuffer *buffer = g_ptr_array_index (icon->buffers, i);
++
++      if (!buffer->buffer_resource)
++        continue;
++
++      if (!best || buffer->size * buffer->scale > best->size * best->scale)
++        best = buffer;
++    }
++
++  if (!best)
++    return NULL;
++
++  shm_buffer = wl_shm_buffer_get (best->buffer_resource);
++  if (!shm_buffer)
++    return NULL;
++
++  wl_shm_buffer_begin_access (shm_buffer);
++
++  /* wl_shm ARGB8888 is premultiplied and little endian, which is what cairo's ARGB32 is */
++  image = cairo_image_surface_create_for_data (wl_shm_buffer_get_data (shm_buffer),
++                                               wl_shm_buffer_get_format (shm_buffer) == WL_SHM_FORMAT_ARGB8888
++                                                 ? CAIRO_FORMAT_ARGB32 : CAIRO_FORMAT_RGB24,
++                                               wl_shm_buffer_get_width (shm_buffer),
++                                               wl_shm_buffer_get_height (shm_buffer),
++                                               wl_shm_buffer_get_stride (shm_buffer));
++
++  png = g_byte_array_new ();
++  if (cairo_surface_write_to_png_stream (image, write_png, png) != CAIRO_STATUS_SUCCESS)
++    g_byte_array_set_size (png, 0);
++
++  cairo_surface_destroy (image);
++  wl_shm_buffer_end_access (shm_buffer);
++
++  if (png->len == 0)
++    return NULL;
++
++  return g_byte_array_free_to_bytes (g_steal_pointer (&png));
++}
++
++static void
++toplevel_icon_manager_destroy (struct wl_client   *client,
++                               struct wl_resource *resource)
++{
++  wl_resource_destroy (resource);
++}
++
++static const struct xdg_toplevel_icon_v1_interface toplevel_icon_implementation =
++{
++  toplevel_icon_destroy,
++  toplevel_icon_set_name,
++  toplevel_icon_add_buffer,
++};
++
++static void
++toplevel_icon_manager_create_icon (struct wl_client   *client,
++                                   struct wl_resource *resource,
++                                   uint32_t            id)
++{
++  ToplevelIcon *icon = g_new0 (ToplevelIcon, 1);
++
++  icon->buffers = g_ptr_array_new_with_free_func ((GDestroyNotify) toplevel_icon_buffer_free);
++  icon->resource = wl_resource_create (client,
++                                       &xdg_toplevel_icon_v1_interface,
++                                       wl_resource_get_version (resource),
++                                       id);
++  wl_resource_set_implementation (icon->resource,
++                                  &toplevel_icon_implementation,
++                                  icon,
++                                  toplevel_icon_destructor);
++}
++
++static void
++toplevel_icon_manager_set_icon (struct wl_client   *client,
++                                struct wl_resource *resource,
++                                struct wl_resource *toplevel_resource,
++                                struct wl_resource *icon_resource)
++{
++  MetaWaylandXdgToplevel *xdg_toplevel;
++  MetaWaylandSurface *surface;
++  ToplevelIcon *icon = NULL;
++  MetaWindow *window;
++
++  if (!toplevel_resource)
++    return;
++
++  xdg_toplevel = wl_resource_get_user_data (toplevel_resource);
++  surface = meta_wayland_surface_role_get_surface (META_WAYLAND_SURFACE_ROLE (xdg_toplevel));
++
++  g_clear_pointer (&surface->toplevel_icon_name, g_free);
++  g_clear_pointer (&surface->toplevel_icon_png, g_bytes_unref);
++
++  /* An icon with neither a name nor buffers resets the icon, like no icon */
++  if (icon_resource)
++    {
++      icon = wl_resource_get_user_data (icon_resource);
++      icon->immutable = TRUE;
++
++      if (icon->name && icon->name[0] != '\0')
++        surface->toplevel_icon_name = g_strdup (icon->name);
++
++      surface->toplevel_icon_png = icon_to_png (icon);
++    }
++
++  window = meta_wayland_surface_get_window (surface);
++  if (window)
++    meta_window_emit_toplevel_icon_changed (window);
++}
++
++static const struct xdg_toplevel_icon_manager_v1_interface toplevel_icon_manager_implementation =
++{
++  toplevel_icon_manager_destroy,
++  toplevel_icon_manager_create_icon,
++  toplevel_icon_manager_set_icon,
++};
++
++static void
++bind_toplevel_icon_manager (struct wl_client *client,
++                            void             *data,
++                            uint32_t          version,
++                            uint32_t          id)
++{
++  struct wl_resource *resource;
++
++  resource = wl_resource_create (client,
++                                 &xdg_toplevel_icon_manager_v1_interface,
++                                 version,
++                                 id);
++  wl_resource_set_implementation (resource,
++                                  &toplevel_icon_manager_implementation,
++                                  NULL, NULL);
++
++  /* No preferred size: the client picks */
++  xdg_toplevel_icon_manager_v1_send_done (resource);
++}
++
++void
++meta_wayland_xdg_toplevel_icon_init (MetaWaylandCompositor *compositor)
++{
++  if (!wl_global_create (compositor->wayland_display,
++                         &xdg_toplevel_icon_manager_v1_interface,
++                         META_XDG_TOPLEVEL_ICON_V1_VERSION,
++                         compositor,
++                         bind_toplevel_icon_manager))
++    g_error ("Failed to register a global xdg_toplevel_icon_manager_v1 object");
++}
++
++/**
++ * meta_window_get_toplevel_icon_name:
++ * @window: a #MetaWindow
++ *
++ * Oculus Desktop: the icon name the client gave @window with xdg-toplevel-icon.
++ *
++ * Returns: (nullable): the icon name, or %NULL
++ */
++const char *
++meta_window_get_toplevel_icon_name (MetaWindow *window)
++{
++  MetaWaylandSurface *surface;
++
++  if (!META_IS_WINDOW_WAYLAND (window))
++    return NULL;
++
++  surface = meta_window_get_wayland_surface (window);
++  return surface ? surface->toplevel_icon_name : NULL;
++}
++
++/**
++ * meta_window_get_toplevel_icon_png:
++ * @window: a #MetaWindow
++ *
++ * Oculus Desktop: the biggest pixel icon the client gave @window with xdg-toplevel-icon.
++ *
++ * Returns: (transfer none) (nullable): a PNG image, or %NULL
++ */
++GBytes *
++meta_window_get_toplevel_icon_png (MetaWindow *window)
++{
++  MetaWaylandSurface *surface;
++
++  if (!META_IS_WINDOW_WAYLAND (window))
++    return NULL;
++
++  surface = meta_window_get_wayland_surface (window);
++  return surface ? surface->toplevel_icon_png : NULL;
++}
+diff --git a/src/wayland/meta-wayland-xdg-toplevel-icon.h b/src/wayland/meta-wayland-xdg-toplevel-icon.h
+new file mode 100644
+index 0000000..18bf67a
+--- /dev/null
++++ b/src/wayland/meta-wayland-xdg-toplevel-icon.h
+@@ -0,0 +1,14 @@
++/*
++ * Oculus Desktop: xdg-toplevel-icon-v1. Downstream patch of mutter.
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ */
++
++#pragma once
++
++#include "wayland/meta-wayland-types.h"
++
++void meta_wayland_xdg_toplevel_icon_init (MetaWaylandCompositor *compositor);
+diff --git a/src/wayland/meta-wayland.c b/src/wayland/meta-wayland.c
+index 9c14d89..5662602 100644
+--- a/src/wayland/meta-wayland.c
++++ b/src/wayland/meta-wayland.c
+@@ -69,6 +69,7 @@
+ #include "wayland/meta-wayland-xdg-dialog.h"
+ #include "wayland/meta-wayland-xdg-foreign.h"
+ #include "wayland/meta-wayland-xdg-session-manager.h"
++#include "wayland/meta-wayland-xdg-toplevel-icon.h"
+ #include "wayland/meta-wayland-xdg-toplevel-tag.h"
+ 
+ #ifdef HAVE_XWAYLAND
+@@ -1076,6 +1077,7 @@ meta_wayland_compositor_new (MetaContext *context)
+   meta_wayland_xdg_session_management_init (compositor);
+   meta_wayland_init_system_bell (compositor);
+   meta_wayland_xdg_toplevel_tag_init (compositor);
++  meta_wayland_xdg_toplevel_icon_init (compositor);
+   meta_wayland_drm_lease_manager_init (compositor);
+   meta_wayland_commit_timing_init (compositor);
+   meta_wayland_fifo_init (compositor);
+-- 
+2.56.1
+

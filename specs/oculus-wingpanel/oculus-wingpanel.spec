@@ -4,11 +4,11 @@
 
 Name:           oculus-wingpanel
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon wingpanel (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-wingpanel
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-wingpanel-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-wingpanel-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -34,6 +34,7 @@ BuildRequires:  pkgconfig(libmutter-51)
 BuildRequires:  pkgconfig(mutter-mtk-51)
 BuildRequires:  pkgconfig(mutter-cogl-51)
 BuildRequires:  pkgconfig(mutter-clutter-51)
+Requires:       oculus-gala >= 27.0-20
 
 
 %description
@@ -41,7 +42,7 @@ wingpanel from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/wingpanel.
 
 %prep
-%autosetup -n oculus-wingpanel-27.0-3
+%autosetup -n oculus-wingpanel-27.0-4
 
 %build
 %meson -Dexample=false
@@ -62,6 +63,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- Use wlr-layer-shell through gtk4-layer-shell instead of the Pantheon panel protocol
+
 * Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - The panel is sized for the primary monitor, so it no longer ends up at another monitor's width at startup with a laptop and a wider external display
 

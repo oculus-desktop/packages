@@ -1,0 +1,666 @@
+From 5a38e9ddc452592b7ad13c3425c6bab89f8f973d Mon Sep 17 00:00:00 2001
+From: Justin Haygood <jhaygood86@gmail.com>
+Date: Tue, 15 Dec 2026 10:51:54 -0500
+Subject: [PATCH] oculus: wp-tearing-control-v1 with async page flips
+ (experimental, off by default)
+
+Signed-off-by: Justin Haygood <jhaygood86@gmail.com>
+---
+ ...g.gnome.mutter.experimental.gschema.xml.in |  11 ++
+ data/org.gnome.mutter.gschema.xml.in          |   1 +
+ src/backends/meta-settings-private.h          |   1 +
+ src/backends/meta-settings.c                  |   3 +
+ .../native/meta-kms-impl-device-atomic.c      |  25 ++-
+ src/backends/native/meta-kms-update-private.h |   5 +
+ src/backends/native/meta-kms-update.c         |  14 ++
+ src/backends/native/meta-onscreen-native.c    |  23 ++-
+ src/backends/native/meta-onscreen-native.h    |   3 +
+ src/compositor/meta-compositor-view-native.c  |  31 ++++
+ src/meson.build                               |   3 +
+ src/wayland/meta-wayland-security-context.c   |   2 +-
+ src/wayland/meta-wayland-surface-private.h    |   5 +
+ src/wayland/meta-wayland-surface.c            |  11 ++
+ src/wayland/meta-wayland-tearing-control.c    | 173 ++++++++++++++++++
+ src/wayland/meta-wayland-tearing-control.h    |  14 ++
+ src/wayland/meta-wayland-versions.h           |   1 +
+ src/wayland/meta-wayland.c                    |   2 +
+ 18 files changed, 323 insertions(+), 5 deletions(-)
+ create mode 100644 src/wayland/meta-wayland-tearing-control.c
+ create mode 100644 src/wayland/meta-wayland-tearing-control.h
+
+diff --git a/data/org.gnome.mutter.experimental.gschema.xml.in b/data/org.gnome.mutter.experimental.gschema.xml.in
+index ec5feaa..ec84b1f 100644
+--- a/data/org.gnome.mutter.experimental.gschema.xml.in
++++ b/data/org.gnome.mutter.experimental.gschema.xml.in
+@@ -12,6 +12,17 @@
+       </description>
+     </key>
+ 
++    <key name="tearing" type="b">
++      <default>false</default>
++      <summary>Allow tearing for fullscreen games that ask for it</summary>
++      <description>
++        When true, a fullscreen window that is shown directly on the screen and asked for
++        asynchronous presentation (wp_tearing_control_v1) is flipped without waiting for the
++        vertical blank. This lowers the latency and can tear. It needs support in the kernel
++        driver; without it the window is presented normally.
++      </description>
++    </key>
++
+     <key name="autoclose-xwayland" type="b">
+       <default>false</default>
+       <summary>Automatically terminate Xwayland after last client is gone</summary>
+diff --git a/data/org.gnome.mutter.gschema.xml.in b/data/org.gnome.mutter.gschema.xml.in
+index 40f6c2e..d631167 100644
+--- a/data/org.gnome.mutter.gschema.xml.in
++++ b/data/org.gnome.mutter.gschema.xml.in
+@@ -5,6 +5,7 @@
+     <value nick="kms-modifiers" value="2"/>
+     <value nick="autoclose-xwayland" value="4"/>
+     <value nick="xwayland-native-scaling" value="8"/>
++    <value nick="tearing" value="16"/>
+   </flags>
+ 
+   <schema id="org.gnome.mutter" path="/org/gnome/mutter/"
+diff --git a/src/backends/meta-settings-private.h b/src/backends/meta-settings-private.h
+index 2ba4443..92d7fd3 100644
+--- a/src/backends/meta-settings-private.h
++++ b/src/backends/meta-settings-private.h
+@@ -31,6 +31,7 @@ typedef enum _MetaExperimentalFeature
+   META_EXPERIMENTAL_FEATURE_NONE = 0,
+   META_EXPERIMENTAL_FEATURE_KMS_MODIFIERS  = (1 << 0),
+   META_EXPERIMENTAL_FEATURE_AUTOCLOSE_XWAYLAND  = (1 << 1),
++  META_EXPERIMENTAL_FEATURE_TEARING = (1 << 4), /* Oculus Desktop */
+ } MetaExperimentalFeature;
+ 
+ typedef enum _MetaXwaylandExtension
+diff --git a/src/backends/meta-settings.c b/src/backends/meta-settings.c
+index e5b49ba..602d517 100644
+--- a/src/backends/meta-settings.c
++++ b/src/backends/meta-settings.c
+@@ -48,6 +48,7 @@ enum
+ static GDebugKey experimental_feature_keys[] = {
+   { "kms-modifiers", META_EXPERIMENTAL_FEATURE_KMS_MODIFIERS },
+   { "autoclose-xwayland", META_EXPERIMENTAL_FEATURE_AUTOCLOSE_XWAYLAND },
++  { "tearing", META_EXPERIMENTAL_FEATURE_TEARING },
+ };
+ 
+ static guint signals[N_SIGNALS];
+@@ -295,6 +296,8 @@ update_experimental_feature (MetaSettings *settings,
+     feature = META_EXPERIMENTAL_FEATURE_KMS_MODIFIERS;
+   else if (g_str_equal (key, "autoclose-xwayland"))
+     feature = META_EXPERIMENTAL_FEATURE_AUTOCLOSE_XWAYLAND;
++  else if (g_str_equal (key, "tearing"))
++    feature = META_EXPERIMENTAL_FEATURE_TEARING;
+ 
+   if (!feature)
+     {
+diff --git a/src/backends/native/meta-kms-impl-device-atomic.c b/src/backends/native/meta-kms-impl-device-atomic.c
+index 8c8da83..911e9f1 100644
+--- a/src/backends/native/meta-kms-impl-device-atomic.c
++++ b/src/backends/native/meta-kms-impl-device-atomic.c
+@@ -1074,7 +1074,7 @@ static const char *
+ commit_flags_string (uint32_t commit_flags)
+ {
+   static char static_commit_flags_string[255];
+-  const char *commit_flag_strings[4] = { NULL };
++  const char *commit_flag_strings[5] = { NULL };
+   int i = 0;
+   g_autofree char *commit_flags_string = NULL;
+ 
+@@ -1086,6 +1086,8 @@ commit_flags_string (uint32_t commit_flags)
+     commit_flag_strings[i++] = "PAGE_FLIP_EVENT";
+   if (commit_flags & DRM_MODE_ATOMIC_TEST_ONLY)
+     commit_flag_strings[i++] = "TEST_ONLY";
++  if (commit_flags & DRM_MODE_PAGE_FLIP_ASYNC)
++    commit_flag_strings[i++] = "PAGE_FLIP_ASYNC";
+ 
+   commit_flags_string = g_strjoinv ("|", (char **) commit_flag_strings);
+   strncpy (static_commit_flags_string, commit_flags_string,
+@@ -1280,6 +1282,27 @@ meta_kms_impl_device_atomic_process_update (MetaKmsImplDevice *impl_device,
+   if (flags & META_KMS_UPDATE_FLAG_TEST_ONLY)
+     commit_flags |= DRM_MODE_ATOMIC_TEST_ONLY;
+ 
++  /*
++   * Tearing: the kernel only takes an asynchronous flip when nothing but the framebuffer
++   * changes, and only on hardware that can do it. Ask it first without doing anything, and
++   * use a normal flip when it says no.
++   */
++  if (meta_kms_update_get_allow_tearing (update) &&
++      !(flags & META_KMS_UPDATE_FLAG_TEST_ONLY) &&
++      !meta_kms_update_get_needs_modeset (update) &&
++      (commit_flags & DRM_MODE_PAGE_FLIP_EVENT))
++    {
++      int fd_probe = meta_kms_impl_device_get_fd (impl_device);
++
++      if (drmModeAtomicCommit (fd_probe, req,
++                               commit_flags | DRM_MODE_ATOMIC_TEST_ONLY |
++                               DRM_MODE_PAGE_FLIP_ASYNC,
++                               impl_device) == 0)
++        commit_flags |= DRM_MODE_PAGE_FLIP_ASYNC;
++      else
++        meta_topic (META_DEBUG_KMS, "[atomic] Async flip refused, flipping normally");
++    }
++
+   meta_topic (META_DEBUG_KMS,
+               "[atomic] Committing update flags: %s",
+               commit_flags_string (commit_flags));
+diff --git a/src/backends/native/meta-kms-update-private.h b/src/backends/native/meta-kms-update-private.h
+index 9d5ab31..8c4a452 100644
+--- a/src/backends/native/meta-kms-update-private.h
++++ b/src/backends/native/meta-kms-update-private.h
+@@ -236,6 +236,11 @@ void meta_kms_update_realize (MetaKmsUpdate     *update,
+ 
+ gboolean meta_kms_update_get_needs_modeset (MetaKmsUpdate *update);
+ 
++/* Oculus Desktop: ask for an asynchronous page flip (tearing), if the kernel accepts it */
++void meta_kms_update_set_allow_tearing (MetaKmsUpdate *update);
++
++gboolean meta_kms_update_get_allow_tearing (MetaKmsUpdate *update);
++
+ MetaKmsCrtc * meta_kms_update_get_latch_crtc (MetaKmsUpdate *update);
+ 
+ void meta_kms_page_flip_listener_unref (MetaKmsPageFlipListener *listener);
+diff --git a/src/backends/native/meta-kms-update.c b/src/backends/native/meta-kms-update.c
+index 475660e..40d836d 100644
+--- a/src/backends/native/meta-kms-update.c
++++ b/src/backends/native/meta-kms-update.c
+@@ -47,6 +47,7 @@ struct _MetaKmsUpdate
+   GList *result_listeners;
+ 
+   gboolean needs_modeset;
++  gboolean allow_tearing; /* Oculus Desktop */
+ 
+   MetaKmsImplDevice *impl_device;
+ 
+@@ -1154,12 +1155,25 @@ meta_kms_update_merge_from (MetaKmsUpdate *update,
+   merge_page_flip_listeners_from (update, other_update);
+   merge_result_listeners_from (update, other_update);
+ 
++  update->allow_tearing |= other_update->allow_tearing;
+   meta_kms_update_set_sync_fd (update, g_steal_fd (&other_update->sync_fd));
+   update->target_presentation_time_us =
+     MAX (update->target_presentation_time_us,
+          other_update->target_presentation_time_us);
+ }
+ 
++void
++meta_kms_update_set_allow_tearing (MetaKmsUpdate *update)
++{
++  update->allow_tearing = TRUE;
++}
++
++gboolean
++meta_kms_update_get_allow_tearing (MetaKmsUpdate *update)
++{
++  return update->allow_tearing;
++}
++
+ gboolean
+ meta_kms_update_get_needs_modeset (MetaKmsUpdate *update)
+ {
+diff --git a/src/backends/native/meta-onscreen-native.c b/src/backends/native/meta-onscreen-native.c
+index f645a0b..13670a6 100644
+--- a/src/backends/native/meta-onscreen-native.c
++++ b/src/backends/native/meta-onscreen-native.c
+@@ -42,6 +42,7 @@
+ #include "backends/native/meta-kms-connector.h"
+ #include "backends/native/meta-kms-device.h"
+ #include "backends/native/meta-kms-plane.h"
++#include "backends/native/meta-kms-update-private.h"
+ #include "backends/native/meta-kms-utils.h"
+ #include "backends/native/meta-kms.h"
+ #include "backends/native/meta-output-kms.h"
+@@ -144,6 +145,8 @@ struct _MetaOnscreenNative
+   gboolean needs_flush;
+ 
+   gboolean vrr_allowed;
++  gboolean tearing_allowed; /* Oculus Desktop */
++  gboolean variable_clock;
+   gboolean vrr_enabled;
+ 
+   MetaRendererView *view;
+@@ -1935,6 +1938,9 @@ maybe_post_next_frame (CoglOnscreen *onscreen)
+                                                     frame->expected_presentation_time_us);
+     }
+ 
++  if (is_direct_scanout && onscreen_native->tearing_allowed)
++    meta_kms_update_set_allow_tearing (kms_update);
++
+   meta_kms_device_post_update (kms_device, kms_update,
+                                META_KMS_UPDATE_FLAG_NONE);
+ 
+@@ -2173,6 +2179,13 @@ add_cogl_frame_info (MetaCrtc     *crtc,
+                                        frame);
+ }
+ 
++void
++meta_onscreen_native_allow_tearing (MetaOnscreenNative *onscreen_native,
++                                    gboolean            allowed)
++{
++  onscreen_native->tearing_allowed = allowed;
++}
++
+ void
+ meta_onscreen_native_allow_vrr (MetaOnscreenNative *onscreen_native,
+                                 gboolean            allowed)
+@@ -2196,17 +2209,21 @@ maybe_update_vrr (MetaOnscreenNative *onscreen_native,
+   ClutterFrameClockMode frame_clock_mode;
+   MetaKmsUpdate *kms_update;
+   gboolean vrr_enabled = FALSE;
++  gboolean variable_clock;
+ 
+   if (meta_output_is_vrr_enabled (onscreen_native->output))
+     vrr_enabled = onscreen_native->vrr_allowed;
+ 
+-  if (vrr_enabled != onscreen_native->vrr_enabled)
++  /* A tearing window is not paced by the vertical blank either: the clock has to let it go ahead */
++  variable_clock = vrr_enabled || onscreen_native->tearing_allowed;
++  if (variable_clock != onscreen_native->variable_clock)
+     {
+-      frame_clock_mode = vrr_enabled ? CLUTTER_FRAME_CLOCK_MODE_VARIABLE :
++      frame_clock_mode = variable_clock ? CLUTTER_FRAME_CLOCK_MODE_VARIABLE :
+                          CLUTTER_FRAME_CLOCK_MODE_FIXED;
+       clutter_frame_clock_set_mode (frame_clock, frame_clock_mode);
+-      onscreen_native->vrr_enabled = vrr_enabled;
++      onscreen_native->variable_clock = variable_clock;
+     }
++  onscreen_native->vrr_enabled = vrr_enabled;
+ 
+   if (crtc_state->vrr.supported &&
+       vrr_enabled != crtc_state->vrr.enabled)
+diff --git a/src/backends/native/meta-onscreen-native.h b/src/backends/native/meta-onscreen-native.h
+index 5a191d3..66bdf4b 100644
+--- a/src/backends/native/meta-onscreen-native.h
++++ b/src/backends/native/meta-onscreen-native.h
+@@ -68,5 +68,8 @@ void meta_onscreen_native_invalidate (MetaOnscreenNative *onscreen_native);
+ 
+ void meta_onscreen_native_detach (MetaOnscreenNative *onscreen_native);
+ 
++void meta_onscreen_native_allow_tearing (MetaOnscreenNative *onscreen_native,
++                                         gboolean            allowed);
++
+ void meta_onscreen_native_allow_vrr (MetaOnscreenNative *onscreen_native,
+                                      gboolean            allowed);
+diff --git a/src/compositor/meta-compositor-view-native.c b/src/compositor/meta-compositor-view-native.c
+index 340fcdd..ddae93c 100644
+--- a/src/compositor/meta-compositor-view-native.c
++++ b/src/compositor/meta-compositor-view-native.c
+@@ -26,6 +26,7 @@
+ #include "compositor/meta-compositor-view-native.h"
+ 
+ #include "backends/meta-crtc.h"
++#include "backends/meta-settings-private.h"
+ #include "backends/native/meta-crtc-kms.h"
+ #include "backends/native/meta-onscreen-native.h"
+ #include "clutter/clutter.h"
+@@ -484,6 +485,34 @@ update_fullscreen_actor (MetaCompositorViewNative *view_native,
+                                   surface_actor != NULL);
+ }
+ 
++/* Oculus Desktop: tearing is for a fullscreen surface that asked for it, when the setting is on */
++static void
++update_tearing (MetaCompositorViewNative *view_native,
++                MetaCompositor           *compositor,
++                MetaSurfaceActor         *fullscreen_actor)
++{
++  MetaCompositorView *compositor_view = META_COMPOSITOR_VIEW (view_native);
++  MetaBackend *backend = meta_compositor_get_backend (compositor);
++  ClutterStageView *stage_view = meta_compositor_view_get_stage_view (compositor_view);
++  CoglFramebuffer *framebuffer = clutter_stage_view_get_onscreen (stage_view);
++  gboolean allowed = FALSE;
++
++  if (!META_IS_ONSCREEN_NATIVE (framebuffer))
++    return;
++
++  if (fullscreen_actor && META_IS_SURFACE_ACTOR_WAYLAND (fullscreen_actor) &&
++      meta_settings_is_experimental_feature_enabled (meta_backend_get_settings (backend),
++                                                     META_EXPERIMENTAL_FEATURE_TEARING))
++    {
++      MetaWaylandSurface *surface =
++        meta_surface_actor_wayland_get_surface (META_SURFACE_ACTOR_WAYLAND (fullscreen_actor));
++
++      allowed = surface && surface->tearing_async;
++    }
++
++  meta_onscreen_native_allow_tearing (META_ONSCREEN_NATIVE (framebuffer), allowed);
++}
++
+ void
+ meta_compositor_view_native_maybe_update_fullscreen_actor (MetaCompositorViewNative *view_native,
+                                                            MetaCompositor           *compositor)
+@@ -493,6 +522,8 @@ meta_compositor_view_native_maybe_update_fullscreen_actor (MetaCompositorViewNat
+ 
+   fullscreen_actor = find_fullscreen_candidate (compositor_view, compositor);
+ 
++  update_tearing (view_native, compositor, fullscreen_actor);
++
+   if (G_LIKELY (fullscreen_actor == view_native->fullscreen_actor))
+     return;
+ 
+diff --git a/src/meson.build b/src/meson.build
+index 78e9bcf..545a9b6 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -498,6 +498,8 @@ mutter_sources += [
+   'wayland/meta-wayland-background-effect.h',
+   'wayland/meta-wayland-security-context.c',
+   'wayland/meta-wayland-security-context.h',
++  'wayland/meta-wayland-tearing-control.c',
++  'wayland/meta-wayland-tearing-control.h',
+   'wayland/meta-wayland-content-type.c',
+   'wayland/meta-wayland-content-type.h',
+   'wayland/meta-wayland-buffer.c',
+@@ -1023,6 +1025,7 @@ wayland_protocols = [
+   ['drm-lease', 'staging', 1, ],
+   ['ext-background-effect', 'staging', 1, ],
+   ['content-type', 'staging', 1, ],
++  ['tearing-control', 'staging', 1, ],
+   ['security-context', 'staging', 1, ],
+   ['fractional-scale', 'staging', 1, ],
+   ['fifo', 'staging', 1, ],
+diff --git a/src/wayland/meta-wayland-security-context.c b/src/wayland/meta-wayland-security-context.c
+index 6fa718a..a8b0828 100644
+--- a/src/wayland/meta-wayland-security-context.c
++++ b/src/wayland/meta-wayland-security-context.c
+@@ -90,7 +90,7 @@ static const char * const allowed_interface_names[] = {
+   "zxdg_exporter_v1", "zxdg_exporter_v2", "zxdg_importer_v1", "zxdg_importer_v2",
+   /* Presentation and graphics */
+   "zwp_linux_dmabuf_v1", "wp_linux_drm_syncobj_manager_v1", "wp_presentation",
+-  "wp_viewporter", "wp_fractional_scale_manager_v1", "wp_single_pixel_buffer_manager_v1",
++  "wp_viewporter", "wp_tearing_control_manager_v1", "wp_fractional_scale_manager_v1", "wp_single_pixel_buffer_manager_v1",
+   "wp_fifo_manager_v1", "wp_commit_timing_manager_v1", "wp_color_manager_v1",
+   "wp_color_representation_manager_v1", "wp_content_type_manager_v1", "wp_cursor_shape_manager_v1",
+   "ext_background_effect_manager_v1",
+diff --git a/src/wayland/meta-wayland-surface-private.h b/src/wayland/meta-wayland-surface-private.h
+index 435708a..05b5f6f 100644
+--- a/src/wayland/meta-wayland-surface-private.h
++++ b/src/wayland/meta-wayland-surface-private.h
+@@ -100,6 +100,10 @@ struct _MetaWaylandSurfaceState
+   uint32_t content_type;
+   gboolean content_type_set;
+ 
++  /* wp_tearing_control_v1: the surface asked for asynchronous presentation */
++  gboolean tearing_async;
++  gboolean tearing_async_set;
++
+   /* wl_surface.frame */
+   struct wl_list frame_callback_list;
+ 
+@@ -193,6 +197,7 @@ struct _MetaWaylandSurface
+   MtkRegion *opaque_region;
+   MtkRegion *background_blur_region;
+   uint32_t content_type;
++  gboolean tearing_async;
+   char *toplevel_icon_name;
+   GBytes *toplevel_icon_png;
+   int32_t offset_x, offset_y;
+diff --git a/src/wayland/meta-wayland-surface.c b/src/wayland/meta-wayland-surface.c
+index c6b41da..d08c033 100644
+--- a/src/wayland/meta-wayland-surface.c
++++ b/src/wayland/meta-wayland-surface.c
+@@ -440,6 +440,8 @@ meta_wayland_surface_state_set_default (MetaWaylandSurfaceState *state)
+   state->background_blur_region_set = FALSE;
+   state->content_type = 0;
+   state->content_type_set = FALSE;
++  state->tearing_async = FALSE;
++  state->tearing_async_set = FALSE;
+ 
+   state->surface_damage = mtk_region_create ();
+   state->buffer_damage = mtk_region_create ();
+@@ -584,6 +586,12 @@ meta_wayland_surface_state_merge_into (MetaWaylandSurfaceState *from,
+       to->background_blur_region_set = TRUE;
+     }
+ 
++  if (from->tearing_async_set)
++    {
++      to->tearing_async = from->tearing_async;
++      to->tearing_async_set = TRUE;
++    }
++
+   if (from->content_type_set)
+     {
+       to->content_type = from->content_type;
+@@ -1042,6 +1050,9 @@ meta_wayland_surface_apply_state (MetaWaylandSurface      *surface,
+           mtk_region_ref (state->background_blur_region);
+     }
+ 
++  if (state->tearing_async_set)
++    surface->tearing_async = state->tearing_async;
++
+   if (state->content_type_set && state->content_type != surface->content_type)
+     {
+       MetaWindow *content_type_window;
+diff --git a/src/wayland/meta-wayland-tearing-control.c b/src/wayland/meta-wayland-tearing-control.c
+new file mode 100644
+index 0000000..0bb0e58
+--- /dev/null
++++ b/src/wayland/meta-wayland-tearing-control.c
+@@ -0,0 +1,173 @@
++/*
++ * Oculus Desktop: wp-tearing-control-v1. Downstream patch of mutter.
++ *
++ * A client can say that its surface prefers asynchronous presentation: new content on the
++ * screen as soon as it is ready, even if that tears. This only stores the hint with the surface
++ * state. Whether it is used is decided by the compositor, only for a fullscreen window that is
++ * shown directly on the screen, and only when the experimental "tearing" setting is on.
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ */
++
++#include "config.h"
++
++#include "wayland/meta-wayland-tearing-control.h"
++
++#include <glib.h>
++#include <wayland-server.h>
++
++#include "wayland/meta-wayland-private.h"
++#include "wayland/meta-wayland-surface-private.h"
++#include "wayland/meta-wayland-versions.h"
++
++#include "tearing-control-v1-server-protocol.h"
++
++#define TEARING_CONTROL_DATA "-meta-wayland-tearing-control-surface"
++
++typedef struct _MetaWaylandTearingControl
++{
++  MetaWaylandSurface *surface;
++  gulong destroy_handler_id;
++} MetaWaylandTearingControl;
++
++static void
++set_pending_hint (MetaWaylandSurface *surface,
++                  gboolean            async)
++{
++  MetaWaylandSurfaceState *pending;
++
++  if (!surface)
++    return;
++
++  pending = meta_wayland_surface_get_pending_state (surface);
++  if (!pending)
++    return;
++
++  pending->tearing_async = async;
++  pending->tearing_async_set = TRUE;
++}
++
++static void
++on_surface_destroyed (MetaWaylandSurface        *surface,
++                      MetaWaylandTearingControl *control)
++{
++  control->surface = NULL;
++}
++
++static void
++control_destructor (struct wl_resource *resource)
++{
++  MetaWaylandTearingControl *control = wl_resource_get_user_data (resource);
++
++  if (control->surface)
++    {
++      /* Destroying the object goes back to vsync, with the next commit */
++      set_pending_hint (control->surface, FALSE);
++      g_object_set_data (G_OBJECT (control->surface), TEARING_CONTROL_DATA, NULL);
++      g_clear_signal_handler (&control->destroy_handler_id, control->surface);
++    }
++
++  g_free (control);
++}
++
++static void
++control_destroy (struct wl_client   *client,
++                 struct wl_resource *resource)
++{
++  wl_resource_destroy (resource);
++}
++
++static void
++control_set_presentation_hint (struct wl_client   *client,
++                               struct wl_resource *resource,
++                               uint32_t            hint)
++{
++  MetaWaylandTearingControl *control = wl_resource_get_user_data (resource);
++
++  set_pending_hint (control->surface,
++                    hint == WP_TEARING_CONTROL_V1_PRESENTATION_HINT_ASYNC);
++}
++
++static const struct wp_tearing_control_v1_interface control_implementation =
++{
++  control_set_presentation_hint,
++  control_destroy,
++};
++
++static void
++manager_destroy (struct wl_client   *client,
++                 struct wl_resource *resource)
++{
++  wl_resource_destroy (resource);
++}
++
++static void
++manager_get_tearing_control (struct wl_client   *client,
++                             struct wl_resource *resource,
++                             uint32_t            id,
++                             struct wl_resource *surface_resource)
++{
++  MetaWaylandSurface *surface = wl_resource_get_user_data (surface_resource);
++  MetaWaylandTearingControl *control;
++  struct wl_resource *control_resource;
++
++  if (g_object_get_data (G_OBJECT (surface), TEARING_CONTROL_DATA))
++    {
++      wl_resource_post_error (resource,
++                              WP_TEARING_CONTROL_MANAGER_V1_ERROR_TEARING_CONTROL_EXISTS,
++                              "Surface already has a tearing control object");
++      return;
++    }
++
++  control_resource = wl_resource_create (client,
++                                         &wp_tearing_control_v1_interface,
++                                         wl_resource_get_version (resource),
++                                         id);
++
++  control = g_new0 (MetaWaylandTearingControl, 1);
++  control->surface = surface;
++  control->destroy_handler_id =
++    g_signal_connect (surface, "destroy",
++                      G_CALLBACK (on_surface_destroyed), control);
++  g_object_set_data (G_OBJECT (surface), TEARING_CONTROL_DATA, control);
++
++  wl_resource_set_implementation (control_resource,
++                                  &control_implementation,
++                                  control,
++                                  control_destructor);
++}
++
++static const struct wp_tearing_control_manager_v1_interface manager_implementation =
++{
++  manager_destroy,
++  manager_get_tearing_control,
++};
++
++static void
++bind_manager (struct wl_client *client,
++              void             *data,
++              uint32_t          version,
++              uint32_t          id)
++{
++  struct wl_resource *resource;
++
++  resource = wl_resource_create (client,
++                                 &wp_tearing_control_manager_v1_interface,
++                                 version,
++                                 id);
++  wl_resource_set_implementation (resource, &manager_implementation, NULL, NULL);
++}
++
++void
++meta_wayland_init_tearing_control (MetaWaylandCompositor *compositor)
++{
++  if (!wl_global_create (compositor->wayland_display,
++                         &wp_tearing_control_manager_v1_interface,
++                         META_WP_TEARING_CONTROL_V1_VERSION,
++                         compositor,
++                         bind_manager))
++    g_error ("Failed to register a global wp_tearing_control_manager_v1 object");
++}
+diff --git a/src/wayland/meta-wayland-tearing-control.h b/src/wayland/meta-wayland-tearing-control.h
+new file mode 100644
+index 0000000..2f9ac6b
+--- /dev/null
++++ b/src/wayland/meta-wayland-tearing-control.h
+@@ -0,0 +1,14 @@
++/*
++ * Oculus Desktop: wp-tearing-control-v1. Downstream patch of mutter.
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ */
++
++#pragma once
++
++#include "wayland/meta-wayland-types.h"
++
++void meta_wayland_init_tearing_control (MetaWaylandCompositor *compositor);
+diff --git a/src/wayland/meta-wayland-versions.h b/src/wayland/meta-wayland-versions.h
+index 54343d8..c69ecba 100644
+--- a/src/wayland/meta-wayland-versions.h
++++ b/src/wayland/meta-wayland-versions.h
+@@ -72,5 +72,6 @@
+ #define META_WP_POINTER_WARP_VERSION 1
+ #define META_EXT_BACKGROUND_EFFECT_V1_VERSION 1
+ #define META_WP_CONTENT_TYPE_V1_VERSION 1
++#define META_WP_TEARING_CONTROL_V1_VERSION 1
+ #define META_WP_SECURITY_CONTEXT_V1_VERSION 1
+ #define META_XDG_TOPLEVEL_ICON_V1_VERSION 1
+diff --git a/src/wayland/meta-wayland.c b/src/wayland/meta-wayland.c
+index 76fdace..0ef90e8 100644
+--- a/src/wayland/meta-wayland.c
++++ b/src/wayland/meta-wayland.c
+@@ -41,6 +41,7 @@
+ #include "wayland/meta-wayland-activation.h"
+ #include "wayland/meta-wayland-background-effect.h"
+ #include "wayland/meta-wayland-content-type.h"
++#include "wayland/meta-wayland-tearing-control.h"
+ #include "wayland/meta-wayland-security-context.h"
+ #include "wayland/meta-wayland-buffer.h"
+ #include "wayland/meta-wayland-client-private.h"
+@@ -1086,6 +1087,7 @@ meta_wayland_compositor_new (MetaContext *context)
+   meta_wayland_init_color_representation (compositor);
+   meta_wayland_init_background_effect (compositor);
+   meta_wayland_init_content_type (compositor);
++  meta_wayland_init_tearing_control (compositor);
+   meta_wayland_init_security_context (compositor);
+   meta_wayland_init_fixes (compositor);
+ 
+-- 
+2.56.1
+

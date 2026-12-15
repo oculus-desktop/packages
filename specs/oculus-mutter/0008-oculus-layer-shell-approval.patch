@@ -1,0 +1,434 @@
+From eb377c45c9639425ca94a35bc146b42c50d5f4ac Mon Sep 17 00:00:00 2001
+From: Justin Haygood <jhaygood86@gmail.com>
+Date: Tue, 15 Dec 2026 10:44:36 -0500
+Subject: [PATCH] oculus: ask before a sandboxed app uses layer-shell
+
+Signed-off-by: Justin Haygood <jhaygood86@gmail.com>
+---
+ src/core/window-private.h                   |  1 +
+ src/core/window.c                           | 22 +++++
+ src/meta/window.h                           |  7 ++
+ src/wayland/meta-wayland-layer-shell.c      | 99 ++++++++++++++++++++-
+ src/wayland/meta-wayland-security-context.c | 86 ++++++++++++++++--
+ src/wayland/meta-wayland-security-context.h | 14 +++
+ 6 files changed, 220 insertions(+), 9 deletions(-)
+
+diff --git a/src/core/window-private.h b/src/core/window-private.h
+index 6ca4aa4..27053ad 100644
+--- a/src/core/window-private.h
++++ b/src/core/window-private.h
+@@ -826,6 +826,7 @@ void meta_window_emit_size_changed (MetaWindow *window);
+ void meta_window_emit_layer_shell_changed (MetaWindow *window);
+ void meta_window_emit_content_type_changed (MetaWindow *window);
+ void meta_window_emit_toplevel_icon_changed (MetaWindow *window);
++void meta_window_emit_layer_shell_approval_requested (MetaWindow *window);
+ 
+ void meta_window_emit_configure (MetaWindow       *window,
+                                  MetaWindowConfig *window_config);
+diff --git a/src/core/window.c b/src/core/window.c
+index 5ea203e..b05bbac 100644
+--- a/src/core/window.c
++++ b/src/core/window.c
+@@ -257,6 +257,7 @@ enum
+   LAYER_SHELL_CHANGED,
+   CONTENT_TYPE_CHANGED,
+   TOPLEVEL_ICON_CHANGED,
++  LAYER_SHELL_APPROVAL_REQUESTED,
+ 
+   LAST_SIGNAL
+ };
+@@ -892,6 +893,21 @@ meta_window_class_init (MetaWindowClass *klass)
+    * Oculus Desktop: the xdg_toplevel_icon_v1 icon of the window changed.
+    * See meta_window_get_toplevel_icon_name().
+    */
++  /**
++   * MetaWindow::layer-shell-approval-requested:
++   * @window: a #MetaWindow
++   *
++   * Oculus Desktop: a sandboxed app wants to show a layer surface, and the user has to say
++   * whether it may. Answer with meta_window_resolve_layer_shell_approval().
++   */
++  window_signals[LAYER_SHELL_APPROVAL_REQUESTED] =
++    g_signal_new ("layer-shell-approval-requested",
++                  G_TYPE_FROM_CLASS (object_class),
++                  G_SIGNAL_RUN_LAST,
++                  0,
++                  NULL, NULL, NULL,
++                  G_TYPE_NONE, 0);
++
+   window_signals[TOPLEVEL_ICON_CHANGED] =
+     g_signal_new ("toplevel-icon-changed",
+                   G_TYPE_FROM_CLASS (object_class),
+@@ -8176,6 +8192,12 @@ meta_window_emit_content_type_changed (MetaWindow *window)
+   g_signal_emit (window, window_signals[CONTENT_TYPE_CHANGED], 0);
+ }
+ 
++void
++meta_window_emit_layer_shell_approval_requested (MetaWindow *window)
++{
++  g_signal_emit (window, window_signals[LAYER_SHELL_APPROVAL_REQUESTED], 0);
++}
++
+ void
+ meta_window_emit_toplevel_icon_changed (MetaWindow *window)
+ {
+diff --git a/src/meta/window.h b/src/meta/window.h
+index 58353fc..8561c89 100644
+--- a/src/meta/window.h
++++ b/src/meta/window.h
+@@ -132,6 +132,13 @@ void meta_window_set_server_frame_inset (MetaWindow *window,
+                                           int         top,
+                                           int         bottom);
+ 
++META_EXPORT
++const char *meta_window_get_sandbox_app_id (MetaWindow *window);
++
++META_EXPORT
++void meta_window_resolve_layer_shell_approval (MetaWindow *window,
++                                               gboolean    allow);
++
+ META_EXPORT
+ guint meta_window_get_content_type (MetaWindow *window);
+ 
+diff --git a/src/wayland/meta-wayland-layer-shell.c b/src/wayland/meta-wayland-layer-shell.c
+index 3f87563..2f8eff2 100644
+--- a/src/wayland/meta-wayland-layer-shell.c
++++ b/src/wayland/meta-wayland-layer-shell.c
+@@ -32,6 +32,7 @@
+ #include "meta/meta-context.h"
+ #include "wayland/meta-wayland-outputs.h"
+ #include "wayland/meta-wayland-private.h"
++#include "wayland/meta-wayland-security-context.h"
+ #include "wayland/meta-wayland-shell-surface.h"
+ #include "wayland/meta-wayland-surface-private.h"
+ #include "wayland/meta-wayland-window-configuration.h"
+@@ -79,6 +80,7 @@ struct _MetaWaylandLayerSurface
+   gboolean configure_sent;
+   gboolean first_buffer_attached;
+   gboolean has_current;
++  gboolean awaiting_approval;
+ };
+ 
+ #define META_TYPE_WAYLAND_LAYER_SURFACE (meta_wayland_layer_surface_get_type ())
+@@ -91,6 +93,9 @@ G_DEFINE_FINAL_TYPE (MetaWaylandLayerSurface,
+                      meta_wayland_layer_surface,
+                      META_TYPE_WAYLAND_SHELL_SURFACE)
+ 
++/* Surfaces of sandboxed apps that wait for the user to allow or refuse them */
++static GList *approval_pending = NULL;
++
+ static MetaWaylandSurface *
+ surface_from_layer_surface (MetaWaylandLayerSurface *layer_surface)
+ {
+@@ -594,7 +599,28 @@ meta_wayland_layer_surface_apply_state (MetaWaylandSurfaceRole  *surface_role,
+   update_window_for_state (layer_surface);
+ 
+   if (!layer_surface->configure_sent)
+-    send_initial_configure (layer_surface);
++    {
++      struct wl_client *wl_client = wl_resource_get_client (layer_surface->resource);
++
++      switch (meta_wayland_security_context_get_layer_shell_access (wl_client))
++        {
++        case META_WAYLAND_SECURITY_ACCESS_ALLOWED:
++          send_initial_configure (layer_surface);
++          break;
++        case META_WAYLAND_SECURITY_ACCESS_DENIED:
++          /* The surface was refused: the protocol's own way to say so */
++          send_closed (layer_surface);
++          break;
++        case META_WAYLAND_SECURITY_ACCESS_ASK:
++          if (!layer_surface->awaiting_approval)
++            {
++              layer_surface->awaiting_approval = TRUE;
++              approval_pending = g_list_prepend (approval_pending, layer_surface);
++              meta_window_emit_layer_shell_approval_requested (window);
++            }
++          break;
++        }
++    }
+   else if (changed)
+     update_placement (layer_surface);
+ 
+@@ -685,6 +711,8 @@ meta_wayland_layer_surface_finalize (GObject *object)
+ {
+   MetaWaylandLayerSurface *layer_surface = META_WAYLAND_LAYER_SURFACE (object);
+ 
++  approval_pending = g_list_remove (approval_pending, layer_surface);
++
+   if (layer_surface->monitors_changed_id)
+     {
+       MetaBackend *backend = meta_context_get_backend (layer_surface->context);
+@@ -886,3 +914,72 @@ meta_window_get_layer_shell_info (MetaWindow *window,
+ 
+   return TRUE;
+ }
++
++/**
++ * meta_window_get_sandbox_app_id:
++ * @window: a #MetaWindow
++ *
++ * Oculus Desktop: the application ID the sandbox engine gave the client of @window
++ * (wp_security_context_v1), for a client in a sandbox.
++ *
++ * Returns: (nullable): the application ID, or %NULL
++ */
++const char *
++meta_window_get_sandbox_app_id (MetaWindow *window)
++{
++  MetaWaylandSurface *surface;
++
++  if (!META_IS_WINDOW_WAYLAND (window))
++    return NULL;
++
++  surface = meta_window_get_wayland_surface (window);
++  if (!surface || !surface->resource)
++    return NULL;
++
++  return meta_wayland_security_context_get_app_id (wl_resource_get_client (surface->resource));
++}
++
++/**
++ * meta_window_resolve_layer_shell_approval:
++ * @window: a #MetaWindow that sent "layer-shell-approval-requested"
++ * @allow: whether the user allowed the app to use layer-shell
++ *
++ * Oculus Desktop: answers the question for the whole connection of the app. The surfaces that
++ * waited are placed, or refused with the closed event.
++ */
++void
++meta_window_resolve_layer_shell_approval (MetaWindow *window,
++                                          gboolean    allow)
++{
++  MetaWaylandSurface *surface;
++  struct wl_client *wl_client;
++  GList *l, *next;
++
++  if (!META_IS_WINDOW_WAYLAND (window))
++    return;
++
++  surface = meta_window_get_wayland_surface (window);
++  if (!surface || !surface->resource)
++    return;
++
++  wl_client = wl_resource_get_client (surface->resource);
++  meta_wayland_security_context_set_layer_shell_choice (wl_client, allow);
++
++  for (l = approval_pending; l; l = next)
++    {
++      MetaWaylandLayerSurface *layer_surface = l->data;
++
++      next = l->next;
++      if (!layer_surface->resource ||
++          wl_resource_get_client (layer_surface->resource) != wl_client)
++        continue;
++
++      layer_surface->awaiting_approval = FALSE;
++      approval_pending = g_list_delete_link (approval_pending, l);
++
++      if (allow)
++        send_initial_configure (layer_surface);
++      else
++        send_closed (layer_surface);
++    }
++}
+diff --git a/src/wayland/meta-wayland-security-context.c b/src/wayland/meta-wayland-security-context.c
+index 57014a1..6fa718a 100644
+--- a/src/wayland/meta-wayland-security-context.c
++++ b/src/wayland/meta-wayland-security-context.c
+@@ -8,7 +8,8 @@
+  *
+  * An app can be granted more globals with X-KDE-Wayland-Interfaces in its desktop file (the key
+  * KWin uses). The key is read only from desktop files the app cannot write: the OS image and
+- * the user's own applications directory, never from the exports of the sandbox engine.
++ * the user's own config directory, never from the exports of the sandbox engine. Our own
++ * directories (wayland-grants) keep a grant file from shadowing the real desktop file of an app.
+  *
+  * This program is free software; you can redistribute it and/or
+  * modify it under the terms of the GNU General Public License as
+@@ -32,6 +33,9 @@
+ #include "security-context-v1-server-protocol.h"
+ 
+ #define GRANTS_KEY "X-KDE-Wayland-Interfaces"
++/* Our own key, for apps the user turned down for good */
++#define DENIED_KEY "X-Oculus-Wayland-Denied"
++#define LAYER_SHELL "zwlr_layer_shell_v1"
+ 
+ typedef struct _SandboxedClient
+ {
+@@ -41,6 +45,8 @@ typedef struct _SandboxedClient
+   char *app_id;
+   char *instance_id;
+   GStrv grants;
++  GStrv denied;
++  MetaWaylandSecurityAccess layer_shell_choice; /* this connection only: ALLOWED or DENIED once asked */
+ } SandboxedClient;
+ 
+ typedef struct _Listener
+@@ -118,6 +124,7 @@ sandboxed_client_free (SandboxedClient *sandboxed)
+   g_free (sandboxed->app_id);
+   g_free (sandboxed->instance_id);
+   g_strfreev (sandboxed->grants);
++  g_strfreev (sandboxed->denied);
+   g_free (sandboxed);
+ }
+ 
+@@ -139,7 +146,8 @@ app_id_is_safe (const char *app_id)
+ 
+ /* The globals the app is granted, from a desktop file only the OS or the user can write */
+ static GStrv
+-read_grants (const char *app_id)
++read_desktop_list (const char *app_id,
++                   const char *key)
+ {
+   g_autofree char *file_name = NULL;
+   g_autoptr (GPtrArray) dirs = g_ptr_array_new ();
+@@ -153,7 +161,9 @@ read_grants (const char *app_id)
+ 
+   g_ptr_array_add (dirs, (gpointer) "/usr/share/applications");
+   g_ptr_array_add (dirs, (gpointer) "/usr/local/share/applications");
+-  g_ptr_array_add (dirs, (gpointer) g_get_user_data_dir ());
++  g_ptr_array_add (dirs, (gpointer) "/usr/share/oculus-desktop/wayland-grants");
++  g_ptr_array_add (dirs, (gpointer) "/etc/oculus-desktop/wayland-grants");
++  g_ptr_array_add (dirs, g_build_filename (g_get_user_config_dir (), "oculus-desktop", "wayland-grants", NULL));
+ 
+   for (i = 0; i < dirs->len; i++)
+     {
+@@ -162,22 +172,27 @@ read_grants (const char *app_id)
+       g_auto (GStrv) list = NULL;
+       int j;
+ 
+-      if (i == 2)
+-        path = g_build_filename (g_ptr_array_index (dirs, i), "applications", file_name, NULL);
+-      else
+-        path = g_build_filename (g_ptr_array_index (dirs, i), file_name, NULL);
++      path = g_build_filename (g_ptr_array_index (dirs, i), file_name, NULL);
+ 
+       if (!g_key_file_load_from_file (key_file, path, G_KEY_FILE_NONE, NULL))
+         continue;
+ 
+-      list = g_key_file_get_string_list (key_file, "Desktop Entry", GRANTS_KEY, NULL, NULL);
++      list = g_key_file_get_string_list (key_file, "Desktop Entry", key, NULL, NULL);
+       for (j = 0; list && list[j]; j++)
+         g_strv_builder_add (builder, list[j]);
+     }
+ 
++  g_free (g_ptr_array_index (dirs, dirs->len - 1));
++
+   return g_strv_builder_end (builder);
+ }
+ 
++static GStrv
++read_grants (const char *app_id)
++{
++  return read_desktop_list (app_id, GRANTS_KEY);
++}
++
+ gboolean
+ meta_wayland_security_context_is_sandboxed (const struct wl_client *client)
+ {
+@@ -202,6 +217,10 @@ meta_wayland_security_context_allows_interface (const struct wl_client *client,
+   if (g_hash_table_contains (allowed_interfaces, interface))
+     return TRUE;
+ 
++  /* Layer-shell is asked about when an app uses it, unless the user turned the app down for good */
++  if (g_str_equal (interface, LAYER_SHELL))
++    return !(sandboxed->denied && g_strv_contains ((const char * const *) sandboxed->denied, interface));
++
+   return sandboxed->grants && g_strv_contains ((const char * const *) sandboxed->grants, interface);
+ }
+ 
+@@ -248,6 +267,8 @@ on_listen_ready (int      fd,
+   sandboxed->app_id = g_strdup (listener->app_id);
+   sandboxed->instance_id = g_strdup (listener->instance_id);
+   sandboxed->grants = read_grants (listener->app_id);
++  sandboxed->denied = read_desktop_list (listener->app_id, DENIED_KEY);
++  sandboxed->layer_shell_choice = META_WAYLAND_SECURITY_ACCESS_ASK;
+   sandboxed->destroy_listener.notify = on_sandboxed_client_destroyed;
+   wl_client_add_destroy_listener (client, &sandboxed->destroy_listener);
+   g_hash_table_insert (sandboxed_clients, client, sandboxed);
+@@ -465,3 +486,52 @@ meta_wayland_init_security_context (MetaWaylandCompositor *compositor)
+                          bind_manager))
+     g_error ("Failed to register a global wp_security_context_manager_v1 object");
+ }
++
++const char *
++meta_wayland_security_context_get_app_id (const struct wl_client *client)
++{
++  SandboxedClient *sandboxed;
++
++  if (!sandboxed_clients)
++    return NULL;
++
++  sandboxed = g_hash_table_lookup (sandboxed_clients, client);
++  return sandboxed ? sandboxed->app_id : NULL;
++}
++
++/* Whether the client may use layer-shell, has to be asked, or may not */
++MetaWaylandSecurityAccess
++meta_wayland_security_context_get_layer_shell_access (const struct wl_client *client)
++{
++  SandboxedClient *sandboxed;
++
++  if (!sandboxed_clients)
++    return META_WAYLAND_SECURITY_ACCESS_ALLOWED;
++
++  sandboxed = g_hash_table_lookup (sandboxed_clients, client);
++  if (!sandboxed)
++    return META_WAYLAND_SECURITY_ACCESS_ALLOWED;
++
++  if (sandboxed->grants && g_strv_contains ((const char * const *) sandboxed->grants, LAYER_SHELL))
++    return META_WAYLAND_SECURITY_ACCESS_ALLOWED;
++
++  if (sandboxed->denied && g_strv_contains ((const char * const *) sandboxed->denied, LAYER_SHELL))
++    return META_WAYLAND_SECURITY_ACCESS_DENIED;
++
++  return sandboxed->layer_shell_choice;
++}
++
++void
++meta_wayland_security_context_set_layer_shell_choice (const struct wl_client *client,
++                                                      gboolean                allowed)
++{
++  SandboxedClient *sandboxed;
++
++  if (!sandboxed_clients)
++    return;
++
++  sandboxed = g_hash_table_lookup (sandboxed_clients, client);
++  if (sandboxed)
++    sandboxed->layer_shell_choice = allowed ? META_WAYLAND_SECURITY_ACCESS_ALLOWED
++                                            : META_WAYLAND_SECURITY_ACCESS_DENIED;
++}
+diff --git a/src/wayland/meta-wayland-security-context.h b/src/wayland/meta-wayland-security-context.h
+index 1a97c53..f989437 100644
+--- a/src/wayland/meta-wayland-security-context.h
++++ b/src/wayland/meta-wayland-security-context.h
+@@ -14,6 +14,13 @@
+ 
+ #include "wayland/meta-wayland-types.h"
+ 
++typedef enum
++{
++  META_WAYLAND_SECURITY_ACCESS_ALLOWED,
++  META_WAYLAND_SECURITY_ACCESS_ASK,
++  META_WAYLAND_SECURITY_ACCESS_DENIED,
++} MetaWaylandSecurityAccess;
++
+ void meta_wayland_init_security_context (MetaWaylandCompositor *compositor);
+ 
+ /* Whether @client connected through a security context (a sandbox) */
+@@ -25,3 +32,10 @@ gboolean meta_wayland_security_context_is_sandboxed (const struct wl_client *cli
+  */
+ gboolean meta_wayland_security_context_allows_interface (const struct wl_client *client,
+                                                          const char             *interface);
++
++const char *meta_wayland_security_context_get_app_id (const struct wl_client *client);
++
++MetaWaylandSecurityAccess meta_wayland_security_context_get_layer_shell_access (const struct wl_client *client);
++
++void meta_wayland_security_context_set_layer_shell_choice (const struct wl_client *client,
++                                                           gboolean                allowed);
+-- 
+2.56.1
+

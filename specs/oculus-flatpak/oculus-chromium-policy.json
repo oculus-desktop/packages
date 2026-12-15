@@ -1,0 +1,6 @@
+{
+  "DnsOverHttpsMode": "off",
+  "BuiltInDnsClientEnabled": false,
+  "ProxySettings": { "ProxyMode": "direct" },
+  "ExtensionInstallBlocklist": ["*"]
+}
