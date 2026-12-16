@@ -30,6 +30,8 @@ while read -r n; do
   elif [ -f /pk/specs/oculus-$n/REBUILD ]; then   # patched rebuild of a Fedora package: sources are vendored in the spec dir
     rm -f /out/repo/$n-[0-9]*.rpm /out/repo/$n-*-[0-9]*.rpm /out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-*-[0-9]*.rpm   # drop stale builds (all subpackages)
     cp /pk/specs/oculus-$n/* ~/rpmbuild/SOURCES/
+    # UPSTREAM packages (scripts/follow-upstream-release.sh) vendor nothing: their sources are downloaded
+    [ ! -f /pk/specs/oculus-$n/UPSTREAM ] || spectool -g -C ~/rpmbuild/SOURCES $spec >/dev/null 2>&1
   else
   rm -f /out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-debug*.rpm   # drop stale builds of this package
   curl -sfL https://github.com/oculus-desktop/oculus-$repo/archive/refs/tags/$v.tar.gz -o ~/rpmbuild/SOURCES/oculus-$repo-$v.tar.gz || { echo "FAIL(source) $n"; continue; }
