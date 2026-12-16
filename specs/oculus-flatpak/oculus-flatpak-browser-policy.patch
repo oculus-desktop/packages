@@ -7,11 +7,14 @@ policy from files inside the app. For a user who has a filter list, and an app w
 `browser_policies` are replaced by read-only binds of /usr/share/oculus/browser-policies/..., which turn those settings off
 and lock them. Done in flatpak itself, after the app's filesystem permissions, so nothing the user overrides can remove it.
 Nobody else gets the policies. An app without the placeholder file (not from the Oculus remote) is left alone.
+
+Google Chrome reads /etc/opt/chrome/policies instead, whatever remote it comes from: it gets a writable /etc/opt (our
+runtime's is read-only), and for a filtered user Chromium's policy directory bound at .../policies/managed.
 Downstream only.
 
 --- a/common/flatpak-run.c
 +++ b/common/flatpak-run.c
-@@ -1510,6 +1510,65 @@
+@@ -1510,6 +1510,94 @@ flatpak_run_add_nss_malcontent_args (FlatpakBwrap         *bwrap,
  #endif
  }
  
@@ -72,17 +75,47 @@ Downstream only.
 +      flatpak_bwrap_add_args (bwrap, "--ro-bind", browser_policies[i].source, dest, NULL);
 +    }
 +}
++
++/* Google Chrome reads policy from /etc/opt/chrome/policies, not from the app's files, and its launcher creates that
++ * directory at every start to link this computer's policies into it. Our runtime (Fedora's) has a read-only /etc/opt, so
++ * it gets an empty one that can be written to, for everyone. For a user with a web filter the policy that turns DNS over
++ * HTTPS and proxies off is bound over the "managed" directory: read-only, and in place before anything in the sandbox
++ * runs, so running another command than the launcher doesn't skip it. */
++static void
++flatpak_run_add_chrome_policy_args (FlatpakBwrap         *bwrap,
++                                    FlatpakContextShares  shares,
++                                    const char           *app_id)
++{
++  const char *source = "/usr/share/oculus/browser-policies/chromium/managed";
++  const char *user = g_get_user_name ();
++  g_autofree char *filter_list = NULL;
++
++  if (g_strcmp0 (app_id, "com.google.Chrome") != 0)
++    return;
++
++  flatpak_bwrap_add_args (bwrap, "--tmpfs", "/etc/opt", NULL);
++
++  if (user == NULL || strchr (user, '/') != NULL || !(shares & FLATPAK_CONTEXT_SHARED_NETWORK))
++    return;
++
++  filter_list = g_build_filename ("/var/lib/malcontent-nss/filter-lists", user, NULL);
++  if (!g_file_test (filter_list, G_FILE_TEST_IS_REGULAR) || !g_file_test (source, G_FILE_TEST_IS_DIR))
++    return;
++
++  flatpak_bwrap_add_args (bwrap, "--ro-bind", source, "/etc/opt/chrome/policies/managed", NULL);
++}
 +#endif  /* HAVE_LIBMALCONTENT */
 +
  /* The file the sandbox's /etc/nsswitch.conf leads to, as a path in the sandbox. It can be a symlink with an absolute
   * target (to authselect's file, say). That has to be followed inside the runtime: following it from the host would read
   * the host's file, which already lists the module, and leave the runtime's unchanged. *out_runtime_path is where that
-@@ -4149,6 +4208,9 @@
+@@ -4149,6 +4237,10 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
  
    /* After the app's filesystem permissions, so that nothing they hide or replace can cover the filter. */
    flatpak_run_add_nss_malcontent_args (bwrap, shares, use_ld_so_cache);
 +#ifdef HAVE_LIBMALCONTENT
 +  flatpak_run_add_browser_policy_args (bwrap, shares, app_id, app_files);
++  flatpak_run_add_chrome_policy_args (bwrap, shares, app_id);
 +#endif
  
    if (!flatpak_run_add_nss_malcontent_args_late (bwrap, runtime_files, error))

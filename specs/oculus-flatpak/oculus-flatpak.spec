@@ -25,7 +25,7 @@
 
 Name:           flatpak
 Version:        1.19.0^really%{real_flatpak_version}
-Release:        1.oculus4%{?dist}
+Release:        1.oculus5%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPL-2.1-or-later
@@ -313,6 +313,8 @@ fi
 
 
 %changelog
+* Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus5
+- Google Chrome: writable /etc/opt, and its DNS and proxy policy for users with a web filter
 * Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus4
 - Bind Firefox and Chromium policies (DNS over HTTPS off, no proxy) for users with a web filter
 * Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus3
