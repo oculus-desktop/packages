@@ -80,3 +80,4 @@ activity
 family
 openrgb
 lighting
+settings-disks
