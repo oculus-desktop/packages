@@ -1,10 +1,10 @@
 granite	7.9.0	7.9.0-oculus.1
 pantheon-wayland	1.1.0	1.1.0-oculus.1
-gala	9.0.0	27.0-25
+gala	9.0.0	27.0-26
 wingpanel	9.0.0	27.0-5
 dock	9.0.0	27.0-8
 greeter	8.1.2	27.0-9
-session-settings	8.1.0	27.0-4
+session-settings	8.1.0	27.0-5
 settings-daemon	9.0.0	27.0-18
 settings	9.0.0	27.0-2
 applications-menu	8.0.4	27.0-7
@@ -63,6 +63,6 @@ shortcut-overlay	8.1.0	27.0-3
 feedback	9.0.0	27.0-2
 tailscale	27.0	27.0-6
 activity	27.0	27.0-1
-family	27.0	27.0-3
+family	27.0	27.0-4
 lighting	27.0	27.0-2
 keyring	27.0	27.0-2

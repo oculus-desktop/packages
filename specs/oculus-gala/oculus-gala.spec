@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        25%{?dist}
+Release:        26%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-25.tar.gz#/oculus-gala-27.0-25.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-26.tar.gz#/oculus-gala-27.0-26.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -57,7 +57,7 @@ gala from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/gala.
 
 %prep
-%autosetup -n oculus-gala-27.0-25
+%autosetup -n oculus-gala-27.0-26
 
 %build
 %meson 
@@ -76,6 +76,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Wed Dec 16 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-26
+- Merge upstream elementary: the systemd unit is com.oculusdesktop.gala.service, dwell-click crash fix, hidden-text input hint
+
 * Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-25
 - Don't crash when a workspace preview's monitor goes away; use the primary monitor for a window that is on none
 

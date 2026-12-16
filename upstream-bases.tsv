@@ -1,11 +1,11 @@
 component	fork tag	upstream repo	upstream base commit	commit date
 granite	7.9.0-oculus.1	elementary/granite	8dc2b718f4c8ee7aec87c69a66bc68c3faf820e2	2026-12-13
 pantheon-wayland	1.1.0-oculus.1	elementary/pantheon-wayland	74020b3651bd4a11b5b3d672454d6ee4064237f2	2026-04-24
-gala	27.0-24	elementary/gala	1260ae7b3f79d49020fc413c841ac6ecd758489b	2026-12-15
+gala	27.0-26	elementary/gala	96b6801e4af7cfd779ee5eb9e3e2106ea443e6f3	2026-12-15
 wingpanel	27.0-5	elementary/wingpanel	5a62002d52064f6b7fde7ea166a7856a4e279951	2026-12-15
-dock	27.0-7	elementary/dock	8ec68933021c114c141c3241d2eea7cf9e079e12	2026-12-15
+dock	27.0-8	elementary/dock	8ec68933021c114c141c3241d2eea7cf9e079e12	2026-12-15
 greeter	27.0-9	elementary/greeter	90bcf5b1a5d9ad817f0768bf28d6fab795191cfd	2026-12-15
-session-settings	27.0-4	elementary/session-settings	4065ad2dbfa9ce30a33375a32bce78d4037d62b6	2026-12-12
+session-settings	27.0-5	elementary/session-settings	e05b0ad0d902d4db905c89aa8f6897d25001c719	2026-12-15
 settings-daemon	27.0-18	elementary/settings-daemon	403e5e56d645bb40166a8b203c02f1961b522da7	2026-12-15
 settings	27.0-2	elementary/settings	0381af7c534f3b9c50bcf4ba413235d7a9c850eb	2026-12-08
 applications-menu	27.0-7	elementary/applications-menu	1d24efd1bf6c12e63f4567bd66d8b25ca908780b	2026-12-01
@@ -29,7 +29,7 @@ panel-nightlight	27.0-2	elementary/panel-nightlight	502728863e832623b8ec6e339e62
 panel-notifications	27.0-3	elementary/panel-notifications	de9c26b6f4bbdcba070421fa0db7be38d909e9d2	2026-12-12
 panel-power	27.0-3	elementary/panel-power	eb6db25f149bdc86638122ba3196e3bf6e52c688	2026-12-09
 panel-sni	0.1.1	-	-	-
-panel-sound	27.0-3	elementary/panel-sound	f9816951ee34a0638d5eb106e26fc74d614c5d32	2026-12-10
+panel-sound	27.0-4	elementary/panel-sound	5f2dc58c4fe4acc41d41f66492726c8523bbc1ec	2026-12-11
 settings-desktop	27.0-4	elementary/settings-desktop	b7aad227b94436f5f40c18e9c692df2e3452a6b5	2026-12-13
 settings-display	27.0-4	elementary/settings-display	95cd5599427eac4d484ee40be4f46c0a0fe5016c	2026-12-13
 settings-network	27.0-5	elementary/settings-network	d76883b4f394bf5d444f1bd34c69a1aa138851bb	2026-12-03
@@ -64,6 +64,6 @@ shortcut-overlay	27.0-3	elementary/shortcut-overlay	459a0a15c51eebaeaaef4660c3e9
 feedback	27.0-2	elementary/feedback	3e6dcfc8234f93f0f16e130933f4e3976f41ca58	2026-12-09
 tailscale	27.0-6	-	-	-
 activity	27.0-1	-	-	-
-family	27.0-3	-	-	-
+family	27.0-4	-	-	-
 lighting	27.0-2	-	-	-
 keyring	27.0-2	-	-	-

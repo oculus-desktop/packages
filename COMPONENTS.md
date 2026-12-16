@@ -7,11 +7,11 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | granite | 7.9.0 | 7.9.0-oculus.1 |  |
 | granite6 | 6.3.0 | 6.3.0-oculus.1 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
 | pantheon-wayland | 1.1.0 | 1.1.0-oculus.1 |  |
-| gala | 9.0.0 | 27.0-25 | upstream `main` (elementary OS 9 development branch; Wayland-era); reports screen sharing and remote control to the panel; locks for remote desktop clients; keeps the keyboard on Wine and Proton games |
+| gala | 9.0.0 | 27.0-26 | upstream `main` (elementary OS 9 development branch; Wayland-era); reports screen sharing and remote control to the panel; locks for remote desktop clients; keeps the keyboard on Wine and Proton games |
 | wingpanel | 9.0.0 | 27.0-5 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
 | dock | 9.0.0 | 27.0-8 | Recent documents in item menus |
 | greeter | 8.1.2 | 27.0-9 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| session-settings | 8.1.0 | 27.0-4 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| session-settings | 8.1.0 | 27.0-5 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | settings-daemon | 9.0.0 | 27.0-18 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
 | settings | 9.0.0 | 27.0-2 |  |
 | applications-menu | 8.0.4 | 27.0-7 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
@@ -68,7 +68,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | gnome-online-accounts | 3.58.1 | 3.58.1-4.oculus1 | patched rebuild of Fedora's package (`specs/oculus-gnome-online-accounts`, REBUILD): `-Dgoogle_files=true` so the Google provider requests the Drive scope (GNOME client ID, consent verified) and exposes `org.gnome.OnlineAccounts.Files` (`google-drive://`); mounted by the gvfs rebuild below; drop when Fedora enables it |
 | gvfs | 1.62.0 | 1.62.0-4.oculus1 | patched rebuild of Fedora's package (`specs/oculus-gvfs`, REBUILD): new Google Drive backend (`gvfsd-google`, `google-drive://`) on the Drive v3 REST API (libsoup + json-glib, token from GOA) replacing the libgdata one Fedora dropped; ships in `gvfs-goa`; read/write/trash/move/rename, ranged reads, resumable uploads, Docs/Sheets/Slides exported read-only as docx/xlsx/pptx; no server-side copy, no Shared with me; drop when upstream/Fedora provides a Drive backend |
 | activity | | 27.0-1 | the activity history: what was watched, visited and opened, per account; replaces Zeitgeist; our own component |
-| family | | 27.0-2 | parental controls across devices: links a parent's computer to a child's over Tailscale; downstream only |
+| family | | 27.0-4 | parental controls across devices: links a parent's computer to a child's over Tailscale; downstream only |
 | lighting | | 27.0-1 | RGB lighting control: service, music listener and Lighting settings plug (`oculus-desktop/oculus-lighting`); the app is a Flatpak; see `docs/adr/0022-rgb-lighting.md`. Downstream only |
 | openrgb | | 1.1-1.oculus1 | patched rebuild ahead of Fedora (not a fork): runs unprivileged on a Unix socket, i2c detection switch; vendored source |
 | malcontent | 0.14.0 | 0.14.0-8.oculus1 | patched rebuild of Fedora's package (`specs/oculus-malcontent`, REBUILD): web filter block and allow entries also cover subdomains (upstream matches exact names, so `www.` got through), and safe search no longer replaces a block entry; the Oculus Flatpak runtime ships the same NSS module; drop if upstream adopts subdomain matching |
