@@ -31,7 +31,7 @@ panel-power	27.0-3	elementary/panel-power	eb6db25f149bdc86638122ba3196e3bf6e52c6
 panel-sni	0.1.1	-	-	-
 panel-sound	27.0-4	elementary/panel-sound	5f2dc58c4fe4acc41d41f66492726c8523bbc1ec	2026-12-11
 settings-desktop	27.0-4	elementary/settings-desktop	b7aad227b94436f5f40c18e9c692df2e3452a6b5	2026-12-13
-settings-display	27.0-5	elementary/settings-display	95cd5599427eac4d484ee40be4f46c0a0fe5016c	2026-12-13
+settings-display	27.0-6	elementary/settings-display	95cd5599427eac4d484ee40be4f46c0a0fe5016c	2026-12-13
 settings-network	27.0-5	elementary/settings-network	d76883b4f394bf5d444f1bd34c69a1aa138851bb	2026-12-03
 settings-sound	27.0-2	elementary/settings-sound	c99a5504a02d396c2471fe82585416d7ce560d98	2026-12-03
 settings-system	27.0-8	elementary/settings-system	171ded93a56af5dac3a7f5a143c9f01a01c17fec	2026-12-03

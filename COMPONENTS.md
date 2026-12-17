@@ -39,7 +39,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | panel-sni | 0.1.1 | 0.1.1 | Oculus-original StatusNotifierItem tray for Wingpanel (no upstream elementary repo); downstream only |
 | panel-sound | 9.0.0 | 27.0-4 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | settings-desktop | 9.0.0 | 27.0-4 | Window Controls selector |
-| settings-display | 9.0.0 | 27.0-5 | Variable refresh rate setting |
+| settings-display | 9.0.0 | 27.0-6 | Variable refresh rate setting |
 | settings-network | 8.2.0 | 27.0-5 |  |
 | settings-sound | 8.0.3 | 27.0-2 |  |
 | settings-system | 8.2.3 | 27.0-8 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
