@@ -4,11 +4,11 @@
 
 Name:           oculus-installer
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Oculus Desktop installer (bootc backend)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-installer
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-installer-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-installer-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -32,6 +32,7 @@ BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(pangocairo)
 BuildRequires:  pkgconfig(pantheon-wayland-1)
 BuildRequires:  pkgconfig(pwquality)
+BuildRequires:  pkgconfig(switchboard-3)
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  pkgconfig(xkbregistry)
 
@@ -47,7 +48,11 @@ Requires:       dosfstools
 Requires:       e2fsprogs
 Requires:       btrfs-progs
 Requires:       xfsprogs
-Requires:       gparted
+# The partition editor, and the drive type icons. The tools it recommends are needed on the installer medium,
+# which skips weak dependencies.
+Requires:       oculus-settings-disks
+Requires:       exfatprogs
+Requires:       ntfsprogs
 Requires:       polkit
 Requires:       gnome-session
 Requires:       oculus-gala
@@ -59,7 +64,7 @@ backend is replaced by a bootc backend: it partitions the target disk (optionall
 and runs bootc install to-filesystem from the offline os-image embedded in the Live ISO.
 
 %prep
-%autosetup -n oculus-installer-27.0-6
+%autosetup -n oculus-installer-27.0-7
 
 %build
 %meson
@@ -106,6 +111,9 @@ and runs bootc install to-filesystem from the offline os-image embedded in the L
 %{_datadir}/wayland-sessions/installer.desktop
 
 %changelog
+* Wed Dec 16 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- Partition with the Disks page instead of GParted, encrypt custom layouts, start beside other systems
+
 * Wed Dec 09 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
 - Merge upstream elementary changes of 2026-12-09: Granite label deprecation fixes
 
