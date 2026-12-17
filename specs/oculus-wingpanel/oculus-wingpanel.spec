@@ -4,11 +4,11 @@
 
 Name:           oculus-wingpanel
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon wingpanel (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-wingpanel
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-wingpanel-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-wingpanel-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -49,7 +49,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-wingpanel-27.0-6
+%autosetup -n oculus-wingpanel-27.0-7
 
 %build
 %meson -Dexample=false
@@ -75,6 +75,9 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- Fix a panel item staying highlighted after its popover closed or another item took over (elementary/wingpanel#748)
+
 * Wed Dec 16 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
 - Move headers, bindings and pkg-config file into a -devel package
 
