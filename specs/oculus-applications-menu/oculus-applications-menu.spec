@@ -4,11 +4,11 @@
 
 Name:           oculus-applications-menu
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon applications-menu (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-applications-menu
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-applications-menu-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-applications-menu-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -46,7 +46,7 @@ applications-menu from the elementary OS Pantheon desktop, built from the Oculus
 fork of https://github.com/elementary/applications-menu.
 
 %prep
-%autosetup -n oculus-applications-menu-27.0-7
+%autosetup -n oculus-applications-menu-27.0-8
 
 %build
 %meson 
@@ -67,6 +67,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- Don't offer "Open with ... Graphics" when only one GPU can draw the screen
+
 * Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - Follow Gala's unified D-Bus names (com.oculusdesktop.gala.*)
 
