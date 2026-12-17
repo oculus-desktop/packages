@@ -71,7 +71,6 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | activity | | 27.0-1 | the activity history: what was watched, visited and opened, per account; replaces Zeitgeist; our own component |
 | family | | 27.0-4 | parental controls across devices: links a parent's computer to a child's over Tailscale; downstream only |
 | lighting | | 27.0-5 | RGB lighting control: service, music listener and Lighting settings plug (`oculus-desktop/oculus-lighting`); the app is a Flatpak; see `docs/adr/0022-rgb-lighting.md`. Downstream only |
-| audio-network | | 27.0-1 | Share audio between your own devices over the tailnet: session service `com.oculusdesktop.AudioNetwork1` (`oculus-desktop/oculus-audio-network`); the Network tab is in Sound settings; see `docs/adr/0027-network-audio.md`. Downstream only |
 | settings-disks | | 27.0-2 | Disks page for System Settings: drives, partitions, health and encryption (`oculus-desktop/oculus-settings-disks`); see `docs/adr/0025-disks.md`. Downstream only |
 | openrgb | | 1.1-1.oculus1 | patched rebuild ahead of Fedora (not a fork): runs unprivileged on a Unix socket, i2c detection switch; vendored source |
 | malcontent | 0.14.0 | 0.14.0-8.oculus1 | patched rebuild of Fedora's package (`specs/oculus-malcontent`, REBUILD): web filter block and allow entries also cover subdomains (upstream matches exact names, so `www.` got through), and safe search no longer replaces a block entry; the Oculus Flatpak runtime ships the same NSS module; drop if upstream adopts subdomain matching |
