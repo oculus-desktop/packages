@@ -81,4 +81,5 @@ activity
 family
 openrgb
 lighting
+audio-network
 settings-disks

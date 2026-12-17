@@ -2,11 +2,11 @@
 # The Lighting app is not here: it ships as a Flatpak from the manifest in the same repository.
 Name:           oculus-lighting
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        RGB lighting control for Oculus Desktop
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-lighting
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-lighting-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-lighting-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -45,7 +45,7 @@ Requires:       flatpak
 Sets the color and effect of keyboard and computer lights in System Settings.
 
 %prep
-%autosetup -n oculus-lighting-27.0-4
+%autosetup -n oculus-lighting-27.0-5
 
 %build
 %meson -Dapp=false
@@ -74,6 +74,9 @@ Sets the color and effect of keyboard and computer lights in System Settings.
 %{_libdir}/switchboard-3/hardware/liblighting.so
 
 %changelog
+* Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- Say on the Settings page when a header needs its number of lights set in the Lighting app
+
 * Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - Color schemes for every color effect, Find the End for the number of lights, and livelier music effects (Color Pulse,
   Rainbow Pulse, Sensitivity)
