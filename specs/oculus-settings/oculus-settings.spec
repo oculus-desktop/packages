@@ -4,11 +4,11 @@
 
 Name:           oculus-settings
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-settings-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-settings-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -27,13 +27,28 @@ BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 
+Requires:       oculus-switchboard%{?_isa} = %{version}-%{release}
 
 %description
 settings from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings.
 
+%package -n oculus-switchboard
+Summary:        Library that hosts settings pages (plugs)
+
+%description -n oculus-switchboard
+The Switchboard library: what settings plugs are built against, and what System
+Settings or another program loads them with.
+
+%package -n oculus-switchboard-devel
+Summary:        Development files for oculus-switchboard
+Requires:       oculus-switchboard%{?_isa} = %{version}-%{release}
+
+%description -n oculus-switchboard-devel
+Headers, Vala bindings and pkg-config file for writing settings plugs and hosts.
+
 %prep
-%autosetup -n oculus-settings-27.0-2
+%autosetup -n oculus-settings-27.0-3
 
 %build
 %meson -Dexample=false
@@ -46,12 +61,34 @@ fork of https://github.com/elementary/settings.
 for f in COPYING* LICENSE* COPYRIGHT*; do
     if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
 done
-# TODO: replace the generated file list with explicit %files entries.
-find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' -e 's|^\(/usr/share/licenses/.*\)$|%%license \1|' > %{name}.files
+%find_lang com.oculusdesktop.settings
+# Plugs install into subdirectories of this
+mkdir -p %{buildroot}%{_libdir}/switchboard-3
 
-%files -f %{name}.files
+%files -f com.oculusdesktop.settings.lang
+%{_bindir}/com.oculusdesktop.settings
+%{_datadir}/applications/com.oculusdesktop.settings.desktop
+%{_datadir}/dbus-1/services/com.oculusdesktop.settings.service
+%{_datadir}/glib-2.0/schemas/com.oculusdesktop.settings.gschema.xml
+%{_datadir}/icons/hicolor/*/apps/com.oculusdesktop.settings.svg
+%{_datadir}/metainfo/com.oculusdesktop.settings.metainfo.xml
+
+%files -n oculus-switchboard
+%license %{_licensedir}/%{name}/COPYING*
+%{_libdir}/libswitchboard-3.so.*
+%dir %{_libdir}/switchboard-3
+
+%files -n oculus-switchboard-devel
+%{_includedir}/switchboard-3/
+%{_libdir}/libswitchboard-3.so
+%{_libdir}/pkgconfig/switchboard-3.pc
+%{_datadir}/vala/vapi/switchboard-3.vapi
+%{_datadir}/vala/vapi/switchboard-3.deps
 
 %changelog
+* Wed Dec 16 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- Split the library into oculus-switchboard; headers and pkg-config file into oculus-switchboard-devel
+
 * Tue Dec 08 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - Merge upstream elementary changes of 2026-12-08: require GTK 4.20, translations
 

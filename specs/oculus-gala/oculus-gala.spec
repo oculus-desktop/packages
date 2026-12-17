@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        26%{?dist}
+Release:        27%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-26.tar.gz#/oculus-gala-27.0-26.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-27.tar.gz#/oculus-gala-27.0-27.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -56,8 +56,15 @@ Requires:       mutter >= 51.2-1.oculus5
 gala from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/gala.
 
+%package devel
+Summary:        Development files for %{name}
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+
+%description devel
+Headers, bindings and pkg-config file of %{name}.
+
 %prep
-%autosetup -n oculus-gala-27.0-26
+%autosetup -n oculus-gala-27.0-27
 
 %build
 %meson 
@@ -70,12 +77,20 @@ fork of https://github.com/elementary/gala.
 for f in COPYING* LICENSE* COPYRIGHT*; do
     if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
 done
-# TODO: replace the generated file list with explicit %files entries.
-find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' -e 's|^\(/usr/share/licenses/.*\)$|%%license \1|' > %{name}.files
+find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' -e 's|^\(/usr/share/licenses/.*\)$|%%license \1|' > all.files
+# Headers, bindings and the .pc file go in -devel: a .pc file in the main package makes every system
+# that installs it pull in the -devel packages of its dependencies
+grep -E '^/usr/include/|/pkgconfig/.*\.pc$|^/usr/share/(vala/vapi|gir-1\.0)/|^/usr/lib(64)?/lib[^/]*\.so$' all.files > devel.files
+grep -vxF -f devel.files all.files > %{name}.files
 
 %files -f %{name}.files
 
+%files devel -f devel.files
+
 %changelog
+* Wed Dec 16 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-27
+- Move headers, bindings and pkg-config file into a -devel package
+
 * Wed Dec 16 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-26
 - Merge upstream elementary: the systemd unit is com.oculusdesktop.gala.service, dwell-click crash fix, hidden-text input hint
 

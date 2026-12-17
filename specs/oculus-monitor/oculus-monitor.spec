@@ -4,11 +4,11 @@
 
 Name:           oculus-monitor
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Pantheon monitor (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-monitor
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-monitor-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-monitor-27.0-2.tar.gz
 
 # elementary/live-chart is a meson subproject of monitor (wrap revision below), not packaged in Fedora. Fedora's %%meson
 # forbids wrap downloads, so it is vendored here and linked statically (not installed).
@@ -47,8 +47,15 @@ Requires:       udisks2
 monitor from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/monitor.
 
+%package devel
+Summary:        Development files for %{name}
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+
+%description devel
+Headers, bindings and pkg-config file of %{name}.
+
 %prep
-%autosetup -n oculus-monitor-27.0-1
+%autosetup -n oculus-monitor-27.0-2
 mkdir -p subprojects/live-chart
 tar -xzf %{SOURCE1} -C subprojects/live-chart --strip-components=1
 # only the library is needed: skip its tests (need xvfb-run) and examples
@@ -68,12 +75,20 @@ find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec se
 for f in COPYING* LICENSE* COPYRIGHT*; do
     if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
 done
-# TODO: replace the generated file list with explicit %files entries.
-find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' -e 's|^\(/usr/share/licenses/.*\)$|%%license \1|' > %{name}.files
+find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/share/man/man.*\)$|\1*|' -e '/ /s|.*|"&"|' -e 's|^\(/usr/share/licenses/.*\)$|%%license \1|' > all.files
+# Headers, bindings and the .pc file go in -devel: a .pc file in the main package makes every system
+# that installs it pull in the -devel packages of its dependencies
+grep -E '^/usr/include/|/pkgconfig/.*\.pc$|^/usr/share/(vala/vapi|gir-1\.0)/|^/usr/lib(64)?/lib[^/]*\.so$' all.files > devel.files
+grep -vxF -f devel.files all.files > %{name}.files
 
 %files -f %{name}.files
 
+%files devel -f devel.files
+
 %changelog
+* Wed Dec 16 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Move headers, bindings and pkg-config file into a -devel package
+
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.1); app IDs are com.oculusdesktop.*
 

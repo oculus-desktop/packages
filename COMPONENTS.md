@@ -7,15 +7,15 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | granite | 7.9.0 | 7.9.0-oculus.1 |  |
 | granite6 | 6.3.0 | 6.3.0-oculus.1 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
 | pantheon-wayland | 1.1.0 | 1.1.0-oculus.1 |  |
-| gala | 9.0.0 | 27.0-26 | upstream `main` (elementary OS 9 development branch; Wayland-era); reports screen sharing and remote control to the panel; locks for remote desktop clients; keeps the keyboard on Wine and Proton games |
-| wingpanel | 9.0.0 | 27.0-5 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
+| gala | 9.0.0 | 27.0-27 | upstream `main` (elementary OS 9 development branch; Wayland-era); reports screen sharing and remote control to the panel; locks for remote desktop clients; keeps the keyboard on Wine and Proton games |
+| wingpanel | 9.0.0 | 27.0-6 | upstream `main` + downstream patches on branch `oculus/mutter-51` (mutter 51 vapi, Clutter API changes); downstream only (elementary does not take AI-assisted patches); drop when upstream supports mutter 51 |
 | dock | 9.0.0 | 27.0-8 | Recent documents in item menus |
 | greeter | 8.1.2 | 27.0-9 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 27.0-5 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | settings-daemon | 9.0.0 | 27.0-18 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
-| settings | 9.0.0 | 27.0-2 |  |
+| settings | 9.0.0 | 27.0-3 |  |
 | applications-menu | 8.0.4 | 27.0-7 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| files | 7.3.4 | 27.0-8 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |
+| files | 7.3.4 | 27.0-9 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |
 | terminal | 8.1.1 | 27.0-8 |  |
 | stylesheet | 8.2.2 | 27.0-1 |  |
 | icons | 9.0.0 | 27.0-4 |  |
@@ -62,7 +62,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-sharing | 8.0.3 | 27.0-2 | upstream `main`; per-user rygel (DLNA). `oculus/rygel-fixed-port`: rygel HTTP port pinned to 8200 (reachable in the FedoraWorkstation firewall zone, no firewall helper); Remote Desktop page (RDP sharing of the session); downstream only (elementary does not take AI-assisted patches) |
 | settings-wacom | 9.0.0 | 27.0-2 | upstream `main`, no patches; needs libwacom; downstream only (elementary does not take AI-assisted patches) |
 | settings-gamepad | 27.0 | 27.0-1 | Oculus Desktop's own Game Controllers plug (not a fork; `oculus-desktop/oculus-settings-gamepad`): libmanette device list, live input diagram, rumble test; hand-written spec; see `docs/adr/0013-game-controllers.md` |
-| monitor | 8.0.1 | 27.0-1 | System Monitor with its Wingpanel indicator and Intel, AMD and NVIDIA GPU stats (NVML, loaded at runtime), with per-process GPU usage: upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
+| monitor | 8.0.1 | 27.0-2 | System Monitor with its Wingpanel indicator and Intel, AMD and NVIDIA GPU stats (NVML, loaded at runtime), with per-process GPU usage: upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
 | contractor | 9.0.0 | 27.0-3 | desktop-wide extension service (Files/Open With actions): upstream `master`, no patches; downstream only (elementary does not take AI-assisted patches) |
 | shortcut-overlay | 8.1.0 | 27.0-3 | OS-wide keyboard shortcut overlay (granite 9, pantheon-wayland): upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
 | gnome-online-accounts | 3.58.1 | 3.58.1-4.oculus1 | patched rebuild of Fedora's package (`specs/oculus-gnome-online-accounts`, REBUILD): `-Dgoogle_files=true` so the Google provider requests the Drive scope (GNOME client ID, consent verified) and exposes `org.gnome.OnlineAccounts.Files` (`google-drive://`); mounted by the gvfs rebuild below; drop when Fedora enables it |
