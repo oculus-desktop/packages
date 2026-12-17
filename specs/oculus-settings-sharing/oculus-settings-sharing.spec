@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-sharing
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon settings-sharing (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-sharing
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-settings-sharing-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-settings-sharing-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ settings-sharing from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/settings-sharing.
 
 %prep
-%autosetup -n oculus-settings-sharing-27.0-2
+%autosetup -n oculus-settings-sharing-27.0-3
 
 %build
 %meson 

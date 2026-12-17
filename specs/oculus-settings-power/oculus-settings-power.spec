@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-power
 Version:        27.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon settings-power (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-power
-Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-settings-power-27.0-5.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-settings-power-27.0-6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -23,6 +23,7 @@ BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
+BuildRequires:  pkgconfig(oculusdevices-1)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(polkit-gobject-1)
@@ -38,7 +39,7 @@ settings-power from the elementary OS Pantheon desktop, built from the Oculus De
 fork of https://github.com/elementary/settings-power.
 
 %prep
-%autosetup -n oculus-settings-power-27.0-5
+%autosetup -n oculus-settings-power-27.0-6
 
 %build
 %meson 

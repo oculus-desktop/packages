@@ -4,6 +4,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 
 | Component | Upstream release | Built from | Notes |
 |---|---|---|---|
+| devices | | 27.0-1 | Mouse and keyboard features: service (`com.oculusdesktop.InputDevices1`) and the library Settings and the panel use (`oculus-desktop/oculus-devices`). Downstream only |
 | granite | 7.9.0 | 7.9.0-oculus.1 |  |
 | granite6 | 6.3.0 | 6.3.0-oculus.1 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
 | pantheon-wayland | 1.1.0 | 1.1.0-oculus.1 |  |
@@ -34,34 +35,34 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | panel-network | 9.0.0 | 27.0-5 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-nightlight | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-notifications | 9.0.0 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| panel-power | 8.0.2 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| panel-power | 8.0.2 | 27.0-4 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-sni | 0.1.1 | 0.1.1 | Oculus-original StatusNotifierItem tray for Wingpanel (no upstream elementary repo); downstream only |
 | panel-sound | 9.0.0 | 27.0-4 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | settings-desktop | 9.0.0 | 27.0-4 | Window Controls selector |
 | settings-display | 9.0.0 | 27.0-4 | Variable refresh rate setting |
 | settings-network | 8.2.0 | 27.0-5 |  |
 | settings-sound | 8.0.3 | 27.0-1 |  |
-| settings-system | 8.2.3 | 27.0-6 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
+| settings-system | 8.2.3 | 27.0-7 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
 | settings-useraccounts | 9.0.0 | 27.0-8 | guest session UI and `guest-session-toggle` CLI removed (the greeter has no guest session); downstream only |
-| settings-power | 9.0.0 | 27.0-5 | brightness via `com.oculusdesktop.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
+| settings-power | 9.0.0 | 27.0-6 | brightness via `com.oculusdesktop.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
 | settings-security-privacy | 8.0.3 | 27.0-8 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); Remote Control page; downstream only |
 | settings-locale | 8.0.4 | 27.0-2 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
 | settings-datetime | 9.0.0 | 27.0-4 | systemd-timedated + chronyd; NTP sync state; downstream only |
-| settings-keyboard | 9.0.0 | 27.0-6 |  |
+| settings-keyboard | 9.0.0 | 27.0-7 |  |
 | settings-applications | 8.3.1 | 27.0-5 |  |
 | settings-bluetooth | 8.0.1 | 27.0-1 |  |
-| settings-mouse-touchpad | 9.0.0 | 27.0-2 |  |
+| settings-mouse-touchpad | 9.0.0 | 27.0-3 |  |
 | settings-screentime-limits | 8.0.2 | 27.0-5 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
 | appcenter | 8.5.0 | 27.0-6 | Software: upstream `main` + `oculus/flatpak-only`; Flatpak-only, Oculus remote default, never touches host RPMs |
-| installer | 9.0.0 | 27.0-5 | upstream `main` + `oculus/bootc`: distinst replaced by a Fedora bootc backend (LUKS2; network install: pulls the release stream image, then `bootc install to-filesystem`); Live ISO only, not in os-image; downstream only (elementary does not take AI-assisted patches) |
-| initial-setup | 8.0.1 | 27.0-5 | upstream `main` + `oculus/homed`: first-boot user creation with systemd-homed via a pkexec root helper; downstream only (elementary does not take AI-assisted patches) |
+| installer | 9.0.0 | 27.0-8 | upstream `main` + `oculus/bootc`: distinst replaced by a Fedora bootc backend (LUKS2; network install: pulls the release stream image, then `bootc install to-filesystem`); Live ISO only, not in os-image; downstream only (elementary does not take AI-assisted patches) |
+| initial-setup | 8.0.1 | 27.0-6 | upstream `main` + `oculus/homed`: first-boot user creation with systemd-homed via a pkexec root helper; downstream only (elementary does not take AI-assisted patches) |
 | sideload | 6.3.1 | 27.0-2 | upstream `main` (6.3.1, no patches yet); handles `.flatpakref`/`.flatpak` files; installs into Flatpak installations only (`/var`, `~`), so read-only `/usr` is unaffected; downstream only (elementary does not take AI-assisted patches) |
 | settings-notifications | 8.0.1 | 27.0-3 | upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
 | settings-onlineaccounts | 8.0.2 | 27.0-2 | upstream `main`; CalDAV/IMAP only upstream. `oculus/goa`: Google and Microsoft entries in Add Account, run through Fedora gnome-online-accounts (libgoa-backend dialog parented on the Switchboard window; GOA-backed rows edit/remove via GOA); pinned to the Fedora GOA version (unstable API); downstream only (elementary does not take AI-assisted patches) |
 | settings-printers | 8.0.2 | 27.0-1 | upstream `main`, no patches; needs cups + cups-pk-helper (polkit-gated); downstream only (elementary does not take AI-assisted patches) |
-| settings-sharing | 8.0.3 | 27.0-2 | upstream `main`; per-user rygel (DLNA). `oculus/rygel-fixed-port`: rygel HTTP port pinned to 8200 (reachable in the FedoraWorkstation firewall zone, no firewall helper); Remote Desktop page (RDP sharing of the session); downstream only (elementary does not take AI-assisted patches) |
+| settings-sharing | 8.0.3 | 27.0-3 | upstream `main`; per-user rygel (DLNA). `oculus/rygel-fixed-port`: rygel HTTP port pinned to 8200 (reachable in the FedoraWorkstation firewall zone, no firewall helper); Remote Desktop page (RDP sharing of the session); downstream only (elementary does not take AI-assisted patches) |
 | settings-wacom | 9.0.0 | 27.0-2 | upstream `main`, no patches; needs libwacom; downstream only (elementary does not take AI-assisted patches) |
-| settings-gamepad | 27.0 | 27.0-1 | Oculus Desktop's own Game Controllers plug (not a fork; `oculus-desktop/oculus-settings-gamepad`): libmanette device list, live input diagram, rumble test; hand-written spec; see `docs/adr/0013-game-controllers.md` |
+| settings-gamepad | 27.0 | 27.0-2 | Oculus Desktop's own Game Controllers plug (not a fork; `oculus-desktop/oculus-settings-gamepad`): libmanette device list, live input diagram, rumble test; hand-written spec; see `docs/adr/0013-game-controllers.md` |
 | monitor | 8.0.1 | 27.0-2 | System Monitor with its Wingpanel indicator and Intel, AMD and NVIDIA GPU stats (NVML, loaded at runtime), with per-process GPU usage: upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |
 | contractor | 9.0.0 | 27.0-3 | desktop-wide extension service (Files/Open With actions): upstream `master`, no patches; downstream only (elementary does not take AI-assisted patches) |
 | shortcut-overlay | 8.1.0 | 27.0-3 | OS-wide keyboard shortcut overlay (granite 9, pantheon-wayland): upstream `main`, no patches; downstream only (elementary does not take AI-assisted patches) |

@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-power
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon panel-power (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-power
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-panel-power-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-panel-power-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -21,6 +21,7 @@ BuildRequires:  git
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
+BuildRequires:  pkgconfig(oculusdevices-1)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libgtop-2.0)
 BuildRequires:  pkgconfig(libudev)
@@ -32,7 +33,7 @@ panel-power from the elementary OS Pantheon desktop, built from the Oculus Deskt
 fork of https://github.com/elementary/panel-power.
 
 %prep
-%autosetup -n oculus-panel-power-27.0-3
+%autosetup -n oculus-panel-power-27.0-4
 
 %build
 %meson 

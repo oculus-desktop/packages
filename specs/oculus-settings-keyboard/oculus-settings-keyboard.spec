@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-keyboard
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon settings-keyboard (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-keyboard
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-settings-keyboard-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-settings-keyboard-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -22,6 +22,7 @@ BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
+BuildRequires:  pkgconfig(oculusdevices-1)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(ibus-1.0)
 BuildRequires:  pkgconfig(libadwaita-1)
@@ -36,7 +37,7 @@ settings-keyboard from the elementary OS Pantheon desktop, built from the Oculus
 fork of https://github.com/elementary/settings-keyboard.
 
 %prep
-%autosetup -n oculus-settings-keyboard-27.0-6
+%autosetup -n oculus-settings-keyboard-27.0-7
 
 %build
 %meson 

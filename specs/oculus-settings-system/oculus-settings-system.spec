@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-system
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon settings-system (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-system
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-settings-system-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-settings-system-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -43,7 +43,7 @@ settings-system from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-system.
 
 %prep
-%autosetup -n oculus-settings-system-27.0-6
+%autosetup -n oculus-settings-system-27.0-7
 
 %build
 %meson 

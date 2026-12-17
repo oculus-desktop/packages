@@ -1,6 +1,7 @@
 release
 zypak
 granite
+devices
 granite9
 granite6
 zig
