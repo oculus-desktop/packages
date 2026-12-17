@@ -18,7 +18,7 @@ default-settings	8.1.1	27.0-2
 pantheon-agent-polkit	8.1.0	27.0-3
 portals	8.3.0	27.0-12
 notifications	8.1.2	27.0-2
-quick-settings	1.4.0	27.0-8
+quick-settings	1.4.0	27.0-9
 onboarding	8.1.0	27.0-6
 panel-bluetooth	9.0.0	27.0-2
 panel-datetime	9.0.0	27.0-2
@@ -30,9 +30,9 @@ panel-power	8.0.2	27.0-4
 panel-sni	0.1.1	0.1.1
 panel-sound	9.0.0	27.0-4
 settings-desktop	9.0.0	27.0-4
-settings-display	9.0.0	27.0-4
+settings-display	9.0.0	27.0-5
 settings-network	8.2.0	27.0-5
-settings-sound	8.0.3	27.0-1
+settings-sound	8.0.3	27.0-2
 settings-system	8.2.3	27.0-8
 settings-useraccounts	9.0.0	27.0-8
 settings-power	9.0.0	27.0-6
@@ -64,7 +64,8 @@ feedback	9.0.0	27.0-2
 tailscale	27.0	27.0-7
 activity	27.0	27.0-1
 family	27.0	27.0-4
-lighting	27.0	27.0-5
+lighting	27.0	27.0-6
+audio-network	27.0	27.0-1
 keyring	27.0	27.0-2
 settings-disks	27.0	27.0-2
 devices	27.0	27.0-1

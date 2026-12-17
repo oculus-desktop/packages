@@ -19,7 +19,7 @@ default-settings	27.0-2	elementary/default-settings	915d1a0b63865ce3f0d44a68318d
 pantheon-agent-polkit	27.0-3	elementary/pantheon-agent-polkit	0367b13ed1eb66d9a76988d99d06f3892d41a139	2026-12-11
 portals	27.0-12	elementary/portals	536631d1afe338b65c7cb3cb13f1e717b5a87e69	2026-12-15
 notifications	27.0-2	elementary/notifications	b9202b189ed97c6cbb772b201da869cd42fb8e7f	2026-12-11
-quick-settings	27.0-8	elementary/quick-settings	24a5608e2eeef71daaa2942f61725fa0811b38e1	2026-12-03
+quick-settings	27.0-9	elementary/quick-settings	24a5608e2eeef71daaa2942f61725fa0811b38e1	2026-12-03
 onboarding	27.0-6	elementary/onboarding	f121b08d088fe76e31cf5aa286f186b1d44392ee	2026-12-03
 panel-bluetooth	27.0-2	elementary/panel-bluetooth	c009a9817dc4371d21cde1016cf6c836252cf2ab	2026-12-10
 panel-datetime	27.0-2	elementary/panel-datetime	418dee41af8f8b7e13aef576352f65d299d035b5	2026-12-10
@@ -31,9 +31,9 @@ panel-power	27.0-3	elementary/panel-power	eb6db25f149bdc86638122ba3196e3bf6e52c6
 panel-sni	0.1.1	-	-	-
 panel-sound	27.0-4	elementary/panel-sound	5f2dc58c4fe4acc41d41f66492726c8523bbc1ec	2026-12-11
 settings-desktop	27.0-4	elementary/settings-desktop	b7aad227b94436f5f40c18e9c692df2e3452a6b5	2026-12-13
-settings-display	27.0-4	elementary/settings-display	95cd5599427eac4d484ee40be4f46c0a0fe5016c	2026-12-13
+settings-display	27.0-5	elementary/settings-display	95cd5599427eac4d484ee40be4f46c0a0fe5016c	2026-12-13
 settings-network	27.0-5	elementary/settings-network	d76883b4f394bf5d444f1bd34c69a1aa138851bb	2026-12-03
-settings-sound	27.0-1	elementary/settings-sound	c99a5504a02d396c2471fe82585416d7ce560d98	2026-12-03
+settings-sound	27.0-2	elementary/settings-sound	c99a5504a02d396c2471fe82585416d7ce560d98	2026-12-03
 settings-system	27.0-8	elementary/settings-system	171ded93a56af5dac3a7f5a143c9f01a01c17fec	2026-12-03
 settings-useraccounts	27.0-8	elementary/settings-useraccounts	f8bb6237bc12bbc32d882aa947368e8b820202d9	2026-12-10
 settings-power	27.0-5	elementary/settings-power	97b90baf15d6f23c38bc18ab6afac2587cea6f38	2026-12-14
@@ -66,5 +66,6 @@ tailscale	27.0-6	-	-	-
 activity	27.0-1	-	-	-
 family	27.0-4	-	-	-
 lighting	27.0-2	-	-	-
+audio-network	-	-	-	-
 keyring	27.0-2	-	-	-
 settings-disks	27.0-2	-	-	-

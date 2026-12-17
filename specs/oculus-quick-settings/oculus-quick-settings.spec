@@ -4,11 +4,11 @@
 
 Name:           oculus-quick-settings
 Version:        27.0
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Pantheon quick-settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-quick-settings
-Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-quick-settings-27.0-8.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-quick-settings-27.0-9.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ quick-settings from the elementary OS Pantheon desktop, built from the Oculus De
 fork of https://github.com/elementary/quick-settings.
 
 %prep
-%autosetup -n oculus-quick-settings-27.0-8
+%autosetup -n oculus-quick-settings-27.0-9
 
 %build
 %meson 
@@ -59,6 +59,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+- Cast tile to play sound or the screen on a Chromecast
+
 * Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
 - Disable the Intel and Hybrid graphics modes when no monitor is connected to the integrated GPU
 

@@ -26,7 +26,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | pantheon-agent-polkit | 8.1.0 | 27.0-3 |  |
 | portals | 8.3.0 | 27.0-12 | adds `pantheon-portals.conf` (xdg-desktop-portal routing for Pantheon), an InputCapture backend, a GlobalShortcuts backend, a RemoteDesktop backend with clipboard sharing, "Always allow" for screen sharing and remote control, ScreenCast version 6 and a Print backend (used instead of xdg-desktop-portal-gtk's, which stops printing after a cancelled dialog); downstream only |
 | notifications | 8.1.2 | 27.0-2 |  |
-| quick-settings | 1.4.0 | 27.0-8 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session), a screen sharing indicator; downstream only |
+| quick-settings | 1.4.0 | 27.0-9 | upstream `main` + no DisplayManager user switching/guest (greetd is single-session), a screen sharing indicator; downstream only |
 | onboarding | 8.1.0 | 27.0-6 |  |
 | feedback | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era); Oculus bug-report routing to the central tracker, Oculus app list, `com.oculusdesktop.feedback` ID; downstream only |
 | panel-bluetooth | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
@@ -39,9 +39,9 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | panel-sni | 0.1.1 | 0.1.1 | Oculus-original StatusNotifierItem tray for Wingpanel (no upstream elementary repo); downstream only |
 | panel-sound | 9.0.0 | 27.0-4 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | settings-desktop | 9.0.0 | 27.0-4 | Window Controls selector |
-| settings-display | 9.0.0 | 27.0-4 | Variable refresh rate setting |
+| settings-display | 9.0.0 | 27.0-5 | Variable refresh rate setting |
 | settings-network | 8.2.0 | 27.0-5 |  |
-| settings-sound | 8.0.3 | 27.0-1 |  |
+| settings-sound | 8.0.3 | 27.0-2 |  |
 | settings-system | 8.2.3 | 27.0-8 | About page shows booted bootc image/version/digest, "Restart to Apply Update", and "Roll Back Previous Update" (`pkexec bootc rollback`); no PackageKit; downstream only (elementary does not take AI-assisted patches) |
 | settings-useraccounts | 9.0.0 | 27.0-8 | guest session UI and `guest-session-toggle` CLI removed (the greeter has no guest session); downstream only |
 | settings-power | 9.0.0 | 27.0-6 | brightness via `com.oculusdesktop.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
@@ -70,7 +70,8 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | gvfs | 1.62.0 | 1.62.0-4.oculus1 | patched rebuild of Fedora's package (`specs/oculus-gvfs`, REBUILD): new Google Drive backend (`gvfsd-google`, `google-drive://`) on the Drive v3 REST API (libsoup + json-glib, token from GOA) replacing the libgdata one Fedora dropped; ships in `gvfs-goa`; read/write/trash/move/rename, ranged reads, resumable uploads, Docs/Sheets/Slides exported read-only as docx/xlsx/pptx; no server-side copy, no Shared with me; drop when upstream/Fedora provides a Drive backend |
 | activity | | 27.0-1 | the activity history: what was watched, visited and opened, per account; replaces Zeitgeist; our own component |
 | family | | 27.0-4 | parental controls across devices: links a parent's computer to a child's over Tailscale; downstream only |
-| lighting | | 27.0-5 | RGB lighting control: service, music listener and Lighting settings plug (`oculus-desktop/oculus-lighting`); the app is a Flatpak; see `docs/adr/0022-rgb-lighting.md`. Downstream only |
+| lighting | | 27.0-6 | RGB lighting control: service, music listener and Lighting settings plug (`oculus-desktop/oculus-lighting`); the app is a Flatpak; see `docs/adr/0022-rgb-lighting.md`. Downstream only |
+| audio-network | | 27.0-1 | Share audio between your own devices over the tailnet: session service `com.oculusdesktop.AudioNetwork1` (`oculus-desktop/oculus-audio-network`); the Network tab is in Sound settings; see `docs/adr/0027-network-audio.md`. Downstream only |
 | settings-disks | | 27.0-2 | Disks page for System Settings: drives, partitions, health and encryption (`oculus-desktop/oculus-settings-disks`); see `docs/adr/0025-disks.md`. Downstream only |
 | openrgb | | 1.1-1.oculus1 | patched rebuild ahead of Fedora (not a fork): runs unprivileged on a Unix socket, i2c detection switch; vendored source |
 | malcontent | 0.14.0 | 0.14.0-8.oculus1 | patched rebuild of Fedora's package (`specs/oculus-malcontent`, REBUILD): web filter block and allow entries also cover subdomains (upstream matches exact names, so `www.` got through), and safe search no longer replaces a block entry; the Oculus Flatpak runtime ships the same NSS module; drop if upstream adopts subdomain matching |
