@@ -27,7 +27,7 @@
 
 Name:          mutter
 Version:       51.2
-Release:       1.oculus5%{?dist}
+Release:       1.oculus6%{?dist}
 Summary:       Window and compositing manager based on Clutter
 
 # Automatically converted from old format: GPLv2+ - review is highly recommended.
@@ -52,6 +52,8 @@ Patch7:        0008-oculus-layer-shell-approval.patch
 # Oculus Desktop: wp_tearing_control_v1 and asynchronous page flips for fullscreen games. Off unless
 # org.gnome.mutter.experimental tearing is true. Untested on real hardware.
 Patch8:        0009-oculus-tearing-control.patch
+# Oculus Desktop: meta_window_minimize_forced(), so Gala's "hide all windows" also hides games that leave the minimize function out of their hints.
+Patch9:        0010-oculus-minimize-forced.patch
 Source0:       http://download.gnome.org/sources/%{name}/%{gnome_major_version}/%{name}-%{gnome_tarball_version}.tar.xz
 
 %gnome_check_version
@@ -240,6 +242,9 @@ Viewer for nested mutter instances.
 %{_libexecdir}/mutter-devkit
 
 %changelog
+* Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus6
+- Add meta_window_minimize_forced() for the compositor's own hide-all action
+
 * Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus5
 - Add wlr-layer-shell (zwlr_layer_shell_v1 v5), including xdg_popup children
 - Add wp-content-type-v1

@@ -1,6 +1,6 @@
 granite	7.9.0	7.9.0-oculus.1
 pantheon-wayland	1.1.0	1.1.0-oculus.1
-gala	9.0.0	27.0-27
+gala	9.0.0	27.0-34
 wingpanel	9.0.0	27.0-7
 dock	9.0.0	27.0-9
 greeter	8.1.2	27.0-9
@@ -36,7 +36,7 @@ settings-sound	8.0.3	27.0-2
 settings-system	8.2.3	27.0-8
 settings-useraccounts	9.0.0	27.0-8
 settings-power	9.0.0	27.0-6
-settings-keyboard	9.0.0	27.0-7
+settings-keyboard	9.0.0	27.0-8
 settings-applications	8.3.1	27.0-6
 settings-bluetooth	8.0.1	27.0-2
 settings-mouse-touchpad	9.0.0	27.0-3
@@ -59,7 +59,7 @@ settings-wacom	9.0.0	27.0-2
 settings-gamepad	27.0	27.0-2
 monitor	8.0.1	27.0-2
 contractor	9.0.0	27.0-3
-shortcut-overlay	8.1.0	27.0-3
+shortcut-overlay	8.1.0	27.0-4
 feedback	9.0.0	27.0-2
 tailscale	27.0	27.0-7
 activity	27.0	27.0-1

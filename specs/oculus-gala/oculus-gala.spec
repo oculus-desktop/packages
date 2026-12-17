@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        27%{?dist}
+Release:        34%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-27.tar.gz#/oculus-gala-27.0-27.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-34.tar.gz#/oculus-gala-27.0-34.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -50,7 +50,8 @@ BuildRequires:  pkgconfig(mutter-clutter-51)
 
 # server-side decorations call meta_window_set_server_frame_inset(), added by our patched mutter (specs/oculus-mutter)
 # wlr-layer-shell: LayerShellWindow calls meta_window_get_layer_shell_info(), added in 51.2-1.oculus5
-Requires:       mutter >= 51.2-1.oculus5
+# Super+D hides games that leave the minimize function out of their hints: meta_window_minimize_forced(), added in 51.2-1.oculus6
+Requires:       mutter >= 51.2-1.oculus6
 
 %description
 gala from the elementary OS Pantheon desktop, built from the Oculus Desktop
@@ -64,7 +65,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-gala-27.0-27
+%autosetup -n oculus-gala-27.0-34
 
 %build
 %meson 
@@ -88,6 +89,22 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-34
+- Alt+Tab lists the windows of every workspace while a Wine game is fullscreen or on a workspace of its own
+* Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-33
+- Give a maximized Wine game the whole display by dropping the panel and dock struts while it is the window in use (Wine takes the fullscreen state back), instead of forcing fullscreen
+* Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-31
+- Tell a frameless X11 window by its buffer and frame sizes, so a maximized Wine game below the panel becomes fullscreen
+* Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-30
+- Treat a display-sized Wine window as fullscreen even when mutter keeps it below the panel, and re-check when it resizes
+* Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-29
+- Make a borderless Wine game fullscreen once its class and frame hints arrive, so it is not left below the panel
+
+* Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-28
+- Hide the panel and the dock for Wine games that maximize without a frame, and make those games fullscreen
+- Super+D toggles: it hides every window, including games that cannot be minimized, and brings them back when pressed again
+- Show a Wine program's own icon (from its exe) instead of its launcher's, in the switcher and the dock
+
 * Wed Dec 16 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-27
 - Move headers, bindings and pkg-config file into a -devel package
 

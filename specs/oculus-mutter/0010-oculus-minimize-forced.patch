@@ -1,0 +1,86 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Justin Haygood <jhaygood86@gmail.com>
+Date: Thu, 17 Dec 2026 17:40:00 -0500
+Subject: [PATCH] oculus: meta_window_minimize_forced
+
+Signed-off-by: Justin Haygood <jhaygood86@gmail.com>
+---
+diff --git a/src/core/window.c b/src/core/window.c
+--- a/src/core/window.c
++++ b/src/core/window.c
+@@ -2740,19 +2740,9 @@
+   return TRUE;
+ }
+ 
+-void
+-meta_window_minimize (MetaWindow  *window)
++static void
++minimize_window (MetaWindow *window)
+ {
+-  g_return_if_fail (META_IS_WINDOW (window));
+-  g_return_if_fail (!window->override_redirect);
+-
+-  if (!window->has_minimize_func)
+-    {
+-      g_warning ("Window %s cannot be minimized, but something tried "
+-                 "anyways. Not having it!", window->desc);
+-      return;
+-    }
+-
+   if (!window->minimized)
+     {
+       window->minimized = TRUE;
+@@ -2781,6 +2771,39 @@
+ }
+ 
+ void
++meta_window_minimize (MetaWindow  *window)
++{
++  g_return_if_fail (META_IS_WINDOW (window));
++  g_return_if_fail (!window->override_redirect);
++
++  if (!window->has_minimize_func)
++    {
++      g_warning ("Window %s cannot be minimized, but something tried "
++                 "anyways. Not having it!", window->desc);
++      return;
++    }
++
++  minimize_window (window);
++}
++
++/**
++ * meta_window_minimize_forced:
++ * @window: a #MetaWindow
++ *
++ * Oculus Desktop: minimizes a window although it did not offer the minimize function
++ * (games under Wine leave it out of their Motif hints). For the compositor's own
++ * "hide everything" action; a click on a window's own minimize button is still refused.
++ */
++void
++meta_window_minimize_forced (MetaWindow *window)
++{
++  g_return_if_fail (META_IS_WINDOW (window));
++  g_return_if_fail (!window->override_redirect);
++
++  minimize_window (window);
++}
++
++void
+ meta_window_unminimize (MetaWindow  *window)
+ {
+   g_return_if_fail (!window->override_redirect);
+diff --git a/src/meta/window.h b/src/meta/window.h
+--- a/src/meta/window.h
++++ b/src/meta/window.h
+@@ -278,6 +278,8 @@
+ 
+ META_EXPORT
+ void        meta_window_minimize           (MetaWindow  *window);
++META_EXPORT
++void        meta_window_minimize_forced    (MetaWindow  *window);
+ 
+ META_EXPORT
+ void        meta_window_unminimize         (MetaWindow  *window);
+-- 
+2.50.0
