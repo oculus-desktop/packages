@@ -4,11 +4,11 @@
 
 Name:           oculus-installer
 Version:        27.0
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Oculus Desktop installer (bootc backend)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-installer
-Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-installer-27.0-8.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-installer-27.0-9.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -64,7 +64,7 @@ backend is replaced by a bootc backend: it partitions the target disk (optionall
 and runs bootc install to-filesystem from the offline os-image embedded in the Live ISO.
 
 %prep
-%autosetup -n oculus-installer-27.0-8
+%autosetup -n oculus-installer-27.0-9
 
 %build
 %meson
@@ -111,6 +111,9 @@ and runs bootc install to-filesystem from the offline os-image embedded in the L
 %{_datadir}/wayland-sessions/installer.desktop
 
 %changelog
+* Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+- Fix the partition page crashing on large drives and drives with Windows partitions
+
 * Wed Dec 16 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - Partition with the Disks page instead of GParted, encrypt custom layouts, start beside other systems
 
