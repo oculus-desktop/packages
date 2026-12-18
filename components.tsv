@@ -1,7 +1,7 @@
 granite	7.9.0	7.9.0-oculus.1
 pantheon-wayland	1.1.0	1.1.0-oculus.1
 gala	9.0.0	27.0-34
-wingpanel	9.0.0	27.0-8
+wingpanel	9.0.0	27.0-9
 dock	9.0.0	27.0-9
 greeter	8.1.2	27.0-9
 session-settings	8.1.0	27.0-5
@@ -28,7 +28,7 @@ panel-nightlight	9.0.0	27.0-2
 panel-notifications	9.0.0	27.0-3
 panel-power	8.0.2	27.0-4
 panel-sni	0.1.1	0.1.1
-panel-sound	9.0.0	27.0-4
+panel-sound	9.0.0	27.0-5
 settings-desktop	9.0.0	27.0-4
 settings-display	9.0.0	27.0-6
 settings-network	8.2.0	27.0-5
