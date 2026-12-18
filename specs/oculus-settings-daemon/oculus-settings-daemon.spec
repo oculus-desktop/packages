@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-daemon
 Version:        27.0
-Release:        20%{?dist}
+Release:        21%{?dist}
 Summary:        Pantheon settings-daemon (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-daemon
-Source0:        %{url}/archive/refs/tags/27.0-20.tar.gz#/oculus-settings-daemon-27.0-20.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-21.tar.gz#/oculus-settings-daemon-27.0-21.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -42,7 +42,7 @@ settings-daemon from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-daemon.
 
 %prep
-%autosetup -n oculus-settings-daemon-27.0-20
+%autosetup -n oculus-settings-daemon-27.0-21
 
 %build
 %meson 
@@ -61,6 +61,8 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 18 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-21
+- Restart the daemon after any exit, including a clean one, so the System settings plug does not lose its backend
 * Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-20
 - App bridge: AddGamesFolder lets launchers (Lutris, Nexus) write to a folder on another drive
 
