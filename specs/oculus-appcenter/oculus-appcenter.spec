@@ -3,11 +3,11 @@
 
 Name:           oculus-appcenter
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Software, the Oculus Desktop app store (Pantheon AppCenter fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-appcenter-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-appcenter-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -41,7 +41,7 @@ from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/appcenter.
 
 %prep
-%autosetup -n oculus-appcenter-27.0-6
+%autosetup -n oculus-appcenter-27.0-7
 
 %build
 %meson -Dcurated=true -Dpayments=false -Druntime_name=com.oculusdesktop.Platform
@@ -64,6 +64,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 18 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- Show "Works on Oculus" for curated apps that don't use the system toolkit
+
 * Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - Merge upstream elementary 8.5.0: release notes and translations
 
