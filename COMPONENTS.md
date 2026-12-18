@@ -49,7 +49,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-locale | 8.0.4 | 27.0-2 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
 | settings-datetime | 9.0.0 | 27.0-4 | systemd-timedated + chronyd; NTP sync state; downstream only |
 | settings-keyboard | 9.0.0 | 27.0-8 |  |
-| settings-applications | 8.3.1 | 27.0-7 |  |
+| settings-applications | 8.3.1 | 27.0-8 |  |
 | settings-bluetooth | 8.0.1 | 27.0-1 |  |
 | settings-mouse-touchpad | 9.0.0 | 27.0-3 |  |
 | settings-screentime-limits | 8.0.2 | 27.0-5 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
