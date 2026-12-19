@@ -2,12 +2,12 @@
 %global upstream_name pantheon-wayland
 
 Name:           oculus-pantheon-wayland
-Version:        1.1.0
-Release:        6%{?dist}
+Version:        9.0.0
+Release:        1%{?dist}
 Summary:        Pantheon pantheon-wayland (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-pantheon-wayland
-Source0:        %{url}/archive/refs/tags/1.1.0-oculus.1.tar.gz#/oculus-pantheon-wayland-1.1.0-oculus.1.tar.gz
+Source0:        %{url}/archive/refs/tags/9.0.0-oculus.1.tar.gz#/oculus-pantheon-wayland-9.0.0-oculus.1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-pantheon-wayland-1.1.0-oculus.1
+%autosetup -n oculus-pantheon-wayland-9.0.0-oculus.1
 
 %build
 %meson 
@@ -81,6 +81,9 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-1
+- Upstream 9.0.0: the library soname is now libpantheon-wayland.so.9
+
 * Wed Dec 16 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1.0-6
 - Move headers, bindings and pkg-config file into a -devel package
 

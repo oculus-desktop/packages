@@ -14,7 +14,7 @@ Containerfile.repo              wraps the built dnf repo as an OCI image
 ## Workflow
 1. Add or edit `specs/<name>/<name>.spec` (and patches).
 2. Test locally with `rpmbuild -ba` or `mock`.
-3. Push. CI rebuilds the RPMs and publishes the repo image to GHCR.
+3. Push. CI rebuilds the RPMs and publishes the repo image to GHCR. A package is rebuilt when its spec, patches or `components.tsv` line change, or when any of our packages it `BuildRequires` was rebuilt.
 4. `os-image` installs the package from that repo image.
 
 

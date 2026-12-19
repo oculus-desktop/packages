@@ -14,6 +14,19 @@ sed -i "/^tsflags=/d" /etc/dnf/dnf.conf
 dnf -y -q install rpm-build rpmdevtools dnf5-plugins createrepo_c curl >/dev/null 2>&1
 printf "[local]\nname=local\nbaseurl=file:///out/repo\nenabled=1\ngpgcheck=0\npriority=1\n" > /etc/yum.repos.d/local.repo
 createrepo_c /out/repo >/dev/null
+# source package name -> component, for every spec, to find which of our own packages a spec is built against
+declare -A comp
+for s in /pk/specs/*/*.spec; do
+  d=${s%/*}; comp[$(rpmspec -q --srpm --qf "%{name}" "$s" 2>/dev/null)]=${d##*/oculus-}
+done
+# local_deps <component> <spec>: the components whose RPMs in the local repo satisfy a BuildRequires of the spec
+local_deps() {
+  local reqs; reqs=$(rpmspec -q --buildrequires "$2" 2>/dev/null | paste -sd,)
+  [ -n "$reqs" ] || return 0
+  dnf -q --refresh repoquery --repo=local --whatprovides "$reqs" --qf "%{sourcerpm}\n" 2>/dev/null \
+    | sed -E "s/-[^-]+-[^-]+\.(no)?src\.rpm$//" | sort -u \
+    | while read -r src; do c=${comp[$src]:-}; [ -z "$c" ] || [ "$c" = "$1" ] || echo "$c"; done | sort -u
+}
 while read -r n; do
   [ -z "$n" ] && continue
   IFS=$(printf "	") read -r _ a b c <<< "$(grep -P "^$n	" /pk/components.tsv)"; v=${b:-$a}; repo=${c:-$n}; spec=/pk/specs/oculus-$n/oculus-$n.spec; L=/out/logs/$n.log
@@ -22,6 +35,10 @@ while read -r n; do
   else
     h=$(cat $spec /pk/specs/oculus-$n/*.patch 2>/dev/null <(grep -P "^$n\t" /pk/components.tsv) | sha256sum | cut -d" " -f1)   # patches next to the spec are part of the hash
   fi
+  # A package built against others of ours is rebuilt when one of them changes (their hashes cover their own
+  # dependencies), so a new library soname never leaves a dependent linked against the old one
+  deps=$(local_deps "$n" "$spec")
+  [ -z "$deps" ] || h=$( { echo "$h"; for d in $deps; do echo "$d $(cat /out/repo/.done-$d 2>/dev/null)"; done; } | sha256sum | cut -d" " -f1)
   [ "$(cat /out/repo/.done-$n 2>/dev/null)" = "$h" ] && { echo "skip $n"; continue; }
   rm -rf ~/rpmbuild; mkdir -p ~/rpmbuild/SOURCES
   if [ -f /pk/specs/oculus-$n/LOCAL ]; then   # LOCAL lists the binary packages this spec produces, one per line
