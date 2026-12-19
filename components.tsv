@@ -23,9 +23,9 @@ onboarding	8.1.0	27.0-6
 panel-bluetooth	9.0.0	27.0-2
 panel-datetime	9.0.0	27.0-2
 panel-keyboard	9.0.0	27.0-3
-panel-network	9.0.0	27.0-5
+panel-network	9.0.0	27.0-6
 panel-nightlight	9.0.0	27.0-2
-panel-notifications	9.0.0	27.0-3
+panel-notifications	9.0.0	27.0-4
 panel-power	8.0.2	27.0-4
 panel-sni	0.1.1	0.1.1
 panel-sound	9.0.0	27.0-5
@@ -41,7 +41,7 @@ settings-applications	8.3.1	27.0-6
 settings-bluetooth	8.0.1	27.0-2
 settings-mouse-touchpad	9.0.0	27.0-3
 settings-security-privacy	8.0.3	27.0-8
-settings-locale	8.0.4	27.0-2
+settings-locale	8.0.4	27.0-3
 settings-datetime	9.0.0	27.0-4
 bluetooth-daemon	8.0.0	27.0-3
 granite9	9.0.0	9.0.0-oculus.1	granite

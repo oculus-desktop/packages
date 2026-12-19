@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-network
 Version:        27.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon panel-network (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-network
-Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-panel-network-27.0-5.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-panel-network-27.0-6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -36,7 +36,7 @@ panel-network from the elementary OS Pantheon desktop, built from the Oculus Des
 fork of https://github.com/elementary/panel-network.
 
 %prep
-%autosetup -n oculus-panel-network-27.0-5
+%autosetup -n oculus-panel-network-27.0-6
 
 %build
 %meson 
@@ -57,6 +57,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 18 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- Load the indicator stylesheet
+
 * Fri Dec 11 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - Merge upstream elementary changes of 2026-12-11: release notes and translations
 
