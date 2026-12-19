@@ -4,11 +4,11 @@
 
 Name:           oculus-greeter
 Version:        27.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Pantheon greeter (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-greeter
-Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-greeter-27.0-9.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-greeter-27.0-10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  pam-devel
@@ -43,7 +43,7 @@ greeter from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/greeter.
 
 %prep
-%autosetup -n oculus-greeter-27.0-9
+%autosetup -n oculus-greeter-27.0-10
 
 %build
 %meson 
@@ -64,6 +64,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- Show home folder migration; offer disk encryption and word recovery keys
+
 * Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
 - Follow Gala's unified D-Bus names (com.oculusdesktop.gala.*)
 
