@@ -38,7 +38,7 @@ Recommends:     ntfsprogs
 Shows drives and their partitions in System Settings and lets you format, resize, encrypt and check them.
 
 %prep
-%autosetup -n oculus-settings-disks-27.0-3
+%autosetup -n oculus-settings-disks-27.0-4
 
 %build
 %meson
