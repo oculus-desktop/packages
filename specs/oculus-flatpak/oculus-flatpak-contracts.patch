@@ -1,0 +1,266 @@
+From: Oculus Desktop <noreply@oculus-desktop.invalid>
+Subject: flatpak-dir: export Contractor actions
+
+Files and Contractor offer context menu actions from .contract files in XDG_DATA_DIRS, but Flatpak exports no such
+files, so a sandboxed app (Oculus Archives) could not add any. An app now ships them in /app/share/contractor, named
+with its ID. They are taken from the app's files at deploy, so the builder need not know about them, their keys are
+reduced to a list and their Exec is rewritten to run inside the sandbox, as a desktop file's is. With X-Oculus-Grant,
+file forwarding is left out: oculus-desktop/oculus-contractor grants access to the selected files itself and revokes it
+when the app exits.
+
+Downstream only. Remove when Flatpak exports contracts or XDG Intents replaces Contractor.
+
+diff --git a/app/flatpak-builtins-build-finish.c b/app/flatpak-builtins-build-finish.c
+index 96a7945..64ade26 100644
+--- a/app/flatpak-builtins-build-finish.c
++++ b/app/flatpak-builtins-build-finish.c
+@@ -232,6 +232,7 @@ collect_exports (GFile          *base,
+   int i;
+   const char *paths[] = {
+     "share/applications",                 /* Copy desktop files */
++    "share/contractor",                   /* Contractor actions (Oculus Desktop) */
+     "share/mime/packages",                /* Copy MIME Type files */
+     "share/icons",                        /* Icons */
+     "share/dbus-1/services",              /* D-Bus service files */
+diff --git a/common/flatpak-context.c b/common/flatpak-context.c
+index 829ab01..60590cd 100644
+--- a/common/flatpak-context.c
++++ b/common/flatpak-context.c
+@@ -4377,6 +4377,10 @@ flatpak_context_get_allowed_exports (FlatpakContext *context,
+        * and we can *only* match exactly these */
+       require_exact_match = TRUE;
+     }
++  else if (strcmp (source_path, "share/contractor") == 0)
++    {
++      g_ptr_array_add (allowed_extensions, g_strdup (".contract"));
++    }
+   else if (strcmp (source_path, "share/gnome-shell/search-providers") == 0)
+     {
+       g_ptr_array_add (allowed_extensions, g_strdup (".ini"));
+diff --git a/common/flatpak-dir.c b/common/flatpak-dir.c
+index 6ccd75c..8df7a6b 100644
+--- a/common/flatpak-dir.c
++++ b/common/flatpak-dir.c
+@@ -8984,6 +8984,178 @@ export_desktop_file (const char         *app,
+   return TRUE;
+ }
+ 
++/* Contractor actions (Oculus Desktop). Files shows them in its context menu and Contractor, on the host, runs their
++ * Exec line, so it is always replaced by one that runs inside the app's sandbox, and only the keys below are kept. */
++#define CONTRACT_GROUP "Contractor Entry"
++
++static const char * const allowed_contract_keys[] = {
++  "Name", "Description", "Icon", "MimeType", "MaxFileSize", "Submenu", "Exec",
++  "X-Oculus-Grant", "X-Oculus-OutputFolder", "X-Oculus-ExactMimeType", "X-Oculus-SortOrder",
++  NULL
++};
++
++static gboolean
++export_contract_file (const char    *app,
++                      const char    *branch,
++                      const char    *arch,
++                      int            parent_fd,
++                      const char    *name,
++                      struct stat   *stat_buf,
++                      GCancellable  *cancellable,
++                      GError       **error)
++{
++  glnx_autofd int contract_fd = -1;
++  g_autofree char *data = NULL;
++  gsize data_len;
++  g_autofree char *new_data = NULL;
++  gsize new_data_len;
++  g_autoptr(GKeyFile) keyfile = g_key_file_new ();
++  g_auto(GStrv) groups = NULL;
++  g_auto(GStrv) keys = NULL;
++  g_auto(GStrv) old_argv = NULL;
++  g_autofree char *old_exec = NULL;
++  g_autofree char *command = NULL;
++  g_autofree char *escaped_app = maybe_quote (app);
++  g_autofree char *escaped_branch = maybe_quote (branch);
++  g_autofree char *escaped_arch = maybe_quote (arch);
++  g_autoptr(GString) new_exec = g_string_new ("");
++  gboolean granted;
++  gboolean forwarding = FALSE;
++  const char *flatpak;
++  int old_argc;
++  int i;
++
++  if (!flatpak_openat_noatime (parent_fd, name, &contract_fd, cancellable, error) ||
++      !read_fd (contract_fd, stat_buf, &data, &data_len, error))
++    return FALSE;
++
++  if (!g_key_file_load_from_data (keyfile, data, data_len, G_KEY_FILE_KEEP_TRANSLATIONS, error))
++    return FALSE;
++
++  groups = g_key_file_get_groups (keyfile, NULL);
++  for (i = 0; groups[i] != NULL; i++)
++    {
++      if (strcmp (groups[i], CONTRACT_GROUP) != 0 &&
++          !g_key_file_remove_group (keyfile, groups[i], error))
++        return FALSE;
++    }
++
++  keys = g_key_file_get_keys (keyfile, CONTRACT_GROUP, NULL, error);
++  if (keys == NULL)
++    return FALSE;
++
++  for (i = 0; keys[i] != NULL; i++)
++    {
++      g_autofree char *base_key = g_strndup (keys[i], strcspn (keys[i], "["));
++
++      if (!g_strv_contains (allowed_contract_keys, base_key) &&
++          !g_key_file_remove_key (keyfile, CONTRACT_GROUP, keys[i], error))
++        return FALSE;
++    }
++
++  old_exec = g_key_file_get_string (keyfile, CONTRACT_GROUP, "Exec", error);
++  if (old_exec == NULL || !g_shell_parse_argv (old_exec, &old_argc, &old_argv, error))
++    return FALSE;
++
++  /* With X-Oculus-Grant, Contractor gives the app access itself, and takes it back when the app exits */
++  granted = g_key_file_get_boolean (keyfile, CONTRACT_GROUP, "X-Oculus-Grant", NULL);
++  for (i = 1; i < old_argc; i++)
++    {
++      if (!granted && (g_ascii_strcasecmp (old_argv[i], "%f") == 0 ||
++                       g_ascii_strcasecmp (old_argv[i], "%u") == 0))
++        forwarding = TRUE;
++    }
++
++  if ((flatpak = g_getenv ("FLATPAK_BINARY")) == NULL)
++    flatpak = FLATPAK_BINDIR "/flatpak";
++
++  command = maybe_quote (old_argv[0]);
++  g_string_append_printf (new_exec, "%s run --branch=%s --arch=%s --command=%s%s %s",
++                          flatpak, escaped_branch, escaped_arch, command,
++                          forwarding ? " --file-forwarding" : "", escaped_app);
++
++  for (i = 1; i < old_argc; i++)
++    {
++      g_autofree char *arg = maybe_quote (old_argv[i]);
++
++      if (g_str_has_prefix (arg, "@@"))
++        return flatpak_fail_error (error, FLATPAK_ERROR_EXPORT_FAILED,
++                                   _("Invalid Exec argument %s"), arg);
++
++      if (forwarding && g_ascii_strcasecmp (arg, "%f") == 0)
++        g_string_append_printf (new_exec, " @@ %s @@", arg);
++      else if (forwarding && g_ascii_strcasecmp (arg, "%u") == 0)
++        g_string_append_printf (new_exec, " @@u %s @@", arg);
++      else
++        g_string_append_printf (new_exec, " %s", arg);
++    }
++
++  g_key_file_set_string (keyfile, CONTRACT_GROUP, "Exec", new_exec->str);
++  g_key_file_set_string (keyfile, CONTRACT_GROUP, "X-Flatpak", app);
++
++  new_data = g_key_file_to_data (keyfile, &new_data_len, error);
++  if (new_data == NULL)
++    return FALSE;
++
++  return glnx_file_replace_contents_at (parent_fd, name, (const guint8 *) new_data, new_data_len,
++                                        GLNX_FILE_REPLACE_NODATASYNC, cancellable, error);
++}
++
++/* The builder that made the app need not know about contracts, so they are taken from the app's files at deploy */
++static gboolean
++collect_contracts (const char    *app,
++                   int            checkout_dfd,
++                   GCancellable  *cancellable,
++                   GError       **error)
++{
++  glnx_autofd int source_dfd = -1;
++  glnx_autofd int destination_dfd = -1;
++  g_auto(GLnxDirFdIterator) iter = {0};
++  g_autofree char *prefix = g_strconcat (app, ".", NULL);
++  g_autoptr(GError) local_error = NULL;
++  struct dirent *dent;
++
++  if (!glnx_shutil_rm_rf_at (checkout_dfd, "export/share/contractor", cancellable, error))
++    return FALSE;
++
++  source_dfd = glnx_chaseat (checkout_dfd, "files/share/contractor",
++                             GLNX_CHASE_RESOLVE_BENEATH | GLNX_CHASE_RESOLVE_NO_SYMLINKS |
++                             GLNX_CHASE_MUST_BE_DIRECTORY,
++                             &local_error);
++  if (source_dfd < 0)
++    return TRUE; /* The app has none */
++
++  destination_dfd = glnx_chase_and_mkdirat (checkout_dfd, "export/share/contractor",
++                                            GLNX_CHASE_RESOLVE_NO_SYMLINKS, 0755, error);
++  if (destination_dfd < 0)
++    return FALSE;
++
++  if (!glnx_dirfd_iterator_init_at (source_dfd, ".", FALSE, &iter, error))
++    return FALSE;
++
++  while (TRUE)
++    {
++      struct stat stbuf;
++
++      if (!glnx_dirfd_iterator_next_dent (&iter, &dent, cancellable, error))
++        return FALSE;
++      if (dent == NULL)
++        break;
++
++      if (!g_str_has_prefix (dent->d_name, prefix) || !g_str_has_suffix (dent->d_name, ".contract"))
++        continue;
++
++      if (fstatat (iter.fd, dent->d_name, &stbuf, AT_SYMLINK_NOFOLLOW) != 0 || !S_ISREG (stbuf.st_mode))
++        continue;
++
++      if (!glnx_file_copy_at (iter.fd, dent->d_name, &stbuf, destination_dfd, dent->d_name,
++                              GLNX_FILE_COPY_NOXATTRS, cancellable, error))
++        return FALSE;
++    }
++
++  return TRUE;
++}
++
+ static gboolean
+ rewrite_export_dir (const char         *app,
+                     const char         *branch,
+@@ -9085,6 +9257,25 @@ rewrite_export_dir (const char         *app,
+                   glnx_set_error_from_errno (error);
+                   goto out;
+                 }
++              continue;
++            }
++
++          /* A broken action is dropped rather than failing the whole install */
++          if (g_str_has_suffix (dent->d_name, ".contract"))
++            {
++              g_autoptr(GError) local_error = NULL;
++
++              if (!export_contract_file (app, branch, arch, source_iter.fd, dent->d_name, &stbuf,
++                                         cancellable, &local_error))
++                {
++                  g_warning ("Not exporting %s from app %s: %s", dent->d_name, app, local_error->message);
++                  if (unlinkat (source_iter.fd, dent->d_name, 0) != 0 && errno != ENOENT)
++                    {
++                      glnx_set_error_from_errno (error);
++                      goto out;
++                    }
++                }
++              continue;
+             }
+ 
+           if (g_str_has_suffix (dent->d_name, ".desktop") ||
+@@ -9276,6 +9467,7 @@ flatpak_export_dir (GFile        *source,
+ {
+   const char *exported_subdirs[] = {
+     "share/applications",                  "../..",
++    "share/contractor",                    "../..",
+     "share/icons",                         "../..",
+     "share/dbus-1/services",               "../../..",
+     "share/gnome-shell/search-providers",  "../../..",
+@@ -10445,6 +10637,9 @@ flatpak_dir_deploy (FlatpakDir          *self,
+       if (bin_dfd < 0)
+         return FALSE;
+ 
++      if (!collect_contracts (ref_id, checkoutdir_dfd, cancellable, error))
++        return FALSE;
++
+       if (!flatpak_rewrite_export_dir (ref_id, ref_branch, ref_arch,
+                                        keyfile, previous_ids, export_dfd,
+                                        cancellable,
