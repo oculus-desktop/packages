@@ -4,11 +4,11 @@
 
 Name:           oculus-terminal
 Version:        27.0
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Pantheon terminal (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-terminal
-Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-terminal-27.0-8.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-terminal-27.0-9.tar.gz
 # New Tab in Toolbox (menu, Ctrl+Alt+Shift+T, launcher action); fold into the fork repo on the next tag
 
 BuildRequires:  meson
@@ -34,7 +34,7 @@ terminal from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/terminal.
 
 %prep
-%autosetup -p1 -n oculus-terminal-27.0-8
+%autosetup -p1 -n oculus-terminal-27.0-9
 
 %build
 %meson 
@@ -58,6 +58,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+- Support Terminal Intents and D-Bus activation; keep apps granted only the Launcher away from the main interfaces
+
 * Thu Dec 10 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
 - Force a UTF-8 locale in the shell environment so programs such as flatpak do not print ? for Unicode glyphs
 

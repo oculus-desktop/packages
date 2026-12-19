@@ -24,6 +24,19 @@ Containerfile.repo              wraps the built dnf repo as an OCI image
 - Every downstream patch gets a header explaining why, a link to the upstream issue/PR, and a removal condition.
 - Branding and Oculus-specific policy (presets, dconf) are the only things that stay permanently downstream.
 
+## Taking a package from Rawhide early
+When we need a newer version than the Fedora we ship (GLib 2.91 for XDG Intents), we rebuild Rawhide's source package and keep following it:
+
+- `specs/oculus-<name>/REBUILD` (empty) and `specs/oculus-<name>/RAWHIDE`:
+  ```text
+  package=glib2
+  series=2.91 2.92
+  ```
+  `series` is what may arrive by itself; a later series opens an issue instead.
+- `scripts/follow-rawhide.sh <name>` (needs podman) downloads the source RPM, checks Fedora's signature and replaces the spec and sources with an `.oculus1` release. Our own `oculus-*.patch` files (changes we ship) and `build-*.patch` files (only to get through our build) are kept and applied. It never downgrades.
+- The daily `follow-upstream` workflow runs it, builds the result and commits only if it builds. It opens an issue when stable Fedora catches up and the rebuild can be dropped.
+- Add the package to `build-order.txt` before anything that builds against it, and upgrade it explicitly in `os-image` and `flatpak-remote`.
+
 ## Pantheon forks
 Fedora 45 does not ship Pantheon, so we fork the needed elementary repos as `oculus-desktop/oculus-<name>` and package them here. See [COMPONENTS.md](COMPONENTS.md).
 

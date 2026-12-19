@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        34%{?dist}
+Release:        35%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-34.tar.gz#/oculus-gala-27.0-34.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-35.tar.gz#/oculus-gala-27.0-35.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -22,7 +22,8 @@ BuildRequires:  pkgconfig(atk-bridge-2.0)
 BuildRequires:  pkgconfig(gee-0.8)
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(gio-unix-2.0)
-BuildRequires:  pkgconfig(glib-2.0)
+BuildRequires:  pkgconfig(glib-2.0) >= 2.91
+Requires:       glib2 >= 2.91
 BuildRequires:  pkgconfig(glycin-2)
 BuildRequires:  pkgconfig(gmodule-2.0)
 BuildRequires:  pkgconfig(gnome-bg-4)
@@ -65,7 +66,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-gala-27.0-34
+%autosetup -n oculus-gala-27.0-35
 
 %build
 %meson 
@@ -89,6 +90,9 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-35
+- Super+T opens the default terminal
+
 * Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-34
 - Alt+Tab lists the windows of every workspace while a Wine game is fullscreen or on a workspace of its own
 * Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-33

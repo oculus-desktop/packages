@@ -1,4 +1,6 @@
 release
+glib2
+desktop-file-utils
 zypak
 granite
 devices

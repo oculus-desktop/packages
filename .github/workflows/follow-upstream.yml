@@ -1,6 +1,7 @@
 name: Follow upstream releases
 
-# Packages with a specs/oculus-<name>/UPSTREAM file follow that project's releases by themselves. A new release is built
+# Packages with a specs/oculus-<name>/UPSTREAM file follow that project's releases by themselves, and packages with a
+# RAWHIDE file follow Fedora Rawhide's source package. A new release is built
 # first and committed only when it builds, so a release that doesn't can't hold up other packages.
 on:
   schedule:
@@ -30,21 +31,40 @@ jobs:
           git config user.name "oculus-desktop-dispatch[bot]"
           git config user.email "noreply@oculusdesktop.com"
           changed=0 failed=0
-          for marker in specs/*/UPSTREAM; do
-            dir=$(dirname "$marker") name=${dir#specs/oculus-}
-            scripts/follow-upstream-release.sh "$name" || { failed=1; continue; }
-            git diff --quiet -- "$dir" && continue
+          issue() { # title body
+            gh issue list --state all --search "\"$1\" in:title" --json title --jq '.[].title' | grep -qxF "$1" \
+              || gh issue create --title "$1" --body "$2 Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          }
+          publish() { # name what: build the changed spec and commit it only if it builds
+            local name=$1 dir=specs/oculus-$1 version
+            [ -n "$(git status --porcelain -- "$dir")" ] || return 0
             version=$(sed -n 's/^Version: *//p' "$dir/oculus-$name.spec")
             if ONLY="$name" scripts/local-build.sh "$RUNNER_TEMP/$name" | tee build.log && grep -q "^OK   $name" build.log; then
-              git commit -m "feat($name): follow upstream release $version" -- "$dir"
+              git add -A -- "$dir"
+              git commit -m "feat($name): follow $2 release $version" -- "$dir"
               changed=1
             else
               git checkout -- "$dir"
-              title="$name $version does not build"
-              gh issue list --state all --search "\"$title\" in:title" --json title --jq '.[].title' | grep -qxF "$title" \
-                || gh issue create --title "$title" --body "The new release stays unpackaged; the previous one is still published. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+              git clean -fdq -- "$dir"
+              issue "$name $version does not build" "The new release stays unpackaged; the previous one is still published."
               failed=1
             fi
+          }
+          for marker in specs/*/UPSTREAM; do
+            dir=$(dirname "$marker") name=${dir#specs/oculus-}
+            scripts/follow-upstream-release.sh "$name" || { failed=1; continue; }
+            publish "$name" upstream
+          done
+          # Packages we take from Fedora Rawhide ahead of the Fedora we ship
+          for marker in specs/*/RAWHIDE; do
+            dir=$(dirname "$marker") name=${dir#specs/oculus-} status=0
+            scripts/follow-rawhide.sh "$name" || status=$?
+            case $status in
+              0) publish "$name" Rawhide ;;
+              3) issue "$name: Rawhide has moved past the accepted series" "Decide whether to add the new series to specs/oculus-$name/RAWHIDE." ;;
+              4) issue "$name: Fedora has caught up, drop our rebuild" "Remove specs/oculus-$name, its build-order.txt line and its use in os-image and flatpak-remote." ;;
+              *) failed=1 ;;
+            esac
           done
           if [ "$changed" = 1 ]; then
             git push

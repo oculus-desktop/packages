@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-applications
 Version:        27.0
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Pantheon settings-applications (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-applications
-Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-settings-applications-27.0-8.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-settings-applications-27.0-9.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -20,7 +20,9 @@ BuildRequires:  sassc
 BuildRequires:  git
 BuildRequires:  pkgconfig(flatpak)
 BuildRequires:  pkgconfig(gio-2.0)
-BuildRequires:  pkgconfig(glib-2.0)
+BuildRequires:  pkgconfig(glib-2.0) >= 2.91
+Requires:       glib2 >= 2.91
+Requires:       desktop-file-utils >= 0.29
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
@@ -33,7 +35,7 @@ settings-applications from the elementary OS Pantheon desktop, built from the Oc
 fork of https://github.com/elementary/settings-applications.
 
 %prep
-%autosetup -n oculus-settings-applications-27.0-8
+%autosetup -n oculus-settings-applications-27.0-9
 
 %build
 %meson 
@@ -57,6 +59,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+- Choose the default terminal
+
 * Fri Dec 18 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
 - Software Sources: a removed source leaves the list instead of spinning
 
