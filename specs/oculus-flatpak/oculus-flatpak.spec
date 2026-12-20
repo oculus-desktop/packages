@@ -25,7 +25,7 @@
 
 Name:           flatpak
 Version:        1.19.0^really%{real_flatpak_version}
-Release:        1.oculus6%{?dist}
+Release:        1.oculus7%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPL-2.1-or-later
@@ -39,6 +39,8 @@ Patch:          oculus-flatpak-blocked-app.patch
 Patch:          oculus-flatpak-browser-policy.patch
 # Apps can ship Contractor actions in share/contractor: Files shows them in its context menu
 Patch:          oculus-flatpak-contracts.patch
+# An app may ship services the OS installs (oculus-app-services): only from Oculus Apps, and only approved access
+Patch:          oculus-flatpak-app-services.patch
 Source2:        oculus-firefox-policies.json
 Source3:        oculus-chromium-policy.json
 
