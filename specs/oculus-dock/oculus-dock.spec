@@ -4,11 +4,11 @@
 
 Name:           oculus-dock
 Version:        27.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Pantheon dock (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-dock
-Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-dock-27.0-9.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-dock-27.0-10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ dock from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/dock.
 
 %prep
-%autosetup -n oculus-dock-27.0-9
+%autosetup -n oculus-dock-27.0-10
 
 %build
 %meson 
@@ -57,6 +57,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- Open the menus and tooltips next to the dock instead of far above it
+
 * Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
 - Don't offer "Open with ... Graphics" when only one GPU can draw the screen
 
