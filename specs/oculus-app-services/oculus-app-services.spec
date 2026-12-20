@@ -67,7 +67,7 @@ guarded by polkit and approved by a person before the app is deployed.
 %dir %{_datadir}/oculus
 %{_datadir}/oculus/keys/oculus-services.gpg
 %{_datadir}/oculus/selinux/oculus-action.cil
-%{_datadir}/oculus-app-services/bus/
+%{_datadir}/oculus-app-services/
 
 %changelog
 * Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
