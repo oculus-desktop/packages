@@ -10,11 +10,11 @@
 
 Name:           oculus-android
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Android apps for Oculus Desktop, with parental controls
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-android
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-android-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-android-27.0-5.tar.gz
 # Google's Android SDK, to build the device manager only: nothing of it is shipped
 Source1:        https://dl.google.com/android/repository/build-tools_r35_linux.zip
 Source2:        https://dl.google.com/android/repository/platform-33-ext3_r03.zip
@@ -56,7 +56,7 @@ Android Apps app uses (com.oculusdesktop.AndroidBridge), parental controls for W
 carries them out inside Android.
 
 %prep
-%autosetup -n oculus-android-27.0-4
+%autosetup -n oculus-android-27.0-5
 echo "%{build_tools_sha256}  %{SOURCE1}" | sha256sum -c
 echo "%{platform_sha256}  %{SOURCE2}" | sha256sum -c
 mkdir sdk
@@ -120,6 +120,9 @@ install -Dpm644 dpc.apk %{buildroot}%{_datadir}/oculus-android/dpc.apk
 %{_prefix}/lib/waydroid/tools/services/oculus_policy.py
 
 %changelog
+* Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- Render Android on the GPU the display is on, as switcheroo-control says
+
 * Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - Run the Android services with only the access they declare
 

@@ -71,7 +71,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | activity | | 27.0-1 | the activity history: what was watched, visited and opened, per account; replaces Zeitgeist; our own component |
 | family | | 27.0-7 | parental controls across devices: links a parent's computer to a child's over Tailscale; downstream only |
 | app-services | | 27.0-5 | services and root actions that Flatpaks from the Oculus remote ship; downstream only |
-| android | | 27.0-4 | Android apps: the session bridge, the device manager for parental controls and the NVIDIA setup (`oculus-desktop/oculus-android`); the app is a Flatpak with its own setup service; downstream only |
+| android | | 27.0-5 | Android apps: the session bridge, the device manager for parental controls and the NVIDIA setup (`oculus-desktop/oculus-android`); the app is a Flatpak with its own setup service; downstream only |
 | waydroid | 1.6.3 | 1.6.3-3.oculus1 | patched rebuild of Fedora's package (`specs/oculus-waydroid`, REBUILD): applies parental controls to Android apps, hardens the container and can render on NVIDIA; os-image takes it with `dnf upgrade` |
 | lighting | | 27.0-7 | RGB lighting control: service, music listener and Lighting settings plug (`oculus-desktop/oculus-lighting`); the app is a Flatpak; see `docs/adr/0022-rgb-lighting.md`. Downstream only |
 | audio-network | | 27.0-2 | Share audio between your own devices over the tailnet: session service `com.oculusdesktop.AudioNetwork1` (`oculus-desktop/oculus-audio-network`); the Network tab is in Sound settings; see `docs/adr/0027-network-audio.md`. Downstream only |
