@@ -19,13 +19,20 @@ declare -A comp
 for s in /pk/specs/*/*.spec; do
   d=${s%/*}; comp[$(rpmspec -q --srpm --qf "%{name}" "$s" 2>/dev/null)]=${d##*/oculus-}
 done
-# local_deps <component> <spec>: the components whose RPMs in the local repo satisfy a BuildRequires of the spec
+# position in the build order: only packages built earlier count, so a cycle (glib2 builds against packages that
+# build against it) cannot make two packages rebuild each other on every run
+declare -A pos
+i=0; while read -r o; do [ -z "$o" ] || pos[$o]=$((i++)); done < /pk/build-order.txt
+# local_deps <component> <spec>: the earlier components whose RPMs in the local repo satisfy a BuildRequires of the spec
 local_deps() {
   local reqs; reqs=$(rpmspec -q --buildrequires "$2" 2>/dev/null | paste -sd,)
   [ -n "$reqs" ] || return 0
   dnf -q --refresh repoquery --repo=local --whatprovides "$reqs" --qf "%{sourcerpm}\n" 2>/dev/null \
     | sed -E "s/-[^-]+-[^-]+\.(no)?src\.rpm$//" | sort -u \
-    | while read -r src; do c=${comp[$src]:-}; [ -z "$c" ] || [ "$c" = "$1" ] || echo "$c"; done | sort -u
+    | while read -r src; do
+        c=${comp[$src]:-}
+        if [ -n "$c" ] && [ -n "${pos[$c]:-}" ] && [ "${pos[$c]}" -lt "${pos[$1]:-0}" ]; then echo "$c"; fi
+      done | sort -u
 }
 while read -r n; do
   [ -z "$n" ] && continue
@@ -41,22 +48,25 @@ while read -r n; do
   [ -z "$deps" ] || h=$( { echo "$h"; for d in $deps; do echo "$d $(cat /out/repo/.done-$d 2>/dev/null)"; done; } | sha256sum | cut -d" " -f1)
   [ "$(cat /out/repo/.done-$n 2>/dev/null)" = "$h" ] && { echo "skip $n"; continue; }
   rm -rf ~/rpmbuild; mkdir -p ~/rpmbuild/SOURCES
+  # The builds this one replaces. They stay until it succeeds: the repo metadata lists them, and a package can
+  # need its own previous build to build (glib2-devel through its BuildRequires)
+  stale=""
   if [ -f /pk/specs/oculus-$n/LOCAL ]; then   # LOCAL lists the binary packages this spec produces, one per line
-    for p in $(cat /pk/specs/oculus-$n/LOCAL); do rm -f /out/repo/$p-[0-9]*.rpm; done
+    for p in $(cat /pk/specs/oculus-$n/LOCAL); do stale="$stale /out/repo/$p-[0-9]*.rpm"; done
     cp -r /pk/specs/oculus-$n/. ~/rpmbuild/SOURCES/
   elif [ -f /pk/specs/oculus-$n/REBUILD ]; then   # patched rebuild of a Fedora package: sources are vendored in the spec dir
-    rm -f /out/repo/$n-[0-9]*.rpm /out/repo/$n-*-[0-9]*.rpm /out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-*-[0-9]*.rpm   # drop stale builds (all subpackages)
+    stale="/out/repo/$n-[0-9]*.rpm /out/repo/$n-*-[0-9]*.rpm /out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-*-[0-9]*.rpm"   # all subpackages
     cp /pk/specs/oculus-$n/* ~/rpmbuild/SOURCES/
     # UPSTREAM packages (scripts/follow-upstream-release.sh) vendor nothing: their sources are downloaded
     [ ! -f /pk/specs/oculus-$n/UPSTREAM ] || spectool -g -C ~/rpmbuild/SOURCES $spec >/dev/null 2>&1
   else
-  rm -f /out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-debug*.rpm   # drop stale builds of this package
+  stale="/out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-debug*.rpm"
   curl -sfL https://github.com/oculus-desktop/oculus-$repo/archive/refs/tags/$v.tar.gz -o ~/rpmbuild/SOURCES/oculus-$repo-$v.tar.gz || { echo "FAIL(source) $n"; continue; }
   spectool -g -C ~/rpmbuild/SOURCES $spec >/dev/null 2>&1   # extra sources (Source1...) of the spec; Source0 is already there
   cp /pk/specs/oculus-$n/*.patch ~/rpmbuild/SOURCES/ 2>/dev/null || true   # PatchN files that live next to the spec
   fi
   { dnf -y --refresh builddep $spec && rpmbuild -bb $spec; } > $L 2>&1 \
-    && { cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \
+    && { rm -f $stale; cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \
     || echo "FAIL $n  ($(grep -m1 -E "ERROR|No match|error:" $L | cut -c1-140))"
 done < <(if [ -n "$ONLY" ]; then echo $ONLY | tr " " "\n"; else cat /pk/build-order.txt; fi)
 [ -n "$ONLY" ] || { bash /pk/scripts/prune-repo.sh /out/repo /pk/specs && createrepo_c /out/repo >/dev/null; }'
