@@ -23,7 +23,7 @@ Remove when: upstream Waydroid renders on NVIDIA.
 +    venus = cfg["waydroid"].get("nvidia_venus_socket")
 +    if venus:
 +        gate = os.path.dirname(os.path.dirname(venus))
-+        os.chown(gate, 0, pwd.getpwuid(int(session["user_id"])).pw_gid)
++        os.chown(gate, 0, os.stat("/run/user/" + str(int(session["user_id"]))).st_gid)
 +        os.chmod(gate, 0o710)
 +
      helpers.lxc.start(args)

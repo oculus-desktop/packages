@@ -6,7 +6,7 @@ Version:        1.6.3
 
 %forgemeta
 Name:           waydroid
-Release:        3.oculus1%{?dist}
+Release:        4.oculus1%{?dist}
 Summary:        Container-based approach to boot a full Android system on GNU/Linux
 License:        GPL-3.0-only
 URL:            %{forgeurl}
@@ -144,6 +144,9 @@ fi
 %{_datadir}/selinux/%{selinuxtype}/%{name}.pp
 
 %changelog
+* Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.6.3-4.oculus1
+- NVIDIA: find the account's group from its runtime folder, so an account that systemd-homed manages starts
+
 * Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.6.3-3.oculus1
 - No launchers of Waydroid's own; updates of installed apps where installs need a parent; NVIDIA through Venus
 
