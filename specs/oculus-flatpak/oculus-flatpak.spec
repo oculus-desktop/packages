@@ -25,7 +25,7 @@
 
 Name:           flatpak
 Version:        1.19.0^really%{real_flatpak_version}
-Release:        1.oculus7%{?dist}
+Release:        1.oculus8%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPL-2.1-or-later
@@ -317,6 +317,9 @@ fi
 
 
 %changelog
+* Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus8
+- Give an app only its own service names and confine app service access
+
 * Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus7
 - Check the services an app asks the OS to install: only from Oculus Apps, and only approved access
 

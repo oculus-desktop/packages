@@ -5,7 +5,7 @@ wingpanel	9.0.0	27.0-9
 dock	9.0.0	27.0-10
 greeter	8.1.2	27.0-10
 session-settings	8.1.0	27.0-7
-settings-daemon	9.0.0	27.0-19
+settings-daemon	9.0.0	27.0-22
 settings	9.0.0	27.0-3
 applications-menu	8.0.4	27.0-9
 files	7.3.4	27.0-12
@@ -15,7 +15,7 @@ icons	9.0.0	27.0-4
 sound-theme	1.1.0	27.0-1
 wallpapers	8.0.0	27.0-1
 default-settings	8.1.1	27.0-3
-pantheon-agent-polkit	8.1.0	27.0-3
+pantheon-agent-polkit	8.1.0	27.0-4
 portals	8.3.0	27.0-12
 notifications	8.1.2	27.0-2
 quick-settings	1.4.0	27.0-9
@@ -33,20 +33,20 @@ settings-desktop	9.0.0	27.0-4
 settings-display	9.0.0	27.0-6
 settings-network	8.2.0	27.0-5
 settings-sound	8.0.3	27.0-2
-settings-system	8.2.3	27.0-8
+settings-system	8.2.3	27.0-9
 settings-useraccounts	9.0.0	27.0-8
 settings-power	9.0.0	27.0-6
 settings-keyboard	9.0.0	27.0-8
 settings-applications	8.3.1	27.0-9
 settings-bluetooth	8.0.1	27.0-2
 settings-mouse-touchpad	9.0.0	27.0-3
-settings-security-privacy	8.0.3	27.0-8
+settings-security-privacy	8.0.3	27.0-9
 settings-locale	8.0.4	27.0-3
 settings-datetime	9.0.0	27.0-4
 bluetooth-daemon	8.0.0	27.0-3
 granite9	9.0.0	9.0.0-oculus.1	granite
 settings-screentime-limits	8.0.2	27.0-6
-appcenter	8.5.0	27.0-11
+appcenter	8.5.0	27.0-12
 granite6	6.3.0	6.3.0-oculus.1	granite
 installer	9.0.0	27.0-10
 initial-setup	8.0.1	27.0-7
@@ -63,11 +63,11 @@ shortcut-overlay	8.1.0	27.0-4
 feedback	9.0.0	27.0-3
 tailscale	27.0	27.0-7
 activity	27.0	27.0-1
-family	27.0	27.0-6
-app-services	27.0	27.0-3
+family	27.0	27.0-7
+app-services	27.0	27.0-4
 lighting	27.0	27.0-7
 audio-network	27.0	27.0-2
-android	27.0	27.0-2
+android	27.0	27.0-4
 keyring	27.0	27.0-2
 settings-disks	27.0	27.0-3
 devices	27.0	27.0-1

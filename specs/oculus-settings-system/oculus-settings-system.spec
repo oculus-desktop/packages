@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-system
 Version:        27.0
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Pantheon settings-system (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-system
-Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-settings-system-27.0-8.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-settings-system-27.0-9.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -44,7 +44,7 @@ settings-system from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-system.
 
 %prep
-%autosetup -n oculus-settings-system-27.0-8
+%autosetup -n oculus-settings-system-27.0-9
 
 %build
 %meson 
@@ -65,6 +65,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+- Let people uninstall apps that block an OS upgrade
+
 * Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
 - Hardware page: show the right display wiring for NVIDIA only on desktops
 
