@@ -64,10 +64,10 @@ feedback	9.0.0	27.0-3
 tailscale	27.0	27.0-7
 activity	27.0	27.0-1
 family	27.0	27.0-6
-app-services	27.0	27.0-2
+app-services	27.0	27.0-3
 lighting	27.0	27.0-7
 audio-network	27.0	27.0-2
-android	27.0	27.0-1
+android	27.0	27.0-2
 keyring	27.0	27.0-2
 settings-disks	27.0	27.0-3
 devices	27.0	27.0-1

@@ -10,11 +10,11 @@
 
 Name:           oculus-android
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Android apps for Oculus Desktop, with parental controls
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-android
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-android-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-android-27.0-2.tar.gz
 # Google's Android SDK, to build the device manager only: nothing of it is shipped
 Source1:        https://dl.google.com/android/repository/build-tools_r35_linux.zip
 Source2:        https://dl.google.com/android/repository/platform-33-ext3_r03.zip
@@ -56,7 +56,7 @@ Android Apps app uses (com.oculusdesktop.AndroidBridge), parental controls for W
 carries them out inside Android.
 
 %prep
-%autosetup -n oculus-android-27.0-1
+%autosetup -n oculus-android-27.0-2
 echo "%{build_tools_sha256}  %{SOURCE1}" | sha256sum -c
 echo "%{platform_sha256}  %{SOURCE2}" | sha256sum -c
 mkdir sdk
@@ -107,6 +107,8 @@ install -Dpm644 dpc.apk %{buildroot}%{_datadir}/oculus-android/dpc.apk
 %{_datadir}/oculus/selinux/oculus-android.cil
 %{_datadir}/oculus-android/dpc.apk
 %{_tmpfilesdir}/oculus-android.conf
+%{_unitdir}/oculus-android-binderfs.path
+%{_unitdir}/paths.target.wants/oculus-android-binderfs.path
 %{_datadir}/oculus-app-services/units.d/oculus-android.ini
 %{_prefix}/lib/waydroid/tools/services/oculus_apk.py
 %{_prefix}/lib/waydroid/tools/services/oculus_dns.py
@@ -114,5 +116,8 @@ install -Dpm644 dpc.apk %{buildroot}%{_datadir}/oculus-android/dpc.apk
 %{_prefix}/lib/waydroid/tools/services/oculus_policy.py
 
 %changelog
+* Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Mount binderfs before preparing Android for the first time
+
 * Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - Initial package
