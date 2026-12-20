@@ -26,7 +26,7 @@ panel-datetime	27.0-2	elementary/panel-datetime	418dee41af8f8b7e13aef576352f65d2
 panel-keyboard	27.0-3	elementary/panel-keyboard	6e392db6865b75adaaa1fe8ef663f34460035398	2026-12-15
 panel-network	27.0-5	elementary/panel-network	ec0aea42b751288980cee3ac423cfe26df834e74	2026-12-11
 panel-nightlight	27.0-2	elementary/panel-nightlight	502728863e832623b8ec6e339e62e14acd70fb8b	2026-12-10
-panel-notifications	27.0-3	elementary/panel-notifications	de9c26b6f4bbdcba070421fa0db7be38d909e9d2	2026-12-12
+panel-notifications	27.0-5	elementary/panel-notifications	e234ecc5138fff0ee591b3694adaf0382769285f	2026-12-19
 panel-power	27.0-3	elementary/panel-power	eb6db25f149bdc86638122ba3196e3bf6e52c688	2026-12-09
 panel-sni	0.1.1	-	-	-
 panel-sound	27.0-5	elementary/panel-sound	8cedd76b05b79408efbb58510f78b2d9e4ba5599	2026-12-18
