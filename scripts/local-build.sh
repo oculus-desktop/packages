@@ -7,7 +7,7 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 # Persistent dnf cache (metadata + downloaded RPMs) shared across runs and containers: build dependencies
 # are only downloaded once. Override with DNF_CACHE=/path; CI can cache that directory.
 DNF_CACHE=${DNF_CACHE:-$HOME/.cache/oculus-dnf}; mkdir -p "$DNF_CACHE"
-exec podman run --rm --cgroups=disabled -e ONLY="${ONLY:-}" -v "$HERE":/pk:ro,Z -v "$OUT":/out:Z -v "$DNF_CACHE":/var/cache/libdnf5:Z quay.io/fedora/fedora:45 bash -c '
+exec podman run --rm --cgroups=disabled -e ONLY="${ONLY:-}" -e OCULUS_ANDROID_KEYSTORE_B64 -e KEYSTORE_PASS -v "$HERE":/pk:ro,Z -v "$OUT":/out:Z -v "$DNF_CACHE":/var/cache/libdnf5:Z quay.io/fedora/fedora:45 bash -c '
 echo "keepcache=True" >> /etc/dnf/dnf.conf
 # The container image installs without docs, but Rust crates include their README.md at compile time.
 sed -i "/^tsflags=/d" /etc/dnf/dnf.conf

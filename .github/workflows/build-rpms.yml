@@ -50,6 +50,10 @@ jobs:
           restore-keys: rpms-
 
       - name: Build all packages (Fedora 45 container, chained local repo)
+        env:
+          # oculus-android signs the device manager it puts inside Android with this; see its spec
+          OCULUS_ANDROID_KEYSTORE_B64: ${{ secrets.OCULUS_ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.OCULUS_ANDROID_KEYSTORE_PASS }}
         run: scripts/local-build.sh "$PWD/rpmout" | tee build.log; ! grep -q '^FAIL' build.log
 
       - name: Upload logs

@@ -45,8 +45,8 @@ settings-locale	8.0.4	27.0-3
 settings-datetime	9.0.0	27.0-4
 bluetooth-daemon	8.0.0	27.0-3
 granite9	9.0.0	9.0.0-oculus.1	granite
-settings-screentime-limits	8.0.2	27.0-5
-appcenter	8.5.0	27.0-9
+settings-screentime-limits	8.0.2	27.0-6
+appcenter	8.5.0	27.0-10
 granite6	6.3.0	6.3.0-oculus.1	granite
 installer	9.0.0	27.0-10
 initial-setup	8.0.1	27.0-7
@@ -63,10 +63,11 @@ shortcut-overlay	8.1.0	27.0-4
 feedback	9.0.0	27.0-3
 tailscale	27.0	27.0-7
 activity	27.0	27.0-1
-family	27.0	27.0-5
-app-services	27.0	27.0-1
+family	27.0	27.0-6
+app-services	27.0	27.0-2
 lighting	27.0	27.0-7
 audio-network	27.0	27.0-2
+android	27.0	27.0-1
 keyring	27.0	27.0-2
 settings-disks	27.0	27.0-3
 devices	27.0	27.0-1

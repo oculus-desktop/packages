@@ -1,0 +1,111 @@
+Android on computers whose only GPU is NVIDIA, through waydroid-nvidia's Venus proxy (the oculus-android-nvidia
+package; oculus-android writes the settings). Adapted from that project's patches/waydroid/0001; here the render
+server's socket is reachable only by the account Android runs for, and runs only while its Android does.
+Does nothing unless waydroid.cfg names nvidia_venus_socket.
+Remove when: upstream Waydroid renders on NVIDIA.
+
+--- a/tools/actions/container_manager.py
++++ b/tools/actions/container_manager.py
+@@ -3,6 +3,7 @@
+ 
+ import logging
+ import os
++import pwd
+ import glob
+ import signal
+ import tools.config
+@@ -243,6 +244,14 @@ def do_start(args, session):
+ 
+     helpers.protocol.set_aidl_version(args)
+ 
++    # NVIDIA (oculus-android): the render server runs as the account and listens in a folder inside this one, which
++    # only that account may pass
++    venus = cfg["waydroid"].get("nvidia_venus_socket")
++    if venus:
++        gate = os.path.dirname(os.path.dirname(venus))
++        os.chown(gate, 0, pwd.getpwuid(int(session["user_id"])).pw_gid)
++        os.chmod(gate, 0o710)
++
+     helpers.lxc.start(args)
+     services.hardware_manager.start(args)
+ 
+--- a/tools/actions/session_manager.py
++++ b/tools/actions/session_manager.py
+@@ -2,6 +2,7 @@
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ import logging
+ import os
++import subprocess
+ import signal
+ import sys
+ import tools.config
+@@ -104,12 +105,20 @@ def start(args, unlocked_cb=None, background=True):
+             logging.error("WayDroid container is not listening")
+         sys.exit(0)
+ 
++    render_server(args, "restart")
++
+     services.user_manager.start(args, session, unlocked_cb)
+     services.clipboard_manager.start(args)
+     services.notification_manager.start(args, session)
+     service(args, mainloop)
+ 
++def render_server(args, verb):
++    """NVIDIA (oculus-android): Android's graphics go through a server of the account's own, only while it runs."""
++    if tools.config.load(args)["waydroid"].get("nvidia_venus_socket"):
++        subprocess.run(["systemctl", "--user", verb, "oculus-android-venus.service"], check=False)
++
+ def do_stop(args, looper):
++    render_server(args, "stop")
+     services.user_manager.stop(args)
+     services.clipboard_manager.stop(args)
+     services.notification_manager.stop(args)
+--- a/tools/helpers/gpu.py
++++ b/tools/helpers/gpu.py
+@@ -23,10 +23,9 @@ def getDriNode(args):
+     if node:
+         if not os.path.exists(node):
+             raise OSError("The specified drm_device {} does not exist".format(node))
++        # A configured device is trusted: how an NVIDIA GPU is named for rendering through Venus
+         renderDev = os.path.basename(node)
+-        if getKernelDriver(args, renderDev) not in unsupported:
+-            return node, getCardFromRender(args, renderDev)
+-        return "", ""
++        return node, getCardFromRender(args, renderDev)
+ 
+     for node in sorted(glob.glob("/dev/dri/renderD*")):
+         renderDev = os.path.basename(node)
+--- a/tools/helpers/lxc.py
++++ b/tools/helpers/lxc.py
+@@ -119,6 +119,20 @@ def generate_nodes_lxc_config(args):
+     # NFC config
+     make_entry("/system/etc/libnfc-nci.conf", options="bind,optional 0 0")
+ 
++    # NVIDIA (oculus-android): the render server's socket and the guest libraries that talk to it. Not optional: a
++    # missing piece stops the container rather than leaving Android's graphics to crash
++    venus = tools.config.load(args)["waydroid"].get("nvidia_venus_socket")
++    if venus:
++        nodes.append("lxc.mount.entry = {} dev/venus none rbind,create=dir 0 0".format(os.path.dirname(venus)))
++        for abi in ("lib", "lib64"):
++            for name in ("hw/vulkan.virtio.so", "egl/libEGL_angle.so", "egl/libGLESv1_CM_angle.so",
++                         "egl/libGLESv2_angle.so"):
++                path = "vendor/{}/{}".format(abi, name)
++                nodes.append("lxc.mount.entry = /var/lib/waydroid/nv/guest/{0} {0} none rbind,create=file 0 0".format(path))
++        for path in ("vendor/lib64/libgbm_mesa_wrapper.so", "vendor/lib64/hw/hwcomposer.waydroid.so",
++                     "system/bin/surfaceflinger"):
++            nodes.append("lxc.mount.entry = /var/lib/waydroid/nv/guest/{0} {0} none rbind,create=file 0 0".format(path))
++
+     return nodes
+ 
+ LXC_APPARMOR_PROFILE = "lxc-waydroid"
+--- a/tools/services/hardware_manager.py
++++ b/tools/services/hardware_manager.py
+@@ -23,7 +23,7 @@ def start(args):
+         cfg = tools.config.load(args)
+         if cfg["waydroid"]["suspend_action"] == "stop":
+             tools.actions.session_manager.stop(args)
+-        else:
++        elif cfg["waydroid"]["suspend_action"] != "none":
+             tools.actions.container_manager.freeze(args)
+ 
+     def reboot():

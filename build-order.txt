@@ -86,3 +86,5 @@ openrgb
 lighting
 audio-network
 settings-disks
+waydroid
+android

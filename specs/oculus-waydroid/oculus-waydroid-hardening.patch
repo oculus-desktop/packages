@@ -1,0 +1,121 @@
+Make the root container service check what an ordinary account asks of it.
+Only root or the session's own account may stop, freeze or read a session (upstream checks no caller), the Wayland and
+audio sockets must belong to that account like the data folder, and camera and framebuffer nodes are neither made
+world writable nor passed into the container.
+Remove when: upstream Waydroid does these checks.
+
+--- a/tools/actions/container_manager.py	2026-12-19 13:10:22.947778210 -0500
++++ b/tools/actions/container_manager.py	2026-12-19 13:28:22.938786071 -0500
+@@ -16,6 +16,16 @@
+ import dbus.exceptions
+ from gi.repository import GLib
+ 
++def check_caller(args, sender, conn):
++    """Root, or the account whose session is running."""
++    session = getattr(args, "session", None)
++    if not session:
++        return
++    dbus_info = dbus.Interface(conn.get_object("org.freedesktop.DBus", "/org/freedesktop/DBus/Bus", False),
++                               "org.freedesktop.DBus")
++    if str(dbus_info.GetConnectionUnixUser(sender)) not in ["0", session["user_id"]]:
++        raise RuntimeError("This Waydroid session belongs to another user")
++
+ class DbusContainerManager(dbus.service.Object):
+     def __init__(self, looper, bus, object_path, args):
+         self.args = args
+@@ -35,27 +45,31 @@
+         do_start(self.args, session)
+ 
+     @helpers.logging.log_exceptions
+-    @dbus.service.method("id.waydro.ContainerManager", in_signature='b', out_signature='')
+-    def Stop(self, quit_session):
++    @dbus.service.method("id.waydro.ContainerManager", in_signature='b', out_signature='', sender_keyword="sender", connection_keyword="conn")
++    def Stop(self, quit_session, sender, conn):
++        check_caller(self.args, sender, conn)
+         stop(self.args, quit_session)
+ 
+     @helpers.logging.log_exceptions
+-    @dbus.service.method("id.waydro.ContainerManager", in_signature='', out_signature='')
+-    def Freeze(self):
++    @dbus.service.method("id.waydro.ContainerManager", in_signature='', out_signature='', sender_keyword="sender", connection_keyword="conn")
++    def Freeze(self, sender, conn):
++        check_caller(self.args, sender, conn)
+         if not actions.initializer.is_initialized(self.args):
+             raise RuntimeError("Waydroid is not initialized")
+         freeze(self.args)
+ 
+     @helpers.logging.log_exceptions
+-    @dbus.service.method("id.waydro.ContainerManager", in_signature='', out_signature='')
+-    def Unfreeze(self):
++    @dbus.service.method("id.waydro.ContainerManager", in_signature='', out_signature='', sender_keyword="sender", connection_keyword="conn")
++    def Unfreeze(self, sender, conn):
++        check_caller(self.args, sender, conn)
+         if not actions.initializer.is_initialized(self.args):
+             raise RuntimeError("Waydroid is not initialized")
+         unfreeze(self.args)
+ 
+     @helpers.logging.log_exceptions
+-    @dbus.service.method("id.waydro.ContainerManager", in_signature='', out_signature='a{ss}')
+-    def GetSession(self):
++    @dbus.service.method("id.waydro.ContainerManager", in_signature='', out_signature='a{ss}', sender_keyword="sender", connection_keyword="conn")
++    def GetSession(self, sender, conn):
++        check_caller(self.args, sender, conn)
+         if not actions.initializer.is_initialized(self.args):
+             raise RuntimeError("Waydroid is not initialized")
+         try:
+@@ -94,10 +108,6 @@
+ 
+         # DRM render nodes
+         perm_list.extend(glob.glob("/dev/dri/renderD*"))
+-        # Framebuffers
+-        perm_list.extend(glob.glob("/dev/fb*"))
+-        # Videos
+-        perm_list.extend(glob.glob("/dev/video*"))
+         # DMA-BUF Heaps
+         perm_list.extend(glob.glob("/dev/dma_heap/*"))
+ 
+--- a/tools/helpers/lxc.py	2026-12-19 13:10:22.948778256 -0500
++++ b/tools/helpers/lxc.py	2026-12-19 13:39:30.964583936 -0500
+@@ -62,12 +62,7 @@
+     render, _ = tools.helpers.gpu.getDriNode(args)
+     make_entry(render)
+ 
+-    for n in glob.glob("/dev/fb*"):
+-        make_entry(n)
+-    for n in glob.glob("/dev/graphics/fb*"):
+-        make_entry(n)
+-    for n in glob.glob("/dev/video*"):
+-        make_entry(n)
++    # No framebuffers or cameras: Android's root would have them whatever the account may do
+     for n in glob.glob("/dev/dma_heap/*"):
+         make_entry(n)
+ 
+@@ -177,14 +172,26 @@
+     # Create empty file
+     Path(os.path.join(lxc_path, "config_session")).touch()
+ 
++def owned_by_session(src, session):
++    """Is this the session's own to have root mount?"""
++    if not os.path.exists(src):
++        return False
++    if src != session["waydroid_data"]:
++        return str(os.stat(src).st_uid) == session["user_id"]
++    # Android takes its data folder over (its "system" user, 1000), so it is the folder holding it that must be the
++    # user's, and the data folder must really be in it
++    return (not os.path.islink(src) and os.path.isdir(src)
++            and str(os.stat(os.path.dirname(os.path.realpath(src))).st_uid) == session["user_id"]
++            and str(os.stat(src).st_uid) in (session["user_id"], "1000"))
++
+ def generate_session_lxc_config(args, session):
+     nodes = []
+     def make_entry(src, dist=None, mnt_type="none", options="rbind,create=file 0 0"):
+         if any(x in src for x in ["\n", "\r"]):
+             logging.warning("User-provided mount path contains illegal character: " + src)
+             return False
+-        if dist is None and (not os.path.exists(src) or
+-                             str(os.stat(src).st_uid) != session["user_id"]):
++        # Every host path: root mounts the sockets too, whatever name they get inside
++        if src != "tmpfs" and not owned_by_session(src, session):
+             logging.warning("User-provided mount path is not owned by user: " + src)
+             return False
+         return add_node_entry(nodes, src, dist, mnt_type, options, check=False)
