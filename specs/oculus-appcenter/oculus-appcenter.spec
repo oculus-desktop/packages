@@ -3,11 +3,11 @@
 
 Name:           oculus-appcenter
 Version:        27.0
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Software, the Oculus Desktop app store (Pantheon AppCenter fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
-Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-appcenter-27.0-8.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-appcenter-27.0-9.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -41,7 +41,7 @@ from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/appcenter.
 
 %prep
-%autosetup -n oculus-appcenter-27.0-8
+%autosetup -n oculus-appcenter-27.0-9
 
 %build
 %meson -Dcurated=true -Dpayments=false -Druntime_name=com.oculusdesktop.Platform
@@ -64,6 +64,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+- Show what an app may do outside its sandbox, and ask before allowing it
+
 * Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
 - Hide renamed apps, and move installed users to the new app ID
 

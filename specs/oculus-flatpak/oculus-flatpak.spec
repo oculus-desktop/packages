@@ -317,6 +317,9 @@ fi
 
 
 %changelog
+* Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus7
+- Check the services an app asks the OS to install: only from Oculus Apps, and only approved access
+
 * Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus6
 - Export Contractor actions that apps ship in share/contractor
 * Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus5

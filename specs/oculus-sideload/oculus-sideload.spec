@@ -4,11 +4,11 @@
 
 Name:           oculus-sideload
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon sideload (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-sideload
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-sideload-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-sideload-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -31,7 +31,7 @@ sideload from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/sideload.
 
 %prep
-%autosetup -n oculus-sideload-27.0-2
+%autosetup -n oculus-sideload-27.0-3
 
 %build
 %meson 
@@ -53,6 +53,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- Send apps that ship services to Software
+
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 6.3.1); app IDs are com.oculusdesktop.*
 

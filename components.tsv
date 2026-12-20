@@ -46,11 +46,11 @@ settings-datetime	9.0.0	27.0-4
 bluetooth-daemon	8.0.0	27.0-3
 granite9	9.0.0	9.0.0-oculus.1	granite
 settings-screentime-limits	8.0.2	27.0-5
-appcenter	8.5.0	27.0-8
+appcenter	8.5.0	27.0-9
 granite6	6.3.0	6.3.0-oculus.1	granite
 installer	9.0.0	27.0-10
 initial-setup	8.0.1	27.0-7
-sideload	6.3.1	27.0-2
+sideload	6.3.1	27.0-3
 settings-notifications	8.0.1	27.0-3
 settings-onlineaccounts	8.0.2	27.0-2
 settings-printers	8.0.2	27.0-1
@@ -63,7 +63,7 @@ shortcut-overlay	8.1.0	27.0-4
 feedback	9.0.0	27.0-3
 tailscale	27.0	27.0-7
 activity	27.0	27.0-1
-family	27.0	27.0-4
+family	27.0	27.0-5
 app-services	27.0	27.0-1
 lighting	27.0	27.0-7
 audio-network	27.0	27.0-2
