@@ -81,6 +81,7 @@ initial-setup
 tailscale
 activity
 family
+app-services
 openrgb
 lighting
 audio-network

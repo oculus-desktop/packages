@@ -1,0 +1,120 @@
+From: Oculus Desktop <noreply@oculus-desktop.invalid>
+Subject: deploy: check the services an app asks the OS to install
+
+Only apps from the Oculus Apps remote may ship them, and a version whose access nobody approved is not deployed.
+oculus-desktop/oculus-app-services keeps the approvals. Downstream only.
+
+diff --git a/common/flatpak-dir.c b/common/flatpak-dir.c
+index 8df7a6b..94382a4 100644
+--- a/common/flatpak-dir.c
++++ b/common/flatpak-dir.c
+@@ -10223,6 +10223,99 @@ flatpak_dir_update_deploy_ref (FlatpakDir *self,
+   return TRUE;
+ }
+ 
++/* Oculus Desktop: an app may ship services that the OS installs (share/oculus-service, oculus-app-services). Only
++ * apps from the Oculus Apps remote may, and a version that asks for access nobody approved is not deployed, so that the
++ * installed code and the approved access always match. The service turns down every per-user installation: apps
++ * with services are only installed for everyone. */
++#define OCULUS_SERVICE_REMOTE "oculus"
++#define OCULUS_SERVICE_URL "oci+https://flatpakrepo.oculusdesktop.com"
++#define OCULUS_SERVICE_POLICY_MAX (64 * 1024)
++
++static gboolean
++flatpak_dir_check_app_services (FlatpakDir        *self,
++                                FlatpakDecomposed *ref,
++                                const char        *origin,
++                                int                checkoutdir_dfd,
++                                GCancellable      *cancellable,
++                                GError           **error)
++{
++  g_autoptr(GError) local_error = NULL;
++  g_autoptr(GDBusConnection) bus = NULL;
++  g_autoptr(GVariant) reply = NULL;
++  g_autofree char *url = NULL;
++  g_autofree char *id = NULL;
++  g_autofree char *policy = NULL;
++  glnx_autofd int path_fd = -1;
++  glnx_autofd int fd = -1;
++  struct stat stbuf;
++  gsize length = 0;
++  gboolean approved = FALSE;
++
++  if (!flatpak_decomposed_is_app (ref))
++    return TRUE;
++
++  path_fd = glnx_chaseat (checkoutdir_dfd, "files/share/oculus-service/policy.ini",
++                          GLNX_CHASE_RESOLVE_BENEATH | GLNX_CHASE_RESOLVE_NO_SYMLINKS |
++                          GLNX_CHASE_MUST_BE_REGULAR,
++                          &local_error);
++  if (path_fd < 0)
++    {
++      /* A link in the way is never followed by the host either: such an app has no services */
++      if (g_error_matches (local_error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND) ||
++          g_error_matches (local_error, G_IO_ERROR, G_IO_ERROR_TOO_MANY_LINKS))
++        return TRUE;
++
++      g_propagate_error (error, g_steal_pointer (&local_error));
++      return FALSE;
++    }
++
++  id = flatpak_decomposed_dup_id (ref);
++
++  if (g_strcmp0 (origin, OCULUS_SERVICE_REMOTE) != 0 ||
++      !ostree_repo_remote_get_url (flatpak_dir_get_repo (self), origin, &url, NULL) ||
++      (g_strcmp0 (url, OCULUS_SERVICE_URL) != 0 && g_strcmp0 (url, OCULUS_SERVICE_URL "/") != 0))
++    return flatpak_fail_error (error, FLATPAK_ERROR_PERMISSION_DENIED,
++                               "%s installs services on this computer, which only apps from Oculus Apps may do", id);
++
++  fd = glnx_fd_reopen (path_fd, O_RDONLY | O_CLOEXEC, error);
++  if (fd < 0)
++    return FALSE;
++
++  if (!glnx_fstat (fd, &stbuf, error))
++    return FALSE;
++
++  if (stbuf.st_size > OCULUS_SERVICE_POLICY_MAX)
++    return flatpak_fail_error (error, FLATPAK_ERROR_PERMISSION_DENIED, "%s: the service policy is too large", id);
++
++  policy = glnx_fd_readall_utf8 (fd, &length, cancellable, error);
++  if (policy == NULL)
++    return FALSE;
++
++  bus = g_bus_get_sync (G_BUS_TYPE_SYSTEM, cancellable, error);
++  if (bus == NULL)
++    return FALSE;
++
++  /* Without an answer nothing is deployed */
++  reply = g_dbus_connection_call_sync (bus, "com.oculusdesktop.AppServices", "/com/oculusdesktop/AppServices",
++                                       "com.oculusdesktop.AppServices", "CheckDeploy",
++                                       g_variant_new ("(ss)", id, policy), G_VARIANT_TYPE ("(b)"),
++                                       G_DBUS_CALL_FLAGS_NONE, -1, cancellable, &local_error);
++  if (reply == NULL && local_error != NULL)
++    g_dbus_error_strip_remote_error (local_error);
++
++  if (reply == NULL)
++    return flatpak_fail_error (error, FLATPAK_ERROR_PERMISSION_DENIED,
++                               "Could not check what %s may do on this computer: %s", id, local_error->message);
++
++  g_variant_get (reply, "(b)", &approved);
++  if (!approved)
++    return flatpak_fail_error (error, FLATPAK_ERROR_PERMISSION_DENIED,
++                               "%s asks for access that has not been approved. "
++                               "Allow it with \"oculus-app-access approve %s\", then try again", id, id);
++
++  return TRUE;
++}
++
+ gboolean
+ flatpak_dir_deploy (FlatpakDir          *self,
+                     const char          *origin,
+@@ -10685,6 +10778,9 @@ flatpak_dir_deploy (FlatpakDir          *self,
+                                             cancellable, error))
+     return FALSE;
+ 
++  if (!flatpak_dir_check_app_services (self, ref, origin, checkoutdir_dfd, cancellable, error))
++    return FALSE;
++
+   deploy_data_file = g_file_get_child (checkoutdir, "deploy");
+   if (!flatpak_bytes_save (deploy_data_file, deploy_data, cancellable, error))
+     return FALSE;
