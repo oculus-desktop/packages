@@ -8,7 +8,7 @@ session-settings	8.1.0	27.0-7
 settings-daemon	9.0.0	27.0-19
 settings	9.0.0	27.0-3
 applications-menu	8.0.4	27.0-9
-files	7.3.4	27.0-11
+files	7.3.4	27.0-12
 terminal	8.1.1	27.0-9
 stylesheet	8.2.2	27.0-1
 icons	9.0.0	27.0-4
@@ -58,7 +58,7 @@ settings-sharing	8.0.3	27.0-3
 settings-wacom	9.0.0	27.0-2
 settings-gamepad	27.0	27.0-2
 monitor	8.0.1	27.0-2
-contractor	9.0.0	27.0-4
+contractor	9.0.0	27.0-5
 shortcut-overlay	8.1.0	27.0-4
 feedback	9.0.0	27.0-3
 tailscale	27.0	27.0-7

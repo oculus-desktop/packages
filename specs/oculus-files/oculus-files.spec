@@ -4,11 +4,11 @@
 
 Name:           oculus-files
 Version:        27.0
-Release:        11%{?dist}
+Release:        12%{?dist}
 Summary:        Pantheon files (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-files
-Source0:        %{url}/archive/refs/tags/27.0-11.tar.gz#/oculus-files-27.0-11.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-12.tar.gz#/oculus-files-27.0-12.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -55,7 +55,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-files-27.0-11
+%autosetup -n oculus-files-27.0-12
 
 %build
 %meson 
@@ -80,6 +80,9 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
+- Tell Contractor where the clicked items are, so that it can leave actions out
+
 * Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
 - Show Contractor's submenus in the context menu
 
