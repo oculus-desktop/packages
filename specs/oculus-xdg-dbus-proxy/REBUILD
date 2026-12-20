@@ -1,0 +1,1 @@
+Patched rebuild of Fedora's xdg-dbus-proxy: incoming calls to an app service are checked.

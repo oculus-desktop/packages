@@ -26,7 +26,7 @@ Requires:       systemd
 Requires:       dbus-broker
 # A private session bus for the daemon, which Flatpak needs to download from an OCI remote
 Requires:       dbus-daemon
-Requires:       xdg-dbus-proxy
+Requires:       xdg-dbus-proxy(ask)
 # Verifies the signature on what an app ships
 Requires:       /usr/bin/gpgv
 Requires:       /usr/bin/btrfs

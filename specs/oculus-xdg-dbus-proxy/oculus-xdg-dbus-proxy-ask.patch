@@ -1,0 +1,247 @@
+An app service's D-Bus proxy refuses callers other than the service's own app (--ask).
+
+Patched rebuild of Fedora's xdg-dbus-proxy 0.1.9. oculus-app-services needs it: without the option its proxies do not
+start. Drop it if upstream can filter incoming calls.
+
+diff --git a/dbus-proxy.c b/dbus-proxy.c
+index b32df34..2cda091 100644
+--- a/dbus-proxy.c
++++ b/dbus-proxy.c
+@@ -320,6 +320,22 @@ start_proxy (GPtrArray *args, guint *args_i)
+ 
+           *args_i += 1;
+         }
++      else if (g_str_has_prefix (arg, "--ask="))
++        {
++          /* NAME,PATH,INTERFACE,METHOD on the system bus, taking a process ID and answering a boolean */
++          g_auto(GStrv) parts = g_strsplit (arg + strlen ("--ask="), ",", -1);
++
++          if (g_strv_length (parts) != 4 || !g_dbus_is_name (parts[0]) ||
++              !g_variant_is_object_path (parts[1]) || !g_dbus_is_interface_name (parts[2]) ||
++              !g_dbus_is_member_name (parts[3]))
++            {
++              g_printerr ("'%s' is not NAME,PATH,INTERFACE,METHOD\n", arg);
++              return FALSE;
++            }
++
++          flatpak_proxy_set_ask (proxy, parts[0], parts[1], parts[2], parts[3]);
++          *args_i += 1;
++        }
+       else if (g_str_equal (arg, "--log"))
+         {
+           flatpak_proxy_set_log_messages (proxy, TRUE);
+diff --git a/flatpak-proxy.c b/flatpak-proxy.c
+index e32c7d3..74b530a 100644
+--- a/flatpak-proxy.c
++++ b/flatpak-proxy.c
+@@ -398,6 +398,9 @@ struct FlatpakProxyClient
+ 
+   GHashTable *unique_id_policy;
+   GHashTable *unique_id_owned_names;
++
++  /* Unique names the --ask method has answered for: a name is never reused, so the answer holds */
++  GHashTable *asked;
+ };
+ 
+ typedef struct
+@@ -419,6 +422,13 @@ struct FlatpakProxy
+   gboolean       sloppy_names;
+ 
+   GHashTable    *filters;
++
++  /* --ask: who on the system bus says whether a process may call the client */
++  char            *ask_name;
++  char            *ask_path;
++  char            *ask_interface;
++  char            *ask_method;
++  GDBusConnection *ask_bus;
+ };
+ 
+ typedef struct
+@@ -504,6 +514,7 @@ flatpak_proxy_client_finalize (GObject *object)
+   g_byte_array_free (client->auth_buffer, TRUE);
+   g_hash_table_destroy (client->rewrite_reply);
+   g_hash_table_destroy (client->get_owner_reply);
++  g_hash_table_destroy (client->asked);
+   g_hash_table_destroy (client->unique_id_policy);
+   g_hash_table_destroy (client->unique_id_owned_names);
+   g_hash_table_destroy (client->expected_replies_from_bus);
+@@ -541,6 +552,7 @@ flatpak_proxy_client_init (FlatpakProxyClient *client)
+ 
+   client->last_fake_serial = MAX_CLIENT_SERIAL;
+   client->auth_buffer = g_byte_array_new ();
++  client->asked = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+   client->rewrite_reply = g_hash_table_new_full (g_direct_hash, g_direct_equal, NULL, g_object_unref);
+   client->get_owner_reply = g_hash_table_new_full (g_direct_hash, g_direct_equal, NULL, g_free);
+   client->unique_id_policy = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+@@ -783,11 +795,30 @@ flatpak_proxy_add_broadcast_rule (FlatpakProxy *proxy,
+   flatpak_proxy_add_filter (proxy, filter);
+ }
+ 
++void
++flatpak_proxy_set_ask (FlatpakProxy *proxy,
++                       const char   *bus_name,
++                       const char   *object_path,
++                       const char   *interface,
++                       const char   *method)
++{
++  proxy->ask_name = g_strdup (bus_name);
++  proxy->ask_path = g_strdup (object_path);
++  proxy->ask_interface = g_strdup (interface);
++  proxy->ask_method = g_strdup (method);
++}
++
+ static void
+ flatpak_proxy_finalize (GObject *object)
+ {
+   FlatpakProxy *proxy = FLATPAK_PROXY (object);
+ 
++  g_free (proxy->ask_name);
++  g_free (proxy->ask_path);
++  g_free (proxy->ask_interface);
++  g_free (proxy->ask_method);
++  g_clear_object (&proxy->ask_bus);
++
+   if (g_socket_service_is_active (G_SOCKET_SERVICE (proxy)))
+     unlink (proxy->socket_path);
+ 
+@@ -2838,6 +2869,90 @@ handle_deny:
+  * Called when we received @buffer from the bus side of @client:
+  * it's an incoming message from the bus to the sandboxed client.
+  */
++/* Asks, on the system bus, whether the process behind `sender` on the client's bus may call it. No answer is a no. */
++static gboolean
++ask_about (FlatpakProxyClient *client, const char *sender)
++{
++  FlatpakProxy *proxy = client->proxy;
++  g_autoptr(GDBusConnection) system_bus = NULL;
++  g_autoptr(GVariant) process = NULL;
++  g_autoptr(GVariant) answer = NULL;
++  g_autoptr(GError) error = NULL;
++  gpointer known;
++  guint32 pid;
++  gboolean allowed = FALSE;
++
++  if (g_hash_table_lookup_extended (client->asked, sender, NULL, &known))
++    return GPOINTER_TO_INT (known);
++
++  if (proxy->ask_bus == NULL)
++    proxy->ask_bus = g_dbus_connection_new_for_address_sync (proxy->dbus_address,
++                                                             G_DBUS_CONNECTION_FLAGS_AUTHENTICATION_CLIENT |
++                                                             G_DBUS_CONNECTION_FLAGS_MESSAGE_BUS_CONNECTION,
++                                                             NULL, NULL, &error);
++  if (proxy->ask_bus != NULL)
++    process = g_dbus_connection_call_sync (proxy->ask_bus, "org.freedesktop.DBus", "/org/freedesktop/DBus",
++                                           "org.freedesktop.DBus", "GetConnectionUnixProcessID",
++                                           g_variant_new ("(s)", sender), G_VARIANT_TYPE ("(u)"),
++                                           G_DBUS_CALL_FLAGS_NONE, 5000, NULL, &error);
++  if (process != NULL)
++    system_bus = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, &error);
++  if (system_bus != NULL)
++    {
++      g_variant_get (process, "(u)", &pid);
++      answer = g_dbus_connection_call_sync (system_bus, proxy->ask_name, proxy->ask_path, proxy->ask_interface,
++                                            proxy->ask_method, g_variant_new ("(u)", pid), G_VARIANT_TYPE ("(b)"),
++                                            G_DBUS_CALL_FLAGS_NONE, 5000, NULL, &error);
++    }
++
++  if (answer == NULL)
++    {
++      g_warning ("Could not ask about %s: %s", sender, error->message);
++      return FALSE;
++    }
++
++  g_variant_get (answer, "(b)", &allowed);
++  g_hash_table_insert (client->asked, g_strdup (sender), GINT_TO_POINTER (allowed));
++  return allowed;
++}
++
++/* A call, or a signal sent to the client alone, from a peer the policy says nothing about */
++static gboolean
++is_refused_caller (FlatpakProxyClient *client, Header *header)
++{
++  if (client->proxy->ask_name == NULL || header->sender == NULL || header->sender[0] != ':')
++    return FALSE;
++
++  if (header->type != G_DBUS_MESSAGE_TYPE_METHOD_CALL &&
++      !(header->type == G_DBUS_MESSAGE_TYPE_SIGNAL && header->destination != NULL))
++    return FALSE;
++
++  if (flatpak_proxy_client_get_max_policy (client, header->sender) >= FLATPAK_POLICY_TALK)
++    return FALSE;
++
++  return !ask_about (client, header->sender);
++}
++
++static void
++refuse_caller (FlatpakProxyClient *client, Header *header)
++{
++  g_autoptr(GDBusMessage) reply = NULL;
++
++  if (!client_message_generates_reply (header))
++    return;
++
++  reply = g_dbus_message_new ();
++  g_dbus_message_set_message_type (reply, G_DBUS_MESSAGE_TYPE_ERROR);
++  g_dbus_message_set_flags (reply, G_DBUS_MESSAGE_FLAGS_NO_REPLY_EXPECTED);
++  g_dbus_message_set_serial (reply, ++client->last_fake_serial);
++  g_dbus_message_set_reply_serial (reply, header->serial);
++  g_dbus_message_set_destination (reply, header->sender);
++  g_dbus_message_set_error_name (reply, "org.freedesktop.DBus.Error.AccessDenied");
++  g_dbus_message_set_body (reply, g_variant_new ("(s)", "Only this service's own app may call it"));
++
++  queue_outgoing_buffer (&client->bus_side, message_to_buffer (reply));
++}
++
+ static void
+ got_buffer_from_bus (FlatpakProxyClient *client, ProxySide *side, Buffer *buffer)
+ {
+@@ -2989,6 +3104,15 @@ got_buffer_from_bus (FlatpakProxyClient *client, ProxySide *side, Buffer *buffer
+           g_assert (header->type != G_DBUS_MESSAGE_TYPE_ERROR);
+ 
+           /* We filter all NameOwnerChanged signal according to the policy */
++          if (is_refused_caller (client, header))
++            {
++              if (client->proxy->log_messages)
++                g_print ("*REFUSED CALLER*\n");
++              refuse_caller (client, header);
++              buffer_unref (buffer);
++              return;
++            }
++
+           if (message_is_name_owner_changed (client, header))
+             {
+               if (should_filter_name_owner_changed (client, buffer))
+diff --git a/flatpak-proxy.h b/flatpak-proxy.h
+index eead750..bf464a6 100644
+--- a/flatpak-proxy.h
++++ b/flatpak-proxy.h
+@@ -61,6 +61,11 @@ void         flatpak_proxy_add_broadcast_rule (FlatpakProxy *proxy,
+                                                const char   *name,
+                                                gboolean      name_is_subtree,
+                                                const char   *rule);
++void         flatpak_proxy_set_ask (FlatpakProxy *proxy,
++                                    const char   *bus_name,
++                                    const char   *object_path,
++                                    const char   *interface,
++                                    const char   *method);
+ gboolean     flatpak_proxy_start (FlatpakProxy *proxy,
+                                   GError      **error);
+ void         flatpak_proxy_stop (FlatpakProxy *proxy);
+diff --git a/xdg-dbus-proxy.xml b/xdg-dbus-proxy.xml
+index d1e959c..b72e68d 100644
+--- a/xdg-dbus-proxy.xml
++++ b/xdg-dbus-proxy.xml
+@@ -179,6 +179,12 @@
+       <term><option>--filter</option></term>
+       <listitem><para>Enable filtering</para></listitem>
+     </varlistentry>
++    <varlistentry>
++      <term><option>--ask=<replaceable>NAME,PATH,INTERFACE,METHOD</replaceable></option></term>
++      <listitem><para>With <option>--filter</option>: before a method call, or a signal sent to the client alone, is
++      passed on from a peer that has no TALK policy, ask this method on the system bus. It takes the process ID of the
++      peer and returns a boolean. A refused call is answered with an AccessDenied error.</para></listitem>
++    </varlistentry>
+     <varlistentry>
+       <term><option>--log</option></term>
+       <listitem><para>Turn on logging</para></listitem>

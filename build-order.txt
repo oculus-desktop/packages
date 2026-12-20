@@ -19,6 +19,7 @@ mutter
 gnome-online-accounts
 gvfs
 malcontent
+xdg-dbus-proxy
 flatpak
 gnome-remote-desktop
 gnome-settings-daemon
