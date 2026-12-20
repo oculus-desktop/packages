@@ -118,3 +118,115 @@ index 8df7a6b..94382a4 100644
    deploy_data_file = g_file_get_child (checkoutdir, "deploy");
    if (!flatpak_bytes_save (deploy_data_file, deploy_data, cancellable, error))
      return FALSE;
+diff --git a/common/flatpak-context.c b/common/flatpak-context.c
+index 60590cd..21ed3d1 100644
+--- a/common/flatpak-context.c
++++ b/common/flatpak-context.c
+@@ -3588,6 +3588,39 @@ flatpak_context_to_args (FlatpakContext *context,
+   g_free (usb_list);
+ }
+ 
++/* Oculus Desktop: an app's services (oculus-app-services) answer that app alone, whatever its metadata or an override
++ * says. No app is given the names of another app's services, or of the host that runs them. */
++static gboolean
++oculus_bus_name_allowed (const char    *name,
++                         FlatpakPolicy  policy,
++                         const char    *app_id)
++{
++  gboolean wildcard = g_str_has_suffix (name, ".*");
++  g_autofree char *base = g_strndup (name, strlen (name) - (wildcard ? 2 : 0));
++
++  if (wildcard && (strcmp (base, "com") == 0 || strcmp (base, "com.oculusdesktop") == 0 ||
++                   strcmp (base, "com.oculusdesktop.Services") == 0))
++    return FALSE;
++
++  if (strcmp (base, "com.oculusdesktop.AppServices") == 0 ||
++      g_str_has_prefix (base, "com.oculusdesktop.AppServices."))
++    return FALSE;
++
++  if (g_str_has_prefix (base, "com.oculusdesktop.Services."))
++    {
++      const char *rest = base + strlen ("com.oculusdesktop.Services.");
++
++      /* Its own, one name each: a wildcard would reach an app whose ID merely starts with this one */
++      if (wildcard || policy >= FLATPAK_POLICY_OWN || app_id == NULL || !g_str_has_prefix (rest, app_id))
++        return FALSE;
++
++      rest += strlen (app_id);
++      return rest[0] == '.' && rest[1] != 0 && strchr (rest + 1, '.') == NULL;
++    }
++
++  return TRUE;
++}
++
+ void
+ flatpak_context_add_bus_filters (FlatpakContext *context,
+                                  const char     *app_id,
+@@ -3604,7 +3637,7 @@ flatpak_context_add_bus_filters (FlatpakContext *context,
+   switch (bus)
+     {
+     case FLATPAK_SESSION_BUS:
+-      if (app_id)
++      if (app_id && oculus_bus_name_allowed (app_id, FLATPAK_POLICY_OWN, NULL))
+         {
+           if (!sandboxed)
+             {
+@@ -3637,7 +3670,7 @@ flatpak_context_add_bus_filters (FlatpakContext *context,
+     {
+       FlatpakPolicy policy = GPOINTER_TO_INT (value);
+ 
+-      if (policy > 0)
++      if (policy > 0 && (bus == FLATPAK_A11Y_BUS || oculus_bus_name_allowed (key, policy, app_id)))
+         flatpak_bwrap_add_arg_printf (bwrap, "--%s=%s",
+                                       flatpak_policy_to_string (policy),
+                                       (char *) key);
+diff --git a/common/flatpak-run-dbus-private.h b/common/flatpak-run-dbus-private.h
+index 8369037..8c0d92b 100644
+--- a/common/flatpak-run-dbus-private.h
++++ b/common/flatpak-run-dbus-private.h
+@@ -39,7 +39,8 @@ gboolean flatpak_run_add_system_dbus_args (FlatpakBwrap          *app_bwrap,
+                                            FlatpakBwrap          *proxy_arg_bwrap,
+                                            FlatpakContextSockets  sockets,
+                                            FlatpakContext        *context,
+-                                           FlatpakRunFlags        flags);
++                                           FlatpakRunFlags        flags,
++                                           const char            *app_id);
+ 
+ gboolean flatpak_run_add_a11y_dbus_args (FlatpakBwrap    *app_bwrap,
+                                          FlatpakBwrap    *proxy_arg_bwrap,
+diff --git a/common/flatpak-run-dbus.c b/common/flatpak-run-dbus.c
+index 5d3c963..a7b84c4 100644
+--- a/common/flatpak-run-dbus.c
++++ b/common/flatpak-run-dbus.c
+@@ -319,7 +319,8 @@ flatpak_run_add_system_dbus_args (FlatpakBwrap          *app_bwrap,
+                                   FlatpakBwrap          *proxy_arg_bwrap,
+                                   FlatpakContextSockets  sockets,
+                                   FlatpakContext        *context,
+-                                  FlatpakRunFlags        flags)
++                                  FlatpakRunFlags        flags,
++                                  const char            *app_id)
+ {
+   gboolean unrestricted, no_proxy;
+   const char *dbus_address = g_getenv ("DBUS_SYSTEM_BUS_ADDRESS");
+@@ -361,7 +362,7 @@ flatpak_run_add_system_dbus_args (FlatpakBwrap          *app_bwrap,
+       flatpak_bwrap_add_args (proxy_arg_bwrap, real_dbus_address, proxy_socket, NULL);
+ 
+       if (!unrestricted)
+-        flatpak_context_add_bus_filters (context, NULL, FLATPAK_SYSTEM_BUS, flags & FLATPAK_RUN_FLAG_SANDBOX, proxy_arg_bwrap);
++        flatpak_context_add_bus_filters (context, app_id, FLATPAK_SYSTEM_BUS, flags & FLATPAK_RUN_FLAG_SANDBOX, proxy_arg_bwrap);
+ 
+       if ((flags & FLATPAK_RUN_FLAG_LOG_SYSTEM_BUS) != 0)
+         flatpak_bwrap_add_args (proxy_arg_bwrap, "--log", NULL);
+diff --git a/common/flatpak-run.c b/common/flatpak-run.c
+index 28577c2..068d9ad 100644
+--- a/common/flatpak-run.c
++++ b/common/flatpak-run.c
+@@ -628,7 +628,7 @@ flatpak_run_add_environment_args (FlatpakBwrap           *bwrap,
+ 
+   flatpak_run_add_socket_args_environment (bwrap, shares, sockets, app_id, instance_id);
+   flatpak_run_add_session_dbus_args (bwrap, proxy_arg_bwrap, sockets, context, flags, app_id);
+-  flatpak_run_add_system_dbus_args (bwrap, proxy_arg_bwrap, sockets, context, flags);
++  flatpak_run_add_system_dbus_args (bwrap, proxy_arg_bwrap, sockets, context, flags, app_id);
+   flatpak_run_add_a11y_dbus_args (bwrap, proxy_arg_bwrap, context, flags, app_id);
+ 
+   /* Must run this before spawning the dbus proxy, to ensure it

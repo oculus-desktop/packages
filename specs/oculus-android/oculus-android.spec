@@ -110,6 +110,10 @@ install -Dpm644 dpc.apk %{buildroot}%{_datadir}/oculus-android/dpc.apk
 %{_unitdir}/oculus-android-binderfs.path
 %{_unitdir}/paths.target.wants/oculus-android-binderfs.path
 %{_datadir}/oculus-app-services/units.d/oculus-android.ini
+%{_datadir}/oculus-app-services/writable.d/oculus-android.ini
+%{_datadir}/oculus-app-services/readable.d/oculus-android.ini
+%{_datadir}/oculus-app-services/commands.d/oculus-android.ini
+%{_libexecdir}/oculus-android-init
 %{_prefix}/lib/waydroid/tools/services/oculus_apk.py
 %{_prefix}/lib/waydroid/tools/services/oculus_dns.py
 %{_prefix}/lib/waydroid/tools/services/oculus_parental.py
