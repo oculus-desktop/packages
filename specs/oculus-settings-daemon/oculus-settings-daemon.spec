@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-daemon
 Version:        27.0
-Release:        22%{?dist}
+Release:        23%{?dist}
 Summary:        Pantheon settings-daemon (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-daemon
-Source0:        %{url}/archive/refs/tags/27.0-21.tar.gz#/oculus-settings-daemon-27.0-21.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-23.tar.gz#/oculus-settings-daemon-27.0-23.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -42,7 +42,7 @@ settings-daemon from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-daemon.
 
 %prep
-%autosetup -n oculus-settings-daemon-27.0-21
+%autosetup -n oculus-settings-daemon-27.0-23
 
 %build
 %meson 
@@ -61,6 +61,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-23
+- App bridge and GPU choice: openbnet can write to a folder on another drive and uses the chosen graphics card
+- Ship the blocked-app facts that 27.0-22 announced: its source was still 27.0-21
+
 * Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-22
 - Report apps that block an OS upgrade
 
