@@ -7,7 +7,7 @@
 
 Name:           oculus-release
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Oculus Desktop release identity and logos
 License:        MIT
 URL:            https://github.com/oculus-desktop/packages
@@ -161,6 +161,10 @@ for i = 1, 36 do
 end}
 
 %changelog
+* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- Show what is being downloaded and installed on the boot splash during updates
+- Stop the title on the update screens covering the progress bar
+
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - Require fedora-remix-logos (official Fedora Remix mark) for the Settings > System attribution
 

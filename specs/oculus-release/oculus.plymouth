@@ -10,7 +10,8 @@ ImageDir=/usr/share/plymouth/themes/oculus
 DialogHorizontalAlignment=.5
 DialogVerticalAlignment=.75
 TitleHorizontalAlignment=.5
-TitleVerticalAlignment=.5
+# Above the middle, so the update screens' title clears their progress bar
+TitleVerticalAlignment=.38
 HorizontalAlignment=.5
 VerticalAlignment=.5
 Transition=none
@@ -31,8 +32,10 @@ UseEndAnimation=false
 UseEndAnimation=false
 
 [updates]
-SuppressMessages=true
-ProgressBarShowPercentComplete=true
+# oculus-app-sync says what it is downloading and installing
+SuppressMessages=false
+# The percentage would cover the message: oculus-app-sync writes it in its line
+ProgressBarShowPercentComplete=false
 UseProgressBar=true
 Title=Installing Updates...
 SubTitle=Do not turn off your computer

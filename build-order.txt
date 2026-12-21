@@ -85,6 +85,7 @@ family
 app-services
 openrgb
 lighting
+fontsd
 audio-network
 settings-disks
 waydroid
