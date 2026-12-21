@@ -89,3 +89,4 @@ audio-network
 settings-disks
 waydroid
 android
+git-credential-manager
