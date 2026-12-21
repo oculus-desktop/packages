@@ -10,10 +10,13 @@
 %global debug_package %{nil}
 %global __strip /bin/true
 %global _build_id_links none
+# The bundled Microsoft library is built for Debian, whose libcurl versions its symbols; Fedora's does not, and loads it
+# all the same. The plain libcurl.so.4 requirement stays.
+%global __requires_exclude ^libcurl[.]so[.]4[(]CURL_OPENSSL_4[)].*$
 
 Name:           git-credential-manager
 Version:        3.0.2
-Release:        1.oculus1%{?dist}
+Release:        2.oculus1%{?dist}
 Summary:        Git credential helper for Azure Repos and other Git hosts
 License:        MIT
 URL:            https://github.com/git-ecosystem/git-credential-manager
@@ -58,5 +61,8 @@ HOME=$PWD %{buildroot}%{_prefix}/lib/git-credential-manager/git-credential-manag
 %{_bindir}/git-credential-manager
 
 %changelog
+* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 3.0.2-2.oculus1
+- Drop the Debian libcurl symbol version from the requirements, which nothing in Fedora provides
+
 * Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 3.0.2-1.oculus1
 - Initial package

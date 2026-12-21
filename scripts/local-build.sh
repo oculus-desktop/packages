@@ -65,7 +65,10 @@ while read -r n; do
   spectool -g -C ~/rpmbuild/SOURCES $spec >/dev/null 2>&1   # extra sources (Source1...) of the spec; Source0 is already there
   cp /pk/specs/oculus-$n/*.patch ~/rpmbuild/SOURCES/ 2>/dev/null || true   # PatchN files that live next to the spec
   fi
-  { dnf -y --refresh builddep $spec && rpmbuild -bb $spec; } > $L 2>&1 \
+  # A package that follows upstream by itself must also install: a release can ask for libraries Fedora does not have,
+  # and the OS image would be the first to find out. --downloadonly resolves the dependencies and installs nothing.
+  check=true; [ ! -f /pk/specs/oculus-$n/UPSTREAM ] || check="dnf -y install --downloadonly /root/rpmbuild/RPMS/*/*.rpm"
+  { dnf -y --refresh builddep $spec && rpmbuild -bb $spec && eval "$check"; } > $L 2>&1 \
     && { rm -f $stale; cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \
     || echo "FAIL $n  ($(grep -m1 -E "ERROR|No match|error:" $L | cut -c1-140))"
 done < <(if [ -n "$ONLY" ]; then echo $ONLY | tr " " "\n"; else cat /pk/build-order.txt; fi)
