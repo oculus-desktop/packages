@@ -37,6 +37,9 @@ When we need a newer version than the Fedora we ship (GLib 2.91 for XDG Intents)
 - The daily `follow-upstream` workflow runs it, builds the result and commits only if it builds. It opens an issue when stable Fedora catches up and the rebuild can be dropped.
 - Add the package to `build-order.txt` before anything that builds against it, and upgrade it explicitly in `os-image` and `flatpak-remote`.
 
+## Following the Fedora we ship
+A patched rebuild that should stay on the current Fedora release (not run ahead like the Rawhide ones) has `specs/oculus-<name>/FEDORA` (`package=<source package>`, optionally `series=`) next to its `REBUILD` and `oculus-*.patch` files. `scripts/follow-fedora.sh <name>` takes the source package of the Fedora release we ship (`FEDORA_VERSION`, default 45, updates included), checks its signature and replaces the spec and sources, keeping our patches; the daily `follow-upstream` workflow builds the result and commits it only if it builds (an issue is opened when it doesn't, so a patch that no longer applies shows up). Drop the rebuild when Fedora carries the change itself. Example: `oculus-accountsservice`.
+
 ## Pantheon forks
 Fedora 45 does not ship Pantheon, so we fork the needed elementary repos as `oculus-desktop/oculus-<name>` and package them here. See [COMPONENTS.md](COMPONENTS.md).
 

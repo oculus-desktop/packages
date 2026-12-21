@@ -1,7 +1,8 @@
 #!/bin/bash
 # Usage: scripts/apply-source-rpm.sh <name> <source.rpm>
 # Puts a Fedora source package into specs/oculus-<name> (spec and sources), as a rebuild with an ".oculus1" release.
-# specs/oculus-<name>/RAWHIDE says which source package it is and which version series are accepted:
+# specs/oculus-<name>/RAWHIDE (or FEDORA, set MARKER=FEDORA: the Fedora we ship, see scripts/follow-fedora.sh) says which
+# source package it is and which version series are accepted (a FEDORA marker may leave series out: any version):
 #     package=glib2
 #     series=2.91 2.92
 # Our own patches in that directory are kept and added to the new spec: oculus-*.patch changes what we ship,
@@ -15,10 +16,15 @@ srpm=$(realpath "${2:?source rpm}")
 cd "$(dirname "$0")/.."
 dir=${SPECS_DIR:-specs}/oculus-$name
 spec=$dir/oculus-$name.spec
+marker=${MARKER:-RAWHIDE}
+[ "$marker" = RAWHIDE ] || [ "$marker" = FEDORA ] || { echo "MARKER is RAWHIDE or FEDORA" >&2; exit 1; }
+source_name=Rawhide
+[ "$marker" = FEDORA ] && source_name=Fedora
 
-package=$(sed -n 's/^package=//p' "$dir/RAWHIDE")
-series=$(sed -n 's/^series=//p' "$dir/RAWHIDE")
-[ -n "$package" ] && [ -n "$series" ] || { echo "$dir/RAWHIDE needs package= and series=" >&2; exit 1; }
+package=$(sed -n 's/^package=//p' "$dir/$marker")
+series=$(sed -n 's/^series=//p' "$dir/$marker")
+[ -n "$package" ] || { echo "$dir/$marker needs package=" >&2; exit 1; }
+[ -n "$series" ] || [ "$marker" = FEDORA ] || { echo "$dir/$marker needs series=" >&2; exit 1; }
 
 header() { rpm -qp --nosignature --qf "%{$1}" "$srpm"; }
 found=$(header NAME) version=$(header VERSION) release=$(header RELEASE)
@@ -29,6 +35,7 @@ safe='^[A-Za-z0-9._~^+]+$'
 [[ $version =~ $safe && $release =~ $safe ]] || { echo "refusing odd version: $version-$release" >&2; exit 1; }
 
 accepted=0
+[ -n "$series" ] || accepted=1
 for s in $series; do [[ $version == "$s" || $version == "$s".* ]] && accepted=1; done
 [ "$accepted" = 1 ] || { echo "$name: $version is outside the accepted series ($series)"; exit 3; }
 
@@ -60,9 +67,9 @@ for patch in "$dir"/oculus-*.patch "$dir"/build-*.patch; do
     sed -i "${last}a Patch:          $(basename "$patch")" "$new"
 done
 entry="* $(LC_ALL=C date -u '+%a %b %d %Y') Oculus Desktop <noreply@oculus-desktop.invalid> - $version-$release.oculus1"
-sed -i "/^%changelog/a $entry\\n- Rebuild of Fedora Rawhide's $package $version-$release\\n" "$new"
+sed -i "/^%changelog/a $entry\\n- Rebuild of $source_name's $package $version-$release\\n" "$new"
 
 # Replace the previous sources; the markers and our own patches stay
-find "$dir" -maxdepth 1 -type f ! -name RAWHIDE ! -name REBUILD ! -name 'oculus-*.patch' ! -name 'build-*.patch' -delete
+find "$dir" -maxdepth 1 -type f ! -name RAWHIDE ! -name FEDORA ! -name REBUILD ! -name 'oculus-*.patch' ! -name 'build-*.patch' -delete
 cp "$work"/* "$dir/"
 echo "$name: now $version-$release.oculus1"

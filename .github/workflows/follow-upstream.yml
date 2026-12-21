@@ -1,7 +1,7 @@
 name: Follow upstream releases
 
 # Packages with a specs/oculus-<name>/UPSTREAM file follow that project's releases by themselves, and packages with a
-# RAWHIDE file follow Fedora Rawhide's source package. A new release is built
+# RAWHIDE file follow Fedora Rawhide's source package, and packages with a FEDORA file follow the Fedora we ship. A new release is built
 # first and committed only when it builds, so a release that doesn't can't hold up other packages.
 on:
   schedule:
@@ -65,6 +65,12 @@ jobs:
               4) issue "$name: Fedora has caught up, drop our rebuild" "Remove specs/oculus-$name, its build-order.txt line and its use in os-image and flatpak-remote." ;;
               *) failed=1 ;;
             esac
+          done
+          # Patched rebuilds that stay on the Fedora we ship: its updates arrive by themselves, our patches are kept
+          for marker in specs/*/FEDORA; do
+            dir=$(dirname "$marker") name=${dir#specs/oculus-}
+            scripts/follow-fedora.sh "$name" || { failed=1; continue; }
+            publish "$name" Fedora
           done
           if [ "$changed" = 1 ]; then
             git push

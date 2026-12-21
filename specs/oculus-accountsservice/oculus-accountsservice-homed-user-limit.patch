@@ -1,0 +1,24 @@
+daemon: list homed users when the system has many local accounts
+
+entry_generator_homed() compares MAX_LOCAL_USERS (50) with the number of
+local users, but that count includes every /etc/shadow entry, system
+accounts too. On a normal install it passes 50, so homed users are never
+listed: their D-Bus objects disappear on the first reload, or come back
+as non-homed users that read a different store. Compare with the number
+of users already listed instead.
+
+Oculus Desktop: screen time limits for homed child accounts. Not yet
+submitted upstream. Remove when accountsservice lists homed users
+independently of the number of system accounts.
+
+--- a/src/daemon.c	2026-12-21 13:15:38.469565946 -0500
++++ b/src/daemon.c	2026-12-21 13:15:38.477566309 -0500
+@@ -709,7 +709,7 @@
+ 
+         /* Every ieration */
+         s = *state;
+-        if (g_hash_table_size (local_users) < MAX_LOCAL_USERS) {
++        if (g_hash_table_size (users) < MAX_LOCAL_USERS) {
+                 g_autofree char *status = NULL;
+ 
+                 homed_clear_pwent (&s->pwent);

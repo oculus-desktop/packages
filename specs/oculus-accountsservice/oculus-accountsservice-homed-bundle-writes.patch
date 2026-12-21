@@ -1,0 +1,355 @@
+user: write extension changes to a homed record in bundles
+
+Each changed extension property (the interfaces malcontent sets one at a
+time: session limits, app filter, web filter) made the daemon rewrite the
+homed record twice, once online and once offline. systemd-homed allows 30
+update attempts a minute per home, so saving limits failed partway, and
+the child could not sign in for up to a minute. malcontent reports the
+failure as "User N does not exist".
+
+Collect the changes for a second, then write them in one update, at least
+10 seconds after the last write. A failed write is retried every 30
+seconds, up to 10 times; pending changes are written when the daemon
+stops, and the unit now stops before systemd-homed. Extension settings
+that older versions kept in /var/lib/AccountsService/users are moved
+into the record on first load. Users that are not homed are unchanged.
+
+A save reports success before it is written; a crash in that window loses
+it. Oculus Desktop: Family Safety and Screen Time & Limits. Not yet
+submitted upstream. Remove when accountsservice writes homed records
+without per-property rewrites.
+
+--- a/data/accounts-daemon.service.in	2026-12-21 13:31:07.797756599 -0500
++++ b/data/accounts-daemon.service.in	2026-12-21 13:31:07.797756599 -0500
+@@ -11,6 +11,9 @@
+ # systemd.
+ After=systemd-tmpfiles-setup.service
+ 
++# Stops before homed does, which still has to take changes not yet written
++After=systemd-homed.service
++
+ [Service]
+ Type=dbus
+ BusName=org.freedesktop.Accounts
+--- a/src/main.c	2026-12-21 13:31:07.793756417 -0500
++++ b/src/main.c	2026-12-21 13:31:07.794756463 -0500
+@@ -33,6 +33,7 @@
+ #include <glib-unix.h>
+ 
+ #include "daemon.h"
++#include "user.h"
+ #include "util.h"
+ 
+ #define NAME_TO_CLAIM "org.freedesktop.Accounts"
+@@ -283,6 +284,8 @@
+ 
+         g_debug ("exiting");
+ 
++        user_write_pending_extensions ();
++
+         free_dirs ();
+         free_machine_id ();
+ 
+--- a/src/user.c	2026-12-21 13:31:07.787756145 -0500
++++ b/src/user.c	2026-12-21 13:31:07.787756145 -0500
+@@ -58,6 +58,17 @@
+ 
+ #define ICON_FILE_MAX_SIZE 1048576
+ 
++/* Extension properties of homed users are set one at a time, but homed counts
++ * every rewrite of a home record against a limit of 30 attempts a minute, which
++ * also covers signing in. So changes are gathered and written together. */
++#define EXTENSION_WRITE_DELAY 1    /* seconds to wait for further changes */
++#define EXTENSION_WRITE_SPACING 10 /* seconds at least between two writes */
++#define EXTENSION_RETRY_DELAY 30
++#define EXTENSION_WRITE_ATTEMPTS 10
++
++/* Users with changes that are not yet in their home record; holds references */
++static GList *users_with_pending_extensions;
++
+ struct User
+ {
+         AccountsUserSkeleton parent;
+@@ -90,6 +101,11 @@
+ 
+         gchar               *blob_dir;
+         json_object         *json_extension;
++        gboolean             extensions_pending; /* json_extension is newer than the record */
++        gboolean             extensions_imported; /* the local file's values are in json_extension */
++        guint                extension_write_id;
++        guint                extension_write_failures;
++        gint64               extensions_written_at;
+ 
+         guint               *extension_ids;
+         guint                n_extension_ids;
+@@ -103,6 +119,7 @@
+ } UserClass;
+ 
+ static void user_accounts_user_iface_init (AccountsUserIface *iface);
++static void user_import_local_extensions (User *user);
+ static void user_update_from_keyfile (User     *user,
+                                       GKeyFile *keyfile);
+ 
+@@ -822,14 +839,17 @@
+         }
+ 
+         /* We put all the extension-related properties in a special namespace */
+-        if (json_object_object_get_ex (root, "org.freedesktop.Accounts", &member)) {
++        if (!user->extensions_pending &&
++            json_object_object_get_ex (root, "org.freedesktop.Accounts", &member)) {
+                 if (json_object_get_type (member) != json_type_object)
+                         /* This isn't an assert, because unlike the other settings this is nonstandard.
+                          * homed should always give us valid JSON for the standard records, but for this
+                          * one it's completely undefined and thus homed makes no attempt to validate it */
+                         g_critical ("Our JSON extension field is invalid!");
+-                else
++                else {
++                        json_object_put (user->json_extension);
+                         user->json_extension = json_object_get (member);
++                }
+         }
+ 
+         /* Some properties we can set only once we have all the data about the user */
+@@ -860,6 +880,9 @@
+ 
+         user_reset_icon_file (user);
+ 
++        if (!user->extensions_pending)
++                user_import_local_extensions (user);
++
+         g_object_thaw_notify (G_OBJECT (user));
+ }
+ 
+@@ -1450,21 +1473,13 @@
+ }
+ 
+ static void
+-user_extension_set_printed (GDBusConnection *bus,
+-                            User            *user,
+-                            const char      *iface_name,
+-                            const char      *prop_name,
+-                            const char      *printed,
+-                            GError         **error)
++user_json_set_extension (User       *user,
++                         const char *iface_name,
++                         const char *prop_name,
++                         const char *printed)
+ {
+         json_object *iface = NULL;
+ 
+-        if (!user_get_uses_homed (user)) {
+-                g_key_file_set_value (user->keyfile, iface_name, prop_name, printed);
+-                save_extra_data (user);
+-                return;
+-        }
+-
+         if (!user->json_extension)
+                 user->json_extension = json_object_new_object ();
+ 
+@@ -1486,9 +1501,174 @@
+                 json_object_object_del (user->json_extension, iface_name);
+         if (json_object_object_length (user->json_extension) == 0)
+                 json_object_put (g_steal_pointer (&user->json_extension));
++}
++
++static gboolean write_extensions_timeout (gpointer data);
++
++static void
++schedule_extension_write (User *user,
++                          guint delay)
++{
++        gint64 wait = delay * G_TIME_SPAN_SECOND;
++
++        if (user->extension_write_id != 0)
++                return;
++
++        if (user->extensions_written_at != 0)
++                wait = MAX (wait, user->extensions_written_at + EXTENSION_WRITE_SPACING * G_TIME_SPAN_SECOND - g_get_monotonic_time ());
++
++        user->extension_write_id = g_timeout_add (wait / G_TIME_SPAN_MILLISECOND, write_extensions_timeout, user);
++}
++
++static void
++queue_extension_write (User *user)
++{
++        if (!user->extensions_pending) {
++                user->extensions_pending = TRUE;
++                user->extension_write_failures = 0;
++                users_with_pending_extensions = g_list_prepend (users_with_pending_extensions, g_object_ref (user));
++        }
+ 
+-        /* Commit the changes to homed */
+-        save_homed_extra_data (bus, user, error);
++        schedule_extension_write (user, EXTENSION_WRITE_DELAY);
++}
++
++static void
++extensions_done (User *user)
++{
++        g_clear_handle_id (&user->extension_write_id, g_source_remove);
++        user->extensions_pending = FALSE;
++        users_with_pending_extensions = g_list_remove (users_with_pending_extensions, user);
++        g_object_unref (user);
++}
++
++/* Versions that did not list homed users could keep their extension properties
++ * in the local file. Those were the ones in effect, so they move to the record. */
++static void
++user_import_local_extensions (User *user)
++{
++        g_autofree gchar *filename = NULL;
++        g_auto (GStrv) groups = NULL;
++        gboolean found = FALSE;
++
++        g_autoptr (GKeyFile) key_file = g_key_file_new ();
++
++        filename = g_build_filename (get_userdir (), accounts_user_get_user_name (ACCOUNTS_USER (user)), NULL);
++        if (!g_key_file_load_from_file (key_file, filename, 0, NULL))
++                return;
++
++        groups = g_key_file_get_groups (key_file, NULL);
++        for (gsize i = 0; groups[i] != NULL; i++) {
++                g_auto (GStrv) keys = NULL;
++
++                if (g_str_equal (groups[i], "User"))
++                        continue;
++
++                keys = g_key_file_get_keys (key_file, groups[i], NULL, NULL);
++                for (gsize j = 0; keys != NULL && keys[j] != NULL; j++) {
++                        g_autofree gchar *value = g_key_file_get_value (key_file, groups[i], keys[j], NULL);
++
++                        user_json_set_extension (user, groups[i], keys[j], value);
++                        found = TRUE;
++                }
++        }
++
++        if (found) {
++                user->extensions_imported = TRUE;
++                queue_extension_write (user);
++        }
++}
++
++static void
++remove_imported_extensions (User *user)
++{
++        g_autofree gchar *filename = NULL;
++        g_autofree gchar *data = NULL;
++        g_auto (GStrv) groups = NULL;
++
++        g_autoptr (GKeyFile) key_file = g_key_file_new ();
++        g_autoptr (GError) error = NULL;
++
++        filename = g_build_filename (get_userdir (), accounts_user_get_user_name (ACCOUNTS_USER (user)), NULL);
++        if (!g_key_file_load_from_file (key_file, filename, G_KEY_FILE_KEEP_COMMENTS, NULL))
++                return;
++
++        groups = g_key_file_get_groups (key_file, NULL);
++        for (gsize i = 0; groups[i] != NULL; i++) {
++                if (g_str_equal (groups[i], "User"))
++                        continue;
++                g_key_file_remove_group (key_file, groups[i], NULL);
++                g_key_file_remove_group (user->keyfile, groups[i], NULL);
++        }
++
++        data = g_key_file_to_data (key_file, NULL, NULL);
++        if (!g_file_set_contents (filename, data, -1, &error))
++                g_warning ("Failed to update %s: %s", filename, error->message);
++}
++
++static void
++write_extensions (User *user)
++{
++        g_autoptr (GDBusConnection) bus = NULL;
++        g_autoptr (GError) error = NULL;
++
++        g_clear_handle_id (&user->extension_write_id, g_source_remove);
++
++        bus = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, &error);
++        if (bus != NULL)
++                save_homed_extra_data (bus, user, &error);
++        user->extensions_written_at = g_get_monotonic_time ();
++
++        if (error == NULL) {
++                if (user->extensions_imported) {
++                        user->extensions_imported = FALSE;
++                        remove_imported_extensions (user);
++                }
++                extensions_done (user);
++        } else if (++user->extension_write_failures < EXTENSION_WRITE_ATTEMPTS) {
++                g_warning ("Failed to store properties of %s with homed, will try again: %s",
++                           accounts_user_get_user_name (ACCOUNTS_USER (user)), error->message);
++                schedule_extension_write (user, EXTENSION_RETRY_DELAY);
++        } else {
++                g_warning ("Failed to store properties of %s with homed, giving up: %s",
++                           accounts_user_get_user_name (ACCOUNTS_USER (user)), error->message);
++                extensions_done (user);
++        }
++}
++
++static gboolean
++write_extensions_timeout (gpointer data)
++{
++        User *user = data;
++
++        user->extension_write_id = 0;
++        write_extensions (user);
++
++        return G_SOURCE_REMOVE;
++}
++
++void
++user_write_pending_extensions (void)
++{
++        g_autoptr (GList) users = g_list_copy (users_with_pending_extensions);
++
++        for (GList *l = users; l != NULL; l = l->next)
++                write_extensions (l->data);
++}
++
++static void
++user_extension_set_printed (User       *user,
++                            const char *iface_name,
++                            const char *prop_name,
++                            const char *printed)
++{
++        if (!user_get_uses_homed (user)) {
++                g_key_file_set_value (user->keyfile, iface_name, prop_name, printed);
++                save_extra_data (user);
++                return;
++        }
++
++        user_json_set_extension (user, iface_name, prop_name, printed);
++        queue_extension_write (user);
+ }
+ 
+ static void throw_error (GDBusMethodInvocation *context,
+@@ -1535,18 +1715,7 @@
+         prev = user_extension_get_printed (user, interface->name, property->name);
+ 
+         if (!prev || !g_str_equal (printed, prev)) {
+-                g_autoptr (GError) error = NULL;
+-
+-                user_extension_set_printed (g_dbus_method_invocation_get_connection (invocation),
+-                                            user,
+-                                            interface->name,
+-                                            property->name,
+-                                            printed,
+-                                            &error);
+-                if (error != NULL) {
+-                        throw_error (invocation, ERROR_FAILED, "Failed to store property with homed: %s", error->message);
+-                        return;
+-                }
++                user_extension_set_printed (user, interface->name, property->name, printed);
+ 
+                 /* Emit a change signal.  Use invalidation
+                  * because the data may not be world-readable.
+--- a/src/user.h	2026-12-21 13:31:07.790756281 -0500
++++ b/src/user.h	2026-12-21 13:31:07.790756281 -0500
+@@ -79,6 +79,7 @@
+ void           user_changed (User *user);
+ 
+ void           user_save (User *user);
++void           user_write_pending_extensions (void);
+ 
+ const gchar *  user_get_user_name (User *user);
+ gboolean       user_get_system_account (User *user);

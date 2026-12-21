@@ -18,6 +18,7 @@ default-settings
 mutter
 gnome-online-accounts
 gvfs
+accountsservice
 malcontent
 xdg-dbus-proxy
 flatpak
