@@ -4,11 +4,11 @@
 
 Name:           oculus-onboarding
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon onboarding (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-onboarding
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-onboarding-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-onboarding-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ onboarding from the elementary OS Pantheon desktop, built from the Oculus Deskto
 fork of https://github.com/elementary/onboarding.
 
 %prep
-%autosetup -n oculus-onboarding-27.0-6
+%autosetup -n oculus-onboarding-27.0-7
 
 %build
 %meson 
@@ -56,6 +56,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- Offer dictation once, to new and existing accounts, with a metered-connection prompt
+
 * Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - Offer to set up PIN sign-in, also to accounts that finished onboarding before
 

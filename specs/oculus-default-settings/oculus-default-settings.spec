@@ -5,11 +5,11 @@
 %global debug_package %{nil}
 Name:           oculus-default-settings
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon default-settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-default-settings
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-default-settings-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-default-settings-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -30,7 +30,7 @@ default-settings from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/default-settings.
 
 %prep
-%autosetup -n oculus-default-settings-27.0-4
+%autosetup -n oculus-default-settings-27.0-5
 
 %build
 %meson -Dappcenter-flatpak=false
@@ -78,6 +78,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- No Pantheon Super+V override: the dictation service adds the shortcut for every account
+
 * Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - Preinstall Fonts in place of GNOME Font Viewer
 

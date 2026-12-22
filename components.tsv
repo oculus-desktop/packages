@@ -14,12 +14,12 @@ stylesheet	8.2.2	27.0-1
 icons	9.0.0	27.0-4
 sound-theme	1.1.0	27.0-1
 wallpapers	8.0.0	27.0-1
-default-settings	8.1.1	27.0-4
+default-settings	8.1.1	27.0-5
 pantheon-agent-polkit	8.1.0	27.0-5
 portals	8.3.0	27.0-12
 notifications	8.1.2	27.0-2
 quick-settings	1.4.0	27.0-9
-onboarding	8.1.0	27.0-6
+onboarding	8.1.0	27.0-7
 panel-bluetooth	9.0.0	27.0-2
 panel-datetime	9.0.0	27.0-2
 panel-keyboard	9.0.0	27.0-3
@@ -36,7 +36,7 @@ settings-sound	8.0.3	27.0-2
 settings-system	8.2.3	27.0-9
 settings-useraccounts	9.0.0	27.0-8
 settings-power	9.0.0	27.0-6
-settings-keyboard	9.0.0	27.0-8
+settings-keyboard	9.0.0	27.0-9
 settings-applications	8.3.1	27.0-10
 settings-bluetooth	8.0.1	27.0-2
 settings-mouse-touchpad	9.0.0	27.0-3
