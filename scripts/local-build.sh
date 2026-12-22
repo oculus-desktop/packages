@@ -52,6 +52,7 @@ while read -r n; do
   deps=$(local_deps "$n" "$spec")
   [ -z "$deps" ] || h=$( { echo "$h"; for d in $deps; do echo "$d $(cat /out/repo/.done-$d 2>/dev/null)"; done; } | sha256sum | cut -d" " -f1)
   [ "$(cat /out/repo/.done-$n 2>/dev/null)" = "$h" ] && { echo "skip $n"; continue; }
+  echo "START $n ($(date +%H:%M:%S))"   # the log shows what is building while it builds, not only when it is done
   rm -rf ~/rpmbuild; mkdir -p ~/rpmbuild/SOURCES
   # The builds this one replaces. They stay until it succeeds: the repo metadata lists them, and a package can
   # need its own previous build to build (glib2-devel through its BuildRequires)
