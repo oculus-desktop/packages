@@ -5,7 +5,7 @@ wingpanel	9.0.0	27.0-11
 dock	9.0.0	27.0-10
 greeter	8.1.2	27.0-13
 session-settings	8.1.0	27.0-8
-settings-daemon	9.0.0	27.0-23
+settings-daemon	9.0.0	27.0-24
 settings	9.0.0	27.0-3
 applications-menu	8.0.4	27.0-10
 files	7.3.4	27.0-12
@@ -37,7 +37,7 @@ settings-system	8.2.3	27.0-9
 settings-useraccounts	9.0.0	27.0-8
 settings-power	9.0.0	27.0-6
 settings-keyboard	9.0.0	27.0-8
-settings-applications	8.3.1	27.0-9
+settings-applications	8.3.1	27.0-10
 settings-bluetooth	8.0.1	27.0-2
 settings-mouse-touchpad	9.0.0	27.0-3
 settings-security-privacy	8.0.3	27.0-9
@@ -69,7 +69,7 @@ lighting	27.0	27.0-7
 audio-network	27.0	27.0-2
 android	27.0	27.0-6
 keyring	27.0	27.0-3
-settings-disks	27.0	27.0-3
+settings-disks	27.0	27.0-7
 devices	27.0	27.0-1
 fontsd	27.0	27.0-1	fonts
 afterimage	27.0	27.0-5

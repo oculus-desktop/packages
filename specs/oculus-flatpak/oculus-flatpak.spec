@@ -25,7 +25,7 @@
 
 Name:           flatpak
 Version:        1.19.0^really%{real_flatpak_version}
-Release:        1.oculus8%{?dist}
+Release:        1.oculus9%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPL-2.1-or-later
@@ -41,8 +41,12 @@ Patch:          oculus-flatpak-browser-policy.patch
 Patch:          oculus-flatpak-contracts.patch
 # An app may ship services the OS installs (oculus-app-services): only from Oculus Apps, and only approved access
 Patch:          oculus-flatpak-app-services.patch
+# Game launchers get the partitions the Disks page flags for games, looked up every time they start
+Patch:          oculus-flatpak-game-drives.patch
 Source2:        oculus-firefox-policies.json
 Source3:        oculus-chromium-policy.json
+# The apps (from the Oculus remote) that get the partitions flagged for games
+Source4:        oculus-game-launchers.conf
 
 %if 0%{?fedora}
 # Add Fedora flatpak repositories
@@ -204,6 +208,10 @@ install -D -p -m 0644 -t %{buildroot}%{_unitdir} %{SOURCE1}
 install -D -p -m 0644 %{SOURCE2} %{buildroot}%{_datadir}/oculus/browser-policies/firefox/policies.json
 install -D -p -m 0644 %{SOURCE3} %{buildroot}%{_datadir}/oculus/browser-policies/chromium/managed/oculus.json
 
+# Read by flatpak-run (oculus-flatpak-game-drives.patch); the flags themselves are written by the Disks page
+install -D -p -m 0644 %{SOURCE4} %{buildroot}%{_datadir}/oculus/game-launchers.conf
+install -d -m 0755 %{buildroot}%{_sysconfdir}/oculus/game-drives.d
+
 %find_lang %{name}
 
 
@@ -241,6 +249,9 @@ fi
 # paths in doc.
 %doc %{_pkgdocdir}
 %{_datadir}/oculus/browser-policies
+%{_datadir}/oculus/game-launchers.conf
+%dir %{_sysconfdir}/oculus
+%dir %{_sysconfdir}/oculus/game-drives.d
 %{_bindir}/flatpak
 %{_bindir}/flatpak-bisect
 %{_bindir}/flatpak-coredumpctl
@@ -317,6 +328,9 @@ fi
 
 
 %changelog
+* Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus9
+- Game launchers get the partitions flagged for games in System Settings > Disks, wherever they are mounted
+
 * Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus8
 - Give an app only its own service names and confine app service access
 

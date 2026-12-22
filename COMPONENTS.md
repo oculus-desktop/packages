@@ -13,7 +13,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | dock | 9.0.0 | 27.0-10 | Recent documents in item menus |
 | greeter | 8.1.2 | 27.0-13 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 27.0-7 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| settings-daemon | 9.0.0 | 27.0-23 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
+| settings-daemon | 9.0.0 | 27.0-24 | bootc system-update provider (reads the root-published `/run/oculus` snapshot; `pkexec bootc upgrade`), no PackageKit by default (`-Dpackagekit` option); update notifications come from os-image `oculus-update-notifier`; notifies when NVIDIA Secure Boot key enrollment is needed (`/run/oculus/mok-status.json`), no Drivers backend; downstream only (elementary does not take AI-assisted patches) |
 | settings | 9.0.0 | 27.0-3 |  |
 | applications-menu | 8.0.4 | 27.0-9 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | files | 7.3.4 | 27.0-12 | drags also offer portal file transfer, so Flatpak apps can read dropped files; downstream only |
@@ -49,7 +49,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-locale | 8.0.4 | 27.0-3 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
 | settings-datetime | 9.0.0 | 27.0-4 | systemd-timedated + chronyd; NTP sync state; downstream only |
 | settings-keyboard | 9.0.0 | 27.0-8 |  |
-| settings-applications | 8.3.1 | 27.0-9 |  |
+| settings-applications | 8.3.1 | 27.0-10 |  |
 | settings-bluetooth | 8.0.1 | 27.0-1 |  |
 | settings-mouse-touchpad | 9.0.0 | 27.0-3 |  |
 | settings-screentime-limits | 8.0.2 | 27.0-6 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
@@ -75,7 +75,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | waydroid | 1.6.3 | 1.6.3-4.oculus1 | patched rebuild of Fedora's package (`specs/oculus-waydroid`, REBUILD): applies parental controls to Android apps, hardens the container and can render on NVIDIA; os-image takes it with `dnf upgrade` |
 | lighting | | 27.0-7 | RGB lighting control: service, music listener and Lighting settings plug (`oculus-desktop/oculus-lighting`); the app is a Flatpak; see `docs/adr/0022-rgb-lighting.md`. Downstream only |
 | audio-network | | 27.0-2 | Share audio between your own devices over the tailnet: session service `com.oculusdesktop.AudioNetwork1` (`oculus-desktop/oculus-audio-network`); the Network tab is in Sound settings; see `docs/adr/0027-network-audio.md`. Downstream only |
-| settings-disks | | 27.0-3 | Disks page for System Settings: drives, partitions, health and encryption (`oculus-desktop/oculus-settings-disks`); see `docs/adr/0025-disks.md`. Downstream only |
+| settings-disks | | 27.0-7 | Disks page for System Settings: drives, partitions, health and encryption (`oculus-desktop/oculus-settings-disks`); see `docs/adr/0025-disks.md`. Downstream only |
 | openrgb | | 1.1-1.oculus1 | patched rebuild ahead of Fedora (not a fork): runs unprivileged on a Unix socket, i2c detection switch; vendored source |
 | git-credential-manager | | 3.0.2-2.oculus1 | upstream's release build, repacked (not a fork); follows upstream releases |
 | accountsservice | 26.27.3 | 26.27.3-2.oculus1 | patched rebuild of Fedora's package (`specs/oculus-accountsservice`, REBUILD, FEDORA: follows Fedora 45 updates by itself): homed users are listed on systems with 50 or more local accounts (the limit counted system accounts, so homed users vanished from the daemon), and parental controls of homed users are written in bundles (one record update per change instead of two per property; systemd-homed allows 30 a minute, so saving screen time limits failed partway); drop if upstream fixes both |

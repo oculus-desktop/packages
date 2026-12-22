@@ -1,0 +1,221 @@
+From: Oculus Desktop <noreply@oculus-desktop.invalid>
+Subject: flatpak-run: give game launchers the partitions flagged for games
+
+The Disks page of System Settings flags a partition "Use For Games": a file named after its filesystem UUID in
+/etc/oculus/game-drives.d, wherever the partition is mounted. An app from the Oculus remote whose ID is in
+/usr/share/oculus/game-launchers.conf gets the mount points of the flagged partitions, read-write, every time it
+starts. The partition is found by UUID (/dev/disk/by-uuid) and recognised in /proc/self/mountinfo by its source device;
+the system, home folders and the places the sandbox is built from are never bound. `flatpak override
+--nofilesystem=<path>` still takes one away. A launcher that is already running keeps the mounts it started with.
+Downstream only.
+
+---
+diff --git a/common/flatpak-run.c b/common/flatpak-run.c
+index 28577c2..966fd4c 100644
+--- a/common/flatpak-run.c
++++ b/common/flatpak-run.c
+@@ -1598,6 +1598,195 @@ flatpak_run_add_chrome_policy_args (FlatpakBwrap         *bwrap,
+ }
+ #endif  /* HAVE_LIBMALCONTENT */
+ 
++/* Oculus Desktop: game drives. The Disks page of System Settings flags a partition "Use For Games": one file named
++ * after the filesystem's UUID in /etc/oculus/game-drives.d, wherever the partition is mounted. A game launcher from the
++ * Oculus remote (an app ID in game-launchers.conf) gets the flagged partitions' mount points, read-write, every time it
++ * starts: nothing is stored per app or per user, and the drives can be used for anything else as well. A running
++ * launcher keeps the mounts it started with. The user can still take one away with --nofilesystem=<path>. */
++#define OCULUS_GAME_LAUNCHERS "/usr/share/oculus/game-launchers.conf"
++#define OCULUS_GAME_DRIVES "/etc/oculus/game-drives.d"
++#define OCULUS_GAME_REMOTE "oculus"
++
++static gboolean
++oculus_game_launcher_listed (const char *list_path,
++                             const char *app_id)
++{
++  g_autofree char *contents = NULL;
++  g_auto(GStrv) lines = NULL;
++
++  if (!g_file_get_contents (list_path, &contents, NULL, NULL))
++    return FALSE;
++
++  lines = g_strsplit (contents, "\n", -1);
++  for (gsize i = 0; lines[i] != NULL; i++)
++    {
++      const char *line = g_strstrip (lines[i]);
++
++      if (line[0] != '\0' && line[0] != '#' && g_str_equal (line, app_id))
++        return TRUE;
++    }
++
++  return FALSE;
++}
++
++/* /proc/self/mountinfo writes a space, tab, newline and backslash in a path as \040 and the like */
++static char *
++oculus_unescape_mount_path (const char *field)
++{
++  GString *out = g_string_new (NULL);
++
++  for (const char *p = field; *p != '\0'; p++)
++    {
++      if (p[0] == '\\' && g_ascii_isdigit (p[1]) && g_ascii_isdigit (p[2]) && g_ascii_isdigit (p[3]))
++        {
++          g_string_append_c (out, (char) (((p[1] - '0') << 6) | ((p[2] - '0') << 3) | (p[3] - '0')));
++          p += 3;
++        }
++      else
++        g_string_append_c (out, *p);
++    }
++
++  return g_string_free (out, FALSE);
++}
++
++/* Only a place that is a data drive's own: never the system, a home folder or anything the sandbox is built from,
++ * and nothing flatpak's --filesystem syntax or a path list would misread */
++static gboolean
++oculus_game_mount_allowed (const char *path)
++{
++  static const char *const exact[] = { "/", "/boot", "/efi", "/usr", "/etc", "/var", "/home", "/sysroot", "/run",
++                                       "/tmp", "/opt", "/srv", "/root", "/var/mnt", "/run/media", "/media", "/mnt", NULL };
++  static const char *const below[] = { "/usr/", "/etc/", "/boot/", "/efi/", "/sysroot/", "/proc/", "/sys/", "/dev/",
++                                       "/home/", "/var/home/", "/var/lib/", "/var/log/", "/var/cache/", "/var/tmp/",
++                                       "/root/", "/run/user/", "/run/flatpak/", "/app/", NULL };
++
++  if (path == NULL || path[0] != '/' || strstr (path, "/../") != NULL || g_str_has_suffix (path, "/.."))
++    return FALSE;
++
++  for (const char *p = path; *p != '\0'; p++)
++    if ((guchar) *p < 0x20 || *p == 0x7f || *p == ';' || *p == ':')
++      return FALSE;
++
++  if (g_strv_contains (exact, path))
++    return FALSE;
++
++  for (gsize i = 0; below[i] != NULL; i++)
++    if (g_str_has_prefix (path, below[i]))
++      return FALSE;
++
++  return TRUE;
++}
++
++/* The mount points, as strings, of the filesystems flagged in drives_dir. A filesystem is found by its UUID through
++ * by_uuid_dir (/dev/disk/by-uuid) and recognised in mountinfo by its source device, which also works for btrfs, whose
++ * device numbers there are not the disk's. */
++static GPtrArray *
++oculus_game_drive_mounts (const char *drives_dir,
++                          const char *by_uuid_dir,
++                          const char *mountinfo_path)
++{
++  g_autoptr(GPtrArray) mounts = g_ptr_array_new_with_free_func (g_free);
++  g_autoptr(GPtrArray) devices = g_ptr_array_new_with_free_func (g_free);
++  g_autoptr(GDir) dir = g_dir_open (drives_dir, 0, NULL);
++  g_autofree char *mountinfo = NULL;
++  g_auto(GStrv) lines = NULL;
++  const char *name;
++
++  if (dir == NULL)
++    return g_steal_pointer (&mounts);
++
++  while ((name = g_dir_read_name (dir)) != NULL)
++    {
++      g_autofree char *link = NULL;
++      char *device;
++
++      /* A UUID, and nothing that is a path */
++      if (!g_regex_match_simple ("^[0-9A-Za-z][0-9A-Za-z-]{1,63}$", name, 0, 0))
++        continue;
++
++      link = g_build_filename (by_uuid_dir, name, NULL);
++      device = realpath (link, NULL);
++      if (device != NULL)
++        g_ptr_array_add (devices, g_strdup (device));
++      free (device);
++    }
++
++  if (devices->len == 0 || !g_file_get_contents (mountinfo_path, &mountinfo, NULL, NULL))
++    return g_steal_pointer (&mounts);
++
++  lines = g_strsplit (mountinfo, "\n", -1);
++  for (gsize i = 0; lines[i] != NULL; i++)
++    {
++      g_auto(GStrv) fields = g_strsplit (lines[i], " ", -1);
++      gsize n = g_strv_length (fields);
++      gsize dash = 0;
++      g_autofree char *mount_point = NULL;
++      char *source;
++      gboolean flagged = FALSE;
++
++      for (gsize j = 6; j < n; j++)
++        if (g_str_equal (fields[j], "-"))
++          {
++            dash = j;
++            break;
++          }
++
++      /* id parent major:minor root mount-point options [optional...] - fstype source super-options */
++      if (dash == 0 || dash + 2 >= n)
++        continue;
++
++      source = realpath (fields[dash + 2], NULL);
++      if (source == NULL)
++        continue;
++
++      for (guint j = 0; j < devices->len; j++)
++        if (g_str_equal (source, g_ptr_array_index (devices, j)))
++          flagged = TRUE;
++      free (source);
++
++      if (!flagged)
++        continue;
++
++      mount_point = oculus_unescape_mount_path (fields[4]);
++      if (oculus_game_mount_allowed (mount_point) &&
++          g_file_test (mount_point, G_FILE_TEST_IS_DIR) &&
++          !g_ptr_array_find_with_equal_func (mounts, mount_point, g_str_equal, NULL))
++        g_ptr_array_add (mounts, g_steal_pointer (&mount_point));
++    }
++
++  return g_steal_pointer (&mounts);
++}
++
++static void
++flatpak_run_add_game_drive_args (FlatpakBwrap    *bwrap,
++                                 FlatpakContext  *context,
++                                 const char      *app_id,
++                                 GBytes          *app_deploy_data,
++                                 gboolean         sandboxed)
++{
++  g_autoptr(GPtrArray) mounts = NULL;
++
++  if (sandboxed || app_deploy_data == NULL ||
++      g_strcmp0 (flatpak_deploy_data_get_origin (app_deploy_data), OCULUS_GAME_REMOTE) != 0 ||
++      !oculus_game_launcher_listed (OCULUS_GAME_LAUNCHERS, app_id))
++    return;
++
++  mounts = oculus_game_drive_mounts (OCULUS_GAME_DRIVES, "/dev/disk/by-uuid", "/proc/self/mountinfo");
++  for (guint i = 0; i < mounts->len; i++)
++    {
++      const char *path = g_ptr_array_index (mounts, i);
++      gpointer mode;
++
++      /* flatpak override --nofilesystem=<path> takes it away again */
++      if (g_hash_table_lookup_extended (context->filesystems, path, NULL, &mode) &&
++          GPOINTER_TO_INT (mode) == FLATPAK_FILESYSTEM_MODE_NONE)
++        continue;
++
++      g_debug ("Game drive %s for %s", path, app_id);
++      flatpak_bwrap_add_args (bwrap, "--bind", path, path, NULL);
++    }
++}
++
+ /* The file the sandbox's /etc/nsswitch.conf leads to, as a path in the sandbox. It can be a symlink with an absolute
+  * target (to authselect's file, say). That has to be followed inside the runtime: following it from the host would read
+  * the host's file, which already lists the module, and leave the runtime's unchanged. *out_runtime_path is where that
+@@ -4223,6 +4412,8 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
+                                          &exports, cancellable, error))
+     return FALSE;
+ 
++  flatpak_run_add_game_drive_args (bwrap, app_context, app_id, app_deploy_data, sandboxed);
++
+   if (per_app_dir_lock_path != NULL)
+     {
+       static const char lock[] = "/run/flatpak/per-app-dirs-ref";
