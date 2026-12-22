@@ -37,7 +37,7 @@ panel-sound from the elementary OS Pantheon desktop, built from the Oculus Deskt
 fork of https://github.com/elementary/panel-sound.
 
 %prep
-%autosetup -n oculus-panel-sound-27.0-5
+%autosetup -n oculus-panel-sound-27.0-6
 
 %build
 %meson 

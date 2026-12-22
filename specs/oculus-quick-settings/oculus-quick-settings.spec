@@ -38,7 +38,7 @@ quick-settings from the elementary OS Pantheon desktop, built from the Oculus De
 fork of https://github.com/elementary/quick-settings.
 
 %prep
-%autosetup -n oculus-quick-settings-27.0-9
+%autosetup -n oculus-quick-settings-27.0-10
 
 %build
 %meson 

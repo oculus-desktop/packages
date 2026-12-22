@@ -37,7 +37,7 @@ settings-sound from the elementary OS Pantheon desktop, built from the Oculus De
 fork of https://github.com/elementary/settings-sound.
 
 %prep
-%autosetup -n oculus-settings-sound-27.0-2
+%autosetup -n oculus-settings-sound-27.0-3
 
 %build
 %meson 

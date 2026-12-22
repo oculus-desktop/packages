@@ -36,7 +36,7 @@ devices, and adds an equalizer, night mode, microphone cleanup, combined outputs
 (com.oculusdesktop.AudioEnhance1). The Network and Enhancements tabs of Sound settings are its front end.
 
 %prep
-%autosetup -n oculus-audio-network-27.0-2
+%autosetup -n oculus-audio-network-27.0-3
 
 %build
 %meson
