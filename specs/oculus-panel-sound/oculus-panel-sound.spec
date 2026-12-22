@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-sound
 Version:        27.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon panel-sound (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-sound
-Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-panel-sound-27.0-5.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-panel-sound-27.0-6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -23,6 +23,7 @@ BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
+BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(gtk4-wayland)
 BuildRequires:  pkgconfig(libcanberra)
 BuildRequires:  pkgconfig(libnotify)
@@ -57,6 +58,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- Show what is casting in the sound indicator
+
 * Fri Dec 18 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - Sound indicator: seeking, shuffle and repeat, per-player volume, album and app name, compact idle players
 - Players that have quit no longer stay in the popover

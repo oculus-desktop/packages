@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-sound
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon settings-sound (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-sound
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-settings-sound-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-settings-sound-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -58,6 +58,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- Casting options in the Network tab
+
 * Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - Network tab (share audio over the tailnet, LAN, AirPlay, send an app) and Enhancements tab (equalizer, night mode, microphone cleanup, combined output, output rules)
 
