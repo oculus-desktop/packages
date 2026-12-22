@@ -4,11 +4,11 @@
 
 Name:           oculus-greeter
 Version:        27.0
-Release:        11%{?dist}
+Release:        12%{?dist}
 Summary:        Pantheon greeter (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-greeter
-Source0:        %{url}/archive/refs/tags/27.0-11.tar.gz#/oculus-greeter-27.0-11.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-12.tar.gz#/oculus-greeter-27.0-12.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  pam-devel
@@ -43,7 +43,7 @@ greeter from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/greeter.
 
 %prep
-%autosetup -n oculus-greeter-27.0-11
+%autosetup -n oculus-greeter-27.0-12
 
 %build
 %meson 
@@ -64,6 +64,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
+- Fade the login screen out and have the compositor hold its last frame when signing in
+
 * Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
 - A parent can agree to disk encryption at the login screen
 

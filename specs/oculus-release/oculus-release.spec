@@ -7,7 +7,7 @@
 
 Name:           oculus-release
 Version:        27.0
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Oculus Desktop release identity and logos
 License:        MIT
 URL:            https://github.com/oculus-desktop/packages
@@ -18,6 +18,7 @@ Source1:        gen-assets.py
 Source2:        oculus.plymouth
 Source3:        oculus.xml
 Source4:        upstream-os-release.in
+Source5:        RPM-GPG-KEY-oculus-desktop
 
 BuildRequires:  python3
 BuildRequires:  librsvg2-tools
@@ -98,6 +99,9 @@ install -Dpm0644 art/default.png %{buildroot}%{_datadir}/backgrounds/oculus/defa
 ln -s oculus/default.png %{buildroot}%{_datadir}/backgrounds/elementaryos-default
 install -Dpm0644 %{SOURCE3} %{buildroot}%{_datadir}/gnome-background-properties/oculus.xml
 
+# The key that signs the Oculus Desktop packages (see docs/adr/0034-signed-packages.md)
+install -Dpm0644 %{SOURCE5} %{buildroot}%{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-oculus-desktop
+
 install -Dpm0644 %{SOURCE2} %{buildroot}%{plymouth_dir}/oculus.plymouth
 for n in bullet box entry lock; do
     install -Dpm0644 art/plymouth/$n.png %{buildroot}%{plymouth_dir}/$n.png
@@ -143,6 +147,7 @@ test "$(readlink %{buildroot}%{_datadir}/backgrounds/elementaryos-default)" = oc
 %{_datadir}/pixmaps/oculus-logo.png
 %{_datadir}/oculus-release/oculus-wordmark.svg
 %{_datadir}/oculus-release/oculus-wordmark-light.svg
+%{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-oculus-desktop
 
 %files -n oculus-backgrounds
 %{_datadir}/backgrounds/elementaryos-default
@@ -161,6 +166,9 @@ for i = 1, 36 do
 end}
 
 %changelog
+* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+- Ship the public key that signs the Oculus Desktop packages (/etc/pki/rpm-gpg/RPM-GPG-KEY-oculus-desktop)
+
 * Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
 - Show what is being downloaded and installed on the boot splash during updates
 - Stop the title on the update screens covering the progress bar
