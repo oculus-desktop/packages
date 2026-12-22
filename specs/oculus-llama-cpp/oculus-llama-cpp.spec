@@ -74,6 +74,7 @@ done
 # The CUDA objects must be position independent: the hardened Fedora link flags make PIE programs
 # No VMM: the build has no libcuda stub to link against (the driver is the PC's), and the module then needs no driver
 # library to load, only cudart and cuBLAS. The memory pool is the older one, a little less frugal.
+# No web UI: building it downloads prebuilt assets from Hugging Face. The server's API is all oculus-models uses.
 # -Bsymbolic: the modules use their own copies of ggml's helper functions, never another backend's of the same name
 %cmake -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
@@ -82,6 +83,7 @@ done
     -DCMAKE_MODULE_LINKER_FLAGS=-Wl,-Bsymbolic \
     -DCMAKE_SHARED_LINKER_FLAGS=-Wl,-Bsymbolic \
     -DGGML_BACKEND_DL=ON \
+    -DGGML_BACKEND_DIR=%{_libdir}/ggml \
     -DGGML_CPU_ALL_VARIANTS=ON \
     -DGGML_NATIVE=OFF \
     -DGGML_CUDA=ON \
@@ -90,6 +92,8 @@ done
     -DCMAKE_CUDA_FLAGS="-Xcompiler=-fPIC" \
     -DLLAMA_BUILD_EXAMPLES=OFF \
     -DLLAMA_BUILD_TESTS=OFF \
+    -DLLAMA_BUILD_UI=OFF \
+    -DLLAMA_USE_PREBUILT_UI=OFF \
     -DLLAMA_BUILD_SERVER=ON \
     -DLLAMA_BUILD_TOOLS=ON
 %cmake_build
@@ -107,12 +111,14 @@ rm -f %{buildroot}%{_libdir}/libggml_shared.*
 %{_libdir}/libggml.so.*
 %{_libdir}/libggml-base.so.*
 # The CPU modules, one per instruction set
-%{_libdir}/libggml-cpu-*.so
+%dir %{_libdir}/ggml
+%{_libdir}/ggml/libggml-cpu-*.so
 %{_bindir}/llama
 %{_bindir}/llama-*
 
 %files cuda
-%{_libdir}/libggml-cuda.so
+%dir %{_libdir}/ggml
+%{_libdir}/ggml/libggml-cuda.so
 
 %files devel
 %dir %{_libdir}/cmake/llama
