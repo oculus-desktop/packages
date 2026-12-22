@@ -1,0 +1,190 @@
+# Oculus Desktop: power-aware engine choice (--adapter oculus). NPU first; else CUDA on mains power; else CPU.
+# Removal condition: Myna ships its own power-aware device policy.
+--- a/server/src/myna/server/cli.py
++++ b/server/src/myna/server/cli.py
+@@ -35,7 +35,7 @@
+     parser.add_argument(
+         "--adapter",
+         default="whisper",
+-        choices=("whisper", "parakeet", "nemotron", "indicconformer", "funasr", "openvino", "fake"),
++        choices=("whisper", "parakeet", "nemotron", "indicconformer", "funasr", "openvino", "oculus", "fake"),
+         help="ASR backend ('fake' = scripted, no model — for wire/contract testing)",
+     )
+     parser.add_argument(
+@@ -198,6 +198,20 @@
+ 
+         return FakeAdapter(streaming=args.streaming, keywords=True)
+ 
++    if args.adapter == "oculus":
++        if args.device not in (None, "auto"):
++            raise ValueError("the oculus adapter picks its own device (NPU, CUDA on mains power, else CPU)")
++        if args.streaming:
++            raise ValueError("the oculus adapter is batch-only (the NPU engine does not stream)")
++        from myna.testbed.oculus_auto import PowerAwareAdapter
++
++        return PowerAwareAdapter(
++            args.model,
++            compute_type=args.compute_type,
++            batch_condition_on_previous_text=getattr(args, "batch_condition_on_previous_text", True),
++            batch_vad_filter=getattr(args, "batch_vad_filter", False),
++        )
++
+     if args.adapter != "openvino" and args.device in ("auto", "npu", "gpu"):
+         raise ValueError(f"--device {args.device} is for the openvino adapter; use cpu or cuda here")
+ 
+--- /dev/null
++++ b/server/src/myna/testbed/oculus_auto.py
+@@ -0,0 +1,153 @@
++"""Power-aware engine choice (Oculus Desktop).
++
++One adapter that picks, for each session, where speech runs:
++
++1. The Intel NPU (OpenVINO GenAI), on any power source, when the machine has one and its model is installed.
++2. On mains power: CUDA (faster-whisper), when a usable NVIDIA device and cuBLAS are present.
++3. Otherwise the CPU (faster-whisper int8).
++
++On battery the CUDA step is skipped: a resident CUDA context holds the GPU at a high clock (measured ~21 W against
++~9 W idle on a desktop RTX 5060 Ti), so battery stays on the CPU unless ``MYNA_CUDA_ON_BATTERY=1``. The server's own
++idle unload (``--sleep-idle-seconds``) drops the model afterwards, so even then the GPU is only held while dictating.
++
++Power state is read from sysfs (the same source UPower reports ``OnBattery`` from) on every session, so unplugging
++the laptop takes effect on the next dictation. ``MYNA_POWER=ac|battery`` forces it, for tests.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import ctypes
++import logging
++import os
++from collections.abc import AsyncIterator
++from pathlib import Path
++from typing import Any
++
++from myna.core import Capabilities, EventSink, PcmChunk, SessionConfig
++from myna.testbed.adapter import Candidate
++
++_log = logging.getLogger("myna.server")
++
++POWER_SUPPLY = Path(os.environ.get("MYNA_POWER_SUPPLY_DIR", "/sys/class/power_supply"))
++
++
++def on_battery() -> bool:
++    """True when the machine is running on battery. A machine with no mains supply entry (a desktop) is on AC."""
++    forced = os.environ.get("MYNA_POWER", "").lower()
++    if forced in ("ac", "battery"):
++        return forced == "battery"
++    mains = False
++    for supply in POWER_SUPPLY.glob("*"):
++        try:
++            kind = (supply / "type").read_text().strip()
++            if kind == "Mains" or kind == "USB":
++                mains = True
++                if (supply / "online").read_text().strip() == "1":
++                    return False
++        except OSError:
++            continue
++    return mains  # a mains entry exists and none is online: battery
++
++
++def has_npu() -> bool:
++    try:
++        import openvino as ov
++
++        return "NPU" in ov.Core().available_devices
++    except Exception:  # noqa: BLE001 - no OpenVINO, or no device: not an NPU machine
++        return False
++
++
++def has_cuda() -> bool:
++    try:
++        import ctranslate2
++
++        if ctranslate2.get_cuda_device_count() == 0:
++            return False
++        ctypes.CDLL("libcublas.so.13")  # loaded lazily by ctranslate2; check it now so a miss falls to the CPU
++        return True
++    except Exception:  # noqa: BLE001
++        return False
++
++
++def choose_route(
++    *,
++    battery: bool,
++    npu: bool,
++    ov_model: bool,
++    cuda: bool,
++    cuda_on_battery: bool = False,
++) -> str:
++    """'npu', 'cuda' or 'cpu'."""
++    if npu and ov_model:
++        return "npu"
++    if cuda and (not battery or cuda_on_battery):
++        return "cuda"
++    return "cpu"
++
++
++class PowerAwareAdapter:
++    def __init__(self, model: str | None, *, ov_model_dir: str | None = None, **whisper_kwargs: Any) -> None:
++        from myna.testbed.openvino import _default_model_dir
++
++        self._model = model or "small"
++        self._ov_dir = ov_model_dir or os.environ.get("MYNA_OPENVINO_MODEL") or _default_model_dir()
++        self._whisper_kwargs = whisper_kwargs
++        self._route: str | None = None
++        self._delegate: Any | None = None
++        self._lock = asyncio.Lock()
++
++    @property
++    def streaming(self) -> bool:
++        return False
++
++    def _pick(self) -> str:
++        return choose_route(
++            battery=on_battery(),
++            npu=has_npu(),
++            ov_model=Path(self._ov_dir, "openvino_encoder_model.xml").exists(),
++            cuda=has_cuda(),
++            cuda_on_battery=os.environ.get("MYNA_CUDA_ON_BATTERY") == "1",
++        )
++
++    def _build(self, route: str) -> Any:
++        if route == "npu":
++            from myna.testbed.openvino import OpenVinoAdapter
++
++            return OpenVinoAdapter(self._ov_dir, device="npu")
++        from myna.testbed.whisper import FasterWhisperAdapter
++
++        return FasterWhisperAdapter(self._model, device=route, **self._whisper_kwargs)
++
++    async def _current(self) -> Any:
++        """The delegate for this moment's power state, replacing (and unloading) the old one when the route changed."""
++        async with self._lock:
++            route = await asyncio.to_thread(self._pick)
++            if route != self._route:
++                old, self._delegate, self._route = self._delegate, self._build(route), route
++                _log.info("dictation engine: %s (battery=%s)", route, on_battery())
++                if old is not None:
++                    await old.unload()
++            return self._delegate
++
++    def _peek(self) -> Any:
++        if self._delegate is None:
++            route = self._pick()
++            self._route, self._delegate = route, self._build(route)
++        return self._delegate
++
++    @property
++    def candidate(self) -> Candidate:
++        return self._peek().candidate
++
++    def capabilities(self) -> Capabilities:
++        return self._peek().capabilities()
++
++    async def unload(self) -> None:
++        if self._delegate is not None:
++            await self._delegate.unload()
++
++    async def run_session(self, config: SessionConfig, audio: AsyncIterator[PcmChunk], emit: EventSink) -> None:
++        delegate = await self._current()
++        await delegate.run_session(config, audio, emit)

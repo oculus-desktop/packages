@@ -37,6 +37,11 @@ When we need a newer version than the Fedora we ship (GLib 2.91 for XDG Intents)
 - The daily `follow-upstream` workflow runs it, builds the result and commits only if it builds. It opens an issue when stable Fedora catches up and the rebuild can be dropped.
 - Add the package to `build-order.txt` before anything that builds against it, and upgrade it explicitly in `os-image` and `flatpak-remote`.
 
+## Packages Fedora does not ship yet
+A package we build only because Fedora lacks it (the Rust crates `rust-rtrb`, `rust-ogg` and `rust-lewton` that Myna needs) carries `specs/oculus-<name>/REBUILD` and `specs/oculus-<name>/FEDORA` (`package=<Fedora source package>`). Python and Rust dependencies are always packaged this way (`rust2rpm`, `pyproject-rpm-macros`), never taken from PyPI or crates.io at build or run time.
+
+- `scripts/follow-fedora.sh <name>` runs daily in `follow-upstream`. If the Fedora we ship has the package at our version or newer it exits 4 and the workflow opens an issue to drop our spec (`os-image/ci/check-rebuilds.sh` also fails the image build). If only Rawhide has it, `FEDORA` is replaced by a `RAWHIDE` marker and `follow-rawhide.sh` takes over the spec; if that does not build, nothing changes.
+
 ## Pantheon forks
 Fedora 45 does not ship Pantheon, so we fork the needed elementary repos as `oculus-desktop/oculus-<name>` and package them here. See [COMPONENTS.md](COMPONENTS.md).
 

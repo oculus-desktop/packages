@@ -1,0 +1,18 @@
+[Unit]
+Description=Myna speech recognition server
+Documentation=https://github.com/canonical/myna
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+RuntimeDirectory=myna
+EnvironmentFile=-%E/myna/server.env
+ExecStart=/usr/bin/myna-server --socket %t/myna/server.sock --socket-mode 0600 $MYNA_SERVER_ARGS
+# The model is loaded on the first dictation and dropped after this long idle, so a resident GPU context
+# does not hold the card at a high clock between uses.
+Environment=MYNA_SERVER_ARGS=--adapter oculus --model small --sleep-idle-seconds 30 --idle-action unload
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

@@ -20,6 +20,7 @@ BuildRequires:  sassc
 BuildRequires:  git
 BuildRequires:  pkgconfig(gee-0.8)
 BuildRequires:  pkgconfig(glib-2.0)
+BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-9)
 BuildRequires:  pkgconfig(gtk4)

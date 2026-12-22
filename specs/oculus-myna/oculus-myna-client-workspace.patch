@@ -1,0 +1,15 @@
+# Oculus Desktop: build only the dictation daemon.
+# myna-hud and myna-config are GTK/libadwaita programs (the HUD pill and a foreign-looking settings app) that Oculus
+# replaces with its own Wingpanel indicator and Settings page; myna-cli is the test bed and needs the rubato crates,
+# which Fedora lacks. Dropping them keeps the dependency set to crates Fedora ships.
+# Removal condition: never (the Oculus UI is permanent).
+--- a/client/Cargo.toml
++++ b/client/Cargo.toml
+@@ -1,6 +1,6 @@
+ [workspace]
+ resolver = "2"
+-members = ["myna-core", "myna-platform", "myna-freedesktop", "myna-audio", "myna-orchestrator", "myna-cli", "myna-desktop", "myna-hud", "myna-config"]
++members = ["myna-core", "myna-platform", "myna-freedesktop", "myna-audio", "myna-orchestrator", "myna-desktop"]
+ 
+ [workspace.package]
+ # Not the release version: the binaries report dev/version.sh's.

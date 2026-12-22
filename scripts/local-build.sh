@@ -58,14 +58,16 @@ while read -r n; do
     stale="/out/repo/$n-[0-9]*.rpm /out/repo/$n-*-[0-9]*.rpm /out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-*-[0-9]*.rpm"   # all subpackages
     cp /pk/specs/oculus-$n/* ~/rpmbuild/SOURCES/
     # UPSTREAM packages (scripts/follow-upstream-release.sh) vendor nothing: their sources are downloaded
-    [ ! -f /pk/specs/oculus-$n/UPSTREAM ] || spectool -g -C ~/rpmbuild/SOURCES $spec >/dev/null 2>&1
+    { [ -f /pk/specs/oculus-$n/UPSTREAM ] || [ -f /pk/specs/oculus-$n/FETCH ]; } && spectool -g -C ~/rpmbuild/SOURCES $spec >/dev/null 2>&1 || true
   else
   stale="/out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-debug*.rpm"
   curl -sfL https://github.com/oculus-desktop/oculus-$repo/archive/refs/tags/$v.tar.gz -o ~/rpmbuild/SOURCES/oculus-$repo-$v.tar.gz || { echo "FAIL(source) $n"; continue; }
   spectool -g -C ~/rpmbuild/SOURCES $spec >/dev/null 2>&1   # extra sources (Source1...) of the spec; Source0 is already there
   cp /pk/specs/oculus-$n/*.patch ~/rpmbuild/SOURCES/ 2>/dev/null || true   # PatchN files that live next to the spec
   fi
-  { dnf -y --refresh builddep $spec && rpmbuild -bb $spec; } > $L 2>&1 \
+  ( trap "rm -f /etc/yum.repos.d/oculus-buildrepo.repo" EXIT   # BUILDREPO: a yum repo the build needs and the base image lacks (CUDA)
+    [ ! -f /pk/specs/oculus-$n/BUILDREPO ] || cp /pk/specs/oculus-$n/BUILDREPO /etc/yum.repos.d/oculus-buildrepo.repo
+    dnf -y --refresh builddep $spec && rpmbuild -bb $spec ) > $L 2>&1 \
     && { rm -f $stale; cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \
     || echo "FAIL $n  ($(grep -m1 -E "ERROR|No match|error:" $L | cut -c1-140))"
 done < <(if [ -n "$ONLY" ]; then echo $ONLY | tr " " "\n"; else cat /pk/build-order.txt; fi)

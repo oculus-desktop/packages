@@ -45,6 +45,7 @@ panel-bluetooth
 panel-datetime
 panel-keyboard
 panel-network
+panel-dictation
 panel-nightlight
 panel-notifications
 panel-power
@@ -88,3 +89,13 @@ audio-network
 settings-disks
 waydroid
 android
+rust-rtrb
+rust-ogg
+rust-lewton
+myna
+intel-npu-driver
+openvino
+openvino-genai
+python-av
+ctranslate2
+faster-whisper

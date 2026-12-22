@@ -1,0 +1,15 @@
+--- a/thirdparty/dependencies.cmake
++++ b/thirdparty/dependencies.cmake
+@@ -389,9 +389,9 @@
+         endif()
+         # only protobuf's own CONFIG package propagates Abseil, which protobuf 22 and newer requires
+         find_package(Protobuf REQUIRED CONFIG)
+-        # protobuf release number is the minor component: release 26 is 5.26, release 33 is 6.33.
+-        # it cannot be checked by find_package, whose version argument requires an exact major match
+-        if(Protobuf_VERSION_MINOR VERSION_LESS 26)
++        # CONFIG reports the release version (e.g. 33.5.0), not the C++ version (6.33.5).
++        # Compare the complete release version against the minimum supported release.
++        if(Protobuf_VERSION VERSION_LESS 26.0.0)
+             message(FATAL_ERROR "Protobuf 26 (5.26) or newer is required, but ${Protobuf_VERSION} is found")
+         endif()
+         # exported into OpenVINOConfig.cmake for static build

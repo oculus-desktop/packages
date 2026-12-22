@@ -1,0 +1,15 @@
+diff --git a/thirdparty/npu_compiler/src/vpux_driver_compiler/CMakeLists.txt b/thirdparty/npu_compiler/src/vpux_driver_compiler/CMakeLists.txt
+index f9338e22..4821ad84 100644
+--- a/thirdparty/npu_compiler/src/vpux_driver_compiler/CMakeLists.txt
++++ b/thirdparty/npu_compiler/src/vpux_driver_compiler/CMakeLists.txt
+@@ -14,7 +14,9 @@ endif()
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
+ 
+ add_subdirectory(src)
+-add_subdirectory(test)
++if(ENABLE_TESTS)
++    add_subdirectory(test)
++endif()
+ 
+ install(
+     FILES

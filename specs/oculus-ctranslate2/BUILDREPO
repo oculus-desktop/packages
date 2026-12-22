@@ -1,0 +1,10 @@
+# negativo17 carries the CUDA toolkit Fedora does not ship. It is a build-time repo only (see scripts/local-build.sh);
+# the image installs the runtime libraries it needs (libcublas) itself.
+[oculus-negativo17-nvidia-buildrepo]
+name=negativo17 - Nvidia (build-time, CUDA toolkit)
+baseurl=https://negativo17.org/repos/nvidia/fedora-$releasever/$basearch/
+enabled=1
+gpgcheck=1
+gpgkey=https://negativo17.org/repos/RPM-GPG-KEY-slaanesh
+repo_gpgcheck=0
+includepkgs=cuda-*,cccl*,libcu*,libnv*

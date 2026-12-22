@@ -1,0 +1,50 @@
+diff --git a/thirdparty/npu_compiler/thirdparty/CMakeLists.txt b/thirdparty/npu_compiler/thirdparty/CMakeLists.txt
+index e8ff2bea..90797167 100644
+--- a/thirdparty/npu_compiler/thirdparty/CMakeLists.txt
++++ b/thirdparty/npu_compiler/thirdparty/CMakeLists.txt
+@@ -52,6 +52,12 @@ else()
+     endif()
+ endif()
+ 
++#
++# flatbuffers
++#
++
++include(flatbuffers.cmake)
++
+ #
+ # nn cost model
+ #
+@@ -106,12 +112,6 @@ if(NOT ENABLE_PREBUILT_LLVM_MLIR_LIBS)
+     include_directories(SYSTEM ${MLIR_SOURCE_DIR} ${MLIR_BINARY_DIR})
+ endif()
+ 
+-#
+-# flatbuffers
+-#
+-
+-include(flatbuffers.cmake)
+-
+ #
+ # pugixml
+ #
+diff --git a/thirdparty/npu_compiler/thirdparty/flatbuffers.cmake b/thirdparty/npu_compiler/thirdparty/flatbuffers.cmake
+index 70cdf058..df01a4a0 100644
+--- a/thirdparty/npu_compiler/thirdparty/flatbuffers.cmake
++++ b/thirdparty/npu_compiler/thirdparty/flatbuffers.cmake
+@@ -9,6 +9,15 @@ if(TARGET flatbuffers OR TARGET flatc)
+     # and flatbuffers is already built as part of OpenVINO in case of
+     # building in a single tree
+     message(WARNING "Flatbuffers target present. Possible version mismatch.")
++elseif(TARGET flatbuffers::flatc AND flatbuffers_LIBRARY)
++    # system flatbuffers found by OpenVINO (ENABLE_SYSTEM_FLATBUFFERS=ON)
++    add_library(flatbuffers INTERFACE)
++    target_link_libraries(flatbuffers INTERFACE ${flatbuffers_LIBRARY})
++    get_target_property(FLATBUFFERS_SYSTEM_INCLUDE_DIR ${flatbuffers_LIBRARY} INTERFACE_INCLUDE_DIRECTORIES)
++    set_target_properties(flatbuffers PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${FLATBUFFERS_SYSTEM_INCLUDE_DIR}")
++    add_executable(flatc IMPORTED GLOBAL)
++    get_target_property(FLATC_SYSTEM_LOCATION flatbuffers::flatc LOCATION)
++    set_target_properties(flatc PROPERTIES IMPORTED_LOCATION "${FLATC_SYSTEM_LOCATION}")
+ elseif(NOT OpenVINO_SOURCE_DIR)
+     # Using OpenVINO prebuilt developer package
+     set(OPENVINO_INSTALL_DEVELOPER_PACKAGE_DIR "${OpenVINODeveloperPackage_DIR}/..")
