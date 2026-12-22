@@ -58,7 +58,7 @@ settings-printers	27.0-1	elementary/settings-printers	a72e94d24066342e993f99def2
 settings-sharing	27.0-2	elementary/settings-sharing	26025a0c0c4527047f1fc8bb9d0e9b2e8ab0521d	2026-12-01
 settings-wacom	27.0-2	elementary/settings-wacom	3ce1906d0df82585b53e00f4f692330a44624f15	2026-12-08
 settings-gamepad	27.0-1	-	-	-
-monitor	27.0-2	elementary/monitor	db7bdab2b89b8382c8492f6236af41416666c572	2026-12-03
+monitor	27.0-3	elementary/monitor	90a5274e92825da836fd92d2c380b8b04852a189	2026-12-16
 contractor	27.0-3	elementary/contractor	38b01d8d5bf4daee4e1cacd002606a3fe86e120b	2026-12-13
 shortcut-overlay	27.0-3	elementary/shortcut-overlay	459a0a15c51eebaeaaef4660c3e938d6a4e470bf	2026-12-11
 feedback	27.0-2	elementary/feedback	3e6dcfc8234f93f0f16e130933f4e3976f41ca58	2026-12-09
