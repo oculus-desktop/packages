@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        38%{?dist}
+Release:        39%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-38.tar.gz#/oculus-gala-27.0-38.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-39.tar.gz#/oculus-gala-27.0-39.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -66,7 +66,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-gala-27.0-38
+%autosetup -n oculus-gala-27.0-39
 
 %build
 %meson 
@@ -90,10 +90,13 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
-* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-38
+* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-39
+- Do not crash at logout when a modal grab ends after the compositor has gone
+
+* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-39
 - Fade the login out, release the afterimage when the top panel is ready, add a spinner to it
 
-* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-38
+* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-39
 - Do not crash showing the frame at the start of a session; remove frames nobody holds
 
 * Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-36
