@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-daemon
 Version:        27.0
-Release:        24%{?dist}
+Release:        25%{?dist}
 Summary:        Pantheon settings-daemon (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-daemon
-Source0:        %{url}/archive/refs/tags/27.0-24.tar.gz#/oculus-settings-daemon-27.0-24.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-25.tar.gz#/oculus-settings-daemon-27.0-25.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -42,7 +42,7 @@ settings-daemon from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-daemon.
 
 %prep
-%autosetup -n oculus-settings-daemon-27.0-24
+%autosetup -n oculus-settings-daemon-27.0-25
 
 %build
 %meson 
@@ -61,6 +61,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-25
+- Offer game protection and run a launcher's on-launch action
+
 * Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-24
 - Remove AddGamesFolder and RestartApp: game drives are a property of a partition now (Disks > Use For Games)
 - Offer to flag the drive of a launcher's old games folder, and remove the old folder grants once it is flagged
