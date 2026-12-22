@@ -27,7 +27,7 @@ BuildRequires:  ninja-build
 BuildRequires:  openblas-devel
 BuildRequires:  onednn-devel
 BuildRequires:  spdlog-devel
-# The CUDA toolkit comes from negativo17 (BUILDREPO)
+# The CUDA toolkit is built from negativo17's specs (specs/oculus-cuda-*, NEGATIVO17)
 BuildRequires:  cuda-nvcc
 BuildRequires:  cuda-cudart-devel
 BuildRequires:  cuda-cudart-static

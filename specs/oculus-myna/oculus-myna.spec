@@ -16,6 +16,9 @@ Source2:        myna-server.service
 Source3:        90-myna.preset
 # Downloads the speech models (Settings > Keyboard > Dictation runs it when dictation is turned on)
 Source4:        oculus-myna-models
+# Weekly look for newer speech models, while dictation is on (the server itself never goes online)
+Source5:        myna-models-update.service
+Source6:        myna-models-update.timer
 # Only the dictation daemon is built: no GTK programs, no test bed (their crates are not all in Fedora)
 Patch:          oculus-myna-client-workspace.patch
 # Fedora ships pipewire-rs 0.9, which lacks Stream::time()
@@ -156,6 +159,8 @@ done
 install -Dm644 %{SOURCE1} %{buildroot}%{_userunitdir}/myna.service
 install -Dm644 %{SOURCE2} %{buildroot}%{_userunitdir}/myna-server.service
 install -Dm755 %{SOURCE4} %{buildroot}%{_bindir}/oculus-myna-models
+install -Dm644 %{SOURCE5} %{buildroot}%{_userunitdir}/myna-models-update.service
+install -Dm644 %{SOURCE6} %{buildroot}%{_userunitdir}/myna-models-update.timer
 install -Dm644 %{SOURCE3} %{buildroot}%{_prefix}/lib/systemd/user-preset/90-myna.preset
 cd server
 %pyproject_install
@@ -179,6 +184,8 @@ PYTHONPATH=%{buildroot}%{python3_sitelib} %{python3} -c 'import myna.server.cli'
 %{_bindir}/myna-server
 %{_bindir}/oculus-myna-models
 %{_userunitdir}/myna-server.service
+%{_userunitdir}/myna-models-update.service
+%{_userunitdir}/myna-models-update.timer
 
 %files server-openvino
 # The adapter module lives in the server package; this one only brings the engine's dependencies

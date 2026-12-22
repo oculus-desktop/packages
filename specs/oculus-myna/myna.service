@@ -7,6 +7,8 @@ PartOf=graphical-session.target
 
 [Service]
 Type=simple
+# Super+V in the user's shortcut list (the settings daemon keeps its own copy per account); never blocks the start
+ExecStartPre=-/usr/bin/oculus-myna-models ensure-shortcut
 ExecStart=/usr/bin/myna-desktop --socket %t/myna/server.sock --control
 Restart=on-failure
 RestartSec=2

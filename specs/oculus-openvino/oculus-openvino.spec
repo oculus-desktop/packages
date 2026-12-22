@@ -80,6 +80,8 @@ Patch7:         npu-system-level-zero.patch
 Patch8:         npu-compiler-cpack-components.patch
 # Only add -Werror to the NPU compiler when CMAKE_COMPILE_WARNING_AS_ERROR is set
 Patch9:         npu-compiler-no-werror.patch
+# Keep CPU thread pinning inside the core list (an out-of-range read aborted under libstdc++ assertions)
+Patch:          oculus-openvino-thread-pinning-bounds.patch
 
 ExclusiveArch:  x86_64
 

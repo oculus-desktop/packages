@@ -4,6 +4,16 @@
     oculus-myna-models status     one JSON object: which models are installed and which this computer needs
     oculus-myna-models install    download what is missing; one JSON object per line on stdout:
                                   {"fraction": 0.4, "model": "..."} ... {"done": true} or {"error": "..."}
+                                  An interrupted download continues where it stopped, and network errors are retried.
+                                  On a metered connection nothing is downloaded: it prints
+                                  {"metered": true, "megabytes": N} and exits 3, unless --metered-ok is given.
+    oculus-myna-models update     look for newer versions of the installed models and fetch them (never fails when
+                                  offline, skips metered connections); run weekly by myna-models-update.timer
+    oculus-myna-models ensure-shortcut
+                                  make sure Super+V (myna-desktop --toggle) is in the user's application shortcuts;
+                                  run each time the dictation daemon starts, so it survives the user editing the list
+
+This is the only place that talks to Hugging Face: the server runs with HF_HUB_OFFLINE=1 and loads what is here.
 
 Whisper `small` for faster-whisper (CPU and CUDA) always; the OpenVINO build as well when the computer has an Intel NPU.
 Files go where the server looks for them: the Hugging Face cache, and $XDG_DATA_HOME/myna/models.
@@ -13,14 +23,41 @@ import os
 import sys
 from pathlib import Path
 
-FW_REPO = "Systran/faster-whisper-small"
-OV_REPO = "OpenVINO/whisper-small-int8-ov"
+FW_REPO = os.environ.get("OCULUS_MYNA_FW_REPO", "Systran/faster-whisper-small")
+OV_REPO = os.environ.get("OCULUS_MYNA_OV_REPO", "OpenVINO/whisper-small-int8-ov")
 OV_NAME = "whisper-small-int8-ov"
+FW_FILES = ("config.json", "model.bin", "tokenizer.json", "vocabulary.txt")
+ATTEMPTS = 6
+
+
+def is_metered() -> bool:
+    try:
+        import gi
+
+        gi.require_version("Gio", "2.0")
+        from gi.repository import Gio
+
+        return bool(Gio.NetworkMonitor.get_default().get_network_metered())
+    except Exception:
+        return False
+
+
+def models_dir() -> Path:
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+    return data / "myna" / "models"
 
 
 def ov_dir() -> Path:
-    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    return data / "myna" / "models" / OV_NAME
+    return models_dir() / OV_NAME
+
+
+def ov_marker() -> Path:
+    # Written after the last file arrived: the server only trusts the folder once this exists
+    return ov_dir() / ".oculus-complete"
+
+
+def ov_installed() -> bool:
+    return ov_marker().exists() and (ov_dir() / "openvino_encoder_model.xml").exists()
 
 
 def has_npu() -> bool:
@@ -33,18 +70,19 @@ def has_npu() -> bool:
 
 
 def fw_installed() -> bool:
-    from huggingface_hub import snapshot_download
+    # Every file, not just a snapshot folder: that appears as soon as a download starts
+    from huggingface_hub import try_to_load_from_cache
 
-    try:
-        snapshot_download(FW_REPO, local_files_only=True)
-        return True
-    except Exception:
-        return False
+    for name in FW_FILES:
+        found = try_to_load_from_cache(FW_REPO, name)
+        if not isinstance(found, str):
+            return False
+    return True
 
 
 def status() -> dict:
     npu = has_npu()
-    ov_ok = (ov_dir() / "openvino_encoder_model.xml").exists()
+    ov_ok = ov_installed()
     fw_ok = fw_installed()
     return {"whisper": fw_ok, "openvino": ov_ok, "npu": npu, "complete": fw_ok and (ov_ok or not npu)}
 
@@ -53,14 +91,38 @@ def emit(**kw) -> None:
     print(json.dumps(kw), flush=True)
 
 
-def install() -> int:
-    from huggingface_hub import HfApi, snapshot_download
+def with_retries(action):
+    """Run action; a failure (a dropped connection, usually) is retried, and huggingface_hub continues the partial file."""
+    import time
+
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            return action()
+        except Exception:  # noqa: BLE001 - the last attempt raises it
+            if attempt == ATTEMPTS:
+                raise
+            time.sleep(min(30, 2 ** attempt))
+
+
+def fetch(repo, target, tqdm_class=None) -> None:
+    from huggingface_hub import snapshot_download
+
+    kw = {"local_dir": str(target)} if target else {}
+    if tqdm_class:
+        kw["tqdm_class"] = tqdm_class
+    with_retries(lambda: snapshot_download(repo, **kw))
+    if target:
+        ov_marker().touch()
+
+
+def install(metered_ok: bool = False) -> int:
+    from huggingface_hub import HfApi
     from tqdm.auto import tqdm
 
     jobs = []
     if not fw_installed():
         jobs.append((FW_REPO, None))
-    if has_npu() and not (ov_dir() / "openvino_encoder_model.xml").exists():
+    if has_npu() and not ov_installed():
         jobs.append((OV_REPO, ov_dir()))
     if not jobs:
         emit(fraction=1.0)
@@ -68,8 +130,12 @@ def install() -> int:
         return 0
 
     api = HfApi()
-    sizes = [sum((f.size or 0) for f in api.model_info(r, files_metadata=True).siblings) for r, _ in jobs]
+    sizes = [sum((f.size or 0) for f in with_retries(lambda: api.model_info(r, files_metadata=True)).siblings)
+             for r, _ in jobs]
     total = sum(sizes) or 1
+    if is_metered() and not metered_ok:
+        emit(metered=True, megabytes=round(total / 1e6))
+        return 3
     state = {"base": 0, "job": 0, "got": {}}
 
     class Progress(tqdm):
@@ -88,11 +154,50 @@ def install() -> int:
 
     for i, (repo, target) in enumerate(jobs):
         state["job"], state["got"] = i, {}
-        kw = {"local_dir": str(target)} if target else {}
-        snapshot_download(repo, tqdm_class=Progress, **kw)
+        fetch(repo, target, Progress)
         state["base"] += sizes[i]
     emit(fraction=1.0)
     emit(done=True)
+    return 0
+
+
+def update() -> int:
+    """Fetch newer revisions of the models that are installed. Offline or a failed fetch is not an error."""
+    if is_metered():
+        return 0
+    for repo, target, installed in ((FW_REPO, None, fw_installed()), (OV_REPO, ov_dir(), ov_installed())):
+        if not installed:
+            continue
+        try:
+            fetch(repo, target)
+        except Exception as exc:  # noqa: BLE001 - the next run tries again
+            print(f"oculus-myna-models: could not check {repo}: {type(exc).__name__}", file=sys.stderr)
+    return 0
+
+
+def ensure_shortcut() -> int:
+    """Add Super+V to the application shortcuts when no entry runs myna-desktop. Quietly does nothing without the schema."""
+    try:
+        import gi
+
+        gi.require_version("Gio", "2.0")
+        from gi.repository import Gio, GLib
+
+        schema = "io.elementary.settings-daemon.applications"
+        source = Gio.SettingsSchemaSource.get_default()
+        if source is None or source.lookup(schema, True) is None:
+            return 0
+        settings = Gio.Settings.new(schema)
+        current = settings.get_value("application-shortcuts")
+        entries = [current.get_child_value(i) for i in range(current.n_children())]
+        if any(e.get_child_value(1).get_string().startswith("myna-desktop") for e in entries):
+            return 0
+        next_id = max([e.get_child_value(0).get_int32() for e in entries] + [0]) + 1
+        new = GLib.Variant.parse(None, f"({next_id}, 'myna-desktop --toggle', @a{{sv}} {{}}, ['<Super>v'])")
+        settings.set_value("application-shortcuts", GLib.Variant("a(isa{sv}as)", [*entries, new]))
+        Gio.Settings.sync()
+    except Exception as exc:  # noqa: BLE001 - a missing shortcut must never stop dictation from starting
+        print(f"oculus-myna-models: could not add the shortcut: {exc}", file=sys.stderr)
     return 0
 
 
@@ -103,10 +208,14 @@ def main() -> int:
         return 0
     if cmd == "install":
         try:
-            return install()
+            return install("--metered-ok" in sys.argv[2:])
         except Exception as exc:  # noqa: BLE001 - reported to the caller as one line
             emit(error=f"{type(exc).__name__}: {exc}")
             return 1
+    if cmd == "update":
+        return update()
+    if cmd == "ensure-shortcut":
+        return ensure_shortcut()
     print(__doc__, file=sys.stderr)
     return 2
 

@@ -10,7 +10,9 @@ EnvironmentFile=-%E/myna/server.env
 ExecStart=/usr/bin/myna-server --socket %t/myna/server.sock --socket-mode 0600 $MYNA_SERVER_ARGS
 # The model is loaded on the first dictation and dropped after this long idle, so a resident GPU context
 # does not hold the card at a high clock between uses.
-Environment=MYNA_SERVER_ARGS=--adapter oculus --model small --sleep-idle-seconds 30 --idle-action unload
+# Speech models are fetched by oculus-myna-models, never by the server: it must not contact Hugging Face.
+Environment=HF_HUB_OFFLINE=1
+Environment="MYNA_SERVER_ARGS=--adapter oculus --model small --sleep-idle-seconds 30 --idle-action unload"
 Restart=on-failure
 RestartSec=2
 

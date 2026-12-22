@@ -1,0 +1,9 @@
+[Unit]
+Description=Check for newer Myna speech models
+
+[Service]
+Type=oneshot
+# Only while dictation is turned on
+ExecCondition=/usr/bin/systemctl --user is-enabled --quiet myna.service
+ExecStart=/usr/bin/oculus-myna-models update
+Nice=15

@@ -40,12 +40,12 @@
 +One adapter that picks, for each session, where speech runs:
 +
 +1. The Intel NPU (OpenVINO GenAI), on any power source, when the machine has one and its model is installed.
-+2. On mains power: CUDA (faster-whisper), when a usable NVIDIA device and cuBLAS are present.
++2. CUDA (faster-whisper), when a usable NVIDIA device and cuBLAS are present, on mains or battery.
 +3. Otherwise the CPU (faster-whisper int8).
 +
-+On battery the CUDA step is skipped: a resident CUDA context holds the GPU at a high clock (measured ~21 W against
-+~9 W idle on a desktop RTX 5060 Ti), so battery stays on the CPU unless ``MYNA_CUDA_ON_BATTERY=1``. The server's own
-+idle unload (``--sleep-idle-seconds``) drops the model afterwards, so even then the GPU is only held while dictating.
++CUDA on battery is the default: measured on a laptop RTX 4070 (BAT0 whole-system draw, 2026-12-22) it costs about 2 to
++3 W more than the CPU while dictating (~7% shorter runtime at one dictation every 30 s, nothing idle) for ~0.1 s
++against ~1.9 s per clip. ``MYNA_CUDA_ON_BATTERY=0`` keeps battery on the CPU. Idle unload drops the model afterwards.
 +
 +Power state is read from sysfs (the same source UPower reports ``OnBattery`` from) on every session, so unplugging
 +the laptop takes effect on the next dictation. ``MYNA_POWER=ac|battery`` forces it, for tests.
@@ -114,7 +114,7 @@
 +    npu: bool,
 +    ov_model: bool,
 +    cuda: bool,
-+    cuda_on_battery: bool = False,
++    cuda_on_battery: bool = True,
 +) -> str:
 +    """'npu', 'cuda' or 'cpu'."""
 +    if npu and ov_model:
@@ -145,7 +145,7 @@
 +            npu=has_npu(),
 +            ov_model=Path(self._ov_dir, "openvino_encoder_model.xml").exists(),
 +            cuda=has_cuda(),
-+            cuda_on_battery=os.environ.get("MYNA_CUDA_ON_BATTERY") == "1",
++            cuda_on_battery=os.environ.get("MYNA_CUDA_ON_BATTERY") != "0",
 +        )
 +
 +    def _build(self, route: str) -> Any:

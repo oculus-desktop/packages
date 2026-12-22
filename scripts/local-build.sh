@@ -40,7 +40,11 @@ while read -r n; do
   if [ -f /pk/specs/oculus-$n/LOCAL ] || [ -f /pk/specs/oculus-$n/NEGATIVO17 ]; then   # sources vendored in the spec dir (in-tree, or the files of negativo17 specs), hash covers all of them
     h=$(find /pk/specs/oculus-$n -type f | sort | xargs cat | sha256sum | cut -d" " -f1)
   else
-    h=$(cat $spec /pk/specs/oculus-$n/*.patch 2>/dev/null <(grep -P "^$n\t" /pk/components.tsv) | sha256sum | cut -d" " -f1)   # patches next to the spec are part of the hash
+    # Patches and every other file next to the spec (unit files, helper scripts: Source1...) are part of the hash. The
+    # marker files are not, and a spec directory with nothing extra hashes as it always did.
+    extras=$(find /pk/specs/oculus-$n -maxdepth 1 -type f ! -name "*.spec" ! -name "*.patch" \
+      ! -name UPSTREAM ! -name REBUILD ! -name FETCH ! -name RAWHIDE ! -name FEDORA ! -name BUILDREPO ! -name LOCAL | sort)
+    h=$(cat $spec /pk/specs/oculus-$n/*.patch 2>/dev/null <(grep -P "^$n\t" /pk/components.tsv) $extras | sha256sum | cut -d" " -f1)
   fi
   # A package built against others of ours is rebuilt when one of them changes (their hashes cover their own
   # dependencies), so a new library soname never leaves a dependent linked against the old one
@@ -55,7 +59,11 @@ while read -r n; do
     for p in $(cat /pk/specs/oculus-$n/LOCAL); do stale="$stale /out/repo/$p-[0-9]*.rpm"; done
     cp -r /pk/specs/oculus-$n/. ~/rpmbuild/SOURCES/
   elif [ -f /pk/specs/oculus-$n/REBUILD ]; then   # patched rebuild of a Fedora package: sources are vendored in the spec dir
-    stale="/out/repo/$n-[0-9]*.rpm /out/repo/$n-*-[0-9]*.rpm /out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-*-[0-9]*.rpm"   # all subpackages
+    # Exactly the binary packages of this spec (and their debug packages): a glob like "$n-*-[0-9]*" would also delete
+    # the builds of other packages that merely start with the same name (openvino-genai next to openvino)
+    stale=$(rpmspec -q --qf "%{name}\n" --rpms $spec 2>/dev/null | sort -u | while read -r p; do
+              echo "/out/repo/$p-[0-9]*.rpm /out/repo/$p-debuginfo-[0-9]*.rpm /out/repo/$p-debugsource-[0-9]*.rpm"; done | tr "\n" " ")
+    stale="$stale /out/repo/$n-[0-9]*.rpm /out/repo/oculus-$n-[0-9]*.rpm"
     cp /pk/specs/oculus-$n/* ~/rpmbuild/SOURCES/
     # UPSTREAM packages (scripts/follow-upstream-release.sh) vendor nothing: their sources are downloaded
     { [ -f /pk/specs/oculus-$n/UPSTREAM ] || [ -f /pk/specs/oculus-$n/FETCH ]; } && spectool -g -C ~/rpmbuild/SOURCES $spec >/dev/null 2>&1 || true
