@@ -122,12 +122,26 @@ for n, pk in lanes.items():
       - run: echo "runner ${{ runner.name }} (${{ runner.environment }})"
 """)
     w(f"""      - name: Restore this lane's saved progress
+        id: state
         if: ${{{{ !{clean} }}}}
         uses: actions/cache/restore@v4
         with:
           path: lane/state
           key: state-{n}-${{{{ github.run_id }}}}-${{{{ github.run_attempt }}}}
           restore-keys: state-{n}-
+      # A lane with no saved progress yet (the first run, or its cache was evicted) starts from the previous build's repo,
+      # so packages that did not change are skipped instead of rebuilt
+      - name: Find the previous build's RPMs
+        id: previous
+        if: ${{{{ steps.state.outcome == 'success' && steps.state.outputs.cache-matched-key == '' }}}}
+        uses: actions/cache/restore@v4
+        with:
+          path: rpmout
+          key: rpms-none
+          restore-keys: rpms-
+      - name: Start from them
+        if: ${{{{ steps.previous.outputs.cache-matched-key != '' && steps.previous.outcome == 'success' }}}}
+        run: scripts/lane.sh seed {n} rpmout/repo
 """)
     for d in deps:
         w(f"""      - name: Take the RPMs of lane {d}

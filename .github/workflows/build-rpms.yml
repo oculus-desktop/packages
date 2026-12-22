@@ -80,12 +80,26 @@ jobs:
           ref: ${{ needs.plan.outputs.sha }}
       - run: scripts/lane.sh init
       - name: Restore this lane's saved progress
+        id: state
         if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' base ')) }}
         uses: actions/cache/restore@v4
         with:
           path: lane/state
           key: state-base-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: state-base-
+      # A lane with no saved progress yet (the first run, or its cache was evicted) starts from the previous build's repo,
+      # so packages that did not change are skipped instead of rebuilt
+      - name: Find the previous build's RPMs
+        id: previous
+        if: ${{ steps.state.outcome == 'success' && steps.state.outputs.cache-matched-key == '' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: rpmout
+          key: rpms-none
+          restore-keys: rpms-
+      - name: Start from them
+        if: ${{ steps.previous.outputs.cache-matched-key != '' && steps.previous.outcome == 'success' }}
+        run: scripts/lane.sh seed base rpmout/repo
       - name: Assemble the lane's repo
         run: scripts/lane.sh prepare
       - name: release
@@ -178,12 +192,26 @@ jobs:
           ref: ${{ needs.plan.outputs.sha }}
       - run: scripts/lane.sh init
       - name: Restore this lane's saved progress
+        id: state
         if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' gnome ')) }}
         uses: actions/cache/restore@v4
         with:
           path: lane/state
           key: state-gnome-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: state-gnome-
+      # A lane with no saved progress yet (the first run, or its cache was evicted) starts from the previous build's repo,
+      # so packages that did not change are skipped instead of rebuilt
+      - name: Find the previous build's RPMs
+        id: previous
+        if: ${{ steps.state.outcome == 'success' && steps.state.outputs.cache-matched-key == '' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: rpmout
+          key: rpms-none
+          restore-keys: rpms-
+      - name: Start from them
+        if: ${{ steps.previous.outputs.cache-matched-key != '' && steps.previous.outcome == 'success' }}
+        run: scripts/lane.sh seed gnome rpmout/repo
       - name: Take the RPMs of lane base
         uses: actions/download-artifact@v4
         with:
@@ -249,12 +277,26 @@ jobs:
           ref: ${{ needs.plan.outputs.sha }}
       - run: scripts/lane.sh init
       - name: Restore this lane's saved progress
+        id: state
         if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' ghostty ')) }}
         uses: actions/cache/restore@v4
         with:
           path: lane/state
           key: state-ghostty-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: state-ghostty-
+      # A lane with no saved progress yet (the first run, or its cache was evicted) starts from the previous build's repo,
+      # so packages that did not change are skipped instead of rebuilt
+      - name: Find the previous build's RPMs
+        id: previous
+        if: ${{ steps.state.outcome == 'success' && steps.state.outputs.cache-matched-key == '' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: rpmout
+          key: rpms-none
+          restore-keys: rpms-
+      - name: Start from them
+        if: ${{ steps.previous.outputs.cache-matched-key != '' && steps.previous.outcome == 'success' }}
+        run: scripts/lane.sh seed ghostty rpmout/repo
       - name: Take the RPMs of lane base
         uses: actions/download-artifact@v4
         with:
@@ -316,12 +358,26 @@ jobs:
       # The desktop runner is opt-in and the maintainer's alone (see the runs-on expression above); say which one this is
       - run: echo "runner ${{ runner.name }} (${{ runner.environment }})"
       - name: Restore this lane's saved progress
+        id: state
         if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' openvino ')) }}
         uses: actions/cache/restore@v4
         with:
           path: lane/state
           key: state-openvino-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: state-openvino-
+      # A lane with no saved progress yet (the first run, or its cache was evicted) starts from the previous build's repo,
+      # so packages that did not change are skipped instead of rebuilt
+      - name: Find the previous build's RPMs
+        id: previous
+        if: ${{ steps.state.outcome == 'success' && steps.state.outputs.cache-matched-key == '' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: rpmout
+          key: rpms-none
+          restore-keys: rpms-
+      - name: Start from them
+        if: ${{ steps.previous.outputs.cache-matched-key != '' && steps.previous.outcome == 'success' }}
+        run: scripts/lane.sh seed openvino rpmout/repo
       - name: Assemble the lane's repo
         run: scripts/lane.sh prepare
       - name: intel-npu-driver
@@ -386,12 +442,26 @@ jobs:
           ref: ${{ needs.plan.outputs.sha }}
       - run: scripts/lane.sh init
       - name: Restore this lane's saved progress
+        id: state
         if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' cuda ')) }}
         uses: actions/cache/restore@v4
         with:
           path: lane/state
           key: state-cuda-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: state-cuda-
+      # A lane with no saved progress yet (the first run, or its cache was evicted) starts from the previous build's repo,
+      # so packages that did not change are skipped instead of rebuilt
+      - name: Find the previous build's RPMs
+        id: previous
+        if: ${{ steps.state.outcome == 'success' && steps.state.outputs.cache-matched-key == '' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: rpmout
+          key: rpms-none
+          restore-keys: rpms-
+      - name: Start from them
+        if: ${{ steps.previous.outputs.cache-matched-key != '' && steps.previous.outcome == 'success' }}
+        run: scripts/lane.sh seed cuda rpmout/repo
       - name: Assemble the lane's repo
         run: scripts/lane.sh prepare
       - name: cuda-gcc
@@ -460,12 +530,26 @@ jobs:
           ref: ${{ needs.plan.outputs.sha }}
       - run: scripts/lane.sh init
       - name: Restore this lane's saved progress
+        id: state
         if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' speech ')) }}
         uses: actions/cache/restore@v4
         with:
           path: lane/state
           key: state-speech-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: state-speech-
+      # A lane with no saved progress yet (the first run, or its cache was evicted) starts from the previous build's repo,
+      # so packages that did not change are skipped instead of rebuilt
+      - name: Find the previous build's RPMs
+        id: previous
+        if: ${{ steps.state.outcome == 'success' && steps.state.outputs.cache-matched-key == '' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: rpmout
+          key: rpms-none
+          restore-keys: rpms-
+      - name: Start from them
+        if: ${{ steps.previous.outputs.cache-matched-key != '' && steps.previous.outcome == 'success' }}
+        run: scripts/lane.sh seed speech rpmout/repo
       - name: Take the RPMs of lane base
         uses: actions/download-artifact@v4
         with:
@@ -541,12 +625,26 @@ jobs:
           ref: ${{ needs.plan.outputs.sha }}
       - run: scripts/lane.sh init
       - name: Restore this lane's saved progress
+        id: state
         if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' pantheon-core ')) }}
         uses: actions/cache/restore@v4
         with:
           path: lane/state
           key: state-pantheon-core-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: state-pantheon-core-
+      # A lane with no saved progress yet (the first run, or its cache was evicted) starts from the previous build's repo,
+      # so packages that did not change are skipped instead of rebuilt
+      - name: Find the previous build's RPMs
+        id: previous
+        if: ${{ steps.state.outcome == 'success' && steps.state.outputs.cache-matched-key == '' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: rpmout
+          key: rpms-none
+          restore-keys: rpms-
+      - name: Start from them
+        if: ${{ steps.previous.outputs.cache-matched-key != '' && steps.previous.outcome == 'success' }}
+        run: scripts/lane.sh seed pantheon-core rpmout/repo
       - name: Take the RPMs of lane base
         uses: actions/download-artifact@v4
         with:
@@ -629,12 +727,26 @@ jobs:
           ref: ${{ needs.plan.outputs.sha }}
       - run: scripts/lane.sh init
       - name: Restore this lane's saved progress
+        id: state
         if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' pantheon-apps ')) }}
         uses: actions/cache/restore@v4
         with:
           path: lane/state
           key: state-pantheon-apps-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: state-pantheon-apps-
+      # A lane with no saved progress yet (the first run, or its cache was evicted) starts from the previous build's repo,
+      # so packages that did not change are skipped instead of rebuilt
+      - name: Find the previous build's RPMs
+        id: previous
+        if: ${{ steps.state.outcome == 'success' && steps.state.outputs.cache-matched-key == '' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: rpmout
+          key: rpms-none
+          restore-keys: rpms-
+      - name: Start from them
+        if: ${{ steps.previous.outputs.cache-matched-key != '' && steps.previous.outcome == 'success' }}
+        run: scripts/lane.sh seed pantheon-apps rpmout/repo
       - name: Take the RPMs of lane base
         uses: actions/download-artifact@v4
         with:
