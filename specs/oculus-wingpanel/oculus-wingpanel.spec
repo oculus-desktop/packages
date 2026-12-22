@@ -4,11 +4,11 @@
 
 Name:           oculus-wingpanel
 Version:        27.0
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Pantheon wingpanel (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-wingpanel
-Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-wingpanel-27.0-10.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-11.tar.gz#/oculus-wingpanel-27.0-11.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -49,7 +49,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-wingpanel-27.0-10
+%autosetup -n oculus-wingpanel-27.0-11
 
 %build
 %meson -Dexample=false
@@ -75,7 +75,10 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
-* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
+- Poll gala for the afterimage and give up after 10 s so held indicators always appear
+
+* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
 - Show the indicators the login screen had at once after signing in, then slide in the rest
 
 * Fri Dec 18 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
