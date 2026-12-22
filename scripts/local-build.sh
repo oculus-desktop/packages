@@ -60,7 +60,7 @@ while read -r n; do
   deps=$(local_deps "$n" "$spec")
   [ -z "$deps" ] || h=$( { echo "$h"; for d in $deps; do echo "$d $(cat /out/repo/.done-$d 2>/dev/null)"; done; } | sha256sum | cut -d" " -f1)
   [ "$(cat /out/repo/.done-$n 2>/dev/null)" = "$h" ] && { echo "skip $n"; continue; }
-  echo "START $n ($(date +%H:%M:%S))"   # the log shows what is building while it builds, not only when it is done
+  echo "START $n ($(date +%H:%M:%S))"; : > $L   # the log shows what is building while it builds, not only when it is done
   rm -rf ~/rpmbuild; mkdir -p ~/rpmbuild/SOURCES
   # The builds this one replaces. They stay until it succeeds: the repo metadata lists them, and a package can
   # need its own previous build to build (glib2-devel through its BuildRequires)
@@ -76,11 +76,11 @@ while read -r n; do
     stale="$stale /out/repo/$n-[0-9]*.rpm /out/repo/oculus-$n-[0-9]*.rpm"
     cp /pk/specs/oculus-$n/* ~/rpmbuild/SOURCES/
     # UPSTREAM packages (scripts/follow-upstream-release.sh) vendor nothing: their sources are downloaded
-    { [ -f /pk/specs/oculus-$n/UPSTREAM ] || [ -f /pk/specs/oculus-$n/FETCH ]; } && spectool -g -C ~/rpmbuild/SOURCES $spec >/dev/null 2>&1 || true
+    { [ -f /pk/specs/oculus-$n/UPSTREAM ] || [ -f /pk/specs/oculus-$n/FETCH ]; } && { echo "== downloading the sources of $n"; spectool -g -C ~/rpmbuild/SOURCES $spec; } >> $L 2>&1 || true
   else
   stale="/out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-debug*.rpm"
   curl -sfL https://github.com/oculus-desktop/oculus-$repo/archive/refs/tags/$v.tar.gz -o ~/rpmbuild/SOURCES/oculus-$repo-$v.tar.gz || { echo "FAIL(source) $n"; continue; }
-  spectool -g -C ~/rpmbuild/SOURCES $spec >/dev/null 2>&1   # extra sources (Source1...) of the spec; Source0 is already there
+  { echo "== downloading the extra sources of $n"; spectool -g -C ~/rpmbuild/SOURCES $spec; } >> $L 2>&1   # extra sources (Source1...) of the spec; Source0 is already there
   cp /pk/specs/oculus-$n/*.patch ~/rpmbuild/SOURCES/ 2>/dev/null || true   # PatchN files that live next to the spec
   fi
   # A package that follows upstream by itself must also install: a release can ask for libraries Fedora does not have,
@@ -94,7 +94,7 @@ while read -r n; do
     jobs="--define \"_smp_build_ncpus $j\" --define \"_smp_mflags -j$j\""; echo "     $n: $j parallel jobs (${mem} MB free)"
   fi
   check=true; [ ! -f /pk/specs/oculus-$n/UPSTREAM ] || check="dnf -y install --downloadonly /root/rpmbuild/RPMS/*/*.rpm"
-  { dnf -y --refresh builddep $spec && eval rpmbuild -bb $jobs $spec && eval "$check"; } > $L 2>&1 \
+  { dnf -y --refresh builddep $spec && eval rpmbuild -bb $jobs $spec && eval "$check"; } >> $L 2>&1 \
     && { rm -f $stale; cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \
     || echo "FAIL $n  ($(grep -m1 -E "ERROR|No match|error:" $L | cut -c1-140))"
 done < <(if [ -n "$ONLY" ]; then echo $ONLY | tr " " "\n"; else cat /pk/build-order.txt; fi)
