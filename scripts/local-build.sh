@@ -85,8 +85,16 @@ while read -r n; do
   fi
   # A package that follows upstream by itself must also install: a release can ask for libraries Fedora does not have,
   # and the OS image would be the first to find out. --downloadonly resolves the dependencies and installs nothing.
+  # A package whose compile steps need a lot of memory (the OpenVINO NPU compiler, MLIR and LLVM, about 4 GB a job) has MEM_PER_JOB (MB)
+  # next to its spec; the build then runs no more jobs than memory allows, instead of being killed on a runner with 16 GB
+  jobs=""
+  if [ -f /pk/specs/oculus-$n/MEM_PER_JOB ]; then
+    mem=$(( $(grep MemAvailable /proc/meminfo | tr -s " " | cut -d" " -f2) / 1024 )); j=$(( mem / $(cat /pk/specs/oculus-$n/MEM_PER_JOB) )); [ $j -ge 1 ] || j=1
+    [ $j -lt $(nproc) ] || j=$(nproc)
+    jobs="--define \"_smp_build_ncpus $j\" --define \"_smp_mflags -j$j\""; echo "     $n: $j parallel jobs (${mem} MB free)"
+  fi
   check=true; [ ! -f /pk/specs/oculus-$n/UPSTREAM ] || check="dnf -y install --downloadonly /root/rpmbuild/RPMS/*/*.rpm"
-  { dnf -y --refresh builddep $spec && rpmbuild -bb $spec && eval "$check"; } > $L 2>&1 \
+  { dnf -y --refresh builddep $spec && eval rpmbuild -bb $jobs $spec && eval "$check"; } > $L 2>&1 \
     && { rm -f $stale; cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \
     || echo "FAIL $n  ($(grep -m1 -E "ERROR|No match|error:" $L | cut -c1-140))"
 done < <(if [ -n "$ONLY" ]; then echo $ONLY | tr " " "\n"; else cat /pk/build-order.txt; fi)

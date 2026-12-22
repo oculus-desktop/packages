@@ -55,9 +55,24 @@ prepare)
     echo "deps: $(wc -l < "$W/deps.list") files, own state restored: $(ls -A "$W/state" | wc -l) files" ;;
 build)
     pkg=${2:?package}
+    log="$W/out/logs/$pkg.log"; : > "$log"
+    # The package's own build log (dnf builddep, rpmbuild, checks) is streamed into the step as it is written, in a group
+    # that GitHub folds, like the flatpak remote's build logs. local-build.sh's own lines (START/OK/FAIL) stay outside it.
+    ( while [ ! -s "$log" ] && [ ! -e "$W/.tail-stop" ]; do sleep 1; done
+      [ -e "$W/.tail-stop" ] || { echo "::group::build log of $pkg"; tail -n +1 -F "$log" 2>/dev/null; } ) &
+    tailpid=$!
+    rm -f "$W/.tail-stop"
     ONLY="$pkg" "$here/scripts/local-build.sh" "$W/out" 2>&1 | tee "$W/out/logs/lane-$pkg.log" || true
+    touch "$W/.tail-stop"; sleep 2; kill "$tailpid" 2>/dev/null || true; pkill -P "$tailpid" 2>/dev/null || true; wait "$tailpid" 2>/dev/null || true
+    echo "::endgroup::"
     sync_state
-    ! grep -q "^FAIL" "$W/out/logs/lane-$pkg.log" ;;
+    if grep -q "^FAIL" "$W/out/logs/lane-$pkg.log"; then
+        echo "::error title=$pkg failed::$(grep -m1 '^FAIL' "$W/out/logs/lane-$pkg.log")"
+        echo "--- last lines of the build log of $pkg"; tail -n 40 "$log"
+        [ -z "${GITHUB_STEP_SUMMARY:-}" ] || { echo "### $pkg failed"; echo '```'; tail -n 40 "$log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        exit 1
+    fi
+    [ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "- $(grep -E '^(OK|skip)' "$W/out/logs/lane-$pkg.log" | head -1)" >> "$GITHUB_STEP_SUMMARY" ;;
 sync)
     sync_state ;;
 *) echo "usage: lane.sh init|prepare|build <package>|sync" >&2; exit 2 ;;
