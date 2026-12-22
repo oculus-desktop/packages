@@ -40,10 +40,11 @@ while read -r n; do
   if [ -f /pk/specs/oculus-$n/LOCAL ] || [ -f /pk/specs/oculus-$n/NEGATIVO17 ]; then   # sources vendored in the spec dir (in-tree, or the files of negativo17 specs), hash covers all of them
     h=$(find /pk/specs/oculus-$n -type f | sort | xargs cat | sha256sum | cut -d" " -f1)
   else
-    # Patches and every other file next to the spec (unit files, helper scripts: Source1...) are part of the hash. The
-    # marker files are not, and a spec directory with nothing extra hashes as it always did.
-    extras=$(find /pk/specs/oculus-$n -maxdepth 1 -type f ! -name "*.spec" ! -name "*.patch" \
-      ! -name UPSTREAM ! -name REBUILD ! -name FETCH ! -name RAWHIDE ! -name FEDORA ! -name BUILDREPO ! -name LOCAL | sort)
+    # Patches are part of the hash. A spec directory with a HASHEXTRAS marker also hashes every other file next to the spec
+    # (unit files, helper scripts: Source1...), which a change must rebuild; all other directories hash as they always did.
+    extras=; [ ! -f /pk/specs/oculus-$n/HASHEXTRAS ] || extras=$(find /pk/specs/oculus-$n -maxdepth 1 -type f ! -name "*.spec" ! -name "*.patch" \
+      ! -name UPSTREAM ! -name REBUILD ! -name FETCH ! -name RAWHIDE ! -name FEDORA ! -name BUILDREPO ! -name FEDORA-GAP ! -name LOCAL ! -name HASHEXTRAS \
+      ! -name "*.tar.*" ! -name "*.crate" | sort)
     h=$(cat $spec /pk/specs/oculus-$n/*.patch 2>/dev/null <(grep -P "^$n\t" /pk/components.tsv) $extras | sha256sum | cut -d" " -f1)
   fi
   # A package built against others of ours is rebuilt when one of them changes (their hashes cover their own
