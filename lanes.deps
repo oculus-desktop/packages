@@ -1,0 +1,118 @@
+# Build-time dependencies between our own packages (component: components it builds against), from the last full build.
+# Refresh with scripts/gen-lane-deps.sh. scripts/lint-lanes.py checks lanes.tsv against it; only earlier packages in build-order.txt count, as in local-build.sh.
+release: 
+glib2: desktop-file-utils
+desktop-file-utils: glib2
+zypak: 
+granite: desktop-file-utils glib2
+devices: glib2 granite
+granite9: desktop-file-utils glib2
+granite6: desktop-file-utils glib2
+zig: 
+libghostty-vt: zig
+libghostty-gtk: glib2 libghostty-vt
+pantheon-wayland: desktop-file-utils glib2
+stylesheet: desktop-file-utils
+icons: desktop-file-utils
+sound-theme: desktop-file-utils
+wallpapers: desktop-file-utils
+default-settings: accountsservice desktop-file-utils
+mutter: desktop-file-utils glib2 gnome-settings-daemon
+gnome-online-accounts: desktop-file-utils glib2
+gvfs: glib2 gnome-online-accounts
+accountsservice: glib2
+malcontent: accountsservice desktop-file-utils flatpak
+xdg-dbus-proxy: glib2
+flatpak: glib2 malcontent xdg-dbus-proxy
+gnome-remote-desktop: glib2
+gnome-settings-daemon: glib2
+rust-oo7: 
+keyring: desktop-file-utils glib2 granite9 rust-oo7
+afterimage: glib2
+gala: desktop-file-utils glib2 granite mutter
+wingpanel: desktop-file-utils gala glib2 granite mutter
+settings: desktop-file-utils glib2 granite
+settings-daemon: accountsservice desktop-file-utils glib2 granite
+session-settings: desktop-file-utils gnome-settings-daemon
+pantheon-agent-polkit: desktop-file-utils glib2 granite pantheon-wayland
+portals: accountsservice desktop-file-utils glib2 granite pantheon-wayland
+notifications: desktop-file-utils glib2 granite
+quick-settings: accountsservice desktop-file-utils glib2 granite wingpanel
+dock: desktop-file-utils glib2 granite
+greeter: accountsservice desktop-file-utils glib2 granite mutter
+applications-menu: desktop-file-utils glib2 granite settings wingpanel
+files: desktop-file-utils glib2 granite6
+terminal: desktop-file-utils glib2 granite libghostty-gtk
+onboarding: desktop-file-utils glib2 granite9 pantheon-wayland
+feedback: desktop-file-utils glib2 granite9
+bluetooth-daemon: desktop-file-utils granite
+panel-bluetooth: desktop-file-utils glib2 granite wingpanel
+panel-datetime: desktop-file-utils glib2 granite wingpanel
+panel-keyboard: desktop-file-utils glib2 granite wingpanel
+panel-network: desktop-file-utils glib2 granite wingpanel
+panel-dictation: glib2 granite wingpanel
+panel-nightlight: desktop-file-utils glib2 granite wingpanel
+panel-notifications: desktop-file-utils glib2 granite wingpanel
+panel-power: desktop-file-utils devices glib2 granite wingpanel
+panel-sni: desktop-file-utils glib2 granite wingpanel
+panel-sound: desktop-file-utils glib2 granite wingpanel
+settings-desktop: desktop-file-utils glib2 granite settings
+settings-display: desktop-file-utils glib2 granite pantheon-wayland settings
+settings-network: desktop-file-utils glib2 granite settings
+settings-sound: desktop-file-utils glib2 granite settings
+settings-system: desktop-file-utils flatpak glib2 granite settings
+settings-useraccounts: accountsservice desktop-file-utils glib2 granite settings
+settings-power: desktop-file-utils devices glib2 granite settings
+settings-security-privacy: desktop-file-utils glib2 granite settings
+settings-locale: accountsservice desktop-file-utils glib2 granite settings
+settings-datetime: desktop-file-utils glib2 granite settings
+settings-keyboard: desktop-file-utils devices glib2 granite settings
+settings-applications: desktop-file-utils flatpak glib2 granite settings
+settings-bluetooth: desktop-file-utils glib2 granite settings
+settings-mouse-touchpad: desktop-file-utils devices glib2 granite settings
+settings-screentime-limits: accountsservice desktop-file-utils flatpak glib2 granite malcontent settings
+appcenter: desktop-file-utils flatpak glib2 granite
+sideload: desktop-file-utils flatpak glib2 granite
+settings-notifications: desktop-file-utils glib2 granite settings
+settings-onlineaccounts: desktop-file-utils glib2 gnome-online-accounts granite settings
+settings-printers: desktop-file-utils glib2 granite settings
+settings-sharing: desktop-file-utils glib2 granite settings
+settings-wacom: desktop-file-utils glib2 granite settings
+settings-gamepad: glib2 granite settings
+monitor: desktop-file-utils flatpak glib2 granite wingpanel
+contractor: desktop-file-utils glib2
+shortcut-overlay: desktop-file-utils glib2 granite9 pantheon-wayland
+installer: desktop-file-utils glib2 granite pantheon-wayland settings
+initial-setup: desktop-file-utils glib2 granite pantheon-wayland
+tailscale: glib2
+activity: glib2
+family: glib2 granite malcontent
+app-services: flatpak glib2
+openrgb: 
+lighting: glib2 granite settings
+fontsd: glib2
+audio-network: glib2
+settings-disks: glib2 granite settings
+waydroid: desktop-file-utils
+android: glib2
+git-credential-manager: 
+nvidia-driver-selinux: 
+rust-rtrb: 
+rust-ogg: 
+rust-lewton: rust-ogg
+intel-npu-driver: openvino
+openvino: 
+openvino-genai: openvino
+python-av: 
+cuda-gcc:
+cuda-crt:
+libnvvm:
+libnvptxcompiler-devel:
+cuda-cudart:
+cccl:
+libcurand:
+libcublas:
+cuda-nvcc:
+ctranslate2: 
+faster-whisper: ctranslate2 python-av
+myna: glib2 rust-lewton rust-rtrb

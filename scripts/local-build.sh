@@ -15,10 +15,18 @@ dnf -y -q install rpm-build rpmdevtools dnf5-plugins createrepo_c curl >/dev/nul
 printf "[local]\nname=local\nbaseurl=file:///out/repo\nenabled=1\ngpgcheck=0\npriority=1\n" > /etc/yum.repos.d/local.repo
 createrepo_c /out/repo >/dev/null
 # source package name -> component, for every spec, to find which of our own packages a spec is built against
+# The map is cached in the output directory under a hash of the specs: a lane builds package by package (one run each),
+# and reading every spec each time would cost more than most of the builds
 declare -A comp
-for s in /pk/specs/*/*.spec; do
-  d=${s%/*}; comp[$(rpmspec -q --srpm --qf "%{name}" "$s" 2>/dev/null)]=${d##*/oculus-}
-done
+mapkey=$(cat /pk/specs/*/*.spec | sha256sum | cut -d" " -f1)
+if [ "$(head -1 /out/.compmap 2>/dev/null)" = "$mapkey" ]; then
+  while read -r k v; do [ -z "$v" ] || comp[$k]=$v; done < <(tail -n +2 /out/.compmap)
+else
+  for s in /pk/specs/*/*.spec; do
+    d=${s%/*}; comp[$(rpmspec -q --srpm --qf "%{name}" "$s" 2>/dev/null)]=${d##*/oculus-}
+  done
+  { echo "$mapkey"; for k in "${!comp[@]}"; do echo "$k ${comp[$k]}"; done; } > /out/.compmap
+fi
 # position in the build order: only packages built earlier count, so a cycle (glib2 builds against packages that
 # build against it) cannot make two packages rebuild each other on every run
 declare -A pos
