@@ -93,6 +93,8 @@ while read -r n; do
     [ $j -lt $(nproc) ] || j=$(nproc)
     jobs="--define \"_smp_build_ncpus $j\" --define \"_smp_mflags -j$j\""; echo "     $n: $j parallel jobs (${mem} MB free)"
   fi
+  # NODEBUGINFO next to a spec: no debuginfo or debugsource packages (OpenVINO makes 2 GB of them and spends minutes compressing)
+  [ ! -f /pk/specs/oculus-$n/NODEBUGINFO ] || jobs="$jobs --define \"debug_package %{nil}\""
   check=true; [ ! -f /pk/specs/oculus-$n/UPSTREAM ] || check="dnf -y install --downloadonly /root/rpmbuild/RPMS/*/*.rpm"
   { dnf -y --refresh builddep $spec && eval rpmbuild -bb $jobs $spec && eval "$check"; } >> $L 2>&1 \
     && { rm -f $stale; cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \

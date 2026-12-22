@@ -11,7 +11,13 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 W=${LANE_DIR:-$here/lane}
 
-sync_state() {   # own files = everything in the repo that did not come from the needed lanes
+# Debug packages over this size (MB) are not kept: nobody installs them from here, and OpenVINO alone makes 2 GB of them
+drop_big_debug() {
+    find "$W/out/repo" "$W/state" -maxdepth 1 \( -name '*-debuginfo-*.rpm' -o -name '*-debugsource-*.rpm' \) -size +${DEBUG_MAX_MB:-100}M -print -delete 2>/dev/null | sed 's/^/dropped big debug package: /' || true
+}
+
+sync_state() {
+    drop_big_debug   # own files = everything in the repo that did not come from the needed lanes
     rm -rf "$W/state"; mkdir -p "$W/state"
     { ls -A "$W/out/repo" | { grep -vx repodata || true; } | sort | comm -23 - "$W/deps.list"; } | while read -r f; do
         [ -n "$f" ] && cp -al "$W/out/repo/$f" "$W/state/$f"
@@ -51,6 +57,7 @@ prepare)
     mkdir -p "$W/out/repo"
     for d in "$W"/deps/*/; do [ -d "$d" ] && cp -al "$d". "$W/out/repo/"; done
     ls -A "$W/out/repo" | { grep -vx repodata || true; } | sort > "$W/deps.list"
+    drop_big_debug
     cp -al "$W/state/." "$W/out/repo/" 2>/dev/null || true
     echo "deps: $(wc -l < "$W/deps.list") files, own state restored: $(ls -A "$W/state" | wc -l) files" ;;
 build)

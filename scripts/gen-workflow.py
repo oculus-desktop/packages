@@ -222,8 +222,9 @@ w(f"""
             dnf -y -q install rpm-build createrepo_c >/dev/null
             bash /pk/scripts/prune-repo.sh /pk/repo /pk/specs
             createrepo_c /pk/repo >/dev/null'
-          # The done markers are build state, not part of the repo
+          # The done markers are build state, not part of the repo; nor are huge debug packages (OpenVINO has 2 GB of them)
           rm -f repo/.done-*
+          find repo -maxdepth 1 \\( -name "*-debuginfo-*.rpm" -o -name "*-debugsource-*.rpm" \\) -size +100M -print -delete
 
       # Signs the copy that is published, so RPMs carried over from earlier builds are signed too. See docs/adr/0034-signed-packages.md.
       - name: Sign the RPMs and the repodata
