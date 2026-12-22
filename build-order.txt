@@ -98,7 +98,6 @@ nvidia-driver-selinux
 rust-rtrb
 rust-ogg
 rust-lewton
-myna
 intel-npu-driver
 openvino
 openvino-genai
@@ -114,3 +113,4 @@ libcublas
 cuda-nvcc
 ctranslate2
 faster-whisper
+myna
