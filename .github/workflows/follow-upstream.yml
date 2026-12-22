@@ -72,6 +72,13 @@ jobs:
             scripts/follow-fedora.sh "$name" || { failed=1; continue; }
             publish "$name" Fedora
           done
+          # Packages we rebuild from negativo17's GitHub specs (NVIDIA components Fedora does not ship), so that no build
+          # depends on negativo17.org
+          for marker in specs/*/NEGATIVO17; do
+            dir=$(dirname "$marker") name=${dir#specs/oculus-}
+            scripts/follow-negativo17.sh "$name" || { failed=1; continue; }
+            publish "$name" negativo17
+          done
           if [ "$changed" = 1 ]; then
             git push
             # A push made with the workflow's token starts no workflow by itself

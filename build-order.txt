@@ -93,3 +93,4 @@ settings-disks
 waydroid
 android
 git-credential-manager
+nvidia-driver-selinux

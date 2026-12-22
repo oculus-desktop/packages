@@ -37,7 +37,7 @@ local_deps() {
 while read -r n; do
   [ -z "$n" ] && continue
   IFS=$(printf "	") read -r _ a b c <<< "$(grep -P "^$n	" /pk/components.tsv)"; v=${b:-$a}; repo=${c:-$n}; spec=/pk/specs/oculus-$n/oculus-$n.spec; L=/out/logs/$n.log
-  if [ -f /pk/specs/oculus-$n/LOCAL ]; then   # in-tree package: sources vendored in the spec dir, hash covers all of them
+  if [ -f /pk/specs/oculus-$n/LOCAL ] || [ -f /pk/specs/oculus-$n/NEGATIVO17 ]; then   # sources vendored in the spec dir (in-tree, or the files of negativo17 specs), hash covers all of them
     h=$(find /pk/specs/oculus-$n -type f | sort | xargs cat | sha256sum | cut -d" " -f1)
   else
     h=$(cat $spec /pk/specs/oculus-$n/*.patch 2>/dev/null <(grep -P "^$n\t" /pk/components.tsv) | sha256sum | cut -d" " -f1)   # patches next to the spec are part of the hash
