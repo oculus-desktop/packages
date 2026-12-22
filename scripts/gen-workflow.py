@@ -121,27 +121,26 @@ for n, pk in lanes.items():
         w("""      # The desktop runner is opt-in and the maintainer's alone (see the runs-on expression above); say which one this is
       - run: echo "runner ${{ runner.name }} (${{ runner.environment }})"
 """)
-    w(f"""      - name: Restore this lane's saved progress
-        id: state
-        if: ${{{{ !{clean} }}}}
-        uses: actions/cache/restore@v4
-        with:
-          path: lane/state
-          key: state-{n}-${{{{ github.run_id }}}}-${{{{ github.run_attempt }}}}
-          restore-keys: state-{n}-
-      # A lane with no saved progress yet (the first run, or its cache was evicted) starts from the previous build's repo,
-      # so packages that did not change are skipped instead of rebuilt
+    w(f"""      # Start from the previous build's RPMs, so what did not change is skipped and not rebuilt, then lay this lane's own saved
+      # progress (a newer, partial build) over it
       - name: Find the previous build's RPMs
         id: previous
-        if: ${{{{ steps.state.outcome == 'success' && steps.state.outputs.cache-matched-key == '' }}}}
+        if: ${{{{ !{clean} }}}}
         uses: actions/cache/restore@v4
         with:
           path: rpmout
           key: rpms-none
           restore-keys: rpms-
       - name: Start from them
-        if: ${{{{ steps.previous.outputs.cache-matched-key != '' && steps.previous.outcome == 'success' }}}}
+        if: ${{{{ !{clean} && steps.previous.outputs.cache-matched-key != '' }}}}
         run: scripts/lane.sh seed {n} rpmout/repo
+      - name: Restore this lane's saved progress
+        if: ${{{{ !{clean} }}}}
+        uses: actions/cache/restore@v4
+        with:
+          path: lane/state
+          key: state-{n}-${{{{ github.run_id }}}}-${{{{ github.run_attempt }}}}
+          restore-keys: state-{n}-
 """)
     for d in deps:
         w(f"""      - name: Take the RPMs of lane {d}
