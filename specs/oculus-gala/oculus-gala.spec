@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        36%{?dist}
+Release:        37%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-36.tar.gz#/oculus-gala-27.0-36.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-37.tar.gz#/oculus-gala-27.0-37.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -66,7 +66,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-gala-27.0-36
+%autosetup -n oculus-gala-27.0-37
 
 %build
 %meson 
@@ -90,6 +90,9 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-37
+- Do not crash showing the frame at the start of a session; remove frames nobody holds
+
 * Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-36
 - Hold the login screen's last frame on screen while the session starts (oculus-afterimage)
 
