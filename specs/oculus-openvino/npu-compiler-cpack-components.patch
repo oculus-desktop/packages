@@ -1,0 +1,14 @@
+diff --git a/cmake/packaging/rpm.cmake b/cmake/packaging/rpm.cmake
+index 6c9293a1..070251f9 100644
+--- a/cmake/packaging/rpm.cmake
++++ b/cmake/packaging/rpm.cmake
+@@ -43,6 +43,9 @@ macro(ov_cpack_settings)
+            NOT item MATCHES "node_addon" AND
+            # temporary block npu
+            NOT item STREQUAL "npu" AND
++           # NPU compiler components registered by the npu_compiler extra module
++           NOT item STREQUAL "CiD" AND
++           NOT item STREQUAL "CiP" AND
+            # don't install Intel OpenMP
+            NOT item STREQUAL "omp" AND
+            # the same for pugixml

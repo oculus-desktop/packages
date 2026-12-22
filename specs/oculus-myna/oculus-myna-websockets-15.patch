@@ -1,0 +1,13 @@
+# Oculus Desktop: Fedora 45 ships websockets 15.0.1; Myna asks for 16. The server ran its whole protocol against 15
+# in the spike. Removal condition: Fedora ships websockets 16.
+--- a/server/pyproject.toml
++++ b/server/pyproject.toml
+@@ -8,7 +8,7 @@
+ # project dir, and the licence text lives at the repo root (../LICENSE).
+ license = "AGPL-3.0-or-later"
+ dependencies = [
+-    "websockets>=16.0",
++    "websockets>=15.0",
+     # The IE115 edge resampler (myna.core.resample): a stock OpenAI client
+     # sends 24 kHz, the adapters take 16 kHz. Every adapter extra already
+     # pulls numpy; this makes the core path (and the fake snap) honest.

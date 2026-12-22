@@ -1,0 +1,26 @@
+# Oculus Desktop: pipewire-rs 0.9 (what Fedora ships) has no Stream::time(); call pw_stream_get_time_n directly.
+# Removal condition: Fedora ships pipewire-rs 0.10, and with it oculus-myna-pipewire-0.9.patch goes too.
+--- a/client/myna-audio/src/native.rs
++++ b/client/myna-audio/src/native.rs
+@@ -554,9 +554,18 @@
+         if frames == 0 {
+             return;
+         }
+-        if let Ok(time) = stream.time() {
+-            let rate = time.rate();
+-            path.account(time.ticks(), (rate.num, rate.denom), frames);
++        // pipewire-rs 0.9 has no Stream::time(); ask libpipewire directly.
++        // SAFETY: the stream is live for the whole callback and pw_time is plain data.
++        let mut time: pipewire::sys::pw_time = unsafe { std::mem::zeroed() };
++        let ok = unsafe {
++            pipewire::sys::pw_stream_get_time_n(
++                stream.as_raw_ptr(),
++                &mut time,
++                std::mem::size_of::<pipewire::sys::pw_time>(),
++            )
++        } == 0;
++        if ok {
++            path.account(time.ticks, (time.rate.num, time.rate.denom), frames);
+         }
+     }
+ }

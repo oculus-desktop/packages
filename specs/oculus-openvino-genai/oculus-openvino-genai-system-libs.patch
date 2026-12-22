@@ -1,0 +1,24 @@
+# Oculus Desktop: use Fedora's nlohmann_json and pybind11 instead of downloading copies at build time.
+# Removal condition: never (Fedora policy), unless upstream looks for installed ones first.
+--- a/src/cpp/CMakeLists.txt
++++ b/src/cpp/CMakeLists.txt
+@@ -103,6 +103,9 @@
+ endif()
+ 
+ if(NOT TARGET nlohmann_json)
++    find_package(nlohmann_json QUIET)
++endif()
++if(NOT TARGET nlohmann_json)
+     FetchContent_Declare(nlohmann_json
+         URL https://github.com/nlohmann/json/archive/refs/tags/v3.11.3.tar.gz
+         URL_HASH SHA256=0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a79406)
+--- a/src/python/CMakeLists.txt
++++ b/src/python/CMakeLists.txt
+@@ -5,6 +5,7 @@
+ include(FetchContent)
+ 
+ # OpenVINO uses pybind11, and they can conflict.
++find_package(pybind11 CONFIG QUIET)
+ if (NOT TARGET pybind11::pybind11)
+     FetchContent_Declare(
+         pybind11

@@ -1,0 +1,44 @@
+%global upstream_name panel-dictation
+%global upstream_version 27.0
+
+Name:           oculus-panel-dictation
+Version:        27.0
+Release:        1%{?dist}
+Summary:        Wingpanel indicator for dictation (Oculus Desktop)
+License:        GPL-3.0-or-later
+URL:            https://github.com/oculus-desktop/oculus-panel-dictation
+Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-panel-dictation-27.0-1.tar.gz
+
+BuildRequires:  meson
+BuildRequires:  gcc
+BuildRequires:  vala
+BuildRequires:  pkgconfig(gio-2.0)
+BuildRequires:  pkgconfig(glib-2.0)
+BuildRequires:  pkgconfig(gobject-2.0)
+BuildRequires:  pkgconfig(granite-7)
+BuildRequires:  pkgconfig(gtk4)
+BuildRequires:  pkgconfig(wingpanel-9)
+
+%description
+Shows the state of dictation (Myna) in the Oculus Desktop panel: ready, listening with the input level, working or
+failed, with a button to start or stop and a link to the dictation settings. It appears only while the Myna daemon runs.
+
+%prep
+%autosetup -n oculus-panel-dictation-27.0-1
+
+%build
+%meson
+%meson_build
+
+%install
+%meson_install
+for f in COPYING* LICENSE* COPYRIGHT*; do
+    if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
+done
+find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e '/ /s|.*|"&"|' -e 's|^\(/usr/share/licenses/.*\)$|%%license \1|' > %{name}.files
+
+%files -f %{name}.files
+
+%changelog
+* Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
+- Initial package

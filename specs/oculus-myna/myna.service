@@ -1,0 +1,15 @@
+[Unit]
+Description=Myna dictation daemon
+Documentation=https://github.com/canonical/myna
+# The compositor, PipeWire and IBus come and go; myna-desktop copes with all three.
+After=graphical-session.target pipewire.service
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/myna-desktop --socket %t/myna/server.sock --control
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

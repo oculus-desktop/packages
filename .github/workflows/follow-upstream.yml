@@ -79,6 +79,17 @@ jobs:
             scripts/follow-negativo17.sh "$name" || { failed=1; continue; }
             publish "$name" negativo17
           done
+          # Packages we build only because Fedora does not ship them yet (FEDORA-GAP): switch to Rawhide's when it arrives,
+          # drop ours when the Fedora we ship has it
+          for marker in specs/*/FEDORA-GAP; do
+            dir=$(dirname "$marker") name=${dir#specs/oculus-} status=0
+            scripts/follow-fedora-gap.sh "$name" || status=$?
+            case $status in
+              0) publish "$name" Rawhide ;;
+              4) issue "$name: Fedora has caught up, drop our package" "Remove specs/oculus-$name and its build-order.txt line, so the Fedora package is used." ;;
+              *) failed=1 ;;
+            esac
+          done
           if [ "$changed" = 1 ]; then
             git push
             # A push made with the workflow's token starts no workflow by itself

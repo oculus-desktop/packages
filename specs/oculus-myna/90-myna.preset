@@ -1,0 +1,3 @@
+# Dictation is off until the user turns it on (Settings, or the first-run page); that enables these units.
+disable myna.service
+disable myna-server.service

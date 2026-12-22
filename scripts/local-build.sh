@@ -58,7 +58,7 @@ while read -r n; do
     stale="/out/repo/$n-[0-9]*.rpm /out/repo/$n-*-[0-9]*.rpm /out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-*-[0-9]*.rpm"   # all subpackages
     cp /pk/specs/oculus-$n/* ~/rpmbuild/SOURCES/
     # UPSTREAM packages (scripts/follow-upstream-release.sh) vendor nothing: their sources are downloaded
-    [ ! -f /pk/specs/oculus-$n/UPSTREAM ] || spectool -g -C ~/rpmbuild/SOURCES $spec >/dev/null 2>&1
+    { [ -f /pk/specs/oculus-$n/UPSTREAM ] || [ -f /pk/specs/oculus-$n/FETCH ]; } && spectool -g -C ~/rpmbuild/SOURCES $spec >/dev/null 2>&1 || true
   else
   stale="/out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-debug*.rpm"
   curl -sfL https://github.com/oculus-desktop/oculus-$repo/archive/refs/tags/$v.tar.gz -o ~/rpmbuild/SOURCES/oculus-$repo-$v.tar.gz || { echo "FAIL(source) $n"; continue; }

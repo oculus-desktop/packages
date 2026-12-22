@@ -26,7 +26,10 @@ sha() {
 commit=$(sha "$(gh api "repos/$repo/commits/$tag" --jq .sha)")
 declare -A submodules=()
 for sub in $(sed -n 's/^%global \([a-z0-9]*\)_commit .*/\1/p' "$spec"); do
-    submodules[$sub]=$(sha "$(gh api "repos/$repo/contents/$sub?ref=$commit" --jq 'select(.type == "submodule") | .sha')")
+    # The submodule's path is its name unless the spec says otherwise: `# submodule-path: <name> <path>`
+    path=$(sed -n "s/^# submodule-path: $sub //p" "$spec"); path=${path:-$sub}
+    [[ $path =~ ^[A-Za-z0-9_./-]+$ ]] || { echo "refusing odd submodule path: $path" >&2; exit 1; }
+    submodules[$sub]=$(sha "$(gh api "repos/$repo/contents/$path?ref=$commit" --jq 'select(.type == "submodule") | .sha')")
 done
 
 version=${tag#v}

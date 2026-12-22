@@ -1,0 +1,115 @@
+#!/usr/bin/python3 -I
+"""Fetch and report the speech models the Oculus Myna server uses (Oculus Desktop).
+
+    oculus-myna-models status     one JSON object: which models are installed and which this computer needs
+    oculus-myna-models install    download what is missing; one JSON object per line on stdout:
+                                  {"fraction": 0.4, "model": "..."} ... {"done": true} or {"error": "..."}
+
+Whisper `small` for faster-whisper (CPU and CUDA) always; the OpenVINO build as well when the computer has an Intel NPU.
+Files go where the server looks for them: the Hugging Face cache, and $XDG_DATA_HOME/myna/models.
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+FW_REPO = "Systran/faster-whisper-small"
+OV_REPO = "OpenVINO/whisper-small-int8-ov"
+OV_NAME = "whisper-small-int8-ov"
+
+
+def ov_dir() -> Path:
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+    return data / "myna" / "models" / OV_NAME
+
+
+def has_npu() -> bool:
+    try:
+        import openvino as ov
+
+        return "NPU" in ov.Core().available_devices
+    except Exception:
+        return False
+
+
+def fw_installed() -> bool:
+    from huggingface_hub import snapshot_download
+
+    try:
+        snapshot_download(FW_REPO, local_files_only=True)
+        return True
+    except Exception:
+        return False
+
+
+def status() -> dict:
+    npu = has_npu()
+    ov_ok = (ov_dir() / "openvino_encoder_model.xml").exists()
+    fw_ok = fw_installed()
+    return {"whisper": fw_ok, "openvino": ov_ok, "npu": npu, "complete": fw_ok and (ov_ok or not npu)}
+
+
+def emit(**kw) -> None:
+    print(json.dumps(kw), flush=True)
+
+
+def install() -> int:
+    from huggingface_hub import HfApi, snapshot_download
+    from tqdm.auto import tqdm
+
+    jobs = []
+    if not fw_installed():
+        jobs.append((FW_REPO, None))
+    if has_npu() and not (ov_dir() / "openvino_encoder_model.xml").exists():
+        jobs.append((OV_REPO, ov_dir()))
+    if not jobs:
+        emit(fraction=1.0)
+        emit(done=True)
+        return 0
+
+    api = HfApi()
+    sizes = [sum((f.size or 0) for f in api.model_info(r, files_metadata=True).siblings) for r, _ in jobs]
+    total = sum(sizes) or 1
+    state = {"base": 0, "job": 0, "got": {}}
+
+    class Progress(tqdm):
+        def __init__(self, *a, **k):
+            k["disable"] = False
+            super().__init__(*a, **k)
+            self._key = id(self)
+
+        def update(self, n=1):
+            r = super().update(n)
+            if self.unit == "B" and (self.total or 0) > 1:
+                state["got"][self._key] = self.n
+                done = state["base"] + sum(state["got"].values())
+                emit(fraction=round(min(done / total, 0.99), 3), model=jobs[state["job"]][0])
+            return r
+
+    for i, (repo, target) in enumerate(jobs):
+        state["job"], state["got"] = i, {}
+        kw = {"local_dir": str(target)} if target else {}
+        snapshot_download(repo, tqdm_class=Progress, **kw)
+        state["base"] += sizes[i]
+    emit(fraction=1.0)
+    emit(done=True)
+    return 0
+
+
+def main() -> int:
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "status":
+        print(json.dumps(status()))
+        return 0
+    if cmd == "install":
+        try:
+            return install()
+        except Exception as exc:  # noqa: BLE001 - reported to the caller as one line
+            emit(error=f"{type(exc).__name__}: {exc}")
+            return 1
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

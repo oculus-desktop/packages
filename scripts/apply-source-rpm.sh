@@ -69,7 +69,18 @@ done
 entry="* $(LC_ALL=C date -u '+%a %b %d %Y') Oculus Desktop <noreply@oculus-desktop.invalid> - $version-$release.oculus1"
 sed -i "/^%changelog/a $entry\\n- Rebuild of $source_name's $package $version-$release\\n" "$new"
 
+# A FETCH marker keeps the source archives out of the repository (GitHub refuses files over 100 MB, and OpenVINO alone
+# is 430 MB): the spec's URL sources (a literal URL or one starting with %{url}) are downloaded when the package is built (scripts/local-build.sh runs spectool).
+if [ -f "$dir/FETCH" ]; then
+    while read -r url; do
+        base=${url##*/}
+        # Macros in a file name become wildcards: onednn-%{sub %{commit} 1 7}.tar.gz -> onednn-*.tar.gz
+        pattern=$(sed -E 's/%\{[^{}]*(\{[^{}]*\}[^{}]*)*\}/*/g' <<<"$base")
+        for f in "$work"/$pattern; do [ -f "$f" ] && rm -f "$f"; done
+    done < <(sed -nE 's/^Source[0-9]*:[[:space:]]*(.*(:\/\/|%\{url\}).*)$/\1/p' "$new")
+fi
+
 # Replace the previous sources; the markers and our own patches stay
-find "$dir" -maxdepth 1 -type f ! -name RAWHIDE ! -name FEDORA ! -name REBUILD ! -name 'oculus-*.patch' ! -name 'build-*.patch' -delete
+find "$dir" -maxdepth 1 -type f ! -name RAWHIDE ! -name FEDORA ! -name FEDORA-GAP ! -name REBUILD ! -name FETCH ! -name 'oculus-*.patch' ! -name 'build-*.patch' -delete
 cp "$work"/* "$dir/"
 echo "$name: now $version-$release.oculus1"

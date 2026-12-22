@@ -40,6 +40,11 @@ When we need a newer version than the Fedora we ship (GLib 2.91 for XDG Intents)
 ## Following the Fedora we ship
 A patched rebuild that should stay on the current Fedora release (not run ahead like the Rawhide ones) has `specs/oculus-<name>/FEDORA` (`package=<source package>`, optionally `series=`) next to its `REBUILD` and `oculus-*.patch` files. `scripts/follow-fedora.sh <name>` takes the source package of the Fedora release we ship (`FEDORA_VERSION`, default 45, updates included), checks its signature and replaces the spec and sources, keeping our patches; the daily `follow-upstream` workflow builds the result and commits it only if it builds (an issue is opened when it doesn't, so a patch that no longer applies shows up). Drop the rebuild when Fedora carries the change itself. Example: `oculus-accountsservice`.
 
+## Packages Fedora does not ship yet
+A package we build only because Fedora lacks it (the Rust crates `rust-rtrb`, `rust-ogg` and `rust-lewton` that Myna needs) carries `specs/oculus-<name>/REBUILD` and `specs/oculus-<name>/FEDORA-GAP` (`package=<Fedora source package>`). Python and Rust dependencies are always packaged this way (`rust2rpm`, `pyproject-rpm-macros`), never taken from PyPI or crates.io at build or run time.
+
+- `scripts/follow-fedora-gap.sh <name>` runs daily in `follow-upstream`. If the Fedora we ship has the package at our version or newer it exits 4 and the workflow opens an issue to drop our spec (`os-image/ci/check-rebuilds.sh` also fails the image build). If only Rawhide has it, `FEDORA-GAP` is replaced by a `RAWHIDE` marker and `follow-rawhide.sh` takes over the spec; if that does not build, nothing changes.
+
 ## Pantheon forks
 Fedora 45 does not ship Pantheon, so we fork the needed elementary repos as `oculus-desktop/oculus-<name>` and package them here. See [COMPONENTS.md](COMPONENTS.md).
 
