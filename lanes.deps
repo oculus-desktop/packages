@@ -7,6 +7,7 @@ zypak:
 granite: desktop-file-utils glib2
 devices: glib2 granite
 granite9: desktop-file-utils glib2
+marble: desktop-file-utils glib2 granite granite9
 granite6: desktop-file-utils glib2
 zig: 
 libghostty-vt: zig
@@ -42,7 +43,7 @@ dock: desktop-file-utils glib2 granite
 greeter: accountsservice desktop-file-utils glib2 granite mutter
 applications-menu: desktop-file-utils glib2 granite settings wingpanel
 files: desktop-file-utils glib2 granite6
-terminal: desktop-file-utils glib2 granite libghostty-gtk
+terminal: desktop-file-utils glib2 granite libghostty-gtk marble
 onboarding: desktop-file-utils glib2 granite9 pantheon-wayland
 feedback: desktop-file-utils glib2 granite9
 bluetooth-daemon: desktop-file-utils granite

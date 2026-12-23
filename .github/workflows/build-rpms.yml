@@ -192,6 +192,10 @@ jobs:
         id: b-granite9
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'granite9') || contains(steps.verify.outputs.missing, ' granite9 ')) }}
         run: scripts/lane.sh build granite9
+      - name: marble
+        id: b-marble
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'marble') || contains(steps.verify.outputs.missing, ' marble ')) }}
+        run: scripts/lane.sh build marble
       - name: granite6
         id: b-granite6
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'granite6') || contains(steps.verify.outputs.missing, ' granite6 ')) }}
