@@ -9,7 +9,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | granite6 | 6.3.0 | 6.3.0-oculus.1 | GTK3 granite for the Oculus runtime (granite 6), from the oculus-granite fork |
 | pantheon-wayland | 9.0.0 | 9.0.0-oculus.1 |  |
 | gala | 9.0.0 | 27.0-40 | upstream `main` (elementary OS 9 development branch; Wayland-era); reports screen sharing and remote control to the panel; locks for remote desktop clients; keeps the keyboard on Wine and Proton games |
-| wingpanel | 9.0.0 | 27.0-11 | upstream `main` + downstream patches on `main` (layer-shell panel, panel sizing and highlight fixes, `com.oculusdesktop` IDs, library version pinned at `8.0.4`); downstream only (elementary does not take AI-assisted patches). Upstream `main` supports mutter 51 since `16a8e884`, so the `oculus/mutter-51` patch is dropped as of 27.0-8 |
+| wingpanel | 9.0.0 | 27.0-12 | upstream `main` + downstream patches on `main` (layer-shell panel, panel sizing and highlight fixes, `com.oculusdesktop` IDs, library version pinned at `8.0.4`); downstream only (elementary does not take AI-assisted patches). Upstream `main` supports mutter 51 since `16a8e884`, so the `oculus/mutter-51` patch is dropped as of 27.0-8 |
 | dock | 9.0.0 | 27.0-10 | Recent documents in item menus |
 | greeter | 8.1.2 | 27.0-13 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | session-settings | 8.1.0 | 27.0-7 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
@@ -36,7 +36,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | panel-nightlight | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-notifications | 9.0.0 | 27.0-5 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-power | 8.0.2 | 27.0-5 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| panel-sni | 0.1.2 | 0.1.2 | Oculus-original StatusNotifierItem tray for Wingpanel (no upstream elementary repo); downstream only |
+| panel-sni | 0.1.3 | 0.1.3 | Oculus-original StatusNotifierItem tray for Wingpanel (no upstream elementary repo); downstream only |
 | panel-sound | 9.0.0 | 27.0-5 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | settings-desktop | 9.0.0 | 27.0-4 | Window Controls selector |
 | settings-display | 9.0.0 | 27.0-6 | Variable refresh rate setting |
