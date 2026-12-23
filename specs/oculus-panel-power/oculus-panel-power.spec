@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-power
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon panel-power (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-power
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-panel-power-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-panel-power-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -33,7 +33,7 @@ panel-power from the elementary OS Pantheon desktop, built from the Oculus Deskt
 fork of https://github.com/elementary/panel-power.
 
 %prep
-%autosetup -n oculus-panel-power-27.0-4
+%autosetup -n oculus-panel-power-27.0-5
 
 %build
 %meson 
@@ -54,6 +54,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- Remove the rows of disconnected devices from the power menu
+
 * Sat Dec 12 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - Battery panel wording for the charge limit (battery health mode)
 
