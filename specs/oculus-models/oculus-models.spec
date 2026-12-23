@@ -1,10 +1,10 @@
 Name:           oculus-models
 Version:        27.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Oculus Desktop local model service
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-models
-Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-models-27.0-5.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-models-27.0-6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -34,7 +34,7 @@ through llama.cpp (or OpenVINO on the NPU, and stable-diffusion.cpp and acestep.
 AI feature (com.oculusdesktop.ai). No model ships in the image.
 
 %prep
-%autosetup -n oculus-models-27.0-5
+%autosetup -n oculus-models-27.0-6
 
 %build
 %meson
@@ -58,6 +58,9 @@ AI feature (com.oculusdesktop.ai). No model ships in the image.
 %{_datadir}/glib-2.0/schemas/com.oculusdesktop.ai.gschema.xml
 
 %changelog
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- Tools and tool calls pass through to models that can call them
+
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - The service follows Family's AI lock, asks a parent before downloads on a supervised account, and update checks follow it too
 
