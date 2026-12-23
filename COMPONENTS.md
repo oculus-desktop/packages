@@ -36,7 +36,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | panel-nightlight | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-notifications | 9.0.0 | 27.0-5 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-power | 8.0.2 | 27.0-5 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| panel-sni | 0.1.1 | 0.1.1 | Oculus-original StatusNotifierItem tray for Wingpanel (no upstream elementary repo); downstream only |
+| panel-sni | 0.1.2 | 0.1.2 | Oculus-original StatusNotifierItem tray for Wingpanel (no upstream elementary repo); downstream only |
 | panel-sound | 9.0.0 | 27.0-5 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | settings-desktop | 9.0.0 | 27.0-4 | Window Controls selector |
 | settings-display | 9.0.0 | 27.0-6 | Variable refresh rate setting |

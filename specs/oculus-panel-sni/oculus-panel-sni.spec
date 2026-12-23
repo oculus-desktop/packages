@@ -2,12 +2,12 @@
 %global upstream_name panel-sni
 
 Name:           oculus-panel-sni
-Version:        0.1.1
+Version:        0.1.2
 Release:        1%{?dist}
 Summary:        StatusNotifierItem system tray indicator for Wingpanel (Oculus Desktop)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-sni
-Source0:        %{url}/archive/refs/tags/0.1.1.tar.gz#/oculus-panel-sni-0.1.1.tar.gz
+Source0:        %{url}/archive/refs/tags/0.1.2.tar.gz#/oculus-panel-sni-0.1.2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -31,7 +31,7 @@ native popovers. Lets apps such as Discord, Steam, 1Password, Nextcloud and OBS
 show their tray icons.
 
 %prep
-%autosetup -n oculus-panel-sni-0.1.1
+%autosetup -n oculus-panel-sni-0.1.2
 
 %build
 %meson
@@ -50,6 +50,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e '/ /s|.*|"&
 %files -f %{name}.files
 
 %changelog
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 0.1.2-1
+- Show each tray item's own icon when apps share an icon name (0.1.2)
+
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 0.1.1-1
 - Prefetch and cache tray menus; never show a blank popover (0.1.1)
 
