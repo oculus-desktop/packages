@@ -96,6 +96,8 @@ Headers, pkg-config and Vala files for building against oculus-marble9.
 
 %install
 %meson_install
+# a test helper (check-no-app-actions) that upstream installs: not shipped
+rm -f %{buildroot}%{_bindir}/check-no-app-actions
 
 %check
 %meson_test
