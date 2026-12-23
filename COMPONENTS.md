@@ -48,7 +48,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-security-privacy | 8.0.3 | 27.0-10 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); Remote Control page; downstream only |
 | settings-locale | 8.0.4 | 27.0-3 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
 | settings-datetime | 9.0.0 | 27.0-4 | systemd-timedated + chronyd; NTP sync state; downstream only |
-| settings-keyboard | 9.0.0 | 27.0-9 |  |
+| settings-keyboard | 9.0.0 | 27.0-10 |  |
 | settings-applications | 8.3.1 | 27.0-10 |  |
 | settings-bluetooth | 8.0.1 | 27.0-1 |  |
 | settings-mouse-touchpad | 9.0.0 | 27.0-3 |  |
