@@ -2,7 +2,7 @@
 # major and a toolkit-free core under all of them: Granite 6 (GTK 3: Mail, Files), Granite 7 (GTK 4: Terminal, Code,
 # Stamp) and Granite 9 (GTK 4).
 Name:           oculus-marble
-Version:        1.0.0
+Version:        1.1.0
 Release:        1%{?dist}
 Summary:        Oculus Desktop shared widgets and model service client
 License:        LGPL-2.1-or-later
@@ -143,5 +143,9 @@ Headers, pkg-config and Vala files for building against oculus-marble9.
 %{_datadir}/vala/vapi/marble-9.vapi
 
 %changelog
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1.0-1
+- AiGate: apps hide every AI feature when AI is turned off (com.oculusdesktop.ai); AskPanel follows it
+- ModelsClient: is_enabled and is_turned_off
+
 * Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.0.0-1
 - First package: the model service client and the Ask panel for Granite 9
