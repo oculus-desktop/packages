@@ -11,7 +11,12 @@ exec podman run --rm --cgroups=disabled -e ONLY="${ONLY:-}" -e OCULUS_ANDROID_KE
 echo "keepcache=True" >> /etc/dnf/dnf.conf
 # The container image installs without docs, but Rust crates include their README.md at compile time.
 sed -i "/^tsflags=/d" /etc/dnf/dnf.conf
-dnf -y -q install rpm-build rpmdevtools dnf5-plugins createrepo_c curl >/dev/null 2>&1
+# A mirror hiccup here used to pass silently and fail the build later with "rpmbuild: command not found": retry, then stop with the reason
+for try in 1 2 3 4; do
+  dnf -y -q install rpm-build rpmdevtools dnf5-plugins createrepo_c curl > /tmp/tools.log 2>&1 && break
+  echo "installing the build tools failed (attempt $try), retrying"; sleep $((try * 10))
+done
+command -v rpmbuild >/dev/null && command -v createrepo_c >/dev/null || { echo "FAIL tools: could not install the build tools"; tail -n 20 /tmp/tools.log; exit 1; }
 printf "[local]\nname=local\nbaseurl=file:///out/repo\nenabled=1\ngpgcheck=0\npriority=1\n" > /etc/yum.repos.d/local.repo
 createrepo_c /out/repo >/dev/null
 # source package name -> component, for every spec, to find which of our own packages a spec is built against
