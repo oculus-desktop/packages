@@ -116,3 +116,8 @@ cuda-nvcc
 ctranslate2
 faster-whisper
 myna
+models
+settings-ai
+panel-models
+panel-agents
+agent

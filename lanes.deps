@@ -117,3 +117,8 @@ cuda-nvcc:
 ctranslate2: 
 faster-whisper: ctranslate2 python-av
 myna: glib2 rust-lewton rust-rtrb
+models: desktop-file-utils glib2
+settings-ai: desktop-file-utils glib2 granite settings
+panel-models: desktop-file-utils glib2 granite wingpanel
+panel-agents: desktop-file-utils glib2 granite wingpanel
+agent: desktop-file-utils glib2

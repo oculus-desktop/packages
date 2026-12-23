@@ -1,0 +1,48 @@
+Name:           oculus-panel-agents
+Version:        27.0
+Release:        1%{?dist}
+Summary:        Wingpanel indicator for running coding agents
+License:        GPL-3.0-or-later
+URL:            https://github.com/oculus-desktop/oculus-panel-agents
+Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-panel-agents-27.0-1.tar.gz
+
+BuildRequires:  meson
+BuildRequires:  gcc
+BuildRequires:  vala
+BuildRequires:  gettext
+BuildRequires:  desktop-file-utils
+BuildRequires:  libappstream-glib
+BuildRequires:  pkgconfig(glib-2.0)
+BuildRequires:  pkgconfig(gio-2.0)
+BuildRequires:  pkgconfig(gobject-2.0)
+BuildRequires:  pkgconfig(json-glib-1.0)
+BuildRequires:  pkgconfig(granite-7)
+BuildRequires:  pkgconfig(gtk4) >= 4.22
+BuildRequires:  pkgconfig(wingpanel-9)
+
+%description
+Shows in the panel while a coding agent started with oculus-agent runs, so it is clear when one works on the computer.
+Hidden when AI is turned off.
+
+%prep
+%autosetup -n oculus-panel-agents-27.0-1
+
+%build
+%meson
+%meson_build
+
+%check
+%meson_test
+
+%install
+%meson_install
+
+
+%files
+%license COPYING
+%{_libdir}/wingpanel-9/libagents.so
+%{_datadir}/metainfo/*.metainfo.xml
+
+%changelog
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
+- First package

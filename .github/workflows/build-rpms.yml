@@ -1338,6 +1338,26 @@ jobs:
         env:
           OCULUS_ANDROID_KEYSTORE_B64: ${{ secrets.OCULUS_ANDROID_KEYSTORE_B64 }}
           KEYSTORE_PASS: ${{ secrets.OCULUS_ANDROID_KEYSTORE_PASS }}
+      - name: models
+        id: b-models
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'models') || contains(steps.verify.outputs.missing, ' models ')) }}
+        run: scripts/lane.sh build models
+      - name: settings-ai
+        id: b-settings-ai
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'settings-ai') || contains(steps.verify.outputs.missing, ' settings-ai ')) }}
+        run: scripts/lane.sh build settings-ai
+      - name: panel-models
+        id: b-panel-models
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'panel-models') || contains(steps.verify.outputs.missing, ' panel-models ')) }}
+        run: scripts/lane.sh build panel-models
+      - name: panel-agents
+        id: b-panel-agents
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'panel-agents') || contains(steps.verify.outputs.missing, ' panel-agents ')) }}
+        run: scripts/lane.sh build panel-agents
+      - name: agent
+        id: b-agent
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'agent') || contains(steps.verify.outputs.missing, ' agent ')) }}
+        run: scripts/lane.sh build agent
       # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
         if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
