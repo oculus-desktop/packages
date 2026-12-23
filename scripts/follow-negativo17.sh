@@ -33,10 +33,10 @@ rm -rf "$tmp/new/.git" "$tmp/new/.github"; rm -f "$tmp/new/.gitignore"
 [ -f "$tmp/new/$repo.spec" ] || { echo "$repo has no $repo.spec on $branch" >&2; exit 1; }
 
 safe='^[A-Za-z0-9._~^+]+$'
-theirs=$(sed -n 's/^Version: *//p' "$tmp/new/$repo.spec" | head -1)
+theirs=$(sed -n 's/^Version:[[:space:]]*//p' "$tmp/new/$repo.spec" | head -1)
 [[ $theirs =~ $safe ]] || { echo "cannot read the version of $repo" >&2; exit 1; }
 if [ -f "$spec" ]; then
-    ours=$(sed -n 's/^Version: *//p' "$spec" | head -1)
+    ours=$(sed -n 's/^Version:[[:space:]]*//p' "$spec" | head -1)
     [[ $ours =~ $safe ]] || { echo "cannot read the version in $spec" >&2; exit 1; }
     if [ "$(rpm --eval "%{lua:print(rpm.vercmp('$theirs', '$ours'))}")" = -1 ]; then
         echo "$name: negativo17 has $theirs, older than ours ($ours); keeping ours"; exit 0

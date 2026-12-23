@@ -38,7 +38,7 @@ jobs:
           publish() { # name what: build the changed spec and commit it only if it builds
             local name=$1 dir=specs/oculus-$1 version
             [ -n "$(git status --porcelain -- "$dir")" ] || return 0
-            version=$(sed -n 's/^Version: *//p' "$dir/oculus-$name.spec")
+            version=$(sed -n 's/^Version:[[:space:]]*//p' "$dir/oculus-$name.spec")
             if ONLY="$name" scripts/local-build.sh "$RUNNER_TEMP/$name" | tee build.log && grep -q "^OK   $name" build.log; then
               git add -A -- "$dir"
               git commit -m "feat($name): follow $2 release $version" -- "$dir"

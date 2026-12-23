@@ -14,7 +14,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 dir=$here/specs/oculus-$name
 package=$(sed -n 's/^package=//p' "$dir/FEDORA-GAP")
 [[ $package =~ ^[A-Za-z0-9._+-]+$ ]] || { echo "refusing odd source package name: $package" >&2; exit 1; }
-ours=$(sed -n 's/^Version: *//p' "$dir/oculus-$name.spec")
+ours=$(sed -n 's/^Version:[[:space:]]*//p' "$dir/oculus-$name.spec")
 [[ $ours =~ ^[A-Za-z0-9._~^+]+$ ]] || { echo "cannot read the version of $name" >&2; exit 1; }
 FEDORA_VERSION=${FEDORA_VERSION:-45}
 

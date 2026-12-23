@@ -15,7 +15,7 @@ FEDORA_VERSION=${FEDORA_VERSION:-45}
 
 # Once the Fedora we ship has this version, our rebuild is not needed (unless it carries our own patches)
 if [ -f "$dir/oculus-$name.spec" ] && ! compgen -G "$dir/oculus-*.patch" >/dev/null; then
-    ours=$(sed -n 's/^Version: *//p' "$dir/oculus-$name.spec")
+    ours=$(sed -n 's/^Version:[[:space:]]*//p' "$dir/oculus-$name.spec")
     [[ $ours =~ ^[A-Za-z0-9._~^+]+$ ]] || { echo "cannot read the version of $name" >&2; exit 1; }
     status=0
     podman run --rm --cgroups=disabled "quay.io/fedora/fedora:$FEDORA_VERSION" bash -c '

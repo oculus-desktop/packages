@@ -41,8 +41,8 @@ for s in $series; do [[ $version == "$s" || $version == "$s".* ]] && accepted=1;
 
 vercmp() { rpm --eval "%{lua:print(rpm.vercmp('$1', '$2'))}"; }
 if [ -f "$spec" ]; then
-    current_version=$(sed -n 's/^Version: *//p' "$spec")
-    current_release=$(sed -n 's/^Release: *\(.*\)\.oculus[0-9]*%{?dist}$/\1/p' "$spec")
+    current_version=$(sed -n 's/^Version:[[:space:]]*//p' "$spec")
+    current_release=$(sed -n 's/^Release:[[:space:]]*\(.*\)\.oculus[0-9]*%{?dist}$/\1/p' "$spec")
     [[ $current_version =~ $safe && $current_release =~ $safe ]] || { echo "cannot read the version in $spec" >&2; exit 1; }
     order=$(vercmp "$version" "$current_version")
     [ "$order" != 0 ] || order=$(vercmp "$release" "$current_release")

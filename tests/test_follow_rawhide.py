@@ -70,6 +70,16 @@ class ApplySourceRpmTest(unittest.TestCase):
         self.assertTrue((self.dir / "oculus-fix.patch").exists())
         self.assertTrue((self.dir / "REBUILD").exists())
 
+    def test_current_spec_with_tabs_still_updates(self):
+        # Some Rawhide specs (intel-npu-driver) put a tab after "Version:"
+        self.apply(self.source_rpm("2.91.0"))
+        spec = self.dir / "oculus-fakelib.spec"
+        text = self.spec().replace("Version:        ", "Version:\t").replace("Release:        ", "Release:\t")
+        spec.write_text(text)
+        result = self.apply(self.source_rpm("2.91.1"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Version:        2.91.1", self.spec())
+
     def test_same_or_older_version_changes_nothing(self):
         self.apply(self.source_rpm("2.91.2"))
         before = self.spec()
