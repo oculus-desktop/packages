@@ -2,7 +2,7 @@
 # major and a toolkit-free core under all of them: Granite 6 (GTK 3: Mail, Files), Granite 7 (GTK 4: Terminal, Code,
 # Stamp) and Granite 9 (GTK 4).
 Name:           oculus-marble
-Version:        1.2.1
+Version:        1.2.2
 Release:        1%{?dist}
 Summary:        Oculus Desktop shared widgets and model service client
 License:        LGPL-2.1-or-later
@@ -143,6 +143,9 @@ Headers, pkg-config and Vala files for building against oculus-marble9.
 %{_datadir}/vala/vapi/marble-9.vapi
 
 %changelog
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.2.2-1
+- The Ask panel says when the model is small, and no longer lets a closed pane take width from its window
+
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.2.1-1
 - The prompts that point to the page call it AI Settings
 
