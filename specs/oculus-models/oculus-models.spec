@@ -1,10 +1,10 @@
 Name:           oculus-models
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Oculus Desktop local model service
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-models
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-models-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-models-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -24,8 +24,9 @@ BuildRequires:  curl
 BuildRequires:  dbus-daemon
 Requires:       skopeo
 Recommends:     llama-cpp
-# Only for models laid out for OpenVINO (the NPU): oculus-models-openvino runs them
-Recommends:     python3-openvino-genai
+# oculus-models-openvino (built here against the runtime library only) runs models laid out for OpenVINO, on the NPU
+BuildRequires:  openvino-genai
+Requires:       openvino-genai
 
 %description
 The per-user model service for Oculus Desktop (ADR 0039): installs models on demand from the Oculus mirror, runs them
@@ -33,7 +34,7 @@ through llama.cpp (or OpenVINO on the NPU, and stable-diffusion.cpp and acestep.
 AI feature (com.oculusdesktop.ai). No model ships in the image.
 
 %prep
-%autosetup -n oculus-models-27.0-2
+%autosetup -n oculus-models-27.0-3
 
 %build
 %meson
@@ -57,6 +58,9 @@ AI feature (com.oculusdesktop.ai). No model ships in the image.
 %{_datadir}/glib-2.0/schemas/com.oculusdesktop.ai.gschema.xml
 
 %changelog
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- oculus-models-openvino is a Vala program over OpenVINO GenAI's C interface (no Python); two models can stay in memory together
+
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - Pictures, video and music through the image and music runners; completions; OpenVINO helper for the NPU;
   model files linked inside the model directory so the real sd-server accepts them
