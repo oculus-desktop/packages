@@ -210,13 +210,13 @@ for n, pk in lanes.items():
       - name: Record what this lane built from
         if: always()
         continue-on-error: true
-        run: scripts/lane.sh marks
+        run: scripts/lane.sh marks {n}
       - name: Save it
         if: always()
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
-          path: lane/marks
+          path: marks/{n}
           key: marks-{n}-${{{{ github.run_id }}}}-${{{{ github.run_attempt }}}}
       - name: Keep only the newest record
         if: always()

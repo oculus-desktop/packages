@@ -9,7 +9,8 @@
 #   lane.sh sync                 refresh lane/state from lane/out/repo
 #   lane.sh verify <lane>        print "missing= a b " (to GITHUB_OUTPUT too): the lane's packages without a saved result for the
 #                                current inputs; the plan skips a step only when its package is not in that list
-#   lane.sh marks                copy the input hashes of this lane's built packages to lane/marks, for the plan's next run
+#   lane.sh marks <lane>         copy the input hashes of this lane's built packages to marks/<lane>, for the plan's next run
+#                                (the cache path must be the same string when saving and restoring, or GitHub treats them as different caches)
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 W=${LANE_DIR:-$here/lane}
@@ -93,10 +94,10 @@ verify)
     done
     echo "missing=$missing"; [ -z "${GITHUB_OUTPUT:-}" ] || echo "missing=$missing" >> "$GITHUB_OUTPUT" ;;
 marks)
-    mkdir -p "$W/marks"
-    for f in "$W"/out/repo/.plan-*; do [ -f "$f" ] && cp "$f" "$W/marks/$(basename "$f" | sed 's/^\.plan-//')"; done
-    echo "marks: $(ls "$W/marks" | wc -l) packages" ;;
+    lane=${2:?lane}; mkdir -p "$here/marks/$lane"
+    for f in "$W"/out/repo/.plan-*; do [ -f "$f" ] && cp "$f" "$here/marks/$lane/$(basename "$f" | sed 's/^\.plan-//')"; done
+    echo "marks: $(ls "$here/marks/$lane" | wc -l) packages" ;;
 sync)
     sync_state ;;
-*) echo "usage: lane.sh init|prepare|build <package>|verify <lane>|marks|sync" >&2; exit 2 ;;
+*) echo "usage: lane.sh init|prepare|build <package>|verify <lane>|marks <lane>|sync" >&2; exit 2 ;;
 esac

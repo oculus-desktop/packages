@@ -270,13 +270,13 @@ jobs:
       - name: Record what this lane built from
         if: always()
         continue-on-error: true
-        run: scripts/lane.sh marks
+        run: scripts/lane.sh marks base
       - name: Save it
         if: always()
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
-          path: lane/marks
+          path: marks/base
           key: marks-base-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep only the newest record
         if: always()
@@ -389,13 +389,13 @@ jobs:
       - name: Record what this lane built from
         if: always()
         continue-on-error: true
-        run: scripts/lane.sh marks
+        run: scripts/lane.sh marks gnome
       - name: Save it
         if: always()
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
-          path: lane/marks
+          path: marks/gnome
           key: marks-gnome-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep only the newest record
         if: always()
@@ -496,13 +496,13 @@ jobs:
       - name: Record what this lane built from
         if: always()
         continue-on-error: true
-        run: scripts/lane.sh marks
+        run: scripts/lane.sh marks ghostty
       - name: Save it
         if: always()
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
-          path: lane/marks
+          path: marks/ghostty
           key: marks-ghostty-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep only the newest record
         if: always()
@@ -612,13 +612,13 @@ jobs:
       - name: Record what this lane built from
         if: always()
         continue-on-error: true
-        run: scripts/lane.sh marks
+        run: scripts/lane.sh marks openvino
       - name: Save it
         if: always()
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
-          path: lane/marks
+          path: marks/openvino
           key: marks-openvino-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep only the newest record
         if: always()
@@ -742,13 +742,13 @@ jobs:
       - name: Record what this lane built from
         if: always()
         continue-on-error: true
-        run: scripts/lane.sh marks
+        run: scripts/lane.sh marks cuda
       - name: Save it
         if: always()
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
-          path: lane/marks
+          path: marks/cuda
           key: marks-cuda-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep only the newest record
         if: always()
@@ -871,13 +871,13 @@ jobs:
       - name: Record what this lane built from
         if: always()
         continue-on-error: true
-        run: scripts/lane.sh marks
+        run: scripts/lane.sh marks speech
       - name: Save it
         if: always()
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
-          path: lane/marks
+          path: marks/speech
           key: marks-speech-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep only the newest record
         if: always()
@@ -1019,13 +1019,13 @@ jobs:
       - name: Record what this lane built from
         if: always()
         continue-on-error: true
-        run: scripts/lane.sh marks
+        run: scripts/lane.sh marks pantheon-core
       - name: Save it
         if: always()
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
-          path: lane/marks
+          path: marks/pantheon-core
           key: marks-pantheon-core-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep only the newest record
         if: always()
@@ -1348,13 +1348,13 @@ jobs:
       - name: Record what this lane built from
         if: always()
         continue-on-error: true
-        run: scripts/lane.sh marks
+        run: scripts/lane.sh marks pantheon-apps
       - name: Save it
         if: always()
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
-          path: lane/marks
+          path: marks/pantheon-apps
           key: marks-pantheon-apps-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep only the newest record
         if: always()
