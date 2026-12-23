@@ -69,7 +69,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - An AI tab: a parent allows each AI feature for a supervised account
 
-* Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+* Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
 - List blocked Android apps
 
 * Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5

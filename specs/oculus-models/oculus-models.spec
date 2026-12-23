@@ -61,10 +61,10 @@ AI feature (com.oculusdesktop.ai). No model ships in the image.
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - The service follows Family's AI lock, asks a parent before downloads on a supervised account, and update checks follow it too
 
-* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - The catalog can mark a model as small, and the NPU model is marked
 
-* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - oculus-models-openvino is a Vala program over OpenVINO GenAI's C interface (no Python); two models can stay in memory together
 
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2

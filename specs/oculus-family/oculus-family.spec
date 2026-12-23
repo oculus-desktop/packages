@@ -87,7 +87,7 @@ the link. Screen Time & Limits is its client.
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
 - Supervised accounts have no AI until a parent allows each feature, from Screen Time & Limits and through requests
 
-* Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+* Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
 - Show parents system software and owned folders an app asks for
 
 * Sun Dec 20 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
