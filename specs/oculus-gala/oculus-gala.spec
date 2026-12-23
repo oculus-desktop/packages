@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        41%{?dist}
+Release:        42%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-41.tar.gz#/oculus-gala-27.0-41.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-42.tar.gz#/oculus-gala-27.0-42.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -66,7 +66,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-gala-27.0-41
+%autosetup -n oculus-gala-27.0-42
 
 %build
 %meson 
@@ -90,7 +90,7 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
-* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-41
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-42
 - Start the greeter from the boot splash's picture and fade into it; fade to black before shut down
 - Cross-fade the kept picture: it was painted opaque until it vanished
 
