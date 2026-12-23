@@ -1,10 +1,10 @@
 Name:           oculus-models
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Oculus Desktop local model service
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-models
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-models-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-models-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -34,7 +34,7 @@ through llama.cpp (or OpenVINO on the NPU, and stable-diffusion.cpp and acestep.
 AI feature (com.oculusdesktop.ai). No model ships in the image.
 
 %prep
-%autosetup -n oculus-models-27.0-4
+%autosetup -n oculus-models-27.0-5
 
 %build
 %meson
@@ -58,10 +58,13 @@ AI feature (com.oculusdesktop.ai). No model ships in the image.
 %{_datadir}/glib-2.0/schemas/com.oculusdesktop.ai.gschema.xml
 
 %changelog
-* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- The service follows Family's AI lock, asks a parent before downloads on a supervised account, and update checks follow it too
+
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - The catalog can mark a model as small, and the NPU model is marked
 
-* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - oculus-models-openvino is a Vala program over OpenVINO GenAI's C interface (no Python); two models can stay in memory together
 
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
