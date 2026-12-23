@@ -63,6 +63,7 @@ jobs:
     outputs:
       publish: ${{ steps.p.outputs.publish }}
       sha: ${{ steps.p.outputs.sha }}
+      skip: ${{ steps.skip.outputs.list }}
     steps:
       - uses: actions/checkout@v4
 
@@ -90,6 +91,26 @@ jobs:
         run: |
           echo "publish=${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.lanes == '' }}" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+""")
+# What the previous build recorded for each lane (a few KB each), and from it which packages need no step at all
+for n in lanes:
+    w(f"""
+      - name: What the previous build did in lane {n}
+        uses: actions/cache/restore@v4
+        with:
+          path: marks/{n}
+          key: marks-{n}-none
+          restore-keys: marks-{n}-""")
+w("""
+      # Packages whose inputs (and those of the packages they build against) match what the previous build recorded get no step
+      # in the lanes: no container to start just to find out nothing changed. A lane still checks its own saved result first.
+      - id: skip
+        env:
+          CLEAN: ${{ inputs.clean }}
+        run: |
+          echo "list=$(python3 scripts/plan.py skip --marks marks --clean "$CLEAN")" >> "$GITHUB_OUTPUT"
+          echo "### Skipped by the plan" >> "$GITHUB_STEP_SUMMARY"
+          python3 -c 'import json,sys; l=json.loads(sys.argv[1]); print(len(l), "packages unchanged:", " ".join(l) or "none")' "$(python3 scripts/plan.py skip --marks marks --clean "$CLEAN")" >> "$GITHUB_STEP_SUMMARY"
 """)
 for n, pk in lanes.items():
     deps = needs[n]
@@ -149,16 +170,23 @@ for n, pk in lanes.items():
           name: lane-{d}
           path: lane/deps/{d}
 """)
-    w("""      - name: Assemble the lane's repo
+    w(f"""      - name: Assemble the lane's repo
         run: scripts/lane.sh prepare
+      # The plan skips a package only if this lane also holds its result for the current inputs; anything else builds
+      - name: Check the packages the plan skips
+        id: verify
+        run: scripts/lane.sh verify {n}
 """)
     for p in pk:
         env = f"        env:\n{ANDROID_ENV}" if p == "android" else ""
         w(f"""      - name: {p}
+        id: b-{p}
+        if: ${{{{ success() && (!contains(fromJSON(needs.plan.outputs.skip), '{p}') || contains(steps.verify.outputs.missing, ' {p} ')) }}}}
         run: scripts/lane.sh build {p}
 {env}""")
         if p in CHECKPOINT and p != pk[-1]:
             w(f"""      - name: Save progress after {p}
+        if: ${{{{ steps.b-{p}.outcome == 'success' }}}}
         uses: actions/cache/save@v4
         with:
           path: lane/state
@@ -166,7 +194,7 @@ for n, pk in lanes.items():
 """)
     w(f"""      # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
-        if: always()
+        if: ${{{{ always() && hashFiles('lane/built') != '' }}}}   # nothing to save when no package was built
         uses: actions/cache/save@v4
         with:
           path: lane/state
@@ -178,6 +206,25 @@ for n, pk in lanes.items():
           GH_TOKEN: ${{{{ github.token }}}}
         run: |
           gh cache list --repo "$GITHUB_REPOSITORY" --key state-{n}- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+      # What the plan of the next build compares with: a few KB per lane
+      - name: Record what this lane built from
+        if: always()
+        continue-on-error: true
+        run: scripts/lane.sh marks
+      - name: Save it
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: lane/marks
+          key: marks-{n}-${{{{ github.run_id }}}}-${{{{ github.run_attempt }}}}
+      - name: Keep only the newest record
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{{{ github.token }}}}
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-{n}- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       - name: Hand the RPMs to the lanes that need them
         if: always()
         uses: actions/upload-artifact@v4
@@ -223,7 +270,7 @@ w(f"""
             bash /pk/scripts/prune-repo.sh /pk/repo /pk/specs
             createrepo_c /pk/repo >/dev/null'
           # The done markers are build state, not part of the repo; nor are huge debug packages (OpenVINO has 2 GB of them)
-          rm -f repo/.done-*
+          rm -f repo/.done-* repo/.plan-*
           find repo -maxdepth 1 \\( -name "*-debuginfo-*.rpm" -o -name "*-debugsource-*.rpm" \\) -size +100M -print -delete
 
       # Signs the copy that is published, so RPMs carried over from earlier builds are signed too. See docs/adr/0034-signed-packages.md.

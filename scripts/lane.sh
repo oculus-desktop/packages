@@ -7,6 +7,9 @@
 #   lane.sh prepare              assemble lane/out/repo from lane/deps/* and lane/state
 #   lane.sh build <package>      build one package, then refresh lane/state; exits 1 if the build failed
 #   lane.sh sync                 refresh lane/state from lane/out/repo
+#   lane.sh verify <lane>        print "missing= a b " (to GITHUB_OUTPUT too): the lane's packages without a saved result for the
+#                                current inputs; the plan skips a step only when its package is not in that list
+#   lane.sh marks                copy the input hashes of this lane's built packages to lane/marks, for the plan's next run
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 W=${LANE_DIR:-$here/lane}
@@ -24,7 +27,7 @@ sync_state() {
     done
 }
 
-case "${1:?init|prepare|build|sync}" in
+case "${1:?init|prepare|build|verify|marks|sync}" in
 init)
     rm -rf "$W"; mkdir -p "$W/deps" "$W/state" "$W/out/repo" "$W/out/logs" ;;
 seed)
@@ -62,6 +65,7 @@ prepare)
     echo "deps: $(wc -l < "$W/deps.list") files, own state restored: $(ls -A "$W/state" | wc -l) files" ;;
 build)
     pkg=${2:?package}
+    touch "$W/built"
     log="$W/out/logs/$pkg.log"; : > "$log"; rm -f "$W/.tail-stop"
     # The package's own build log (dnf builddep, rpmbuild, checks) is streamed into the step as it is written, in a group
     # that GitHub folds, like the flatpak remote's build logs. local-build.sh's own lines (START/OK/FAIL) stay outside it.
@@ -71,6 +75,8 @@ build)
     ONLY="$pkg" "$here/scripts/local-build.sh" "$W/out" 2>&1 | tee "$W/out/logs/lane-$pkg.log" || true
     touch "$W/.tail-stop"; sleep 2; kill "$tailpid" 2>/dev/null || true; pkill -P "$tailpid" 2>/dev/null || true; wait "$tailpid" 2>/dev/null || true
     echo "::endgroup::"
+    # What the plan compares next time: the inputs this result was built from (also written when local-build.sh itself found nothing to do)
+    grep -q "^FAIL" "$W/out/logs/lane-$pkg.log" || python3 "$here/scripts/plan.py" hash "$pkg" > "$W/out/repo/.plan-$pkg"
     sync_state
     if grep -q "^FAIL" "$W/out/logs/lane-$pkg.log"; then
         echo "::error title=$pkg failed::$(grep -m1 '^FAIL' "$W/out/logs/lane-$pkg.log")"
@@ -79,7 +85,18 @@ build)
         exit 1
     fi
     [ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "- $(grep -E '^(OK|skip)' "$W/out/logs/lane-$pkg.log" | head -1)" >> "$GITHUB_STEP_SUMMARY" ;;
+verify)
+    lane=${2:?lane}; missing=" "
+    for p in $(awk -F'\t' -v l="$lane" '$1 == l { print $3 }' "$here/lanes.tsv"); do
+        want=$(python3 "$here/scripts/plan.py" hash "$p")
+        [ "$(cat "$W/out/repo/.plan-$p" 2>/dev/null)" = "$want" ] && [ -f "$W/out/repo/.done-$p" ] || missing="$missing$p "
+    done
+    echo "missing=$missing"; [ -z "${GITHUB_OUTPUT:-}" ] || echo "missing=$missing" >> "$GITHUB_OUTPUT" ;;
+marks)
+    mkdir -p "$W/marks"
+    for f in "$W"/out/repo/.plan-*; do [ -f "$f" ] && cp "$f" "$W/marks/$(basename "$f" | sed 's/^\.plan-//')"; done
+    echo "marks: $(ls "$W/marks" | wc -l) packages" ;;
 sync)
     sync_state ;;
-*) echo "usage: lane.sh init|prepare|build <package>|sync" >&2; exit 2 ;;
+*) echo "usage: lane.sh init|prepare|build <package>|verify <lane>|marks|sync" >&2; exit 2 ;;
 esac
