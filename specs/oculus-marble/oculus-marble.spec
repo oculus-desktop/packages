@@ -1,4 +1,4 @@
-# Marble: the Oculus widgets and model-service client that apps share (ADR 0039). One source, a package per Granite
+# Marble: the Oculus widgets and model-service client that apps share (ADR 0041). One source, a package per Granite
 # major and a toolkit-free core under all of them: Granite 6 (GTK 3: Mail, Files), Granite 7 (GTK 4: Terminal, Code,
 # Stamp) and Granite 9 (GTK 4).
 Name:           oculus-marble
