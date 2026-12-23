@@ -2,7 +2,7 @@ component	fork tag	upstream repo	upstream base commit	commit date
 granite	7.9.0-oculus.1	elementary/granite	8dc2b718f4c8ee7aec87c69a66bc68c3faf820e2	2026-12-13
 pantheon-wayland	9.0.0-oculus.1	elementary/pantheon-wayland	07aba22def28f9fa9d1d862fd7b06976b130d722	2026-12-19
 gala	27.0-27	elementary/gala	96b6801e4af7cfd779ee5eb9e3e2106ea443e6f3	2026-12-15
-wingpanel	27.0-9	elementary/wingpanel	16a8e884aaae53551ddd40094756f93c1dd00c98	2026-12-18
+wingpanel	27.0-13	elementary/wingpanel	c13729dac9bccfefcca4738b5e3a54da58a3506b	2026-12-23
 dock	27.0-10	elementary/dock	8ec68933021c114c141c3241d2eea7cf9e079e12	2026-12-15
 greeter	27.0-9	elementary/greeter	90bcf5b1a5d9ad817f0768bf28d6fab795191cfd	2026-12-15
 session-settings	27.0-5	elementary/session-settings	e05b0ad0d902d4db905c89aa8f6897d25001c719	2026-12-15
