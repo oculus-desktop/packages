@@ -3,11 +3,11 @@
 
 Name:           oculus-appcenter
 Version:        27.0
-Release:        13%{?dist}
+Release:        14%{?dist}
 Summary:        Software, the Oculus Desktop app store (Pantheon AppCenter fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
-Source0:        %{url}/archive/refs/tags/27.0-13.tar.gz#/oculus-appcenter-27.0-13.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-14.tar.gz#/oculus-appcenter-27.0-14.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -23,7 +23,7 @@ BuildRequires:  pkgconfig(gee-0.8)
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
-BuildRequires:  pkgconfig(granite-7)
+BuildRequires:  pkgconfig(granite-7) >= 7.8.0
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libadwaita-1)
@@ -41,7 +41,7 @@ from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/appcenter.
 
 %prep
-%autosetup -n oculus-appcenter-27.0-13
+%autosetup -n oculus-appcenter-27.0-14
 
 %build
 %meson -Dcurated=true -Dpayments=false -Druntime_name=com.oculusdesktop.Platform
@@ -64,6 +64,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-14
+- Redesigned Updates screen: per-app progress, skip and stop, and shared runtimes counted once
+
 * Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
 - Show system software and owned folders an app asks for
 
