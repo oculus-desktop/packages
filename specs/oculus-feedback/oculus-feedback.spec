@@ -4,11 +4,11 @@
 
 Name:           oculus-feedback
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon feedback (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-feedback
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-feedback-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-feedback-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -31,7 +31,7 @@ feedback from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/feedback.
 
 %prep
-%autosetup -n oculus-feedback-27.0-4
+%autosetup -n oculus-feedback-27.0-5
 
 %build
 %meson 
@@ -53,7 +53,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
-* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- Offer Oculus Web as a feedback app instead of GNOME Web
+
+* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - List Fonts instead of GNOME Font Viewer
 
 * Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
