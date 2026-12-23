@@ -1,10 +1,10 @@
 Name:           oculus-settings-ai
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Oculus Desktop Settings, AI
 License:        GPL-2.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-ai
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-settings-ai-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-settings-ai-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -28,7 +28,7 @@ The Settings page for AI: the switch for every AI feature, the models on this co
 installed, and the coding agents.
 
 %prep
-%autosetup -n oculus-settings-ai-27.0-1
+%autosetup -n oculus-settings-ai-27.0-2
 
 %build
 %meson
@@ -46,5 +46,8 @@ installed, and the coding agents.
 %{_libdir}/switchboard-3/system/libcom.oculusdesktop.settings.ai.so
 
 %changelog
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Update offer for models, cloud providers with a key for each, and the per-app cloud policy
+
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - First package
