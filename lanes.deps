@@ -89,6 +89,7 @@ initial-setup: desktop-file-utils glib2 granite pantheon-wayland
 tailscale: glib2
 activity: glib2
 family: glib2 granite malcontent
+pairing: glib2
 app-services: flatpak glib2
 openrgb: 
 lighting: glib2 granite settings
@@ -122,6 +123,7 @@ faster-whisper: ctranslate2 python-av
 myna: glib2 rust-lewton rust-rtrb
 models: desktop-file-utils glib2 openvino-genai
 settings-ai: desktop-file-utils glib2 granite settings
+settings-pairing: glib2 granite settings
 panel-models: desktop-file-utils glib2 granite wingpanel
 panel-agents: desktop-file-utils glib2 granite wingpanel
 agent: desktop-file-utils glib2

@@ -90,6 +90,9 @@ mv subprojects/oculus-link-0.1.0 subprojects/oculus-link
 %{_datadir}/oculus-family/filter-lists.json
 %{_datadir}/oculus-pairing/handlers.d/oculus-family.conf
 %{_unitdir}/malcontent-webd-update.timer.d/oculus-daily.conf
+%dir %{_datadir}/oculus-pairing
+%dir %{_datadir}/oculus-pairing/handlers.d
+%{_datadir}/oculus-pairing/handlers.d/oculus-family.conf
 
 %changelog
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10

@@ -1318,6 +1318,10 @@ jobs:
         id: b-family
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'family') || contains(steps.verify.outputs.missing, ' family ')) }}
         run: scripts/lane.sh build family
+      - name: pairing
+        id: b-pairing
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'pairing') || contains(steps.verify.outputs.missing, ' pairing ')) }}
+        run: scripts/lane.sh build pairing
       - name: app-services
         id: b-app-services
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'app-services') || contains(steps.verify.outputs.missing, ' app-services ')) }}
@@ -1357,6 +1361,10 @@ jobs:
         id: b-settings-ai
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'settings-ai') || contains(steps.verify.outputs.missing, ' settings-ai ')) }}
         run: scripts/lane.sh build settings-ai
+      - name: settings-pairing
+        id: b-settings-pairing
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'settings-pairing') || contains(steps.verify.outputs.missing, ' settings-pairing ')) }}
+        run: scripts/lane.sh build settings-pairing
       - name: panel-models
         id: b-panel-models
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'panel-models') || contains(steps.verify.outputs.missing, ' panel-models ')) }}

@@ -64,6 +64,7 @@ feedback	9.0.0	27.0-5
 tailscale	27.0	27.0-7
 activity	27.0	27.0-1
 family	27.0	27.0-10
+pairing	27.0	27.0-1
 app-services	27.0	27.0-7
 lighting	27.0	27.0-7
 audio-network	27.0	27.0-2
@@ -77,6 +78,7 @@ panel-dictation	27.0	27.0-1
 marble	1.4.2	1.4.2
 models	27.0	27.0-7
 settings-ai	27.0	27.0-3
+settings-pairing	27.0	27.0-1
 panel-models	27.0	27.0-1
 panel-agents	27.0	27.0-1
 agent	27.0	27.0-1
