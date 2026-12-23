@@ -5,11 +5,11 @@
 %global debug_package %{nil}
 Name:           oculus-icons
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon icons (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-icons
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-icons-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-icons-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -56,6 +56,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- Add icons for local AI: model service, agents and the Settings > AI category
+
 * Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - Add the app grid icon for the Applications settings; translation updates
 
