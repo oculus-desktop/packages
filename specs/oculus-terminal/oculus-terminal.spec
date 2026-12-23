@@ -35,7 +35,7 @@ terminal from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/terminal.
 
 %prep
-%autosetup -p1 -n oculus-terminal-27.0-11
+%autosetup -p1 -n oculus-terminal-27.0-12
 
 %build
 %meson 
