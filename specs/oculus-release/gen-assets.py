@@ -173,15 +173,22 @@ def plymouth_throbber(i, n):
     return svg(288, 288, "0 0 288 288", body)
 
 
+def plymouth_watermark():
+    """The name under the maker's logo and the spinner (the mark itself is in the spinner)."""
+    body = ('<text x="120" y="24" text-anchor="middle" font-family="Inter" font-size="20" fill="#8A8F99">'
+            '<tspan font-weight="600" fill="#D6D8DD">oculus</tspan> <tspan font-weight="300">desktop</tspan></text>\n')
+    return svg(240, 32, "0 0 240 32", body)
+
+
 def plymouth_prompt():
     """Small password-prompt assets for the two-step plugin (LUKS / disk unlock)."""
     return {
         "bullet.svg": svg(14, 14, "0 0 14 14", '<circle cx="7" cy="7" r="5" fill="#F5F5F7"/>\n'),
         "entry.svg": svg(300, 36, "0 0 300 36",
-                         '<rect x="1" y="1" width="298" height="34" rx="6" fill="#0F172A" '
+                         '<rect x="1" y="1" width="298" height="34" rx="6" fill="#000000" '
                          'stroke="#4F46E5" stroke-width="2"/>\n'),
         "box.svg": svg(360, 56, "0 0 360 56",
-                       '<rect x="1" y="1" width="358" height="54" rx="10" fill="#0B1020" '
+                       '<rect x="1" y="1" width="358" height="54" rx="10" fill="#000000" '
                        'fill-opacity="0.85" stroke="#312E81" stroke-width="2"/>\n'),
         "lock.svg": svg(32, 32, "0 0 32 32",
                         '<path d="M9,14 V10 a7,7 0 0 1 14,0 V14" fill="none" stroke="#F5F5F7" '
@@ -206,6 +213,7 @@ def main():
     ply.mkdir(exist_ok=True)
     for name, data in plymouth_prompt().items():
         (ply / name).write_text(data)
+    (ply / "watermark.svg").write_text(plymouth_watermark())
     thr = out / "throbber"
     thr.mkdir(exist_ok=True)
     frames = 36

@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=Oculus
-Description=Oculus Desktop boot splash: iris mark with an indigo/violet progress ring.
+Description=Oculus Desktop boot splash: the maker's logo, with the Oculus mark spinning below it.
 ModuleName=two-step
 
 [two-step]
@@ -13,23 +13,32 @@ TitleHorizontalAlignment=.5
 # Above the middle, so the update screens' title clears their progress bar
 TitleVerticalAlignment=.38
 HorizontalAlignment=.5
-VerticalAlignment=.5
+# Below the maker's logo, which the firmware and the boot screens draw around the upper middle
+VerticalAlignment=.75
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.95
+# A password prompt goes below the maker's logo, which stays
+DialogClearsFirmwareBackground=false
 Transition=none
 TransitionDuration=0.0
-BackgroundStartColor=0x0F172A
-BackgroundEndColor=0x0F172A
+# Black, like the firmware's own screen, so nothing changes around the maker's logo
+BackgroundStartColor=0x000000
+BackgroundEndColor=0x000000
 ProgressBarBackgroundColor=0x1E1B4B
 ProgressBarForegroundColor=0x8B5CF6
 MessageBelowAnimation=true
 
 [boot-up]
 UseEndAnimation=false
+UseFirmwareBackground=true
 
 [shutdown]
 UseEndAnimation=false
+UseFirmwareBackground=true
 
 [reboot]
 UseEndAnimation=false
+UseFirmwareBackground=true
 
 [updates]
 # oculus-app-sync says what it is downloading and installing

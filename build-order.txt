@@ -20,6 +20,7 @@ mutter
 gnome-online-accounts
 gvfs
 accountsservice
+plymouth
 malcontent
 xdg-dbus-proxy
 flatpak

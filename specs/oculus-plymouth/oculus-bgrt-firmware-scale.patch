@@ -1,0 +1,111 @@
+From: Oculus Desktop <noreply@oculus-desktop.invalid>
+Subject: two-step: draw the firmware's logo at the size the firmware showed it
+
+Without a built-in panel, Plymouth draws the BGRT image at its pixel size. A firmware that runs in a smaller mode
+than the monitor's (1920x1080 on a 3440x1440 ultrawide) has had it enlarged by the monitor, so the logo shrinks and
+moves when the GPU driver takes over. Where the BGRT offsets centre the image in a usual mode, scale the image and
+its position as a monitor keeping the aspect ratio does.
+
+Downstream only for now. Remove when upstream Plymouth does this itself.
+
+--- a/src/plugins/splash/two-step/plugin.c	2026-05-14 01:14:47.000000000 -0400
++++ b/src/plugins/splash/two-step/plugin.c	2026-12-23 00:35:30.187256341 -0500
+@@ -426,6 +426,52 @@
+         return ret;
+ }
+ 
++/* Oculus: the firmware's mode, if the offsets centre the image in a usual one,
++ * and how much a monitor that keeps the aspect ratio enlarges it. Sets the
++ * offsets to where the firmware's picture of the logo ends up on the screen.
++ */
++static double
++firmware_picture_scale (int  firmware_x,
++                        int  firmware_y,
++                        int  image_width,
++                        int  image_height,
++                        int  screen_width,
++                        int  screen_height,
++                        int *x_offset,
++                        int *y_offset)
++{
++        static const int modes[][2] = {
++                { 800,  600  }, { 1024, 768  }, { 1280, 720  }, { 1280, 1024 },
++                { 1366, 768  }, { 1600, 900  }, { 1920, 1080 }, { 1920, 1200 },
++                { 2560, 1080 }, { 2560, 1440 }, { 2560, 1600 }, { 3440, 1440 },
++                { 3840, 2160 },
++        };
++        int width = 2 * firmware_x + image_width;
++        int height = 2 * firmware_y + image_height;
++        double factor;
++        size_t i;
++
++        for (i = 0; i < sizeof(modes) / sizeof(modes[0]); i++) {
++                /* The offsets are whole pixels, so the sum can be one short */
++                if (abs (width - modes[i][0]) <= 2 && abs (height - modes[i][1]) <= 2)
++                        break;
++        }
++
++        if (i == sizeof(modes) / sizeof(modes[0]))
++                return 1.0;
++
++        width = modes[i][0];
++        height = modes[i][1];
++        if (width == screen_width && height == screen_height)
++                return 1.0;
++
++        factor = MIN ((double) screen_width / width, (double) screen_height / height);
++        *x_offset = (screen_width - width * factor) / 2 + firmware_x * factor + 0.5;
++        *y_offset = (screen_height - height * factor) / 2 + firmware_y * factor + 0.5;
++
++        return factor;
++}
++
+ /* The Microsoft boot logo spec says that the logo must use a black background
+  * and have its center at 38.2% from the screen's top (golden ratio).
+  * We reproduce this exactly here so that we get a background which is an exact
+@@ -446,6 +492,7 @@
+         int panel_width = 0, panel_height = 0, panel_scale = 1;
+         int screen_width, screen_height, screen_scale;
+         ply_pixel_buffer_t *bgrt_buffer;
++        ply_pixel_buffer_t *scaled_buffer = NULL;
+         bool have_panel_props;
+ 
+         if (!view->plugin->background_bgrt_image)
+@@ -589,6 +636,27 @@
+                 y_offset = sysfs_y_offset;
+         }
+ 
++        /*
++         * Oculus: a desktop firmware often draws its logo in a smaller mode than
++         * the monitor's own (1080p on an ultrawide, say), and the monitor scales
++         * that picture up. Scale the image and its position the same way, so the
++         * logo does not shrink when the GPU driver takes over.
++         */
++        if (!have_panel_props && screen_scale == 1) {
++                double factor = firmware_picture_scale (sysfs_x_offset, sysfs_y_offset,
++                                                        width, height,
++                                                        screen_width, screen_height,
++                                                        &x_offset, &y_offset);
++
++                if (factor != 1.0) {
++                        width = width * factor + 0.5;
++                        height = height * factor + 0.5;
++                        scaled_buffer = ply_pixel_buffer_resize (bgrt_buffer, width, height);
++                        bgrt_buffer = scaled_buffer;
++                        ply_trace ("scaling the bgrt image by %f to match the firmware", factor);
++                }
++        }
++
+         ply_trace ("using %dx%d bgrt image centered at %dx%d for %dx%d screen",
+                    width, height, x_offset, y_offset, screen_width, screen_height);
+ 
+@@ -600,6 +668,9 @@
+                 ply_pixel_buffer_fill_with_buffer (view->background_buffer, bgrt_buffer, x_offset, y_offset);
+                 ply_pixel_buffer_free (bgrt_buffer);
+         }
++
++        if (scaled_buffer)
++                ply_pixel_buffer_free (scaled_buffer);
+ }
+ 
+ static void

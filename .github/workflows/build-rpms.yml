@@ -224,6 +224,10 @@ jobs:
         id: b-accountsservice
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'accountsservice') || contains(steps.verify.outputs.missing, ' accountsservice ')) }}
         run: scripts/lane.sh build accountsservice
+      - name: plymouth
+        id: b-plymouth
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'plymouth') || contains(steps.verify.outputs.missing, ' plymouth ')) }}
+        run: scripts/lane.sh build plymouth
       - name: xdg-dbus-proxy
         id: b-xdg-dbus-proxy
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'xdg-dbus-proxy') || contains(steps.verify.outputs.missing, ' xdg-dbus-proxy ')) }}

@@ -7,7 +7,7 @@
 
 Name:           oculus-release
 Version:        27.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Oculus Desktop release identity and logos
 License:        MIT
 URL:            https://github.com/oculus-desktop/packages
@@ -22,6 +22,7 @@ Source5:        RPM-GPG-KEY-oculus-desktop
 
 BuildRequires:  python3
 BuildRequires:  librsvg2-tools
+BuildRequires:  rsms-inter-fonts
 BuildRequires:  /usr/bin/xmllint
 BuildRequires:  fedora-release-common
 
@@ -59,8 +60,8 @@ Requires:       plymouth-scripts
 Requires:       font(inter)
 
 %description -n oculus-plymouth-theme
-Plymouth theme "oculus" (two-step plugin): the iris mark centred on a dark slate
-background with an indigo/violet progress ring. Select it with Theme=oculus in
+Plymouth theme "oculus" (two-step plugin): the firmware's (maker's) logo stays on
+black, with the iris mark and its spinning ring below it. Select it with Theme=oculus in
 /etc/plymouth/plymouthd.conf and regenerate the initramfs.
 
 %prep
@@ -103,7 +104,7 @@ install -Dpm0644 %{SOURCE3} %{buildroot}%{_datadir}/gnome-background-properties/
 install -Dpm0644 %{SOURCE5} %{buildroot}%{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-oculus-desktop
 
 install -Dpm0644 %{SOURCE2} %{buildroot}%{plymouth_dir}/oculus.plymouth
-for n in bullet box entry lock; do
+for n in bullet box entry lock watermark; do
     install -Dpm0644 art/plymouth/$n.png %{buildroot}%{plymouth_dir}/$n.png
 done
 for i in $(seq -f %04g 1 36); do
@@ -160,12 +161,16 @@ test "$(readlink %{buildroot}%{_datadir}/backgrounds/elementaryos-default)" = oc
 %{plymouth_dir}/box.png
 %{plymouth_dir}/entry.png
 %{plymouth_dir}/lock.png
+%{plymouth_dir}/watermark.png
 %{lua:
 for i = 1, 36 do
   print(rpm.expand("%{plymouth_dir}") .. string.format("/throbber-%04d.png\n", i))
 end}
 
 %changelog
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- Plymouth theme: black background that keeps the firmware's logo, spinner and name below it
+
 * Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
 - Ship the public key that signs the Oculus Desktop packages (/etc/pki/rpm-gpg/RPM-GPG-KEY-oculus-desktop)
 

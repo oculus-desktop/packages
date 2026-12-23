@@ -1,9 +1,9 @@
 granite	7.9.0	7.9.0-oculus.1
 pantheon-wayland	9.0.0	9.0.0-oculus.1
-gala	9.0.0	27.0-40
+gala	9.0.0	27.0-41
 wingpanel	9.0.0	27.0-11
 dock	9.0.0	27.0-10
-greeter	8.1.2	27.0-13
+greeter	8.1.2	27.0-14
 session-settings	8.1.0	27.0-8
 settings-daemon	9.0.0	27.0-26
 settings	9.0.0	27.0-4
@@ -72,6 +72,6 @@ keyring	27.0	27.0-3
 settings-disks	27.0	27.0-7
 devices	27.0	27.0-1
 fontsd	27.0	27.0-1	fonts
-afterimage	27.0	27.0-5
+afterimage	27.0	27.0-6
 panel-dictation	27.0	27.0-1
 marble	1.0.0	1.0.0
