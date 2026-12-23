@@ -114,7 +114,11 @@ cccl
 libcurand
 libcublas
 cuda-nvcc
+cuda-nvml
 ctranslate2
+llama-cpp
+acestep-cpp
+stable-diffusion-cpp
 faster-whisper
 myna
 models

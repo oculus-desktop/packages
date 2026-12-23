@@ -115,7 +115,11 @@ cccl:
 libcurand:
 libcublas:
 cuda-nvcc:
-ctranslate2: 
+cuda-nvml:
+ctranslate2: cccl cuda-cudart cuda-nvcc libcublas
+llama-cpp: cccl cuda-cudart cuda-nvcc libcublas
+acestep-cpp: cccl cuda-cudart cuda-nvcc libcublas cuda-nvml
+stable-diffusion-cpp: cccl cuda-cudart cuda-nvcc libcublas
 faster-whisper: ctranslate2 python-av
 myna: glib2 rust-lewton rust-rtrb
 models: desktop-file-utils glib2 openvino-genai

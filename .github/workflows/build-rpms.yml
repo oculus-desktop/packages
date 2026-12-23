@@ -732,10 +732,32 @@ jobs:
         id: b-cuda-nvcc
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'cuda-nvcc') || contains(steps.verify.outputs.missing, ' cuda-nvcc ')) }}
         run: scripts/lane.sh build cuda-nvcc
+      - name: cuda-nvml
+        id: b-cuda-nvml
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'cuda-nvml') || contains(steps.verify.outputs.missing, ' cuda-nvml ')) }}
+        run: scripts/lane.sh build cuda-nvml
       - name: ctranslate2
         id: b-ctranslate2
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'ctranslate2') || contains(steps.verify.outputs.missing, ' ctranslate2 ')) }}
         run: scripts/lane.sh build ctranslate2
+      - name: Save progress after ctranslate2
+        if: ${{ steps.b-ctranslate2.outcome == 'success' }}
+        uses: actions/cache/save@v4
+        with:
+          path: lane/state
+          key: state-cuda-${{ github.run_id }}-${{ github.run_attempt }}-ctranslate2
+      - name: llama-cpp
+        id: b-llama-cpp
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'llama-cpp') || contains(steps.verify.outputs.missing, ' llama-cpp ')) }}
+        run: scripts/lane.sh build llama-cpp
+      - name: acestep-cpp
+        id: b-acestep-cpp
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'acestep-cpp') || contains(steps.verify.outputs.missing, ' acestep-cpp ')) }}
+        run: scripts/lane.sh build acestep-cpp
+      - name: stable-diffusion-cpp
+        id: b-stable-diffusion-cpp
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'stable-diffusion-cpp') || contains(steps.verify.outputs.missing, ' stable-diffusion-cpp ')) }}
+        run: scripts/lane.sh build stable-diffusion-cpp
       # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
         if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
