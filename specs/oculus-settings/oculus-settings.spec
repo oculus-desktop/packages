@@ -4,11 +4,11 @@
 
 Name:           oculus-settings
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-settings-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -24,6 +24,7 @@ BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gmodule-2.0)
 BuildRequires:  pkgconfig(granite-7)
+BuildRequires:  pkgconfig(marble-core-1)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 
@@ -48,7 +49,7 @@ Requires:       oculus-switchboard%{?_isa} = %{version}-%{release}
 Headers, Vala bindings and pkg-config file for writing settings plugs and hosts.
 
 %prep
-%autosetup -n oculus-settings-27.0-4
+%autosetup -n oculus-settings-27.0-5
 
 %build
 %meson -Dexample=false
@@ -87,7 +88,7 @@ mkdir -p %{buildroot}%{_libdir}/switchboard-3
 %{_datadir}/vala/vapi/switchboard-3.deps
 
 %changelog
-* Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+* Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - Answer org.gnome.Settings so GNOME apps open the matching settings page
 
 * Wed Dec 16 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
