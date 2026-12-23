@@ -1,5 +1,5 @@
 # Marble: the Oculus widgets and model-service client that apps share (ADR 0039). One source, a package per Granite
-# major and a toolkit-free core under all of them. Only the Granite 9 widgets are written so far.
+# major and a toolkit-free core under all of them: Granite 6 (GTK 3: Mail, Files) and Granite 9 (GTK 4).
 Name:           oculus-marble
 Version:        1.0.0
 Release:        1%{?dist}
@@ -18,11 +18,13 @@ BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(libsoup-3.0)
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(gtk4)
+BuildRequires:  pkgconfig(gtk+-3.0)
 BuildRequires:  pkgconfig(granite-9)
 
 %description
 Marble carries what Oculus Desktop apps share and Granite does not: the Ask panel for AI help, and the client for the
-desktop's model service. This source package builds oculus-marble-core (no toolkit) and oculus-marble9 (Granite 9).
+desktop's model service. This source package builds oculus-marble-core (no toolkit), oculus-marble6 (Granite 6, GTK 3)
+and oculus-marble9 (Granite 9, GTK 4).
 
 %package -n oculus-marble-core
 Summary:        Oculus Marble model service client
@@ -37,6 +39,21 @@ Requires:       oculus-marble-core%{?_isa} = %{version}-%{release}
 
 %description -n oculus-marble-core-devel
 Headers, pkg-config and Vala files for building against oculus-marble-core.
+
+%package -n oculus-marble6
+Summary:        Oculus Marble widgets for Granite 6
+Requires:       oculus-marble-core%{?_isa} = %{version}-%{release}
+
+%description -n oculus-marble6
+The Ask panel and other shared Oculus widgets, for GTK 3 apps that use Granite 6 (Mail, Files).
+
+%package -n oculus-marble6-devel
+Summary:        Development files for oculus-marble6
+Requires:       oculus-marble6%{?_isa} = %{version}-%{release}
+Requires:       oculus-marble-core-devel%{?_isa} = %{version}-%{release}
+
+%description -n oculus-marble6-devel
+Headers, pkg-config and Vala files for building against oculus-marble6.
 
 %package -n oculus-marble9
 Summary:        Oculus Marble widgets for Granite 9
@@ -57,7 +74,7 @@ Headers, pkg-config and Vala files for building against oculus-marble9.
 %autosetup -n oculus-marble-%{version}
 
 %build
-%meson -Dgranite=9
+%meson -Dgranite=6,9
 %meson_build
 
 %install
@@ -77,6 +94,16 @@ Headers, pkg-config and Vala files for building against oculus-marble9.
 %{_libdir}/pkgconfig/marble-core-1.pc
 %{_datadir}/vala/vapi/marble-core-1.vapi
 %{_datadir}/gir-1.0/MarbleCore-1.gir
+
+%files -n oculus-marble6
+%license LICENSE
+%{_libdir}/libmarble-6.so.*
+
+%files -n oculus-marble6-devel
+%{_includedir}/marble-6/
+%{_libdir}/libmarble-6.so
+%{_libdir}/pkgconfig/marble-6.pc
+%{_datadir}/vala/vapi/marble-6.vapi
 
 %files -n oculus-marble9
 %license LICENSE
