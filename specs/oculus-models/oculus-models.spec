@@ -1,10 +1,10 @@
 Name:           oculus-models
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Oculus Desktop local model service
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-models
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-models-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-models-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -24,14 +24,16 @@ BuildRequires:  curl
 BuildRequires:  dbus-daemon
 Requires:       skopeo
 Recommends:     llama-cpp
+# Only for models laid out for OpenVINO (the NPU): oculus-models-openvino runs them
+Recommends:     python3-openvino-genai
 
 %description
 The per-user model service for Oculus Desktop (ADR 0039): installs models on demand from the Oculus mirror, runs them
-through llama.cpp, and serves an OpenAI-compatible API on a private socket. It also holds the per-user switch for every
+through llama.cpp (or OpenVINO on the NPU, and stable-diffusion.cpp and acestep.cpp for pictures, video and music), and serves an OpenAI-compatible API on a private socket. It also holds the per-user switch for every
 AI feature (com.oculusdesktop.ai). No model ships in the image.
 
 %prep
-%autosetup -n oculus-models-27.0-1
+%autosetup -n oculus-models-27.0-2
 
 %build
 %meson
@@ -47,6 +49,7 @@ AI feature (com.oculusdesktop.ai). No model ships in the image.
 %files
 %license LICENSE
 %doc README.md
+%{_bindir}/oculus-models-openvino
 %{_libexecdir}/oculus-modelsd
 %{_datadir}/oculus-models/
 %{_datadir}/dbus-1/services/com.oculusdesktop.Models1.service
@@ -54,5 +57,9 @@ AI feature (com.oculusdesktop.ai). No model ships in the image.
 %{_datadir}/glib-2.0/schemas/com.oculusdesktop.ai.gschema.xml
 
 %changelog
+* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Pictures, video and music through the image and music runners; completions; OpenVINO helper for the NPU;
+  model files linked inside the model directory so the real sd-server accepts them
+
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - First package
