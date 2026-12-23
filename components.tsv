@@ -7,9 +7,9 @@ greeter	8.1.2	27.0-14
 session-settings	8.1.0	27.0-8
 settings-daemon	9.0.0	27.0-26
 settings	9.0.0	27.0-4
-applications-menu	8.0.4	27.0-10
+applications-menu	8.0.4	27.0-11
 files	7.3.4	27.0-13
-terminal	8.1.1	27.0-10
+terminal	8.1.1	27.0-11
 stylesheet	8.2.2	27.0-1
 icons	9.0.0	27.0-4
 sound-theme	1.1.0	27.0-1
@@ -25,7 +25,7 @@ panel-datetime	9.0.0	27.0-3
 panel-keyboard	9.0.0	27.0-3
 panel-network	9.0.0	27.0-7
 panel-nightlight	9.0.0	27.0-2
-panel-notifications	9.0.0	27.0-5
+panel-notifications	9.0.0	27.0-6
 panel-power	8.0.2	27.0-5
 panel-sni	0.1.1	0.1.1
 panel-sound	9.0.0	27.0-5
