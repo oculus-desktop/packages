@@ -5,6 +5,7 @@ zypak
 granite
 devices
 granite9
+marble
 granite6
 zig
 libghostty-vt
