@@ -176,6 +176,10 @@ jobs:
         id: b-desktop-file-utils
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'desktop-file-utils') || contains(steps.verify.outputs.missing, ' desktop-file-utils ')) }}
         run: scripts/lane.sh build desktop-file-utils
+      - name: gstreamer1-plugins-base
+        id: b-gstreamer1-plugins-base
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'gstreamer1-plugins-base') || contains(steps.verify.outputs.missing, ' gstreamer1-plugins-base ')) }}
+        run: scripts/lane.sh build gstreamer1-plugins-base
       - name: zypak
         id: b-zypak
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'zypak') || contains(steps.verify.outputs.missing, ' zypak ')) }}

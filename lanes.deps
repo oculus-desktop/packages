@@ -2,6 +2,7 @@
 # Refresh with scripts/gen-lane-deps.sh. scripts/lint-lanes.py checks lanes.tsv against it; only earlier packages in build-order.txt count, as in local-build.sh.
 release: 
 glib2: desktop-file-utils
+gstreamer1-plugins-base: desktop-file-utils glib2
 desktop-file-utils: glib2
 zypak: 
 granite: desktop-file-utils glib2

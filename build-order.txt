@@ -1,6 +1,7 @@
 release
 glib2
 desktop-file-utils
+gstreamer1-plugins-base
 zypak
 granite
 devices

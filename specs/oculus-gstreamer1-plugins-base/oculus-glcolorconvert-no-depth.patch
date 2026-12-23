@@ -1,0 +1,24 @@
+From: Oculus Desktop <noreply@oculus-desktop.invalid>
+Subject: [PATCH] glcolorconvert: don't attach a depth buffer to the conversion framebuffer
+
+The converter draws one textured quad with no depth test, so the depth
+renderbuffer is never used. With it, NVIDIA's EGL driver (620.85.02) raises
+SIGFPE inside glFramebufferTexture2D when the application's shared context has
+a stencil config and no surface, which is how WebKitGTK sets GStreamer up:
+playing a video killed the browser's web process.
+
+Upstream: not filed yet.
+Remove when: GStreamer stops attaching the buffer, or NVIDIA fixes the driver.
+---
+--- a/gst-libs/gst/gl/gstglcolorconvert.c
++++ b/gst-libs/gst/gl/gstglcolorconvert.c
+@@ -3486,8 +3486,7 @@
+   out_height = GST_VIDEO_INFO_HEIGHT (&convert->out_info);
+ 
+   convert->fbo =
+-      gst_gl_framebuffer_new_with_default_depth (convert->context, out_width,
+-      out_height);
++      gst_gl_framebuffer_new (convert->context);
+ 
+   return convert->fbo != NULL;
+ }
