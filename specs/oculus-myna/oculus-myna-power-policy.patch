@@ -1,8 +1,8 @@
-# Oculus Desktop: power-aware engine choice (--adapter oculus). NPU first; else CUDA on mains power; else CPU.
+# Oculus Desktop: power-aware engine choice (--adapter oculus). NPU first; else CUDA; else CPU. "As you speak" (Myna streaming-mode) skips the NPU, which only decodes at the end.
 # Removal condition: Myna ships its own power-aware device policy.
 --- a/server/src/myna/server/cli.py
 +++ b/server/src/myna/server/cli.py
-@@ -35,7 +35,7 @@
+@@ -35,7 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
      parser.add_argument(
          "--adapter",
          default="whisper",
@@ -11,7 +11,7 @@
          help="ASR backend ('fake' = scripted, no model — for wire/contract testing)",
      )
      parser.add_argument(
-@@ -198,6 +198,20 @@
+@@ -198,6 +198,20 @@ def build_adapter(args: argparse.Namespace) -> Adapter:
  
          return FakeAdapter(streaming=args.streaming, keywords=True)
  
@@ -19,7 +19,7 @@
 +        if args.device not in (None, "auto"):
 +            raise ValueError("the oculus adapter picks its own device (NPU, CUDA on mains power, else CPU)")
 +        if args.streaming:
-+            raise ValueError("the oculus adapter is batch-only (the NPU engine does not stream)")
++            raise ValueError("the oculus adapter follows the streaming-mode setting; do not pass --streaming")
 +        from myna.testbed.oculus_auto import PowerAwareAdapter
 +
 +        return PowerAwareAdapter(
@@ -34,18 +34,23 @@
  
 --- /dev/null
 +++ b/server/src/myna/testbed/oculus_auto.py
-@@ -0,0 +1,153 @@
+@@ -0,0 +1,194 @@
 +"""Power-aware engine choice (Oculus Desktop).
 +
 +One adapter that picks, for each session, where speech runs:
 +
-+1. The Intel NPU (OpenVINO GenAI), on any power source, when the machine has one and its model is installed.
++1. The Intel NPU (OpenVINO GenAI), on any power source, when the machine has one and its model is installed. It
++   decodes once, when the speaker stops, so it is skipped when the user chose "As you speak" (below).
 +2. CUDA (faster-whisper), when a usable NVIDIA device and cuBLAS are present, on mains or battery.
 +3. Otherwise the CPU (faster-whisper int8).
 +
 +CUDA on battery is the default: measured on a laptop RTX 4070 (BAT0 whole-system draw, 2026-12-22) it costs about 2 to
 +3 W more than the CPU while dictating (~7% shorter runtime at one dictation every 30 s, nothing idle) for ~0.1 s
 +against ~1.9 s per clip. ``MYNA_CUDA_ON_BATTERY=0`` keeps battery on the CPU. Idle unload drops the model afterwards.
++
++"As you speak": Myna's ``streaming-mode`` setting (the Dictation page of Settings writes it) makes faster-whisper
++re-decode the growing audio and type text at pauses, on CUDA when it is usable, else the CPU. Unset or "batch" keeps
++the choice above. The setting is read on every connection, so changing it applies to the next dictation.
 +
 +Power state is read from sysfs (the same source UPower reports ``OnBattery`` from) on every session, so unplugging
 +the laptop takes effect on the next dictation. ``MYNA_POWER=ac|battery`` forces it, for tests.
@@ -54,6 +59,7 @@
 +from __future__ import annotations
 +
 +import asyncio
++import configparser
 +import ctypes
 +import logging
 +import os
@@ -87,6 +93,29 @@
 +    return mains  # a mains entry exists and none is online: battery
 +
 +
++def settings_keyfile() -> Path:
++    """Myna's settings store, the same file its client reads (``store_path`` in myna-core)."""
++    if os.environ.get("GSETTINGS_BACKEND") == "keyfile":
++        base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
++    else:
++        base = str(Path(os.environ.get("SNAP_USER_COMMON") or Path.home() / "snap/myna/common") / ".config")
++    return Path(base, "glib-2.0/settings/keyfile")
++
++
++def streaming_wanted() -> bool:
++    """True when the user chose "As you speak". ``MYNA_STREAMING=1|0`` forces it, for tests."""
++    forced = os.environ.get("MYNA_STREAMING", "")
++    if forced in ("0", "1"):
++        return forced == "1"
++    try:
++        parser = configparser.RawConfigParser(strict=False, interpolation=None)
++        parser.optionxform = str  # keys are case-sensitive
++        parser.read(settings_keyfile(), encoding="utf-8")
++        return parser.get("com/canonical/myna/dictation", "streaming-mode").strip("'\" ") == "streaming"
++    except (OSError, configparser.Error):
++        return False
++
++
 +def has_npu() -> bool:
 +    try:
 +        import openvino as ov
@@ -115,9 +144,10 @@
 +    ov_model: bool,
 +    cuda: bool,
 +    cuda_on_battery: bool = True,
++    streaming: bool = False,
 +) -> str:
-+    """'npu', 'cuda' or 'cpu'."""
-+    if npu and ov_model:
++    """'npu', 'cuda' or 'cpu'. The NPU engine only decodes when the speaker stops, so streaming never takes it."""
++    if npu and ov_model and not streaming:
 +        return "npu"
 +    if cuda and (not battery or cuda_on_battery):
 +        return "cuda"
@@ -131,48 +161,59 @@
 +        self._model = model or "small"
 +        self._ov_dir = ov_model_dir or os.environ.get("MYNA_OPENVINO_MODEL") or _default_model_dir()
 +        self._whisper_kwargs = whisper_kwargs
-+        self._route: str | None = None
++        self._route: tuple[str, bool] | None = None
 +        self._delegate: Any | None = None
 +        self._lock = asyncio.Lock()
 +
 +    @property
 +    def streaming(self) -> bool:
-+        return False
++        """What the next session will do, read on every connection for the greeting."""
++        return bool(getattr(self._ensure()[0], "streaming", False))
 +
-+    def _pick(self) -> str:
++    def _pick(self, streaming: bool) -> str:
 +        return choose_route(
 +            battery=on_battery(),
 +            npu=has_npu(),
 +            ov_model=Path(self._ov_dir, "openvino_encoder_model.xml").exists(),
 +            cuda=has_cuda(),
 +            cuda_on_battery=os.environ.get("MYNA_CUDA_ON_BATTERY") != "0",
++            streaming=streaming,
 +        )
 +
-+    def _build(self, route: str) -> Any:
++    def _build(self, route: str, streaming: bool) -> Any:
 +        if route == "npu":
 +            from myna.testbed.openvino import OpenVinoAdapter
 +
 +            return OpenVinoAdapter(self._ov_dir, device="npu")
 +        from myna.testbed.whisper import FasterWhisperAdapter
 +
-+        return FasterWhisperAdapter(self._model, device=route, **self._whisper_kwargs)
++        return FasterWhisperAdapter(self._model, device=route, streaming=streaming, **self._whisper_kwargs)
++
++    def _ensure(self) -> tuple[Any, Any | None]:
++        """The delegate for this moment's power state and typing mode, and the one it replaced (to unload)."""
++        streaming = streaming_wanted()
++        key = (self._pick(streaming), streaming)
++        old = None
++        if key != self._route:
++            old, self._delegate, self._route = self._delegate, self._build(*key), key
++            _log.info("dictation engine: %s, streaming=%s (battery=%s)", key[0], key[1], on_battery())
++        return self._delegate, old
 +
 +    async def _current(self) -> Any:
-+        """The delegate for this moment's power state, replacing (and unloading) the old one when the route changed."""
 +        async with self._lock:
-+            route = await asyncio.to_thread(self._pick)
-+            if route != self._route:
-+                old, self._delegate, self._route = self._delegate, self._build(route), route
-+                _log.info("dictation engine: %s (battery=%s)", route, on_battery())
-+                if old is not None:
-+                    await old.unload()
-+            return self._delegate
++            delegate, old = await asyncio.to_thread(self._ensure)
++            if old is not None:
++                await old.unload()
++            return delegate
 +
 +    def _peek(self) -> Any:
-+        if self._delegate is None:
-+            route = self._pick()
-+            self._route, self._delegate = route, self._build(route)
-+        return self._delegate
++        delegate, old = self._ensure()
++        if old is not None:
++            try:
++                asyncio.get_running_loop().create_task(old.unload())
++            except RuntimeError:
++                pass
++        return delegate
 +
 +    @property
 +    def candidate(self) -> Candidate:
