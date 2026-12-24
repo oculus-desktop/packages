@@ -1,10 +1,10 @@
 Name:           oculus-models
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Oculus Desktop local model service
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-models
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-models-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-models-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -36,7 +36,7 @@ through llama.cpp (or OpenVINO on the NPU, and stable-diffusion.cpp and acestep.
 AI feature (com.oculusdesktop.ai). No model ships in the image.
 
 %prep
-%autosetup -n oculus-models-27.0-7
+%autosetup -n oculus-models-27.0-8
 
 %build
 %meson
@@ -60,6 +60,9 @@ AI feature (com.oculusdesktop.ai). No model ships in the image.
 %{_datadir}/glib-2.0/schemas/com.oculusdesktop.ai.gschema.xml
 
 %changelog
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- An NPU-only model on a PC without an NPU says why it cannot run, a missing picture or music package is named, and the GPU is used on battery by default
+
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - Model list route, per-app model and cloud policy kept by the service, cloud providers (Anthropic, OpenAI, Google Gemini, xAI) with keys in the keyring
 
