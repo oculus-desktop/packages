@@ -75,6 +75,9 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-14
+- Show the weather indicator beside the clock
+
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
 - Merge upstream elementary changes, and take upstream's library version: the soname is now libwingpanel-9.so.0
 

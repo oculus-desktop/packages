@@ -56,6 +56,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- Add weather settings to Date & Time
+
 * Fri Dec 11 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - Merge upstream elementary changes of 2026-12-11: release notes and translations
 

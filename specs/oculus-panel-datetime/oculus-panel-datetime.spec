@@ -67,6 +67,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- Add a weather indicator: forecast, US alerts with notifications, and radar in the popover or its own window
+
 * Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - Remove old days, week numbers and event dots from the calendar
 
