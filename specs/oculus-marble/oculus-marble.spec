@@ -2,7 +2,7 @@
 # major and a toolkit-free core under all of them: Granite 6 (GTK 3: Mail, Files), Granite 7 (GTK 4: Terminal, Code,
 # Stamp) and Granite 9 (GTK 4).
 Name:           oculus-marble
-Version:        1.4.0
+Version:        1.4.2
 Release:        1%{?dist}
 Summary:        Oculus Desktop shared widgets and model service client
 License:        LGPL-2.1-or-later
@@ -97,8 +97,6 @@ Headers, pkg-config and Vala files for building against oculus-marble9.
 
 %install
 %meson_install
-# a test helper (check-no-app-actions) that upstream installs: not shipped
-rm -f %{buildroot}%{_bindir}/check-no-app-actions
 # the Vala dependency list of marble-core-1.vapi (its API uses Json and Soup), so consumers need no --pkg for them
 printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{buildroot}%{_datadir}/vala/vapi/marble-core-1.deps
 
@@ -111,6 +109,9 @@ printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{build
 %{_libdir}/libmarble-core-1.so.*
 
 %files -n oculus-marble-core-devel
+# the lint every app runs as a meson test (check-no-app-actions) and its own test
+%{_bindir}/check-no-app-actions
+%{_bindir}/marble-lint-test
 %{_includedir}/marble-core-1/
 %{_libdir}/libmarble-core-1.so
 %{_libdir}/pkgconfig/marble-core-1.pc
@@ -149,6 +150,9 @@ printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{build
 %{_datadir}/vala/vapi/marble-9.vapi
 
 %changelog
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.4.2-1
+- Tool packs for page, terminal, files, settings and create; the no-app-actions lint ships in the devel package so apps can run it
+
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.4.0-1
 - Model switcher and consent sheet in the Ask panel; requests tell the service who asks, what was agreed and when content is private
 
