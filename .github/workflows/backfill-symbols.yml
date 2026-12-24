@@ -1,0 +1,70 @@
+# Publishes the symbols of the repo images from before the debug packages left pantheon-repo. Runs when this file or
+# the script lands on main; once everything is published it does nothing. Split into shards, which run side by side.
+name: Backfill symbols
+
+on:
+  push:
+    branches: [main]
+    paths: ["backfill/**", ".github/workflows/backfill-symbols.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: backfill-symbols
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  backfill:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: 27.0-1
+          path: debuginfod
+
+      - name: Publish the symbols of earlier repo images
+        env:
+          SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          podman run --rm -e SIGNING_KEY -e SIGNING_PASSPHRASE -e GHCR_USER -e GHCR_TOKEN \
+              -v "$PWD":/work:ro,Z quay.io/fedora/fedora:45 bash -euc '
+              dnf -y -q install skopeo gnupg2 zstd python3 rpm cpio >/dev/null
+              python3 /work/backfill/backfill-symbols.py --tool /work/debuginfod --shard ${{ matrix.shard }}'
+
+  finish:
+    needs: backfill
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: 27.0-1
+          path: debuginfod
+
+      - name: Record that the history is published
+        env:
+          SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          podman run --rm -e SIGNING_KEY -e SIGNING_PASSPHRASE -e GHCR_USER -e GHCR_TOKEN \
+              -v "$PWD":/work:ro,Z quay.io/fedora/fedora:45 bash -euc '
+              dnf -y -q install skopeo gnupg2 zstd python3 rpm cpio >/dev/null
+              python3 /work/backfill/backfill-symbols.py --tool /work/debuginfod --finish'
