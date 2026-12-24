@@ -25,7 +25,7 @@
 
 Name:           flatpak
 Version:        1.19.0^really%{real_flatpak_version}
-Release:        1.oculus9%{?dist}
+Release:        1.oculus10%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPL-2.1-or-later
@@ -328,6 +328,9 @@ fi
 
 
 %changelog
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus10
+- Folder dialogs in game launchers give the real path on a game drive, not a document portal one
+
 * Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.19.0^really1.18.6-1.oculus9
 - Game launchers get the partitions flagged for games in System Settings > Disks, wherever they are mounted
 

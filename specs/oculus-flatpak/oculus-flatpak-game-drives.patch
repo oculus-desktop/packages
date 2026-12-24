@@ -9,12 +9,45 @@ the system, home folders and the places the sandbox is built from are never boun
 --nofilesystem=<path>` still takes one away. A launcher that is already running keeps the mounts it started with.
 Downstream only.
 
+The document portal gives an app a host path only if "flatpak info --file-access" says it can reach it, and a
+/run/user/.../doc path otherwise, so that command answers read-write for these drives too.
+
+
 ---
+diff --git a/app/flatpak-builtins-info.c b/app/flatpak-builtins-info.c
+index b05fd5d..af68c39 100644
+--- a/app/flatpak-builtins-info.c
++++ b/app/flatpak-builtins-info.c
+@@ -435,6 +435,8 @@ flatpak_builtin_info (int argc, char **argv, GCancellable *cancellable, GError *
+               FlatpakFilesystemMode mode;
+ 
+               mode = flatpak_exports_path_get_mode (exports, opt_file_access);
++              if (flatpak_run_game_drive_has_path (app_context, id, deploy_data, opt_file_access))
++                mode = FLATPAK_FILESYSTEM_MODE_READ_WRITE;
+               if (mode == 0)
+                 g_print ("hidden\n");
+               else if (mode == FLATPAK_FILESYSTEM_MODE_READ_ONLY)
+diff --git a/common/flatpak-run-private.h b/common/flatpak-run-private.h
+index 94a7bc8..8c63367 100644
+--- a/common/flatpak-run-private.h
++++ b/common/flatpak-run-private.h
+@@ -112,6 +112,11 @@ gboolean flatpak_run_add_app_info_args (FlatpakBwrap           *bwrap,
+                                         char                  **instance_id_out,
+                                         GError                **error);
+ 
++gboolean flatpak_run_game_drive_has_path (FlatpakContext *context,
++                                          const char     *app_id,
++                                          GBytes         *app_deploy_data,
++                                          const char     *path);
++
+ gboolean flatpak_run_app (FlatpakDecomposed   *app_ref,
+                           FlatpakDeploy       *app_deploy,
+                           int                  custom_app_fd,
 diff --git a/common/flatpak-run.c b/common/flatpak-run.c
-index 28577c2..966fd4c 100644
+index 068d9ad..9c72150 100644
 --- a/common/flatpak-run.c
 +++ b/common/flatpak-run.c
-@@ -1598,6 +1598,195 @@ flatpak_run_add_chrome_policy_args (FlatpakBwrap         *bwrap,
+@@ -1598,6 +1598,246 @@ flatpak_run_add_chrome_policy_args (FlatpakBwrap         *bwrap,
  }
  #endif  /* HAVE_LIBMALCONTENT */
  
@@ -177,21 +210,22 @@ index 28577c2..966fd4c 100644
 +  return g_steal_pointer (&mounts);
 +}
 +
-+static void
-+flatpak_run_add_game_drive_args (FlatpakBwrap    *bwrap,
-+                                 FlatpakContext  *context,
-+                                 const char      *app_id,
-+                                 GBytes          *app_deploy_data,
-+                                 gboolean         sandboxed)
++/* The mount points this run of the app gets, or NULL if it is not a game launcher */
++static GPtrArray *
++oculus_game_drives_for_app (FlatpakContext *context,
++                            const char     *app_id,
++                            GBytes         *app_deploy_data)
 +{
 +  g_autoptr(GPtrArray) mounts = NULL;
++  GPtrArray *allowed;
 +
-+  if (sandboxed || app_deploy_data == NULL ||
++  if (app_deploy_data == NULL ||
 +      g_strcmp0 (flatpak_deploy_data_get_origin (app_deploy_data), OCULUS_GAME_REMOTE) != 0 ||
 +      !oculus_game_launcher_listed (OCULUS_GAME_LAUNCHERS, app_id))
-+    return;
++    return NULL;
 +
 +  mounts = oculus_game_drive_mounts (OCULUS_GAME_DRIVES, "/dev/disk/by-uuid", "/proc/self/mountinfo");
++  allowed = g_ptr_array_new_with_free_func (g_free);
 +  for (guint i = 0; i < mounts->len; i++)
 +    {
 +      const char *path = g_ptr_array_index (mounts, i);
@@ -202,6 +236,56 @@ index 28577c2..966fd4c 100644
 +          GPOINTER_TO_INT (mode) == FLATPAK_FILESYSTEM_MODE_NONE)
 +        continue;
 +
++      g_ptr_array_add (allowed, g_strdup (path));
++    }
++
++  return allowed;
++}
++
++/* Whether a host path is on a drive this app gets. The document portal asks ("flatpak info --file-access") to decide
++ * between the real path and a /run/user/.../doc one, and the drives are in no context it could read them from. */
++gboolean
++flatpak_run_game_drive_has_path (FlatpakContext *context,
++                                 const char     *app_id,
++                                 GBytes         *app_deploy_data,
++                                 const char     *path)
++{
++  g_autoptr(GPtrArray) mounts = oculus_game_drives_for_app (context, app_id, app_deploy_data);
++  g_autofree char *resolved = NULL;
++  char *real;
++
++  if (mounts == NULL)
++    return FALSE;
++
++  /* A link that leads off the drive is not on it. A file still to be saved has no real path. */
++  real = realpath (path, NULL);
++  resolved = real != NULL ? g_strdup (real) : g_canonicalize_filename (path, "/");
++  free (real);
++
++  for (guint i = 0; i < mounts->len; i++)
++    if (flatpak_has_path_prefix (resolved, g_ptr_array_index (mounts, i)))
++      return TRUE;
++
++  return FALSE;
++}
++
++static void
++flatpak_run_add_game_drive_args (FlatpakBwrap    *bwrap,
++                                 FlatpakContext  *context,
++                                 const char      *app_id,
++                                 GBytes          *app_deploy_data,
++                                 gboolean         sandboxed)
++{
++  g_autoptr(GPtrArray) mounts = NULL;
++
++  if (sandboxed)
++    return;
++
++  mounts = oculus_game_drives_for_app (context, app_id, app_deploy_data);
++  for (guint i = 0; mounts != NULL && i < mounts->len; i++)
++    {
++      const char *path = g_ptr_array_index (mounts, i);
++
 +      g_debug ("Game drive %s for %s", path, app_id);
 +      flatpak_bwrap_add_args (bwrap, "--bind", path, path, NULL);
 +    }
@@ -210,7 +294,7 @@ index 28577c2..966fd4c 100644
  /* The file the sandbox's /etc/nsswitch.conf leads to, as a path in the sandbox. It can be a symlink with an absolute
   * target (to authselect's file, say). That has to be followed inside the runtime: following it from the host would read
   * the host's file, which already lists the module, and leave the runtime's unchanged. *out_runtime_path is where that
-@@ -4223,6 +4412,8 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
+@@ -4223,6 +4463,8 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
                                           &exports, cancellable, error))
      return FALSE;
  
