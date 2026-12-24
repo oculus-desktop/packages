@@ -2,7 +2,7 @@
 # major and a toolkit-free core under all of them: Granite 6 (GTK 3: Mail, Files), Granite 7 (GTK 4: Terminal, Code,
 # Stamp) and Granite 9 (GTK 4).
 Name:           oculus-marble
-Version:        1.4.2
+Version:        1.4.3
 Release:        1%{?dist}
 Summary:        Oculus Desktop shared widgets and model service client
 License:        LGPL-2.1-or-later
@@ -150,6 +150,9 @@ printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{build
 %{_datadir}/vala/vapi/marble-9.vapi
 
 %changelog
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.4.3-1
+- InstallWatch and InstallView follow a model install that runs in the service, and a model that is installing is no longer reported as not installed
+
 * Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.4.2-1
 - Tool packs for page, terminal, files, settings and create; the no-app-actions lint ships in the devel package so apps can run it
 
