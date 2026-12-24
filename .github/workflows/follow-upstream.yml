@@ -50,6 +50,13 @@ jobs:
               failed=1
             fi
           }
+          # A spec we take from upstream that someone edited by hand, with the edit not in its spec-overlay.diff, would lose the
+          # edit at the next follow. Say so now, once per package; the follow below still runs
+          git fetch --quiet --unshallow 2>/dev/null || true
+          while IFS=$'\t' read -r name sha subject; do
+            [ -n "$name" ] || continue
+            issue "$name: a hand edit of the spec is not in spec-overlay.diff" "Commit $sha ($subject) changed specs/oculus-$name/oculus-$name.spec after the last follow. The next follow replaces the spec and drops that edit. Put it in specs/oculus-$name/spec-overlay.diff (scripts/apply-spec-overlay.sh, README)."
+          done < <(python3 scripts/check-followed-edits.py)
           for marker in specs/*/UPSTREAM; do
             dir=$(dirname "$marker") name=${dir#specs/oculus-}
             scripts/follow-upstream-release.sh "$name" || { failed=1; continue; }
