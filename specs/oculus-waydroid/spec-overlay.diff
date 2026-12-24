@@ -1,0 +1,32 @@
+--- a/spec
++++ b/spec
+@@ -82,14 +82,13 @@
+ %{__install} -d %{buildroot}%{_datadir}/selinux/%{selinuxtype}
+ %{__install} -p -m 644 %{S:4} %{buildroot}%{_unitdir}/
+ %{__install} -p -m 644 SELinux/%{name}.pp %{buildroot}%{_datadir}/selinux/%{selinuxtype}/%{name}.pp
++# Oculus: no launchers of Waydroid's own. Android apps are set up and managed by the Android Apps app, and these would
++# be in the menu of machines that never turned them on.
++rm %{buildroot}%{_datadir}/applications/{Waydroid,waydroid.market,waydroid.app.install}.desktop \
++   %{buildroot}%{_metainfodir}/id.waydro.waydroid.metainfo.xml
+ sed -i '/^\[Unit\]/a Wants=dev-binderfs.mount' %{buildroot}%{_unitdir}/waydroid-container.service
+ sed -i '/^\[Service\]/a ExecStartPre=/usr/bin/ln -sf /dev/binderfs/binder /dev/binderfs/vndbinder /dev/binderfs/hwbinder /dev/' %{buildroot}%{_unitdir}/waydroid-container.service
+ 
+-%check
+-desktop-file-validate %{buildroot}/%{_datadir}/applications/Waydroid.desktop
+-desktop-file-validate %{buildroot}/%{_datadir}/applications/waydroid.market.desktop
+-desktop-file-validate %{buildroot}/%{_datadir}/applications/waydroid.app.install.desktop
+-appstream-util validate --nonet %{buildroot}%{_metainfodir}/id.waydro.waydroid.metainfo.xml
+ 
+ %pre selinux
+ %selinux_relabel_pre -s %{selinuxtype}
+@@ -128,10 +127,6 @@
+ %license LICENSE
+ %doc README.md
+ %{_prefix}/lib/waydroid
+-%{_datadir}/applications/Waydroid.desktop
+-%{_datadir}/applications/waydroid.market.desktop
+-%{_datadir}/applications/waydroid.app.install.desktop
+-%{_datadir}/metainfo/id.waydro.waydroid.metainfo.xml
+ %{_datadir}/icons/hicolor/512x512/apps/waydroid.png
+ %{_bindir}/waydroid
+ %{_unitdir}/waydroid-container.service

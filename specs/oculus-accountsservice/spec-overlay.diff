@@ -1,0 +1,11 @@
+--- a/spec
++++ b/spec
+@@ -59,7 +59,7 @@
+ 
+ 
+ %prep
+-%autosetup -S git
++%autosetup -p1 -S git
+ 
+ %build
+ %meson \

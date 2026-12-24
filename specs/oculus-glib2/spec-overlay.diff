@@ -1,0 +1,11 @@
+--- a/spec
++++ b/spec
+@@ -123,6 +123,8 @@
+     -Dgnutls=true \
+     --default-library=both \
+     %{nil}
++# Oculus: the GLib .gir step loads the just-built libgio without waiting for it to be linked ("file too short")
++%meson_build gio-2.0:shared_library
+ %meson_build
+ 
+ %install
