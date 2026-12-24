@@ -1,10 +1,10 @@
 Name:           oculus-agent
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Start coding agents with a Strata snapshot and the local model
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-agent
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-agent-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-agent-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -23,11 +23,11 @@ BuildRequires:  dbus-daemon
 Requires:       oculus-models
 
 %description
-oculus-agent starts a coding agent (Claude Code, OpenCode, Codex) in a terminal with the local model service set up
-and a Strata snapshot taken first, and can undo a session with --undo. Refuses to run when AI is turned off.
+oculus-agent starts a coding agent (Claude Code, Codex, Antigravity, Gemini CLI, GitHub Copilot, OpenCode, Qwen Code or Goose) in a terminal, offers to install and sign in to it with mise, with the local model service set up
+when asked and a Strata snapshot taken first, and can undo a session with --undo. Refuses to run when AI is turned off.
 
 %prep
-%autosetup -n oculus-agent-27.0-1
+%autosetup -n oculus-agent-27.0-2
 
 %build
 %meson
@@ -46,7 +46,11 @@ and a Strata snapshot taken first, and can undo a session with --undo. Refuses t
 %{_bindir}/oculus-agent
 %{_datadir}/applications/com.oculusdesktop.agent*.desktop
 %{_datadir}/glib-2.0/schemas/com.oculusdesktop.agent.gschema.xml
+%{_datadir}/oculus-agent/agents.json
 
 %changelog
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Eight coding agents from a catalog (agents.json): install with mise, sign in, local models per session without touching the agent's own sign-in; a parent allows installs on supervised accounts
+
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - First package

@@ -11,7 +11,7 @@ applications-menu	8.0.4	27.0-11
 files	7.3.4	27.0-13
 terminal	8.1.1	27.0-12
 stylesheet	8.2.2	27.0-1
-icons	9.0.0	27.0-6
+icons	9.0.0	27.0-7
 sound-theme	1.1.0	27.0-1
 wallpapers	8.0.0	27.0-1
 default-settings	8.1.1	27.0-7
@@ -45,7 +45,7 @@ settings-locale	8.0.4	27.0-3
 settings-datetime	9.0.0	27.0-6
 bluetooth-daemon	8.0.0	27.0-3
 granite9	9.0.0	9.0.0-oculus.2	granite
-settings-screentime-limits	8.0.2	27.0-8
+settings-screentime-limits	8.0.2	27.0-9
 appcenter	8.5.0	27.0-15
 granite6	6.3.0	6.3.0-oculus.1	granite
 installer	9.0.0	27.0-11
@@ -63,7 +63,7 @@ shortcut-overlay	8.1.0	27.0-4
 feedback	9.0.0	27.0-5
 tailscale	27.0	27.0-7
 activity	27.0	27.0-1
-family	27.0	27.0-10
+family	27.0	27.0-11
 pairing	27.0	27.0-1
 app-services	27.0	27.0-7
 lighting	27.0	27.0-7
@@ -76,11 +76,11 @@ fontsd	27.0	27.0-1	fonts
 afterimage	27.0	27.0-6
 panel-dictation	27.0	27.0-2
 marble	1.4.4	1.4.4
-models	27.0	27.0-10
-settings-ai	27.0	27.0-6
+models	27.0	27.0-11
+settings-ai	27.0	27.0-7
 settings-pairing	27.0	27.0-1
 panel-models	27.0	27.0-2
 panel-agents	27.0	27.0-2
-agent	27.0	27.0-1
+agent	27.0	27.0-2
 debuginfod	27.0	27.0-1
 home-migrate	27.0	27.0-1
