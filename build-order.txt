@@ -101,8 +101,6 @@ nvidia-driver-selinux
 rust-rtrb
 rust-ogg
 rust-lewton
-intel-npu-driver
-openvino
 openvino-genai
 python-av
 cuda-gcc

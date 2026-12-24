@@ -6,7 +6,7 @@ import os, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWNER = "jhaygood86"                      # the only account that may use the desktop runner
 DESKTOP_LANES = {"openvino"}               # lanes that can run on the maintainer's desktop (opt-in, owner only)
-CHECKPOINT = {"openvino", "intel-npu-driver", "ctranslate2"}   # packages after which the lane's progress is saved at once
+CHECKPOINT = {"openvino-genai", "ctranslate2"}   # packages after which the lane's progress is saved at once
 ANDROID_ENV = "          OCULUS_ANDROID_KEYSTORE_B64: ${{ secrets.OCULUS_ANDROID_KEYSTORE_B64 }}\n          KEYSTORE_PASS: ${{ secrets.OCULUS_ANDROID_KEYSTORE_PASS }}\n"
 
 lanes, needs = {}, {}

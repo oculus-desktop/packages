@@ -582,26 +582,6 @@ jobs:
       - name: Check the packages the plan skips
         id: verify
         run: scripts/lane.sh verify openvino
-      - name: intel-npu-driver
-        id: b-intel-npu-driver
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'intel-npu-driver') || contains(steps.verify.outputs.missing, ' intel-npu-driver ')) }}
-        run: scripts/lane.sh build intel-npu-driver
-      - name: Save progress after intel-npu-driver
-        if: ${{ steps.b-intel-npu-driver.outcome == 'success' }}
-        uses: actions/cache/save@v4
-        with:
-          path: lane/state
-          key: state-openvino-${{ github.run_id }}-${{ github.run_attempt }}-intel-npu-driver
-      - name: openvino
-        id: b-openvino
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'openvino') || contains(steps.verify.outputs.missing, ' openvino ')) }}
-        run: scripts/lane.sh build openvino
-      - name: Save progress after openvino
-        if: ${{ steps.b-openvino.outcome == 'success' }}
-        uses: actions/cache/save@v4
-        with:
-          path: lane/state
-          key: state-openvino-${{ github.run_id }}-${{ github.run_attempt }}-openvino
       - name: openvino-genai
         id: b-openvino-genai
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'openvino-genai') || contains(steps.verify.outputs.missing, ' openvino-genai ')) }}
