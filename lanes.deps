@@ -46,7 +46,7 @@ applications-menu: desktop-file-utils glib2 granite settings wingpanel
 files: desktop-file-utils glib2 granite6
 terminal: desktop-file-utils glib2 granite libghostty-gtk marble
 onboarding: desktop-file-utils glib2 granite9 pantheon-wayland
-feedback: desktop-file-utils glib2 granite9
+feedback: desktop-file-utils glib2 granite9 marble
 bluetooth-daemon: desktop-file-utils granite
 panel-bluetooth: desktop-file-utils glib2 granite wingpanel
 panel-datetime: desktop-file-utils glib2 granite wingpanel

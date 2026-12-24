@@ -60,7 +60,7 @@ settings-gamepad	27.0	27.0-2
 monitor	8.0.1	27.0-3
 contractor	9.0.0	27.0-5
 shortcut-overlay	8.1.0	27.0-4
-feedback	9.0.0	27.0-5
+feedback	9.0.0	27.0-6
 tailscale	27.0	27.0-7
 activity	27.0	27.0-1
 family	27.0	27.0-11
@@ -69,14 +69,14 @@ app-services	27.0	27.0-7
 lighting	27.0	27.0-7
 audio-network	27.0	27.0-2
 android	27.0	27.0-6
-keyring	27.0	27.0-3
+keyring	27.0	27.0-4
 settings-disks	27.0	27.0-7
 devices	27.0	27.0-1
 fontsd	27.0	27.0-1	fonts
 afterimage	27.0	27.0-6
 panel-dictation	27.0	27.0-2
-marble	1.4.4	1.4.4
-models	27.0	27.0-11
+marble	1.5.0	1.5.0
+models	27.0	27.0-12
 settings-ai	27.0	27.0-7
 settings-pairing	27.0	27.0-1
 panel-models	27.0	27.0-2
