@@ -34,6 +34,8 @@ BuildRequires:  cuda-cudart-devel
 BuildRequires:  cuda-cudart-static
 BuildRequires:  cccl-devel
 BuildRequires:  libcublas-devel
+# Header only: the CUDA module loads the driver's NVML when it runs
+BuildRequires:  cuda-nvml-devel
 
 Requires:       curl
 Recommends:     numactl

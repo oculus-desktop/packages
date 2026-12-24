@@ -116,7 +116,7 @@ libcublas:
 cuda-nvcc:
 cuda-nvml:
 ctranslate2: cccl cuda-cudart cuda-nvcc libcublas
-llama-cpp: cccl cuda-cudart cuda-nvcc libcublas
+llama-cpp: cccl cuda-cudart cuda-nvcc libcublas cuda-nvml
 acestep-cpp: cccl cuda-cudart cuda-nvcc libcublas cuda-nvml
 stable-diffusion-cpp: cccl cuda-cudart cuda-nvcc libcublas
 faster-whisper: ctranslate2 python-av
