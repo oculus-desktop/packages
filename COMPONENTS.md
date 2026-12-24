@@ -53,7 +53,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-bluetooth | 8.0.1 | 27.0-1 |  |
 | settings-mouse-touchpad | 9.0.0 | 27.0-3 |  |
 | settings-screentime-limits | 8.0.2 | 27.0-6 | upstream `main` (renamed from switchboard-plug-parental-controls) + downstream patches on `oculus/bootc`: all limits via malcontent (session limits, app filter, web filter; single daily window), no daemon, no `/etc` or `/usr` writes; downstream only (elementary does not take AI-assisted patches) |
-| appcenter | 8.5.0 | 27.0-14 | Software: upstream `main` + `oculus/flatpak-only`; Flatpak-only, Oculus remote default, never touches host RPMs |
+| appcenter | 8.5.0 | 27.0-15 | Software: upstream `main` + `oculus/flatpak-only`; Flatpak-only, Oculus remote default, never touches host RPMs |
 | installer | 9.0.0 | 27.0-10 | upstream `main` + `oculus/bootc`: distinst replaced by a Fedora bootc backend (LUKS2; network install: pulls the release stream image, then `bootc install to-filesystem`); Live ISO only, not in os-image; downstream only (elementary does not take AI-assisted patches) |
 | initial-setup | 8.0.1 | 27.0-7 | upstream `main` + `oculus/homed`: first-boot user creation with systemd-homed via a pkexec root helper; downstream only (elementary does not take AI-assisted patches) |
 | sideload | 6.3.1 | 27.0-3 | upstream `main` (6.3.1, no patches yet); handles `.flatpakref`/`.flatpak` files; installs into Flatpak installations only (`/var`, `~`), so read-only `/usr` is unaffected; downstream only (elementary does not take AI-assisted patches) |
