@@ -88,6 +88,7 @@ mv subprojects/oculus-link-0.1.0 subprojects/oculus-link
 %{_datadir}/dbus-1/services/com.oculusdesktop.FamilyAgent.service
 %{_datadir}/applications/com.oculusdesktop.FamilyAgent.desktop
 %{_datadir}/oculus-family/filter-lists.json
+%{_datadir}/oculus-pairing/handlers.d/oculus-family.conf
 %{_unitdir}/malcontent-webd-update.timer.d/oculus-daily.conf
 
 %changelog
