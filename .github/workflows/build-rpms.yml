@@ -1717,6 +1717,10 @@ jobs:
         id: b-debuginfod
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'debuginfod') || contains(steps.verify.outputs.missing, ' debuginfod ')) }}
         run: scripts/lane.sh build debuginfod
+      - name: home-migrate
+        id: b-home-migrate
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'home-migrate') || contains(steps.verify.outputs.missing, ' home-migrate ')) }}
+        run: scripts/lane.sh build home-migrate
       # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
         if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
