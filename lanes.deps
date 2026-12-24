@@ -8,7 +8,7 @@ zypak:
 granite: desktop-file-utils glib2
 devices: glib2 granite
 granite9: desktop-file-utils glib2
-marble: desktop-file-utils glib2 granite granite9
+marble: desktop-file-utils glib2 granite granite6 granite9
 granite6: desktop-file-utils glib2
 zig: 
 libghostty-vt: zig

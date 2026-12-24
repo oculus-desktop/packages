@@ -20,6 +20,7 @@ BuildRequires:  pkgconfig(libsoup-3.0)
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(gtk+-3.0)
+BuildRequires:  pkgconfig(granite)
 BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(granite-9)
 
