@@ -31,8 +31,9 @@ platform for building 3rd party applications.
 
 %package devel
 Summary:        Development files for the NVIDIA Management library (NVML)
+# Unversioned as it is provided by the driver's NVML library
+Requires:       %{name}%{_isa}
 Conflicts:      %{name}-devel-%{major_package_version} < %{?epoch:%{epoch}:}%{version}
-# oculus: no Requires on the driver's NVML (the build needs only the header)
 
 %description devel
 This package provides development files for the NVIDIA Management library
