@@ -99,6 +99,8 @@ Headers, pkg-config and Vala files for building against oculus-marble9.
 %meson_install
 # a test helper (check-no-app-actions) that upstream installs: not shipped
 rm -f %{buildroot}%{_bindir}/check-no-app-actions
+# the Vala dependency list of marble-core-1.vapi (its API uses Json and Soup), so consumers need no --pkg for them
+printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{buildroot}%{_datadir}/vala/vapi/marble-core-1.deps
 
 %check
 %meson_test
@@ -113,6 +115,7 @@ rm -f %{buildroot}%{_bindir}/check-no-app-actions
 %{_libdir}/libmarble-core-1.so
 %{_libdir}/pkgconfig/marble-core-1.pc
 %{_datadir}/vala/vapi/marble-core-1.vapi
+%{_datadir}/vala/vapi/marble-core-1.deps
 %{_datadir}/gir-1.0/MarbleCore-1.gir
 
 %files -n oculus-marble6
