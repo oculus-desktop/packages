@@ -21,6 +21,9 @@ BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libsoup-3.0)
 BuildRequires:  pkgconfig(polkit-gobject-1)
 BuildRequires:  systemd-rpm-macros
+# the tests make real keys with ssh-keygen
+BuildRequires:  openssh
+BuildRequires:  openssh-clients
 
 Requires:       tailscale
 Requires:       polkit
