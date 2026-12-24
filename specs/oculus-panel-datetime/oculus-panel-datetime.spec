@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-datetime
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon panel-datetime (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-datetime
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-panel-datetime-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-panel-datetime-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -27,6 +27,15 @@ BuildRequires:  pkgconfig(libecal-2.0)
 BuildRequires:  pkgconfig(libedataserver-1.2)
 BuildRequires:  pkgconfig(libical-glib)
 BuildRequires:  pkgconfig(wingpanel-9)
+BuildRequires:  pkgconfig(gee-0.8)
+BuildRequires:  pkgconfig(gweather4)
+BuildRequires:  pkgconfig(json-glib-1.0)
+BuildRequires:  pkgconfig(libgeoclue-2.0)
+BuildRequires:  pkgconfig(libsoup-3.0)
+
+# The weather indicator: the location service, and the panel that puts it beside the clock
+Requires:       geoclue2
+Requires:       oculus-wingpanel >= 27.0-14
 
 
 %description
@@ -34,11 +43,14 @@ panel-datetime from the elementary OS Pantheon desktop, built from the Oculus De
 fork of https://github.com/elementary/panel-datetime.
 
 %prep
-%autosetup -n oculus-panel-datetime-27.0-3
+%autosetup -n oculus-panel-datetime-27.0-4
 
 %build
 %meson 
 %meson_build
+
+%check
+%meson_test
 
 %install
 %meson_install
