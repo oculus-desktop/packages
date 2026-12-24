@@ -5,7 +5,7 @@
 # source package it is and which version series are accepted (a FEDORA marker may leave series out: any version):
 #     package=glib2
 #     series=2.91 2.92
-# Our own patches in that directory are kept and added to the new spec: oculus-*.patch changes what we ship,
+# spec-overlay.diff (our changes to the spec itself, scripts/apply-spec-overlay.sh) is applied to the new spec first. Our own patches in that directory are kept and added to the new spec: oculus-*.patch changes what we ship,
 # build-*.patch only gets the package through our build (it does not keep the rebuild alive once Fedora catches up). Does not check signatures
 # (scripts/follow-rawhide.sh does). Never downgrades. Needs rpm and rpm2archive; SPECS_DIR overrides specs/.
 # Exit status: 0 updated or already current, 3 the version is outside the accepted series, 1 anything else.
@@ -59,6 +59,8 @@ rpm2archive - < "$srpm" | tar -xz -C "$work"
 new=$work/oculus-$name.spec
 mv "$work/$package.spec" "$new"
 
+# Our changes to Fedora's spec (spec-overlay.diff) go on first, so one that no longer applies stops us with the package untouched
+scripts/apply-spec-overlay.sh "$dir" "$new"
 grep -q '^Release:' "$new" && grep -q '^%changelog' "$new" || { echo "unexpected spec layout" >&2; exit 1; }
 sed -i "s/^Release:.*/Release:        $release.oculus1%{?dist}/" "$new"
 for patch in "$dir"/oculus-*.patch "$dir"/build-*.patch; do
@@ -81,6 +83,6 @@ if [ -f "$dir/FETCH" ]; then
 fi
 
 # Replace the previous sources; the markers and our own patches stay
-find "$dir" -maxdepth 1 -type f ! -name RAWHIDE ! -name FEDORA ! -name FEDORA-GAP ! -name REBUILD ! -name FETCH ! -name 'oculus-*.patch' ! -name 'build-*.patch' -delete
+find "$dir" -maxdepth 1 -type f ! -name RAWHIDE ! -name FEDORA ! -name FEDORA-GAP ! -name REBUILD ! -name FETCH ! -name spec-overlay.diff ! -name 'oculus-*.patch' ! -name 'build-*.patch' -delete
 cp "$work"/* "$dir/"
 echo "$name: now $version-$release.oculus1"

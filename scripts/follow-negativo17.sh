@@ -7,7 +7,7 @@
 #                                     commit=<last commit followed>  (written by this script, for audit)
 # The branch is fedora-$FEDORA_VERSION (default 45). The spec keeps its own Name (nvidia-driver-selinux, not
 # oculus-...): other packages require it by that name. Our oculus-*.patch and build-*.patch files are kept and are
-# applied by a hand-made `Patch` line in the spec only if the package needs one (none do yet).
+# applied by a Patch line the overlay adds; spec-overlay.diff holds our changes to their spec (scripts/apply-spec-overlay.sh).
 # Never downgrades. Needs curl, tar and rpm.
 # Exit status: 0 updated or already current, 1 anything else.
 set -euo pipefail
@@ -43,8 +43,12 @@ if [ -f "$spec" ]; then
     fi
 fi
 
+# Our changes to their spec (spec-overlay.diff, see scripts/apply-spec-overlay.sh) go on before anything in the tree is
+# replaced, so an overlay that no longer applies stops the follow with the package untouched
+"$here/scripts/apply-spec-overlay.sh" "$dir" "$tmp/new/$repo.spec"
+
 # Replace what came from them last time, keep our markers and patches
-find "$dir" -maxdepth 1 -type f ! -name NEGATIVO17 ! -name REBUILD ! -name FETCH ! -name 'oculus-*.patch' ! -name 'build-*.patch' -delete
+find "$dir" -maxdepth 1 -type f ! -name NEGATIVO17 ! -name REBUILD ! -name FETCH ! -name spec-overlay.diff ! -name 'oculus-*.patch' ! -name 'build-*.patch' -delete
 mkdir -p "$dir"
 cp -a "$tmp/new/." "$dir/"
 mv "$dir/$repo.spec" "$spec"
