@@ -30,7 +30,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | onboarding | 8.1.0 | 27.0-7 |  |
 | feedback | 9.0.0 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era); Oculus bug-report routing to the central tracker, Oculus app list, `com.oculusdesktop.feedback` ID; downstream only |
 | panel-bluetooth | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
-| panel-datetime | 9.0.0 | 27.0-4 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
+| panel-datetime | 9.0.0 | 27.0-5 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-keyboard | 9.0.0 | 27.0-3 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-network | 9.0.0 | 27.0-7 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
 | panel-nightlight | 9.0.0 | 27.0-2 | upstream `main` (elementary OS 9 development branch; Wayland-era) |
@@ -47,7 +47,7 @@ Forks of [elementary](https://github.com/elementary) repos under `oculus-desktop
 | settings-power | 9.0.0 | 27.0-6 | brightness via `com.oculusdesktop.gala.BrightnessManager` (gsd dropped `Power.Screen`); gsd GSettings keys guarded; requires oculus-gala |
 | settings-security-privacy | 8.0.3 | 27.0-10 | firewall panel talks to firewalld over D-Bus instead of ufw (zones, services, priority); Remote Control page; downstream only |
 | settings-locale | 8.0.4 | 27.0-3 | no runtime package installs (read-only `/usr`); uses locale1 + AccountsService against langpacks baked into the image; downstream only |
-| settings-datetime | 9.0.0 | 27.0-5 | systemd-timedated + chronyd; NTP sync state; downstream only |
+| settings-datetime | 9.0.0 | 27.0-6 | systemd-timedated + chronyd; NTP sync state; downstream only |
 | settings-keyboard | 9.0.0 | 27.0-10 |  |
 | settings-applications | 8.3.1 | 27.0-10 |  |
 | settings-bluetooth | 8.0.1 | 27.0-1 |  |
