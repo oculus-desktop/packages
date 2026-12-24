@@ -20,6 +20,7 @@ BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libsoup-3.0)
 BuildRequires:  pkgconfig(libsecret-1)
 BuildRequires:  python3
+BuildRequires:  python3-gobject
 BuildRequires:  skopeo
 BuildRequires:  curl
 BuildRequires:  dbus-daemon
