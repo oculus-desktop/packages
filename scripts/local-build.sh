@@ -7,7 +7,7 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 # Persistent dnf cache (metadata + downloaded RPMs) shared across runs and containers: build dependencies
 # are only downloaded once. Override with DNF_CACHE=/path; CI can cache that directory.
 DNF_CACHE=${DNF_CACHE:-$HOME/.cache/oculus-dnf}; mkdir -p "$DNF_CACHE"
-exec podman run --rm --cgroups=disabled -e ONLY="${ONLY:-}" -e OCULUS_ANDROID_KEYSTORE_B64 -e KEYSTORE_PASS -v "$HERE":/pk:ro,Z -v "$OUT":/out:Z -v "$DNF_CACHE":/var/cache/libdnf5:Z quay.io/fedora/fedora:45 bash -c '
+exec podman run --rm --cgroups=disabled -e ONLY="${ONLY:-}" -e SYMBOLS="${SYMBOLS:-}" -e OCULUS_ANDROID_KEYSTORE_B64 -e KEYSTORE_PASS -v "$HERE":/pk:ro,Z -v "$OUT":/out:Z -v "$DNF_CACHE":/var/cache/libdnf5:Z quay.io/fedora/fedora:45 bash -c '
 echo "keepcache=True" >> /etc/dnf/dnf.conf
 # The container image installs without docs, but Rust crates include their README.md at compile time.
 sed -i "/^tsflags=/d" /etc/dnf/dnf.conf
@@ -19,6 +19,13 @@ done
 command -v rpmbuild >/dev/null && command -v createrepo_c >/dev/null || { echo "FAIL tools: could not install the build tools"; tail -n 20 /tmp/tools.log; exit 1; }
 printf "[local]\nname=local\nbaseurl=file:///out/repo\nenabled=1\ngpgcheck=0\npriority=1\n" > /etc/yum.repos.d/local.repo
 createrepo_c /out/repo >/dev/null
+# SYMBOLS=1 (the CI lanes): debug packages do not go into the repo. They are set aside in /out/symbols with the binary
+# RPMs of the same build, for publish-symbols.sh. Without it (a local build) they stay in the repo like the rest.
+keep_symbols() {
+  [ -n "${SYMBOLS:-}" ] && compgen -G "/root/rpmbuild/RPMS/*/*-debuginfo-*.rpm" >/dev/null || return 0
+  mkdir -p /out/symbols && cp /root/rpmbuild/RPMS/*/*.rpm /out/symbols/
+  rm -f /root/rpmbuild/RPMS/*/*-debuginfo-*.rpm /root/rpmbuild/RPMS/*/*-debugsource-*.rpm
+}
 # source package name -> component, for every spec, to find which of our own packages a spec is built against
 # The map is cached in the output directory under a hash of the specs: a lane builds package by package (one run each),
 # and reading every spec each time would cost more than most of the builds
@@ -102,7 +109,7 @@ while read -r n; do
   [ ! -f /pk/specs/oculus-$n/NODEBUGINFO ] || jobs="$jobs --define \"debug_package %{nil}\""
   check=true; [ ! -f /pk/specs/oculus-$n/UPSTREAM ] || check="dnf -y install --downloadonly /root/rpmbuild/RPMS/*/*.rpm"
   { dnf -y --refresh builddep $spec && eval rpmbuild -bb $jobs $spec && eval "$check"; } >> $L 2>&1 \
-    && { rm -f $stale; cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \
+    && { keep_symbols; rm -f $stale; cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \
     || echo "FAIL $n  ($(grep -m1 -E "ERROR|No match|error:" $L | cut -c1-140))"
 done < <(if [ -n "$ONLY" ]; then echo $ONLY | tr " " "\n"; else cat /pk/build-order.txt; fi)
 [ -n "$ONLY" ] || { bash /pk/scripts/prune-repo.sh /out/repo /pk/specs && createrepo_c /out/repo >/dev/null; }'

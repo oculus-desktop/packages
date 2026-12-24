@@ -314,6 +314,54 @@ jobs:
           path: lane/out/logs
           retention-days: 14
           if-no-files-found: ignore
+      - name: Hand the debug packages to the job that publishes their symbols
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-base
+          path: lane/out/symbols
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+
+  symbols-base:
+    needs: [plan, lane-base]
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.lane-base.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: 27.0-1
+          path: debuginfod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: symbols-base
+          merge-multiple: true
+          path: symbols
+      - name: Publish the symbols
+        env:
+          SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/publish-symbols.sh "$PWD/symbols" "$PWD/debuginfod"
+      # The symbols exist nowhere else. Without the lane's saved results the next run builds these packages again.
+      - name: Forget what this lane built, so that it is built and published again
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for key in state-base- marks-base-; do
+            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          done
 
   lane-gnome:
     needs: [plan, lane-base]
@@ -433,6 +481,54 @@ jobs:
           path: lane/out/logs
           retention-days: 14
           if-no-files-found: ignore
+      - name: Hand the debug packages to the job that publishes their symbols
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-gnome
+          path: lane/out/symbols
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+
+  symbols-gnome:
+    needs: [plan, lane-gnome]
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.lane-gnome.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: 27.0-1
+          path: debuginfod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: symbols-gnome
+          merge-multiple: true
+          path: symbols
+      - name: Publish the symbols
+        env:
+          SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/publish-symbols.sh "$PWD/symbols" "$PWD/debuginfod"
+      # The symbols exist nowhere else. Without the lane's saved results the next run builds these packages again.
+      - name: Forget what this lane built, so that it is built and published again
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for key in state-gnome- marks-gnome-; do
+            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          done
 
   lane-ghostty:
     needs: [plan, lane-base]
@@ -540,6 +636,54 @@ jobs:
           path: lane/out/logs
           retention-days: 14
           if-no-files-found: ignore
+      - name: Hand the debug packages to the job that publishes their symbols
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-ghostty
+          path: lane/out/symbols
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+
+  symbols-ghostty:
+    needs: [plan, lane-ghostty]
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.lane-ghostty.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: 27.0-1
+          path: debuginfod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: symbols-ghostty
+          merge-multiple: true
+          path: symbols
+      - name: Publish the symbols
+        env:
+          SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/publish-symbols.sh "$PWD/symbols" "$PWD/debuginfod"
+      # The symbols exist nowhere else. Without the lane's saved results the next run builds these packages again.
+      - name: Forget what this lane built, so that it is built and published again
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for key in state-ghostty- marks-ghostty-; do
+            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          done
 
   lane-openvino:
     needs: [plan]
@@ -636,6 +780,54 @@ jobs:
           path: lane/out/logs
           retention-days: 14
           if-no-files-found: ignore
+      - name: Hand the debug packages to the job that publishes their symbols
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-openvino
+          path: lane/out/symbols
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+
+  symbols-openvino:
+    needs: [plan, lane-openvino]
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.lane-openvino.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: 27.0-1
+          path: debuginfod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: symbols-openvino
+          merge-multiple: true
+          path: symbols
+      - name: Publish the symbols
+        env:
+          SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/publish-symbols.sh "$PWD/symbols" "$PWD/debuginfod"
+      # The symbols exist nowhere else. Without the lane's saved results the next run builds these packages again.
+      - name: Forget what this lane built, so that it is built and published again
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for key in state-openvino- marks-openvino-; do
+            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          done
 
   lane-cuda:
     needs: [plan]
@@ -788,6 +980,54 @@ jobs:
           path: lane/out/logs
           retention-days: 14
           if-no-files-found: ignore
+      - name: Hand the debug packages to the job that publishes their symbols
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-cuda
+          path: lane/out/symbols
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+
+  symbols-cuda:
+    needs: [plan, lane-cuda]
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.lane-cuda.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: 27.0-1
+          path: debuginfod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: symbols-cuda
+          merge-multiple: true
+          path: symbols
+      - name: Publish the symbols
+        env:
+          SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/publish-symbols.sh "$PWD/symbols" "$PWD/debuginfod"
+      # The symbols exist nowhere else. Without the lane's saved results the next run builds these packages again.
+      - name: Forget what this lane built, so that it is built and published again
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for key in state-cuda- marks-cuda-; do
+            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          done
 
   lane-speech:
     needs: [plan, lane-base, lane-openvino, lane-cuda]
@@ -917,6 +1157,54 @@ jobs:
           path: lane/out/logs
           retention-days: 14
           if-no-files-found: ignore
+      - name: Hand the debug packages to the job that publishes their symbols
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-speech
+          path: lane/out/symbols
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+
+  symbols-speech:
+    needs: [plan, lane-speech]
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.lane-speech.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: 27.0-1
+          path: debuginfod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: symbols-speech
+          merge-multiple: true
+          path: symbols
+      - name: Publish the symbols
+        env:
+          SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/publish-symbols.sh "$PWD/symbols" "$PWD/debuginfod"
+      # The symbols exist nowhere else. Without the lane's saved results the next run builds these packages again.
+      - name: Forget what this lane built, so that it is built and published again
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for key in state-speech- marks-speech-; do
+            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          done
 
   lane-pantheon-core:
     needs: [plan, lane-base, lane-gnome]
@@ -1065,6 +1353,54 @@ jobs:
           path: lane/out/logs
           retention-days: 14
           if-no-files-found: ignore
+      - name: Hand the debug packages to the job that publishes their symbols
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-pantheon-core
+          path: lane/out/symbols
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+
+  symbols-pantheon-core:
+    needs: [plan, lane-pantheon-core]
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.lane-pantheon-core.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: 27.0-1
+          path: debuginfod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: symbols-pantheon-core
+          merge-multiple: true
+          path: symbols
+      - name: Publish the symbols
+        env:
+          SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/publish-symbols.sh "$PWD/symbols" "$PWD/debuginfod"
+      # The symbols exist nowhere else. Without the lane's saved results the next run builds these packages again.
+      - name: Forget what this lane built, so that it is built and published again
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for key in state-pantheon-core- marks-pantheon-core-; do
+            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          done
 
   lane-pantheon-apps:
     needs: [plan, lane-base, lane-gnome, lane-pantheon-core, lane-ghostty, lane-openvino]
@@ -1377,6 +1713,10 @@ jobs:
         id: b-agent
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'agent') || contains(steps.verify.outputs.missing, ' agent ')) }}
         run: scripts/lane.sh build agent
+      - name: debuginfod
+        id: b-debuginfod
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'debuginfod') || contains(steps.verify.outputs.missing, ' debuginfod ')) }}
+        run: scripts/lane.sh build debuginfod
       # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
         if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
@@ -1427,9 +1767,57 @@ jobs:
           path: lane/out/logs
           retention-days: 14
           if-no-files-found: ignore
+      - name: Hand the debug packages to the job that publishes their symbols
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-pantheon-apps
+          path: lane/out/symbols
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+
+  symbols-pantheon-apps:
+    needs: [plan, lane-pantheon-apps]
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.lane-pantheon-apps.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: 27.0-1
+          path: debuginfod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: symbols-pantheon-apps
+          merge-multiple: true
+          path: symbols
+      - name: Publish the symbols
+        env:
+          SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/publish-symbols.sh "$PWD/symbols" "$PWD/debuginfod"
+      # The symbols exist nowhere else. Without the lane's saved results the next run builds these packages again.
+      - name: Forget what this lane built, so that it is built and published again
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for key in state-pantheon-apps- marks-pantheon-apps-; do
+            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          done
 
   publish:
-    needs: [plan, lane-base, lane-gnome, lane-ghostty, lane-openvino, lane-cuda, lane-speech, lane-pantheon-core, lane-pantheon-apps]
+    needs: [plan, lane-base, lane-gnome, lane-ghostty, lane-openvino, lane-cuda, lane-speech, lane-pantheon-core, lane-pantheon-apps, symbols-base, symbols-gnome, symbols-ghostty, symbols-openvino, symbols-cuda, symbols-speech, symbols-pantheon-core, symbols-pantheon-apps]
     if: ${{ !cancelled() && needs.plan.outputs.publish == 'true' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
     runs-on: ubuntu-24.04
     permissions:
@@ -1452,9 +1840,23 @@ jobs:
             dnf -y -q install rpm-build createrepo_c >/dev/null
             bash /pk/scripts/prune-repo.sh /pk/repo /pk/specs
             createrepo_c /pk/repo >/dev/null'
-          # The done markers are build state, not part of the repo; nor are huge debug packages (OpenVINO has 2 GB of them)
+          # The done markers are build state, not part of the repo; nor are debug packages, whose symbols are published apart
           rm -f repo/.done-* repo/.plan-*
-          find repo -maxdepth 1 \( -name "*-debuginfo-*.rpm" -o -name "*-debugsource-*.rpm" \) -size +100M -print -delete
+          find repo -maxdepth 1 \( -name "*-debuginfo-*.rpm" -o -name "*-debugsource-*.rpm" \) -print -delete
+
+      # Once: repos published before this one held the debug packages. Their symbols go out before the first repo without them.
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: 27.0-1
+          path: debuginfod
+      - name: Publish the symbols of the previous repo
+        env:
+          SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/publish-symbols.sh --backfill "$REPO_IMAGE:latest" "$PWD/debuginfod"
 
       # Signs the copy that is published, so RPMs carried over from earlier builds are signed too. See docs/adr/0034-signed-packages.md.
       - name: Sign the RPMs and the repodata

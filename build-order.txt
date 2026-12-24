@@ -126,3 +126,4 @@ settings-pairing
 panel-models
 panel-agents
 agent
+debuginfod

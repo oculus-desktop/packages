@@ -16,7 +16,7 @@
 
 Name:           stable-diffusion-cpp
 Version:        0^20261222git%{shortcommit}
-Release:        2.oculus1%{?dist}
+Release:        3.oculus1%{?dist}
 Summary:        Image and video generation with GGML
 License:        MIT
 URL:            https://github.com/leejet/stable-diffusion.cpp
@@ -143,6 +143,9 @@ find %{buildroot}%{privlib} -name 'libggml-base.so' -delete
 %{_bindir}/sd-server-cuda
 
 %changelog
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 0^20261222gitaddada6-3.oculus1
+- Rebuild so that its debug symbols are published; they were too large for the package repository
+
 * Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 0^20261222gitaddada6-2.oculus1
 - Link the CUDA server against a libcuda stub so it starts on a PC with the driver installed
 

@@ -20,6 +20,8 @@ def closure(n):
     return s
 needed_by = {n: {m for m in lanes if n in closure(m)} for n in lanes}   # lanes that need n, directly or not
 job = lambda n: "lane-" + n.replace("_", "-")
+symbols = lambda n: "symbols-" + n.replace("_", "-")
+DEBUGINFOD_TAG = "27.0-1"                  # oculus-debuginfod, for its publish/publish-debuginfo.py
 
 o = []
 w = o.append
@@ -242,8 +244,59 @@ for n, pk in lanes.items():
           path: lane/out/logs
           retention-days: 14
           if-no-files-found: ignore
+      - name: Hand the debug packages to the job that publishes their symbols
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-{n}
+          path: lane/out/symbols
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
 """)
-allj = [job(n) for n in lanes]
+    # A job of its own, so that nothing which builds packages ever holds the signing key. It runs on main whatever
+    # became of the lane: what was built is saved and will not be built again, so its symbols must go out now.
+    w(f"""
+  {symbols(n)}:
+    needs: [plan, {job(n)}]
+    if: ${{{{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.{job(n)}.result != 'skipped' }}}}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{{{ needs.plan.outputs.sha }}}}
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: {DEBUGINFOD_TAG}
+          path: debuginfod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: symbols-{n}
+          merge-multiple: true
+          path: symbols
+      - name: Publish the symbols
+        env:
+          SIGNING_KEY: ${{{{ secrets.RPM_SIGNING_KEY }}}}
+          SIGNING_PASSPHRASE: ${{{{ secrets.RPM_SIGNING_PASSPHRASE }}}}
+          GHCR_USER: ${{{{ github.actor }}}}
+          GHCR_TOKEN: ${{{{ secrets.GITHUB_TOKEN }}}}
+        run: scripts/publish-symbols.sh "$PWD/symbols" "$PWD/debuginfod"
+      # The symbols exist nowhere else. Without the lane's saved results the next run builds these packages again.
+      - name: Forget what this lane built, so that it is built and published again
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{{{ github.token }}}}
+        run: |
+          for key in state-{n}- marks-{n}-; do
+            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          done
+""")
+allj = [job(n) for n in lanes] + [symbols(n) for n in lanes]
 w(f"""
   publish:
     needs: [plan, {", ".join(allj)}]
@@ -269,9 +322,23 @@ w(f"""
             dnf -y -q install rpm-build createrepo_c >/dev/null
             bash /pk/scripts/prune-repo.sh /pk/repo /pk/specs
             createrepo_c /pk/repo >/dev/null'
-          # The done markers are build state, not part of the repo; nor are huge debug packages (OpenVINO has 2 GB of them)
+          # The done markers are build state, not part of the repo; nor are debug packages, whose symbols are published apart
           rm -f repo/.done-* repo/.plan-*
-          find repo -maxdepth 1 \\( -name "*-debuginfo-*.rpm" -o -name "*-debugsource-*.rpm" \\) -size +100M -print -delete
+          find repo -maxdepth 1 \\( -name "*-debuginfo-*.rpm" -o -name "*-debugsource-*.rpm" \\) -print -delete
+
+      # Once: repos published before this one held the debug packages. Their symbols go out before the first repo without them.
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: {DEBUGINFOD_TAG}
+          path: debuginfod
+      - name: Publish the symbols of the previous repo
+        env:
+          SIGNING_KEY: ${{{{ secrets.RPM_SIGNING_KEY }}}}
+          SIGNING_PASSPHRASE: ${{{{ secrets.RPM_SIGNING_PASSPHRASE }}}}
+          GHCR_USER: ${{{{ github.actor }}}}
+          GHCR_TOKEN: ${{{{ secrets.GITHUB_TOKEN }}}}
+        run: scripts/publish-symbols.sh --backfill "$REPO_IMAGE:latest" "$PWD/debuginfod"
 
       # Signs the copy that is published, so RPMs carried over from earlier builds are signed too. See docs/adr/0034-signed-packages.md.
       - name: Sign the RPMs and the repodata
