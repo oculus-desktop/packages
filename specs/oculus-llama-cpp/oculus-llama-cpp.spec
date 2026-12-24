@@ -2,9 +2,10 @@
 # every PC. Fedora's build links ROCm into libggml and never loads modules, so an NVIDIA GPU cannot be used with it
 # (see oculus-models). Here ggml is built with GGML_BACKEND_DL: the CPU code is one module per instruction set (the
 # best one for the PC is picked at start) and the CUDA backend is a module in the llama-cpp-cuda subpackage, which
-# only a PC with an NVIDIA GPU installs. Version follows Fedora's llama-cpp (bump both together by hand: llama.cpp
-# releases a tag for every change, so there is no UPSTREAM marker).
-%global tag b9840
+# only a PC with an NVIDIA GPU installs. llama.cpp releases a tag for every change, so there is no UPSTREAM marker and the
+# tag is bumped by hand. It is ahead of Fedora's llama-cpp: the models oculus-models offers for debugging (Qwen3.8,
+# Qwen4, Muse Glimmer) need a newer one.
+%global tag b13689
 
 # Turing, Ampere (consumer), Ada and Blackwell, with PTX for later cards (the same set as ctranslate2)
 %global cuda_archs 75-real;86-real;89-real;120-real;120-virtual
@@ -12,8 +13,8 @@
 Summary:        Port of Facebook's LLaMA model in C/C++
 Name:           llama-cpp
 Version:        %{tag}
-# Sorts above Fedora's llama-cpp of the same version (b9840-2.fc45), so ours is the one installed
-Release:        2.oculus1%{?dist}
+# Sorts above Fedora's llama-cpp of the same version, so ours is the one installed
+Release:        1.oculus1%{?dist}
 
 License:        MIT AND Apache-2.0 AND LicenseRef-Fedora-Public-Domain
 URL:            https://github.com/ggml-org/llama.cpp
@@ -67,7 +68,7 @@ sed -i '/#include <vector.*/a#include <cstdint>' src/llama-mmap.h
 find . -name '.gitignore' -delete
 # Sonames for the tool libraries, as Fedora's package has them
 for t in batched-bench llama-bench cli completion fit-params perplexity quantize server; do
-    sed -i -e 's@WINDOWS_EXPORT_ALL_SYMBOLS ON@WINDOWS_EXPORT_ALL_SYMBOLS ON VERSION ${LLAMA_INSTALL_VERSION} SOVERSION 0@' tools/$t/CMakeLists.txt
+    sed -i -e 's@WINDOWS_EXPORT_ALL_SYMBOLS ON@WINDOWS_EXPORT_ALL_SYMBOLS ON VERSION ${LLAMA_VERSION_BASE} SOVERSION 0@' tools/$t/CMakeLists.txt
 done
 
 %build
@@ -139,5 +140,8 @@ rm -f %{buildroot}%{_libdir}/libggml_shared.*
 %{_libdir}/pkgconfig/llama.pc
 
 %changelog
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - b13689-1.oculus1
+- Update to b13689 (Qwen4, Qwen3.8 and newer models)
+
 * Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - b9840-2.oculus1
 - Rebuild of Fedora's llama-cpp b9840-2 with run-time loaded backends, the CPU modules for each instruction set and a CUDA module (llama-cpp-cuda); no ROCm
