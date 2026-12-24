@@ -11,7 +11,7 @@ applications-menu	8.0.4	27.0-11
 files	7.3.4	27.0-13
 terminal	8.1.1	27.0-12
 stylesheet	8.2.2	27.0-1
-icons	9.0.0	27.0-5
+icons	9.0.0	27.0-6
 sound-theme	1.1.0	27.0-1
 wallpapers	8.0.0	27.0-1
 default-settings	8.1.1	27.0-7
@@ -77,8 +77,8 @@ afterimage	27.0	27.0-6
 panel-dictation	27.0	27.0-1
 marble	1.4.2	1.4.2
 models	27.0	27.0-7
-settings-ai	27.0	27.0-3
+settings-ai	27.0	27.0-4
 settings-pairing	27.0	27.0-1
-panel-models	27.0	27.0-1
-panel-agents	27.0	27.0-1
+panel-models	27.0	27.0-2
+panel-agents	27.0	27.0-2
 agent	27.0	27.0-1

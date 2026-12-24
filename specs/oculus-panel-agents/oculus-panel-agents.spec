@@ -1,10 +1,10 @@
 Name:           oculus-panel-agents
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Wingpanel indicator for running coding agents
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-agents
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-panel-agents-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-panel-agents-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -25,7 +25,7 @@ Shows in the panel while a coding agent started with oculus-agent runs, so it is
 Hidden when AI is turned off.
 
 %prep
-%autosetup -n oculus-panel-agents-27.0-1
+%autosetup -n oculus-panel-agents-27.0-2
 
 %build
 %meson
@@ -44,5 +44,8 @@ Hidden when AI is turned off.
 %{_datadir}/metainfo/*.metainfo.xml
 
 %changelog
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- The AI Settings link uses the standard popover menu item, with a hover highlight
+
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - First package
