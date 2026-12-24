@@ -75,9 +75,20 @@ find . -name '.gitignore' -delete
 # The program calls the driver (libcuda) directly, and the project links it by a CMake target that needs the driver's
 # development stub, which is not in the toolkit packages and must not be in the build root. The link leaves the
 # driver's functions open and the library is added as a runtime dependency in %%install.
+# Left open on its own, the link resolves every driver call to address 0 (the executable gets no dynamic symbol for it), and
+# the first call, a backend probe, crashes with a null call on every NVIDIA GPU (found on an RTX 4070 laptop). So the link
+# also gets a stub libcuda.so.1 with the driver functions the program calls (the names are the ones cuda.h maps to, such
+# as cuCtxPushCurrent_v2; list them again with nm -u on the objects when the project starts calling more); the real library replaces it at run time.
 sed -i 's|target_link_libraries(${SD_LIB} PUBLIC CUDA::cuda_driver)|# driver library added after the link|' CMakeLists.txt
 
 %build
+mkdir cuda-stub
+for fn in cuInit cuGetErrorString cuDeviceGetByPCIBusId cuDeviceGetAttribute \
+          cuDevicePrimaryCtxRetain cuDevicePrimaryCtxRelease_v2 cuCtxGetCurrent cuCtxSetCurrent \
+          cuCtxPushCurrent_v2 cuCtxPopCurrent_v2 cuMemHostRegister_v2 cuMemHostUnregister; do
+    echo "int $fn(void) { return 1; }"
+done > cuda-stub/stub.c
+gcc -shared -fPIC -nostdlib -Wl,-soname,libcuda.so.1 -o cuda-stub/libcuda.so.1 cuda-stub/stub.c
 # Two builds: the plain one with GGML's modules for each processor generation, and one with CUDA in the program
 # -Bsymbolic: the modules use their own copies of ggml's helper functions
 # The web interface needs pnpm and the network, and TLS is only for the downloader we do not use
@@ -100,6 +111,7 @@ cmake --build build-cpu %{?_smp_mflags}
     -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
     -DSD_CUDA=ON \
     -DCMAKE_EXE_LINKER_FLAGS=-Wl,--unresolved-symbols=ignore-in-object-files \
+    -DCMAKE_CXX_STANDARD_LIBRARIES="-Wl,--no-as-needed $PWD/cuda-stub/libcuda.so.1" \
     -DGGML_CUDA_NO_VMM=ON \
     -DCMAKE_CUDA_ARCHITECTURES="%{cuda_archs}" \
     -DCMAKE_CUDA_FLAGS="-Xcompiler=-fPIC"
