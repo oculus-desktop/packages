@@ -59,25 +59,25 @@ panel-power: desktop-file-utils devices glib2 granite wingpanel
 panel-sni: desktop-file-utils glib2 granite wingpanel
 panel-sound: desktop-file-utils glib2 granite wingpanel
 settings-desktop: desktop-file-utils glib2 granite settings
-settings-display: desktop-file-utils glib2 granite pantheon-wayland settings
-settings-network: desktop-file-utils glib2 granite settings
-settings-sound: desktop-file-utils glib2 granite settings
-settings-system: desktop-file-utils flatpak glib2 granite settings
+settings-display: desktop-file-utils glib2 granite pantheon-wayland settings marble
+settings-network: desktop-file-utils glib2 granite settings marble
+settings-sound: desktop-file-utils glib2 granite settings marble
+settings-system: desktop-file-utils flatpak glib2 granite settings marble
 settings-useraccounts: accountsservice desktop-file-utils glib2 granite settings
-settings-power: desktop-file-utils devices glib2 granite settings
+settings-power: desktop-file-utils devices glib2 granite settings marble
 settings-security-privacy: desktop-file-utils glib2 granite settings
 settings-locale: accountsservice desktop-file-utils glib2 granite settings
 settings-datetime: desktop-file-utils glib2 granite settings
-settings-keyboard: desktop-file-utils devices glib2 granite settings
+settings-keyboard: desktop-file-utils devices glib2 granite settings marble
 settings-applications: desktop-file-utils flatpak glib2 granite settings
 settings-bluetooth: desktop-file-utils glib2 granite settings
 settings-mouse-touchpad: desktop-file-utils devices glib2 granite settings
-settings-screentime-limits: accountsservice desktop-file-utils flatpak glib2 granite malcontent settings
+settings-screentime-limits: accountsservice desktop-file-utils flatpak glib2 granite malcontent settings marble
 appcenter: desktop-file-utils flatpak glib2 granite
 sideload: desktop-file-utils flatpak glib2 granite
 settings-notifications: desktop-file-utils glib2 granite marble settings
 settings-onlineaccounts: desktop-file-utils glib2 gnome-online-accounts granite settings
-settings-printers: desktop-file-utils glib2 granite settings
+settings-printers: desktop-file-utils glib2 granite settings marble
 settings-sharing: desktop-file-utils glib2 granite settings
 settings-wacom: desktop-file-utils glib2 granite settings
 settings-gamepad: glib2 granite settings
