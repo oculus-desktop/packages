@@ -101,11 +101,13 @@ Headers, pkg-config and Vala files for building against oculus-marble9.
 %meson_install
 # the Vala dependency list of marble-core-1.vapi (its API uses Json and Soup), so consumers need no --pkg for them
 printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{buildroot}%{_datadir}/vala/vapi/marble-core-1.deps
+# the ai-ask icons, from 27.0-7 (listed this way so an older tag still builds)
+(cd %{buildroot} && find . -path '*/actions/ai-ask*.svg' | sed 's/^\.//') > ai-ask.files
 
 %check
 %meson_test
 
-%files -n oculus-marble-core
+%files -n oculus-marble-core -f ai-ask.files
 %license LICENSE
 %doc README.md
 %{_libdir}/libmarble-core-1.so.*
