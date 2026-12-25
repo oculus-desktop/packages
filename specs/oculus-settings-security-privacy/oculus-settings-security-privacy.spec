@@ -5,11 +5,11 @@
 %global debug_package %{nil}
 Name:           oculus-settings-security-privacy
 Version:        27.0
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Pantheon settings-security-privacy (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-security-privacy
-Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-settings-security-privacy-27.0-10.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-11.tar.gz#/oculus-settings-security-privacy-27.0-11.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -40,7 +40,7 @@ settings-security-privacy from the elementary OS Pantheon desktop, built from th
 fork of https://github.com/elementary/settings-security-privacy.
 
 %prep
-%autosetup -n oculus-settings-security-privacy-27.0-10
+%autosetup -n oculus-settings-security-privacy-27.0-11
 
 %build
 %meson 
@@ -61,6 +61,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
+- Describe every settings page
+
 * Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
 - Game Protection page
 

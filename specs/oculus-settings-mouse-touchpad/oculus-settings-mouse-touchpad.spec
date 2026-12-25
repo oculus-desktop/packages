@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-mouse-touchpad
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon settings-mouse-touchpad (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-mouse-touchpad
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-settings-mouse-touchpad-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-mouse-touchpad-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -33,7 +33,7 @@ settings-mouse-touchpad from the elementary OS Pantheon desktop, built from the 
 fork of https://github.com/elementary/settings-mouse-touchpad.
 
 %prep
-%autosetup -n oculus-settings-mouse-touchpad-27.0-3
+%autosetup -n oculus-settings-mouse-touchpad-27.0-4
 
 %build
 %meson 
@@ -52,6 +52,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- Describe every settings page
+
 * Wed Dec 09 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - Merge upstream elementary changes of 2026-12-09: release notes and translations
 
