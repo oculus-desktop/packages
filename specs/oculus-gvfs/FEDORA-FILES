@@ -1,0 +1,3 @@
+build-Add-an-option-to-start-an-SSH-agent-before-GVfs.patch
+gvfs-1.62.0.tar.xz
+sftp-Prefer-SSH_AUTH_SOCK-over-GNOME-Keyring.patch

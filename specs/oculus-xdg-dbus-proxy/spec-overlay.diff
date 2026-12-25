@@ -1,0 +1,72 @@
+--- a/spec
++++ b/spec
+@@ -1,44 +1,36 @@
+-## START: Set by rpmautospec
+-## (rpmautospec version 0.8.4)
+-## RPMAUTOSPEC: autorelease, autochangelog
+-%define autorelease(e:s:pb:n) %{?-p:0.}%{lua:
+-    release_number = 1;
+-    base_release_number = tonumber(rpm.expand("%{?-b*}%{!?-b:1}"));
+-    print(release_number + base_release_number - 1);
+-}%{?-e:.%{-e*}}%{?-s:.%{-s*}}%{!?-n:%{?dist}}
+-## END: Set by rpmautospec
++%global real_version 0.1.9
+ 
+ Name:           xdg-dbus-proxy
+-Version:        0.1.9
++# Above Fedora's 0.1.9, so this rebuild is the one installed
++Version:        0.1.10^really%{real_version}
+ Release:        %autorelease
+ Summary:        Filtering proxy for D-Bus connections
+ 
+ License:        LGPL-2.1-or-later
+ URL:            https://github.com/flatpak/xdg-dbus-proxy/
+-Source0:        https://github.com/flatpak/xdg-dbus-proxy/releases/download/%{version}/%{name}-%{version}.tar.xz
++Source0:        %{url}releases/download/%{real_version}/%{name}-%{real_version}.tar.xz
++# --ask: pass on an incoming call only if a service on the system bus says its sender may make it
++Patch:          oculus-xdg-dbus-proxy-ask.patch
+ 
+-BuildRequires:  meson
++BuildRequires:  /usr/bin/xsltproc
++BuildRequires:  dbus-daemon
+ BuildRequires:  docbook-style-xsl
+ BuildRequires:  gcc
+-BuildRequires:  pkgconfig(gio-2.0)
++BuildRequires:  meson
+ BuildRequires:  pkgconfig(gio-unix-2.0)
+-BuildRequires:  pkgconfig(glib-2.0)
+-BuildRequires:  /usr/bin/xsltproc
+-# Used in the upstream tests.
+-BuildRequires:  dbus-daemon
+ 
+-Requires:       dbus
++# oculus-app-services requires this
++Provides:       xdg-dbus-proxy(ask)
+ 
+ %description
+-xdg-dbus-proxy is a filtering proxy for D-Bus connections. It was originally
+-part of the flatpak project, but it has been broken out as a standalone module
+-to facilitate using it in other contexts.
++xdg-dbus-proxy is a filtering proxy for D-Bus connections. It was originally part of Flatpak, but it is now developed as
++its own project. This build can also ask a service whether a peer may call the client.
+ 
+ %prep
+-%autosetup -p1
++%autosetup -p1 -n %{name}-%{real_version}
+ 
+ %build
+-%meson
++%meson -Dman=enabled
+ %meson_build
+ 
+ %install
+@@ -48,8 +40,8 @@
+ %meson_test
+ 
+ %files
+-%doc NEWS README.md
+ %license COPYING
++%doc NEWS README.md
+ %{_bindir}/xdg-dbus-proxy
+ %{_mandir}/man1/xdg-dbus-proxy.1*
+ 

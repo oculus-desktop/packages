@@ -16,7 +16,8 @@ concurrency:
 jobs:
   follow:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # A followed rebuild such as mutter takes a while to build before it is committed
+    timeout-minutes: 300
     permissions:
       contents: write
       actions: write

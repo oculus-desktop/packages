@@ -18,7 +18,7 @@ FEDORA_VERSION=${FEDORA_VERSION:-45}
 exec podman run --rm --cgroups=disabled -e MARKER=FEDORA -e SPECS_DIR="${SPECS_DIR:-}" -v "$here":/pk:Z \
     "quay.io/fedora/fedora:$FEDORA_VERSION" bash -c '
     set -euo pipefail
-    dnf -q install -y rpm-build >/dev/null
+    dnf -q install -y rpm-build git-core >/dev/null
     cd "$(mktemp -d)"
     dnf -q download --srpm "$2"
     # rpmkeys also says OK for an unsigned package, so a signature has to be listed

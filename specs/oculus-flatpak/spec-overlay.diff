@@ -1,0 +1,53 @@
+--- a/spec
++++ b/spec
+@@ -31,6 +31,24 @@
+ License:        LGPL-2.1-or-later
+ URL:            https://flatpak.org/
+ Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/%{name}-%{real_flatpak_version}.tar.xz
++# The website filter in every sandbox with network access (flatpak/flatpak#6436, closed unmerged upstream)
++Patch:          oculus-flatpak-web-filter.patch
++Patch:          oculus-flatpak-blocked-app.patch
++# Bind a policy over Firefox's and Chromium's own for users with a web filter: their DNS-over-HTTPS and proxy settings
++# would let a child round the name filter. The files are what it binds.
++Patch:          oculus-flatpak-browser-policy.patch
++# Apps can ship Contractor actions in share/contractor: Files shows them in its context menu
++Patch:          oculus-flatpak-contracts.patch
++# An app may ship services the OS installs (oculus-app-services): only from Oculus Apps, and only approved access
++Patch:          oculus-flatpak-app-services.patch
++# Game launchers get the partitions the Disks page flags for games, looked up every time they start
++Patch:          oculus-flatpak-game-drives.patch
++# The hidraw devices of a class that udev rules name (VR controller dongles), without --device=all
++Patch:          oculus-flatpak-hidraw.patch
++Source2:        oculus-firefox-policies.json
++Source3:        oculus-chromium-policy.json
++# The apps (from the Oculus remote) that get the partitions flagged for games
++Source4:        oculus-game-launchers.conf
+ 
+ %if 0%{?fedora}
+ # Add Fedora flatpak repositories
+@@ -188,6 +206,14 @@
+ install -D -p -m 0644 -t %{buildroot}%{_unitdir} %{SOURCE1}
+ %endif
+ 
++# Bound over the browsers' own by flatpak-run (oculus-flatpak-browser-policy.patch); /usr/share/oculus is the image's
++install -D -p -m 0644 %{SOURCE2} %{buildroot}%{_datadir}/oculus/browser-policies/firefox/policies.json
++install -D -p -m 0644 %{SOURCE3} %{buildroot}%{_datadir}/oculus/browser-policies/chromium/managed/oculus.json
++
++# Read by flatpak-run (oculus-flatpak-game-drives.patch); the flags themselves are written by the Disks page
++install -D -p -m 0644 %{SOURCE4} %{buildroot}%{_datadir}/oculus/game-launchers.conf
++install -d -m 0755 %{buildroot}%{_sysconfdir}/oculus/game-drives.d
++
+ %find_lang %{name}
+ 
+ 
+@@ -224,6 +250,10 @@
+ # Comply with the packaging guidelines about not mixing relative and absolute
+ # paths in doc.
+ %doc %{_pkgdocdir}
++%{_datadir}/oculus/browser-policies
++%{_datadir}/oculus/game-launchers.conf
++%dir %{_sysconfdir}/oculus
++%dir %{_sysconfdir}/oculus/game-drives.d
+ %{_bindir}/flatpak
+ %{_bindir}/flatpak-bisect
+ %{_bindir}/flatpak-coredumpctl

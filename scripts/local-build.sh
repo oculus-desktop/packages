@@ -63,7 +63,7 @@ while read -r n; do
     # Patches are part of the hash. A spec directory with a HASHEXTRAS marker also hashes every other file next to the spec
     # (unit files, helper scripts: Source1...), which a change must rebuild; all other directories hash as they always did.
     extras=; [ ! -f /pk/specs/oculus-$n/HASHEXTRAS ] || extras=$(find /pk/specs/oculus-$n -maxdepth 1 -type f ! -name "*.spec" ! -name "*.patch" \
-      ! -name UPSTREAM ! -name REBUILD ! -name FETCH ! -name RAWHIDE ! -name FEDORA ! -name BUILDREPO ! -name FEDORA-GAP ! -name LOCAL ! -name HASHEXTRAS \
+      ! -name UPSTREAM ! -name REBUILD ! -name FETCH ! -name RAWHIDE ! -name FEDORA ! -name BUILDREPO ! -name FEDORA-GAP ! -name LOCAL ! -name HASHEXTRAS ! -name FEDORA-FILES ! -name spec-overlay.diff \
       ! -name "*.tar.*" ! -name "*.crate" | sort)
     h=$(cat $spec /pk/specs/oculus-$n/*.patch 2>/dev/null <(grep -P "^$n\t" /pk/components.tsv) $extras | sha256sum | cut -d" " -f1)
   fi

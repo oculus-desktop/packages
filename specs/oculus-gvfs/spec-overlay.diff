@@ -1,0 +1,52 @@
+--- a/spec
++++ b/spec
+@@ -1,13 +1,3 @@
+-## START: Set by rpmautospec
+-## (rpmautospec version 0.8.4)
+-## RPMAUTOSPEC: autorelease, autochangelog
+-%define autorelease(e:s:pb:n) %{?-p:0.}%{lua:
+-    release_number = 4;
+-    base_release_number = tonumber(rpm.expand("%{?-b*}%{!?-b:1}"));
+-    print(release_number + base_release_number - 1);
+-}%{?-e:.%{-e*}}%{?-s:.%{-s*}}%{!?-n:%{?dist}}
+-## END: Set by rpmautospec
+-
+ %global avahi_version 0.6
+ %global fuse_version 3.0.0
+ %global glib2_version 2.83.0
+@@ -43,6 +33,10 @@
+ # https://gitlab.gnome.org/GNOME/gvfs/-/commit/5524028eba7c382be2b9e8a674e37badf311e3ca
+ Patch: build-Add-an-option-to-start-an-SSH-agent-before-GVfs.patch
+ Patch: sftp-Prefer-SSH_AUTH_SOCK-over-GNOME-Keyring.patch
++# Oculus Desktop: Google Drive backend on the Drive v3 API (libsoup + json-glib), replacing the libgdata backend that
++# Fedora dropped. Mounts the google-drive:// URIs GOA exposes (Oculus gnome-online-accounts, google_files=true).
++# Downstream only; drop when Fedora/upstream ship a Drive backend again.
++Patch: oculus-gvfs-google-drive.patch
+ 
+ BuildRequires: meson
+ BuildRequires: gcc
+@@ -195,6 +189,7 @@
+ BuildRequires: pkgconfig(goa-1.0) >= %{goa_version}
+ %if ! (0%{?rhel} >= 10)
+ BuildRequires: pkgconfig(msgraph-1)
++BuildRequires: pkgconfig(json-glib-1.0)
+ %endif
+ 
+ %description goa
+@@ -207,6 +202,7 @@
+ 
+ %build
+ %meson \
++       -Dgoogle=true \
+        -Dman=true \
+        -Dsystemd_ssh_agent_unit=gcr-ssh-agent.socket \
+ %ifarch s390 s390x
+@@ -387,6 +383,8 @@
+ %{_datadir}/gvfs/mounts/onedrive.mount
+ %{_libexecdir}/gvfsd-onedrive
+ %endif
++%{_datadir}/gvfs/mounts/google.mount
++%{_libexecdir}/gvfsd-google
+ %{_userunitdir}/gvfs-goa-volume-monitor.service
+ 
+ 

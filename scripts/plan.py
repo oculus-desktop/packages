@@ -31,7 +31,8 @@ for l in open(os.path.join(root, "lanes.tsv")):
         f = l.rstrip("\n").split("\t"); lane_pkgs[f[0]] = f[2].split()
         for p in f[2].split(): lane_of[p] = f[0]
 
-SKIP_EXTRAS = {"UPSTREAM", "REBUILD", "FETCH", "RAWHIDE", "FEDORA", "BUILDREPO", "FEDORA-GAP", "LOCAL", "HASHEXTRAS"}
+SKIP_EXTRAS = {"UPSTREAM", "REBUILD", "FETCH", "RAWHIDE", "FEDORA", "BUILDREPO", "FEDORA-GAP", "LOCAL", "HASHEXTRAS",
+               "FEDORA-FILES", "spec-overlay.diff"}
 
 def spec_hash(n):
     d = os.path.join(root, "specs", "oculus-" + n)

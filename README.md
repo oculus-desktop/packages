@@ -42,6 +42,11 @@ Changes to a followed **spec** itself (not to the sources) go in `specs/oculus-<
 
 A patched rebuild that should stay on the current Fedora release (not run ahead like the Rawhide ones) has `specs/oculus-<name>/FEDORA` (`package=<source package>`, optionally `series=`) next to its `REBUILD` and `oculus-*.patch` files. `scripts/follow-fedora.sh <name>` takes the source package of the Fedora release we ship (`FEDORA_VERSION`, default 45, updates included), checks its signature and replaces the spec and sources, keeping our patches; the daily `follow-upstream` workflow builds the result and commits it only if it builds (an issue is opened when it doesn't, so a patch that no longer applies shows up). Drop the rebuild when Fedora carries the change itself. Example: `oculus-accountsservice`.
 
+Every patched rebuild of a Fedora 45 package is marked this way. `FEDORA-FILES` lists what the last source package
+brought (the follower writes it): only those files are replaced, so our own patches and sources can have any name. A
+rebuild raised above Fedora's version (`0.1.10^really0.1.9`) is compared by the version after `^really`; a new upstream
+version then needs its overlay redone by hand.
+
 ## Packages Fedora does not ship yet
 A package we build only because Fedora lacks it (the Rust crates `rust-rtrb`, `rust-ogg` and `rust-lewton` that Myna needs) carries `specs/oculus-<name>/REBUILD` and `specs/oculus-<name>/FEDORA-GAP` (`package=<Fedora source package>`). Python and Rust dependencies are always packaged this way (`rust2rpm`, `pyproject-rpm-macros`), never taken from PyPI or crates.io at build or run time.
 

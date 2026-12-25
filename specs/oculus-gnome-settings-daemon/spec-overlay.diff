@@ -1,0 +1,11 @@
+--- a/spec
++++ b/spec
+@@ -27,6 +27,8 @@
+ License:        GPL-2.0-or-later AND LGPL-2.1-or-later
+ URL:            https://gitlab.gnome.org/GNOME/gnome-settings-daemon
+ Source0:        https://download.gnome.org/sources/%{name}/%{gnome_major_version}/%{name}-%{gnome_tarball_version}.tar.xz
++# Oculus Desktop: honour logind HandleLidSwitchDocked (Power settings, "Lid Close With External Display").
++Patch:          oculus-lid-close-docked.patch
+ 
+ # gsetting overrides for RHEL in general
+ Source1:    	org.gnome.settings-daemon.plugins.housekeeping.gschema.override

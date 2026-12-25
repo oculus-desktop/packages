@@ -1,0 +1,19 @@
+--- a/spec
++++ b/spec
+@@ -22,6 +22,8 @@
+ Source0:        http://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-%{version}.tar.xz
+ %endif
+ Patch0:         0001-missing-plugins-Remove-the-mpegaudioversion-field.patch
++# NVIDIA's driver crashes on the unused depth buffer (WebKitGTK video, Oculus Web)
++Patch1:         oculus-glcolorconvert-no-depth.patch
+ 
+ BuildRequires:  meson >= 0.48.0
+ BuildRequires:  gcc
+@@ -124,6 +126,7 @@
+ %prep
+ %setup -q -n gst-plugins-base-%{version}
+ %patch -P 0 -p1
++%patch -P 1 -p1
+ 
+ %build
+ %meson \

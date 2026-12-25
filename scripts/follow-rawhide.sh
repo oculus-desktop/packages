@@ -29,6 +29,8 @@ fi
 
 exec podman run --rm --cgroups=disabled -v "$here":/pk:Z quay.io/fedora/fedora:rawhide bash -c '
     set -euo pipefail
+    # for spec-overlay.diff (git apply) and versions written with macros (rpmspec)
+    dnf -q install -y git-core rpm-build >/dev/null
     cd "$(mktemp -d)"
     dnf -q download --srpm "$2"
     # rpmkeys also says OK for an unsigned package, so a signature has to be listed
