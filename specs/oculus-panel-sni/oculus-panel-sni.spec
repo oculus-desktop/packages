@@ -3,11 +3,11 @@
 
 Name:           oculus-panel-sni
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        StatusNotifierItem system tray indicator for Wingpanel (Oculus Desktop)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-sni
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-panel-sni-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-panel-sni-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -31,7 +31,7 @@ native popovers. Lets apps such as Discord, Steam, 1Password, Nextcloud and OBS
 show their tray icons.
 
 %prep
-%autosetup -n oculus-panel-sni-27.0-1
+%autosetup -n oculus-panel-sni-27.0-2
 
 %build
 %meson
@@ -50,6 +50,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e '/ /s|.*|"&
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- test: run the tray tests as GLib.Test cases on a GTestDBus bus
+- test: use GLib's test assertions
+- test: cover the tray against fake status items and menus
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - ci: release from a green main
 - ci: run tests on pushes to main and pull requests

@@ -4,11 +4,11 @@
 
 Name:           oculus-wingpanel
 Version:        27.0
-Release:        15%{?dist}
+Release:        16%{?dist}
 Summary:        Pantheon wingpanel (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-wingpanel
-Source0:        %{url}/archive/refs/tags/27.0-15.tar.gz#/oculus-wingpanel-27.0-15.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-16.tar.gz#/oculus-wingpanel-27.0-16.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -49,7 +49,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-wingpanel-27.0-15
+%autosetup -n oculus-wingpanel-27.0-16
 
 %build
 %meson -Dexample=false
@@ -75,6 +75,11 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-16
+- test: give each test program a GTestDBus bus of its own
+- test: use GLib's test assertions
+- test: cover the panel window, background and monitor layout
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-15
 - ci: release from a green main
 - test: cover the panel, indicator loading and keybindings; run tests in CI

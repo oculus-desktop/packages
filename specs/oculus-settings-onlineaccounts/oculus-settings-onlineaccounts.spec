@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-onlineaccounts
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon settings-onlineaccounts (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-onlineaccounts
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-onlineaccounts-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-settings-onlineaccounts-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -37,7 +37,7 @@ settings-onlineaccounts from the elementary OS Pantheon desktop, built from the 
 fork of https://github.com/elementary/settings-onlineaccounts.
 
 %prep
-%autosetup -n oculus-settings-onlineaccounts-27.0-4
+%autosetup -n oculus-settings-onlineaccounts-27.0-5
 
 %build
 %meson 
@@ -59,6 +59,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- test: give each test program a GTestDBus bus of its own
+- test: use GLib's test assertions
+- fix: edit accounts that have no stored password; test the account list
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - ci: release from a green main
 - test: cover the CalDAV, IMAP and finalize dialogs; run tests in CI

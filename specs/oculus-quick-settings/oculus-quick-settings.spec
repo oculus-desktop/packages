@@ -4,11 +4,11 @@
 
 Name:           oculus-quick-settings
 Version:        27.0
-Release:        12%{?dist}
+Release:        13%{?dist}
 Summary:        Pantheon quick-settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-quick-settings
-Source0:        %{url}/archive/refs/tags/27.0-12.tar.gz#/oculus-quick-settings-27.0-12.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-13.tar.gz#/oculus-quick-settings-27.0-13.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ quick-settings from the elementary OS Pantheon desktop, built from the Oculus De
 fork of https://github.com/elementary/quick-settings.
 
 %prep
-%autosetup -n oculus-quick-settings-27.0-12
+%autosetup -n oculus-quick-settings-27.0-13
 
 %build
 %meson 
@@ -59,6 +59,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
+- test: give each test program a GTestDBus bus of its own
+- test: use GLib's test assertions
+- test: cover the panel, dialogs and screen sharing against fake services
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
 - fix: notice batteries that appear after the Battery Health tile starts
 

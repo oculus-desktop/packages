@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-sharing
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon settings-sharing (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-sharing
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-sharing-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-settings-sharing-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ settings-sharing from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/settings-sharing.
 
 %prep
-%autosetup -n oculus-settings-sharing-27.0-4
+%autosetup -n oculus-settings-sharing-27.0-5
 
 %build
 %meson 
@@ -57,6 +57,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- test: give each test program a GTestDBus bus of its own
+- test: use GLib's test assertions
+- test: cover the other sharing pages and the plug
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - ci: release from a green main
 - test: cover media streaming settings; run tests in CI
