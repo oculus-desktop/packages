@@ -4,11 +4,11 @@
 
 Name:           oculus-dock
 Version:        27.0
-Release:        12%{?dist}
+Release:        13%{?dist}
 Summary:        Pantheon dock (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-dock
-Source0:        %{url}/archive/refs/tags/27.0-12.tar.gz#/oculus-dock-27.0-12.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-13.tar.gz#/oculus-dock-27.0-13.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ dock from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/dock.
 
 %prep
-%autosetup -n oculus-dock-27.0-12
+%autosetup -n oculus-dock-27.0-13
 
 %build
 %meson 
@@ -57,6 +57,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
+- fix: stop criticals from icon models, a lost bus and an early workspace load
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
 - ci: release from a green main
 - test: cover launchers, windows, workspaces and dock services; run tests in CI
