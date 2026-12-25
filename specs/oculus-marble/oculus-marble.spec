@@ -129,7 +129,8 @@ printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{build
 %{_includedir}/marble-6/
 %{_libdir}/libmarble-6.so
 %{_libdir}/pkgconfig/marble-6.pc
-%{_datadir}/vala/vapi/marble-6.vapi
+# the vapi and, from 27.0-6, its .deps
+%{_datadir}/vala/vapi/marble-6.*
 
 %files -n oculus-marble7
 %license LICENSE
@@ -139,7 +140,8 @@ printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{build
 %{_includedir}/marble-7/
 %{_libdir}/libmarble-7.so
 %{_libdir}/pkgconfig/marble-7.pc
-%{_datadir}/vala/vapi/marble-7.vapi
+# the vapi and, from 27.0-6, its .deps
+%{_datadir}/vala/vapi/marble-7.*
 
 %files -n oculus-marble9
 %license LICENSE
@@ -149,7 +151,8 @@ printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{build
 %{_includedir}/marble-9/
 %{_libdir}/libmarble-9.so
 %{_libdir}/pkgconfig/marble-9.pc
-%{_datadir}/vala/vapi/marble-9.vapi
+# the vapi and, from 27.0-6, its .deps
+%{_datadir}/vala/vapi/marble-9.*
 
 %changelog
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
