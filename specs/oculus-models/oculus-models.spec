@@ -1,10 +1,10 @@
 Name:           oculus-models
 Version:        27.0
-Release:        12%{?dist}
+Release:        13%{?dist}
 Summary:        Oculus Desktop local model service
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-models
-Source0:        %{url}/archive/refs/tags/27.0-12.tar.gz#/oculus-models-27.0-12.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-13.tar.gz#/oculus-models-27.0-13.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -36,7 +36,7 @@ through llama.cpp (or OpenVINO on the NPU, and stable-diffusion.cpp and acestep.
 AI feature (com.oculusdesktop.ai). No model ships in the image.
 
 %prep
-%autosetup -n oculus-models-27.0-12
+%autosetup -n oculus-models-27.0-13
 
 %build
 %meson
@@ -56,10 +56,14 @@ AI feature (com.oculusdesktop.ai). No model ships in the image.
 %{_libexecdir}/oculus-modelsd
 %{_datadir}/oculus-models/
 %{_datadir}/dbus-1/services/com.oculusdesktop.Models1.service
+%{_datadir}/user-tmpfiles.d/oculus-models.conf
 %{_prefix}/lib/systemd/user/oculus-models.service
 %{_datadir}/glib-2.0/schemas/com.oculusdesktop.ai.gschema.xml
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
+- Make the socket folder at login, so a Flatpak opened before the service has run still reaches it
+
 * Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
 - Add the models for investigating bug reports
 
