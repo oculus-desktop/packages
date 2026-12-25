@@ -25,7 +25,7 @@
 
 Name:           flatpak
 Version:        1.19.0^really%{real_flatpak_version}
-Release:        1.oculus10%{?dist}
+Release:        1.oculus11%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPL-2.1-or-later
@@ -43,6 +43,8 @@ Patch:          oculus-flatpak-contracts.patch
 Patch:          oculus-flatpak-app-services.patch
 # Game launchers get the partitions the Disks page flags for games, looked up every time they start
 Patch:          oculus-flatpak-game-drives.patch
+# The hidraw devices of a class that udev rules name (VR controller dongles), without --device=all
+Patch:          oculus-flatpak-hidraw.patch
 Source2:        oculus-firefox-policies.json
 Source3:        oculus-chromium-policy.json
 # The apps (from the Oculus remote) that get the partitions flagged for games

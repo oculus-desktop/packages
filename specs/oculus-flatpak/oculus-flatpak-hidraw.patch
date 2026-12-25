@@ -1,0 +1,325 @@
+From: Oculus Desktop <noreply@oculus-desktop.invalid>
+Subject: context: add --hidraw=CLASS, the hidraw devices a udev rule puts in a class
+
+--device=all is the only way to hand an app a hidraw node, and it hands over every other device too, /dev/uinput
+among them. --hidraw=CLASS (metadata "hidraw=" under [Context], --nohidraw=CLASS to take it away) binds only the
+/dev/hidraw* nodes that udev marks ENV{OCULUS_HIDRAW}="CLASS", read from /run/udev each time the app starts, and
+/run/udev read-only for libraries to read device properties. Which hardware is in a class is a udev rule of the OS:
+"vr" is the SteamVR controller and tracker dongles (docs/adr/0042). A device plugged in later needs the app
+restarted. Downstream only.
+
+
+---
+diff --git a/app/flatpak-cli-transaction.c b/app/flatpak-cli-transaction.c
+index 6c31096..fa046a0 100644
+--- a/app/flatpak-cli-transaction.c
++++ b/app/flatpak-cli-transaction.c
+@@ -1242,6 +1242,7 @@ print_permissions (FlatpakCliTransaction *self,
+   append_permissions (permissions, metadata, old_metadata, FLATPAK_METADATA_KEY_SHARED);
+   append_permissions (permissions, metadata, old_metadata, FLATPAK_METADATA_KEY_SOCKETS);
+   append_permissions (permissions, metadata, old_metadata, FLATPAK_METADATA_KEY_DEVICES);
++  append_permissions (permissions, metadata, old_metadata, FLATPAK_METADATA_KEY_HIDRAW);
+   append_permissions (permissions, metadata, old_metadata, FLATPAK_METADATA_KEY_FEATURES);
+   append_permissions (files, metadata, old_metadata, FLATPAK_METADATA_KEY_FILESYSTEMS);
+   append_usb (usb, metadata, old_metadata);
+diff --git a/common/flatpak-context-private.h b/common/flatpak-context-private.h
+index 56ce957..c8f353d 100644
+--- a/common/flatpak-context-private.h
++++ b/common/flatpak-context-private.h
+@@ -104,8 +104,14 @@ struct FlatpakContext
+   GHashTable            *generic_policy;
+   GHashTable            *enumerable_usb_devices;
+   GHashTable            *hidden_usb_devices;
++  /* Oculus Desktop: classes of hidraw devices, as udev rules mark them (OCULUS_HIDRAW) */
++  GHashTable            *hidraw_permissions;
+ };
+ 
++gboolean       flatpak_context_has_hidraw (FlatpakContext *context);
++gboolean       flatpak_context_allows_hidraw (FlatpakContext *context,
++                                              const char     *hidraw_class);
++
+ /* Gets a single condition as param and returns whether the condition is true. */
+ typedef gboolean (*FlatpakContextConditionEvaluator) (FlatpakContextConditions condition);
+ 
+diff --git a/common/flatpak-context.c b/common/flatpak-context.c
+index 21ed3d1..0794359 100644
+--- a/common/flatpak-context.c
++++ b/common/flatpak-context.c
+@@ -1158,6 +1158,7 @@ flatpak_context_new (void)
+   context->socket_permissions = flatpak_permissions_new ();
+   context->device_permissions = flatpak_permissions_new ();
+   context->features_permissions = flatpak_permissions_new ();
++  context->hidraw_permissions = flatpak_permissions_new ();
+ 
+   return context;
+ }
+@@ -1178,6 +1179,7 @@ flatpak_context_free (FlatpakContext *context)
+   g_hash_table_destroy (context->device_permissions);
+   g_hash_table_destroy (context->socket_permissions);
+   g_hash_table_destroy (context->features_permissions);
++  g_hash_table_destroy (context->hidraw_permissions);
+   g_slice_free (FlatpakContext, context);
+ }
+ 
+@@ -1972,6 +1974,8 @@ flatpak_context_merge (FlatpakContext *context,
+                              other->device_permissions);
+   flatpak_permissions_merge (context->features_permissions,
+                              other->features_permissions);
++  flatpak_permissions_merge (context->hidraw_permissions,
++                             other->hidraw_permissions);
+ 
+   g_hash_table_iter_init (&iter, other->env_vars);
+   while (g_hash_table_iter_next (&iter, &key, &value))
+@@ -2191,6 +2195,70 @@ option_device_cb (const gchar *option_name,
+   return TRUE;
+ }
+ 
++/* Oculus Desktop: --hidraw=CLASS gives the app the /dev/hidraw* nodes a udev rule of the OS marks with
++ * ENV{OCULUS_HIDRAW}="CLASS", looked up every time it starts. Without --device=all, which would add every other device. */
++static gboolean
++oculus_hidraw_class_is_valid (const char  *value,
++                              GError     **error)
++{
++  if (g_regex_match_simple ("^[a-z][a-z0-9-]{0,31}$", value, 0, 0))
++    return TRUE;
++
++  g_set_error (error, G_OPTION_ERROR, G_OPTION_ERROR_BAD_VALUE, _("Invalid hidraw device class '%s'"), value);
++  return FALSE;
++}
++
++gboolean
++flatpak_context_has_hidraw (FlatpakContext *context)
++{
++  GHashTableIter iter;
++  gpointer key;
++
++  g_hash_table_iter_init (&iter, context->hidraw_permissions);
++  while (g_hash_table_iter_next (&iter, &key, NULL))
++    if (flatpak_permissions_allows_unconditionally (context->hidraw_permissions, key))
++      return TRUE;
++
++  return FALSE;
++}
++
++gboolean
++flatpak_context_allows_hidraw (FlatpakContext *context,
++                               const char     *hidraw_class)
++{
++  return flatpak_permissions_allows_unconditionally (context->hidraw_permissions, hidraw_class);
++}
++
++static gboolean
++option_hidraw_cb (const gchar *option_name,
++                  const gchar *value,
++                  gpointer     data,
++                  GError     **error)
++{
++  FlatpakContext *context = data;
++
++  if (!oculus_hidraw_class_is_valid (value, error))
++    return FALSE;
++
++  flatpak_permissions_set_allowed (context->hidraw_permissions, value);
++  return TRUE;
++}
++
++static gboolean
++option_nohidraw_cb (const gchar *option_name,
++                    const gchar *value,
++                    gpointer     data,
++                    GError     **error)
++{
++  FlatpakContext *context = data;
++
++  if (!oculus_hidraw_class_is_valid (value, error))
++    return FALSE;
++
++  flatpak_permissions_set_not_allowed (context->hidraw_permissions, value);
++  return TRUE;
++}
++
+ static gboolean
+ option_nodevice_cb (const gchar *option_name,
+                     const gchar *value,
+@@ -2687,6 +2755,8 @@ static GOptionEntry context_options[] = {
+   { "device", 0, G_OPTION_FLAG_IN_MAIN, G_OPTION_ARG_CALLBACK, &option_device_cb, N_("Expose device to app"), N_("DEVICE") },
+   { "nodevice", 0, G_OPTION_FLAG_IN_MAIN, G_OPTION_ARG_CALLBACK, &option_nodevice_cb, N_("Don't expose device to app"), N_("DEVICE") },
+   { "device-if", 0, G_OPTION_FLAG_IN_MAIN, G_OPTION_ARG_CALLBACK, &option_device_if_cb, N_("Require conditions to be met for a device to get exposed"), N_("DEVICE:CONDITION") },
++  { "hidraw", 0, G_OPTION_FLAG_IN_MAIN, G_OPTION_ARG_CALLBACK, &option_hidraw_cb, N_("Expose a class of hidraw devices to app"), N_("CLASS") },
++  { "nohidraw", 0, G_OPTION_FLAG_IN_MAIN, G_OPTION_ARG_CALLBACK, &option_nohidraw_cb, N_("Don't expose a class of hidraw devices to app"), N_("CLASS") },
+   { "allow", 0, G_OPTION_FLAG_IN_MAIN, G_OPTION_ARG_CALLBACK, &option_allow_cb, N_("Allow feature"), N_("FEATURE") },
+   { "disallow", 0, G_OPTION_FLAG_IN_MAIN, G_OPTION_ARG_CALLBACK, &option_disallow_cb, N_("Don't allow feature"), N_("FEATURE") },
+   { "allow-if", 0, G_OPTION_FLAG_IN_MAIN, G_OPTION_ARG_CALLBACK, &option_allow_if_cb, N_("Require conditions to be met for a feature to get allowed"), N_("FEATURE:CONDITION") },
+@@ -2803,6 +2873,17 @@ flatpak_context_load_metadata (FlatpakContext *context,
+         return FALSE;
+     }
+ 
++  if (g_key_file_has_key (metakey, FLATPAK_METADATA_GROUP_CONTEXT, FLATPAK_METADATA_KEY_HIDRAW, NULL))
++    {
++      g_auto(GStrv) hidraw = g_key_file_get_string_list (metakey, FLATPAK_METADATA_GROUP_CONTEXT,
++                                                         FLATPAK_METADATA_KEY_HIDRAW, NULL, error);
++      if (hidraw == NULL)
++        return FALSE;
++
++      if (!flatpak_permissions_from_strv (context->hidraw_permissions, (const char **)hidraw, error))
++        return FALSE;
++    }
++
+   if (g_key_file_has_key (metakey, FLATPAK_METADATA_GROUP_CONTEXT, FLATPAK_METADATA_KEY_FEATURES, NULL))
+     {
+       g_auto(GStrv) features = g_key_file_get_string_list (metakey, FLATPAK_METADATA_GROUP_CONTEXT,
+@@ -3061,6 +3142,7 @@ flatpak_context_save_metadata (FlatpakContext *context,
+   g_auto(GStrv) sockets = NULL;
+   g_auto(GStrv) devices = NULL;
+   g_auto(GStrv) features = NULL;
++  g_auto(GStrv) hidraw = NULL;
+   g_autoptr(GPtrArray) unset_env = NULL;
+   GHashTableIter iter;
+   gpointer key, value;
+@@ -3071,6 +3153,22 @@ flatpak_context_save_metadata (FlatpakContext *context,
+   sockets = flatpak_permissions_to_strv (context->socket_permissions, flatten);
+   devices = flatpak_permissions_to_strv (context->device_permissions, flatten);
+   features = flatpak_permissions_to_strv (context->features_permissions, flatten);
++  hidraw = flatpak_permissions_to_strv (context->hidraw_permissions, flatten);
++
++  if (hidraw[0] != NULL)
++    {
++      g_key_file_set_string_list (metakey,
++                                  FLATPAK_METADATA_GROUP_CONTEXT,
++                                  FLATPAK_METADATA_KEY_HIDRAW,
++                                  (const char * const *) hidraw, g_strv_length (hidraw));
++    }
++  else
++    {
++      g_key_file_remove_key (metakey,
++                             FLATPAK_METADATA_GROUP_CONTEXT,
++                             FLATPAK_METADATA_KEY_HIDRAW,
++                             NULL);
++    }
+ 
+   if (shared[0] != NULL)
+     {
+@@ -3452,6 +3550,10 @@ flatpak_context_adds_permissions (FlatpakContext *old,
+                                             new->device_permissions))
+     return TRUE;
+ 
++  if (flatpak_permissions_adds_permissions (old->hidraw_permissions,
++                                            new->hidraw_permissions))
++    return TRUE;
++
+   if (flatpak_permissions_adds_permissions (old_features_permissions,
+                                             new->features_permissions))
+       return TRUE;
+@@ -3513,6 +3615,8 @@ flatpak_context_to_args (FlatpakContext *context,
+                                "device", "nodevice", args);
+   flatpak_permissions_to_args (context->socket_permissions,
+                                "socket", "nosocket", args);
++  flatpak_permissions_to_args (context->hidraw_permissions,
++                               "hidraw", "nohidraw", args);
+ 
+   g_hash_table_iter_init (&iter, context->env_vars);
+   while (g_hash_table_iter_next (&iter, &key, &value))
+@@ -3690,6 +3794,7 @@ flatpak_context_reset_permissions (FlatpakContext *context)
+   g_hash_table_remove_all (context->socket_permissions);
+   g_hash_table_remove_all (context->device_permissions);
+   g_hash_table_remove_all (context->features_permissions);
++  g_hash_table_remove_all (context->hidraw_permissions);
+   g_hash_table_remove_all (context->persistent);
+   g_hash_table_remove_all (context->filesystems);
+   g_hash_table_remove_all (context->session_bus_policy);
+diff --git a/common/flatpak-metadata-private.h b/common/flatpak-metadata-private.h
+index a5147f9..6c8d19f 100644
+--- a/common/flatpak-metadata-private.h
++++ b/common/flatpak-metadata-private.h
+@@ -41,6 +41,7 @@ G_BEGIN_DECLS
+ #define FLATPAK_METADATA_KEY_FILESYSTEMS "filesystems"
+ #define FLATPAK_METADATA_KEY_PERSISTENT "persistent"
+ #define FLATPAK_METADATA_KEY_DEVICES "devices"
++#define FLATPAK_METADATA_KEY_HIDRAW "hidraw"
+ #define FLATPAK_METADATA_KEY_FEATURES "features"
+ #define FLATPAK_METADATA_KEY_UNSET_ENVIRONMENT "unset-environment"
+ 
+diff --git a/common/flatpak-run.c b/common/flatpak-run.c
+index 9c72150..b1622b9 100644
+--- a/common/flatpak-run.c
++++ b/common/flatpak-run.c
+@@ -1838,6 +1838,71 @@ flatpak_run_add_game_drive_args (FlatpakBwrap    *bwrap,
+     }
+ }
+ 
++/* Oculus Desktop: hidraw classes (--hidraw=CLASS). The nodes of a class are those udev marks
++ * ENV{OCULUS_HIDRAW}="CLASS", read from its database, so which hardware belongs to one is a udev rule of the OS. Only the
++ * nodes present when the app starts are bound. */
++static GPtrArray *
++oculus_hidraw_nodes (FlatpakContext *context,
++                     const char     *sys_class_dir,
++                     const char     *udev_data_dir)
++{
++  g_autoptr(GPtrArray) nodes = g_ptr_array_new_with_free_func (g_free);
++  g_autoptr(GDir) dir = g_dir_open (sys_class_dir, 0, NULL);
++  const char *name;
++
++  while (dir != NULL && (name = g_dir_read_name (dir)) != NULL)
++    {
++      g_autofree char *dev_path = g_build_filename (sys_class_dir, name, "dev", NULL);
++      g_autofree char *dev = NULL;
++      g_autofree char *data_name = NULL;
++      g_autofree char *data_path = NULL;
++      g_autofree char *data = NULL;
++      g_auto(GStrv) lines = NULL;
++
++      if (!g_str_has_prefix (name, "hidraw") || !g_file_get_contents (dev_path, &dev, NULL, NULL))
++        continue;
++
++      data_name = g_strconcat ("c", g_strstrip (dev), NULL);
++      data_path = g_build_filename (udev_data_dir, data_name, NULL);
++      if (!g_file_get_contents (data_path, &data, NULL, NULL))
++        continue;
++
++      lines = g_strsplit (data, "\n", -1);
++      for (gsize i = 0; lines[i] != NULL; i++)
++        if (g_str_has_prefix (lines[i], "E:OCULUS_HIDRAW=") &&
++            flatpak_context_allows_hidraw (context, lines[i] + strlen ("E:OCULUS_HIDRAW=")))
++          {
++            g_ptr_array_add (nodes, g_build_filename ("/dev", name, NULL));
++            break;
++          }
++    }
++
++  return g_steal_pointer (&nodes);
++}
++
++static void
++flatpak_run_add_hidraw_args (FlatpakBwrap   *bwrap,
++                             FlatpakContext *context,
++                             gboolean        sandboxed)
++{
++  g_autoptr(GPtrArray) nodes = NULL;
++
++  if (sandboxed || !flatpak_context_has_hidraw (context))
++    return;
++
++  /* Where libraries find a device's properties */
++  flatpak_bwrap_add_args (bwrap, "--ro-bind-try", "/run/udev", "/run/udev", NULL);
++
++  nodes = oculus_hidraw_nodes (context, "/sys/class/hidraw", "/run/udev/data");
++  for (guint i = 0; i < nodes->len; i++)
++    {
++      const char *node = g_ptr_array_index (nodes, i);
++
++      g_debug ("hidraw device %s", node);
++      flatpak_bwrap_add_args (bwrap, "--dev-bind-try", node, node, NULL);
++    }
++}
++
+ /* The file the sandbox's /etc/nsswitch.conf leads to, as a path in the sandbox. It can be a symlink with an absolute
+  * target (to authselect's file, say). That has to be followed inside the runtime: following it from the host would read
+  * the host's file, which already lists the module, and leave the runtime's unchanged. *out_runtime_path is where that
+@@ -4464,6 +4529,7 @@ flatpak_run_app (FlatpakDecomposed   *app_ref,
+     return FALSE;
+ 
+   flatpak_run_add_game_drive_args (bwrap, app_context, app_id, app_deploy_data, sandboxed);
++  flatpak_run_add_hidraw_args (bwrap, app_context, sandboxed);
+ 
+   if (per_app_dir_lock_path != NULL)
+     {
