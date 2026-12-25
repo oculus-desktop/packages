@@ -1,0 +1,57 @@
+// Oculus Desktop's system-wide fastfetch settings. A file at ~/.config/fastfetch/config.jsonc replaces all of this.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+  "logo": {
+    "type": "file",
+    "source": "/usr/share/oculus-release/fastfetch-logo.txt",
+    "color": {
+      "1": "38;2;139;92;246",
+      "2": "38;2;59;111;232",
+      "3": "38;2;109;91;240"
+    }
+  },
+  // Without this the labels take the colour of Fedora's logo, the ID_LIKE one.
+  "display": {
+    "color": { "keys": "38;2;139;92;246", "title": "38;2;139;92;246" }
+  },
+  // fastfetch's default list: without "modules" it prints only the logo.
+  "modules": [
+    "title",
+    "separator",
+    "os",
+    "host",
+    "kernel",
+    "uptime",
+    "packages",
+    "shell",
+    "display",
+    {
+      "type": "de",
+      "key": "DE",
+      "format": "{pretty-name} (Oculus Desktop)"
+    },
+    "wm",
+    "wmtheme",
+    "theme",
+    "icons",
+    "font",
+    "cursor",
+    {
+      // fastfetch has no name for Oculus Terminal and would print its program name
+      "type": "terminal",
+      "format": "lua: a = ...; local name = a.prettyName == 'com.oculusdesktop.terminal' and 'Oculus Terminal' or a.prettyName; return a.version ~= '' and name .. ' ' .. a.version or name"
+    },
+    "terminalfont",
+    "cpu",
+    "gpu",
+    "memory",
+    "swap",
+    "disk",
+    "localip",
+    "battery",
+    "poweradapter",
+    "locale",
+    "break",
+    "colors"
+  ]
+}

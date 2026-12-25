@@ -7,7 +7,7 @@
 
 Name:           oculus-release
 Version:        27.0
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Oculus Desktop release identity and logos
 License:        MIT
 URL:            https://github.com/oculus-desktop/packages
@@ -19,6 +19,7 @@ Source2:        oculus.plymouth
 Source3:        oculus.xml
 Source4:        upstream-os-release.in
 Source5:        RPM-GPG-KEY-oculus-desktop
+Source6:        fastfetch.jsonc
 
 BuildRequires:  python3
 BuildRequires:  librsvg2-tools
@@ -41,7 +42,8 @@ Requires:       fedora-remix-logos
 Provides the Oculus Desktop identity: /usr/lib/os-release (ID=oculus,
 ID_LIKE=fedora) and the distributor logo in full colour and symbolic form for
 the hicolor and elementary icon themes, so that About dialogs, System Settings,
-the greeter and the installer show the Oculus iris mark.
+the greeter and the installer show the Oculus iris mark. Also the system-wide
+fastfetch configuration that shows it in a terminal.
 
 %package -n oculus-backgrounds
 Summary:        Oculus Desktop default wallpaper
@@ -100,6 +102,10 @@ install -Dpm0644 art/default.png %{buildroot}%{_datadir}/backgrounds/oculus/defa
 ln -s oculus/default.png %{buildroot}%{_datadir}/backgrounds/elementaryos-default
 install -Dpm0644 %{SOURCE3} %{buildroot}%{_datadir}/gnome-background-properties/oculus.xml
 
+# fastfetch has no logo of its own for ID=oculus and would draw Fedora's
+install -Dpm0644 art/fastfetch-logo.txt %{buildroot}%{_datadir}/oculus-release/fastfetch-logo.txt
+install -Dpm0644 %{SOURCE6} %{buildroot}%{_sysconfdir}/xdg/fastfetch/config.jsonc
+
 # The key that signs the Oculus Desktop packages (see docs/adr/0034-signed-packages.md)
 install -Dpm0644 %{SOURCE5} %{buildroot}%{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-oculus-desktop
 
@@ -132,6 +138,10 @@ done
 # Symbolic icon is a single flat #bebebe path in a 16x16 box.
 grep -q 'viewBox="0 0 16 16"' %{buildroot}%{_datadir}/icons/hicolor/symbolic/apps/distributor-logo-symbolic.svg
 grep -q 'fill="#bebebe"' %{buildroot}%{_datadir}/icons/hicolor/symbolic/apps/distributor-logo-symbolic.svg
+# The fastfetch config points at the logo that is shipped, and the logo has all three arms.
+grep -qF '"source": "%{_datadir}/oculus-release/fastfetch-logo.txt"' %{buildroot}%{_sysconfdir}/xdg/fastfetch/config.jsonc
+test "$(wc -l < %{buildroot}%{_datadir}/oculus-release/fastfetch-logo.txt)" = 12
+for n in 1 2 3; do grep -qF "\$$n" %{buildroot}%{_datadir}/oculus-release/fastfetch-logo.txt; done
 # Plymouth frames and wallpaper rendered.
 test "$(ls %{buildroot}%{plymouth_dir}/throbber-*.png | wc -l)" = 36
 test -s %{buildroot}%{_datadir}/backgrounds/oculus/default.png
@@ -148,6 +158,9 @@ test "$(readlink %{buildroot}%{_datadir}/backgrounds/elementaryos-default)" = oc
 %{_datadir}/pixmaps/oculus-logo.png
 %{_datadir}/oculus-release/oculus-wordmark.svg
 %{_datadir}/oculus-release/oculus-wordmark-light.svg
+%{_datadir}/oculus-release/fastfetch-logo.txt
+%dir %{_sysconfdir}/xdg/fastfetch
+%config(noreplace) %{_sysconfdir}/xdg/fastfetch/config.jsonc
 %{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-oculus-desktop
 
 %files -n oculus-backgrounds
@@ -168,6 +181,10 @@ for i = 1, 36 do
 end}
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
+- fastfetch: a system-wide config with the Oculus mark as its logo, and the names Pantheon (Oculus Desktop) and
+  Oculus Terminal
+
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
 - Plymouth theme: black background that keeps the firmware's logo, spinner and name below it
 

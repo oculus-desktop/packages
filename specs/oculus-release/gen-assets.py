@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Oculus Desktop brand SVGs (three-arm spiral mark).
+"""Generate the Oculus Desktop brand art (three-arm spiral mark).
 
 Geometry (512 canvas, origin at centre): pupil radius R0=112, rim radius R1=220.
 Each arm is bounded by two Archimedean spirals that sweep S degrees from pupil to
@@ -196,6 +196,41 @@ def plymouth_prompt():
     }
 
 
+def fastfetch_logo(w=24, h=12):
+    """The mark as braille text for fastfetch: $1..$3 select the colour of each arm (see fastfetch.jsonc)."""
+    bits = ((1, 8), (2, 16), (4, 32), (64, 128))
+
+    def arm(x, y):
+        r = math.hypot(x, y)
+        if not R0 <= r <= R1:
+            return None
+        a = (math.degrees(math.atan2(y, x)) - S * (r - R0) / (R1 - R0)) % 360
+        if math.radians(min(a % 120, 120 - a % 120)) * r < 9:  # the seam between two arms
+            return None
+        return int(a // 120)
+
+    lines = []
+    for j in range(h):
+        line, colour = "", None
+        for i in range(w):
+            dots, arms = 0, []
+            for sy in range(4):
+                for sx in range(2):
+                    k = arm(((i + (sx + 0.5) / 2) / w * 2 - 1) * 224, ((j + (sy + 0.5) / 4) / h * 2 - 1) * 224)
+                    if k is not None:
+                        dots |= bits[sy][sx]
+                        arms.append(k)
+            if dots:
+                k = max(range(3), key=arms.count)
+                if k != colour:
+                    line, colour = line + "$%d" % (k + 1), k
+                line += chr(0x2800 + dots)
+            else:
+                line += " "
+        lines.append(line.rstrip())
+    return "\n".join(lines) + "\n"
+
+
 def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     out.mkdir(parents=True, exist_ok=True)
@@ -206,9 +241,10 @@ def main():
         "oculus-wordmark-light.svg": wordmark(False),
         "oculus-wallpaper.svg": wallpaper(),
         "plymouth-logo.svg": plymouth_logo(),
+        "fastfetch-logo.txt": fastfetch_logo(),
     }
     for name, data in files.items():
-        (out / name).write_text(data)
+        (out / name).write_text(data, encoding="utf-8")
     ply = out / "plymouth"
     ply.mkdir(exist_ok=True)
     for name, data in plymouth_prompt().items():
