@@ -3,11 +3,11 @@
 # Stamp) and Granite 9 (GTK 4).
 Name:           oculus-marble
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Oculus Desktop shared widgets and model service client
 License:        LGPL-2.1-or-later
 URL:            https://github.com/oculus-desktop/oculus-marble
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-marble-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-marble-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -151,6 +151,9 @@ printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{build
 %{_datadir}/vala/vapi/marble-9.vapi
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- A source list can open an item's menu without selecting the item
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - Versioned with the platform from now on. Marble.SourceList, the source list Code and Mail share, for GTK 4
 
