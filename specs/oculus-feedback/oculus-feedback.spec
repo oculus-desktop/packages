@@ -4,11 +4,11 @@
 
 Name:           oculus-feedback
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon feedback (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-feedback
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-feedback-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-feedback-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -36,7 +36,7 @@ feedback from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/feedback.
 
 %prep
-%autosetup -n oculus-feedback-27.0-6
+%autosetup -n oculus-feedback-27.0-7
 
 %build
 %meson 
@@ -58,6 +58,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- Open reports drafted by coding agents (--draft), list every Oculus app, stop scrubbing the default computer name
+
 * Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
 - List every Oculus and default app, file reports with gh, investigate with AI, offer to report crashes
 

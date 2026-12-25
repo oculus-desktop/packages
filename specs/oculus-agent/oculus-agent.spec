@@ -1,10 +1,10 @@
 Name:           oculus-agent
 Version:        27.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Start coding agents with a Strata snapshot and the local model
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-agent
-Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-agent-27.0-5.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-agent-27.0-6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -34,7 +34,7 @@ when asked and a Strata snapshot taken first, and can undo a session with --undo
 each installed agent has used. Refuses to run when AI is turned off.
 
 %prep
-%autosetup -n oculus-agent-27.0-5
+%autosetup -n oculus-agent-27.0-6
 
 %build
 %meson
@@ -54,8 +54,12 @@ each installed agent has used. Refuses to run when AI is turned off.
 %{_datadir}/applications/com.oculusdesktop.agent*.desktop
 %{_datadir}/glib-2.0/schemas/com.oculusdesktop.agent.gschema.xml
 %{_datadir}/oculus-agent/agents.json
+%{_datadir}/oculus/skills/
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- Give coding agents the Oculus skills (--sync-skills)
+
 * Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - --ask and --ask-info: one sandboxed answer from Claude Code, Codex or Antigravity, with no tools, for programs
 

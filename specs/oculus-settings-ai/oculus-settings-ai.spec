@@ -1,10 +1,10 @@
 Name:           oculus-settings-ai
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Oculus Desktop Settings, AI
 License:        GPL-2.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-ai
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-settings-ai-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-settings-ai-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -28,7 +28,7 @@ The Settings page for AI: the switch for every AI feature, the models on this co
 installed, and the coding agents.
 
 %prep
-%autosetup -n oculus-settings-ai-27.0-7
+%autosetup -n oculus-settings-ai-27.0-8
 
 %build
 %meson
@@ -46,6 +46,9 @@ installed, and the coding agents.
 %{_libdir}/switchboard-3/system/libcom.oculusdesktop.settings.ai.so
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- A switch for teaching agents about this computer
+
 * Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - List the eight coding agents with their state, Install and Sign In, and their icons
 
