@@ -123,6 +123,12 @@ jobs:
           path: marks/pantheon-apps
           key: marks-pantheon-apps-none
           restore-keys: marks-pantheon-apps-
+      - name: What the previous build did in lane passkey
+        uses: actions/cache/restore@v4
+        with:
+          path: marks/passkey
+          key: marks-passkey-none
+          restore-keys: marks-passkey-
       # Packages whose inputs (and those of the packages they build against) match what the previous build recorded get no step
       # in the lanes: no container to start just to find out nothing changed. A lane still checks its own saved result first.
       - id: skip
@@ -1836,8 +1842,230 @@ jobs:
             gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 
+  lane-passkey:
+    needs: [plan]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' passkey ')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - run: scripts/lane.sh init
+      # Start from the previous build's RPMs, so what did not change is skipped and not rebuilt, then lay this lane's own saved
+      # progress (a newer, partial build) over it
+      - name: Find the previous build's RPMs
+        id: previous
+        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' passkey ')) }}
+        uses: actions/cache/restore@v4
+        with:
+          path: rpmout
+          key: rpms-none
+          restore-keys: rpms-
+      - name: Start from them
+        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' passkey ')) && steps.previous.outputs.cache-matched-key != '' }}
+        run: scripts/lane.sh seed passkey rpmout/repo
+      - name: Restore this lane's saved progress
+        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' passkey ')) }}
+        uses: actions/cache/restore@v4
+        with:
+          path: lane/state
+          key: state-passkey-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: state-passkey-
+      - name: Assemble the lane's repo
+        run: scripts/lane.sh prepare
+      # The plan skips a package only if this lane also holds its result for the current inputs; anything else builds
+      - name: Check the packages the plan skips
+        id: verify
+        run: scripts/lane.sh verify passkey
+      - name: rust-macaddr
+        id: b-rust-macaddr
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-macaddr') || contains(steps.verify.outputs.missing, ' rust-macaddr ')) }}
+        run: scripts/lane.sh build rust-macaddr
+      - name: rust-bluer
+        id: b-rust-bluer
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-bluer') || contains(steps.verify.outputs.missing, ' rust-bluer ')) }}
+        run: scripts/lane.sh build rust-bluer
+      - name: rust-bluez-generated
+        id: b-rust-bluez-generated
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-bluez-generated') || contains(steps.verify.outputs.missing, ' rust-bluez-generated ')) }}
+        run: scripts/lane.sh build rust-bluez-generated
+      - name: rust-dbus-tokio
+        id: b-rust-dbus-tokio
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-dbus-tokio') || contains(steps.verify.outputs.missing, ' rust-dbus-tokio ')) }}
+        run: scripts/lane.sh build rust-dbus-tokio
+      - name: rust-bluez-async
+        id: b-rust-bluez-async
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-bluez-async') || contains(steps.verify.outputs.missing, ' rust-bluez-async ')) }}
+        run: scripts/lane.sh build rust-bluez-async
+      - name: rust-btleplug
+        id: b-rust-btleplug
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-btleplug') || contains(steps.verify.outputs.missing, ' rust-btleplug ')) }}
+        run: scripts/lane.sh build rust-btleplug
+      - name: rust-cbor-smol
+        id: b-rust-cbor-smol
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-cbor-smol') || contains(steps.verify.outputs.missing, ' rust-cbor-smol ')) }}
+        run: scripts/lane.sh build rust-cbor-smol
+      - name: rust-poly1305_0.9
+        id: b-rust-poly1305_0.9
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-poly1305_0.9') || contains(steps.verify.outputs.missing, ' rust-poly1305_0.9 ')) }}
+        run: scripts/lane.sh build rust-poly1305_0.9
+      - name: rust-chacha20poly1305
+        id: b-rust-chacha20poly1305
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-chacha20poly1305') || contains(steps.verify.outputs.missing, ' rust-chacha20poly1305 ')) }}
+        run: scripts/lane.sh build rust-chacha20poly1305
+      - name: rust-heapless-bytes
+        id: b-rust-heapless-bytes
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-heapless-bytes') || contains(steps.verify.outputs.missing, ' rust-heapless-bytes ')) }}
+        run: scripts/lane.sh build rust-heapless-bytes
+      - name: rust-cosey
+        id: b-rust-cosey
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-cosey') || contains(steps.verify.outputs.missing, ' rust-cosey ')) }}
+        run: scripts/lane.sh build rust-cosey
+      - name: rust-delog
+        id: b-rust-delog
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-delog') || contains(steps.verify.outputs.missing, ' rust-delog ')) }}
+        run: scripts/lane.sh build rust-delog
+      - name: rust-iso7816
+        id: b-rust-iso7816
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-iso7816') || contains(steps.verify.outputs.missing, ' rust-iso7816 ')) }}
+        run: scripts/lane.sh build rust-iso7816
+      - name: rust-serde-indexed0.1
+        id: b-rust-serde-indexed0.1
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-serde-indexed0.1') || contains(steps.verify.outputs.missing, ' rust-serde-indexed0.1 ')) }}
+        run: scripts/lane.sh build rust-serde-indexed0.1
+      - name: rust-ctap-types
+        id: b-rust-ctap-types
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-ctap-types') || contains(steps.verify.outputs.missing, ' rust-ctap-types ')) }}
+        run: scripts/lane.sh build rust-ctap-types
+      - name: rust-curve25519-dalek5
+        id: b-rust-curve25519-dalek5
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-curve25519-dalek5') || contains(steps.verify.outputs.missing, ' rust-curve25519-dalek5 ')) }}
+        run: scripts/lane.sh build rust-curve25519-dalek5
+      - name: rust-serde-indexed
+        id: b-rust-serde-indexed
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-serde-indexed') || contains(steps.verify.outputs.missing, ' rust-serde-indexed ')) }}
+        run: scripts/lane.sh build rust-serde-indexed
+      - name: rust-serde_cbor_2
+        id: b-rust-serde_cbor_2
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-serde_cbor_2') || contains(steps.verify.outputs.missing, ' rust-serde_cbor_2 ')) }}
+        run: scripts/lane.sh build rust-serde_cbor_2
+      - name: rust-snow
+        id: b-rust-snow
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-snow') || contains(steps.verify.outputs.missing, ' rust-snow ')) }}
+        run: scripts/lane.sh build rust-snow
+      - name: rust-pxp
+        id: b-rust-pxp
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-pxp') || contains(steps.verify.outputs.missing, ' rust-pxp ')) }}
+        run: scripts/lane.sh build rust-pxp
+      - name: rust-libwebauthn
+        id: b-rust-libwebauthn
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-libwebauthn') || contains(steps.verify.outputs.missing, ' rust-libwebauthn ')) }}
+        run: scripts/lane.sh build rust-libwebauthn
+      # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
+      - name: Save this lane's progress
+        if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
+        uses: actions/cache/save@v4
+        with:
+          path: lane/state
+          key: state-passkey-${{ github.run_id }}-${{ github.run_attempt }}-end
+      - name: Keep only the newest saved progress of this lane
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --key state-passkey- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+      # What the plan of the next build compares with: a few KB per lane
+      - name: Record what this lane built from
+        if: always()
+        continue-on-error: true
+        run: scripts/lane.sh marks passkey
+      - name: Save it
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: marks/passkey
+          key: marks-passkey-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Keep only the newest record
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-passkey- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+      - name: Hand the RPMs to the lanes that need them
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lane-passkey
+          path: lane/state
+          retention-days: 3
+          if-no-files-found: ignore
+          include-hidden-files: true
+      - name: Upload the build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-passkey
+          path: lane/out/logs
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Hand the debug packages to the job that publishes their symbols
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-passkey
+          path: lane/out/symbols
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+
+  symbols-passkey:
+    needs: [plan, lane-passkey]
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.lane-passkey.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: 27.0-1
+          path: debuginfod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: symbols-passkey
+          merge-multiple: true
+          path: symbols
+      - name: Publish the symbols
+        env:
+          SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/publish-symbols.sh "$PWD/symbols" "$PWD/debuginfod"
+      # The symbols exist nowhere else. Without the lane's saved results the next run builds these packages again.
+      - name: Forget what this lane built, so that it is built and published again
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for key in state-passkey- marks-passkey-; do
+            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          done
+
   publish:
-    needs: [plan, lane-base, lane-gnome, lane-ghostty, lane-openvino, lane-cuda, lane-speech, lane-pantheon-core, lane-pantheon-apps, symbols-base, symbols-gnome, symbols-ghostty, symbols-openvino, symbols-cuda, symbols-speech, symbols-pantheon-core, symbols-pantheon-apps]
+    needs: [plan, lane-base, lane-gnome, lane-ghostty, lane-openvino, lane-cuda, lane-speech, lane-pantheon-core, lane-pantheon-apps, lane-passkey, symbols-base, symbols-gnome, symbols-ghostty, symbols-openvino, symbols-cuda, symbols-speech, symbols-pantheon-core, symbols-pantheon-apps, symbols-passkey]
     if: ${{ !cancelled() && needs.plan.outputs.publish == 'true' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
     runs-on: ubuntu-24.04
     permissions:

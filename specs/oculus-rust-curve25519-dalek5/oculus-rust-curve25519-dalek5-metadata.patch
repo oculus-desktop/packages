@@ -1,0 +1,18 @@
+--- curve25519-dalek-5.1.0/Cargo.toml	2006-07-24T01:21:28+00:00
++++ curve25519-dalek-5.1.0/Cargo.toml	2026-12-25T22:27:33.924376+00:00
+@@ -161,10 +161,6 @@
+ [target.'cfg(all(not(curve25519_dalek_backend = "fiat"), not(curve25519_dalek_backend = "serial"), target_arch = "x86_64"))'.dependencies.curve25519-dalek-derive]
+ version = "0.1"
+ 
+-[target.'cfg(curve25519_dalek_backend = "fiat")'.dependencies.fiat-crypto]
+-version = "0.3.0"
+-default-features = false
+-
+ [target.'cfg(target_arch = "x86_64")'.dependencies.cpufeatures]
+ version = "0.3"
+ 
+@@ -178,3 +174,4 @@
+     'cfg(curve25519_dalek_bits, values("32", "64"))',
+     "cfg(nightly)",
+ ]
++

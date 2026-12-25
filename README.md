@@ -48,7 +48,7 @@ rebuild raised above Fedora's version (`0.1.10^really0.1.9`) is compared by the 
 version then needs its overlay redone by hand.
 
 ## Packages Fedora does not ship yet
-A package we build only because Fedora lacks it (the Rust crates `rust-rtrb`, `rust-ogg` and `rust-lewton` that Myna needs) carries `specs/oculus-<name>/REBUILD` and `specs/oculus-<name>/FEDORA-GAP` (`package=<Fedora source package>`). Python and Rust dependencies are always packaged this way (`rust2rpm`, `pyproject-rpm-macros`), never taken from PyPI or crates.io at build or run time.
+A package we build only because Fedora lacks it (the Rust crates `rust-rtrb`, `rust-ogg` and `rust-lewton` that Myna needs, and the `passkey` lane: `rust-libwebauthn` and what it depends on) carries `specs/oculus-<name>/REBUILD` and `specs/oculus-<name>/FEDORA-GAP` (`package=<Fedora source package>`). Python and Rust dependencies are always packaged this way (`rust2rpm`, `pyproject-rpm-macros`), never taken from PyPI or crates.io at build or run time.
 
 - `scripts/follow-fedora-gap.sh <name>` runs daily in `follow-upstream`. If the Fedora we ship has the package at our version or newer it exits 4 and the workflow opens an issue to drop our spec (`os-image/ci/check-rebuilds.sh` also fails the image build). If only Rawhide has it, `FEDORA-GAP` is replaced by a `RAWHIDE` marker and `follow-rawhide.sh` takes over the spec; if that does not build, nothing changes.
 

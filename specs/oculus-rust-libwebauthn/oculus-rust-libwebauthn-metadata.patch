@@ -1,0 +1,43 @@
+--- libwebauthn-0.11.0/Cargo.toml	2006-07-24T01:21:28+00:00
++++ libwebauthn-0.11.0/Cargo.toml	2026-12-25T22:27:36.979000+00:00
+@@ -213,7 +213,7 @@
+ 
+ [dependencies.hidapi]
+ version = "2.4.1"
+-features = ["linux-static-hidraw"]
++features = ["linux-shared-hidraw"]
+ default-features = false
+ 
+ [dependencies.hkdf]
+@@ -232,12 +232,6 @@
+ 
+ [dependencies.idna]
+ version = "1.0.3"
+-
+-[dependencies.maplit]
+-version = "1.0.2"
+-
+-[dependencies.mockall]
+-version = "0.13.1"
+ 
+ [dependencies.nfc1]
+ version = "0.7.1"
+@@ -319,9 +313,6 @@
+ features = ["alloc"]
+ default-features = false
+ 
+-[dependencies.text_io]
+-version = "0.1"
+-
+ [dependencies.thiserror]
+ version = "2.0.12"
+ 
+@@ -349,7 +340,7 @@
+ ]
+ 
+ [dependencies.x509-parser]
+-version = "0.17.0"
++version = "0.18.0"
+ 
+ [dependencies.zeroize]
+ version = "1.8"

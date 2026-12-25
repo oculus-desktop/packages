@@ -129,3 +129,24 @@ settings-pairing: glib2 granite settings
 panel-models: desktop-file-utils glib2 granite wingpanel
 panel-agents: desktop-file-utils glib2 granite wingpanel
 agent: desktop-file-utils glib2
+rust-macaddr: 
+rust-bluer: rust-macaddr
+rust-bluez-generated: 
+rust-dbus-tokio: 
+rust-bluez-async: rust-bluez-generated rust-dbus-tokio
+rust-btleplug: rust-bluez-async
+rust-cbor-smol: 
+rust-poly1305_0.9: 
+rust-chacha20poly1305: rust-poly1305_0.9
+rust-heapless-bytes: 
+rust-cosey: rust-heapless-bytes
+rust-delog: 
+rust-iso7816: 
+rust-serde-indexed0.1: 
+rust-ctap-types: rust-cbor-smol rust-cosey rust-delog rust-heapless-bytes rust-iso7816 rust-serde-indexed0.1
+rust-curve25519-dalek5: 
+rust-serde-indexed: 
+rust-serde_cbor_2: 
+rust-snow: rust-chacha20poly1305 rust-curve25519-dalek5
+rust-pxp: rust-bluer rust-btleplug rust-serde-indexed rust-serde_cbor_2 rust-snow
+rust-libwebauthn: rust-btleplug rust-cosey rust-ctap-types rust-pxp rust-serde-indexed rust-serde_cbor_2
