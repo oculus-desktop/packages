@@ -21,6 +21,7 @@ BuildRequires:  pkgconfig(oculus-link-1)
 BuildRequires:  pkgconfig(polkit-gobject-1)
 BuildRequires:  systemd-rpm-macros
 # the tests make real keys with ssh-keygen
+BuildRequires:  dbus-daemon
 BuildRequires:  openssh
 BuildRequires:  openssh-clients
 
