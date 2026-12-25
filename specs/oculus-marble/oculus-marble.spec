@@ -90,7 +90,7 @@ Requires:       oculus-marble-core-devel%{?_isa} = %{version}-%{release}
 Headers, pkg-config and Vala files for building against oculus-marble9.
 
 %prep
-%autosetup -n oculus-marble-27.0-1
+%autosetup -n oculus-marble-27.0-2
 
 %build
 %meson -Dgranite=6,7,9
