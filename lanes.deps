@@ -88,8 +88,9 @@ installer: desktop-file-utils glib2 granite pantheon-wayland settings
 initial-setup: desktop-file-utils glib2 granite pantheon-wayland
 tailscale: glib2
 activity: glib2
-family: glib2 granite malcontent
-pairing: glib2
+link: glib2
+family: glib2 granite malcontent link
+pairing: glib2 link
 app-services: flatpak glib2
 openrgb: 
 lighting: glib2 granite settings

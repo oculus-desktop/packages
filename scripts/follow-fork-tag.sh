@@ -1,36 +1,77 @@
 #!/bin/bash
-# Usage: scripts/follow-fork-tag.sh oculus-<repo>
-# Moves components.tsv and the spec of every component built from that fork to the fork's newest
-# Oculus tag: <oculus-version>-<N> (27.0-1, the Oculus Desktop scheme) or the older <version>-oculus.<N>. Used by the repository_dispatch (upstream-fork-updated) build so a new fork
-# release flows into pantheon-repo without a manual edit here. Needs gh with read access to the fork.
+# Usage: scripts/follow-fork-tag.sh [oculus-<repo>]
+# Moves components.tsv and the spec of every component (or of those built from that fork) to the fork's newest
+# Oculus tag, 27.0-<N>. A tag is taken only when its commit passed the fork's Test workflow and it follows from the
+# tag packaged now. Used by the build-rpms workflow, so a green commit on a fork's main flows into pantheon-repo.
+# Needs gh and network access to the forks.
+#
+# granite* and pantheon-wayland keep their upstream library series and ship from release branches: by hand only.
 set -euo pipefail
-repo=${1:?fork repo name, e.g. oculus-installer}
-[[ $repo =~ ^oculus-[a-z0-9-]+$ ]] || { echo "refusing odd repo name: $repo" >&2; exit 1; }
+only=${1:-}
+[[ -z $only || $only =~ ^oculus-[a-z0-9-]+$ ]] || { echo "refusing odd repo name: $only" >&2; exit 1; }
 cd "$(dirname "$0")/.."
+pattern='^[0-9]+\.[0-9]+-[0-9]+$'
 
-tag=$(gh api "repos/oculus-desktop/$repo/tags" --paginate --jq '.[].name' | grep -E -- '(^[0-9]+\.[0-9]+-[0-9]+|-oculus\.[0-9]+)$' | sort -V | tail -1 || true)
-if [ -z "$tag" ]; then echo "no Oculus tag (27.0-N or *-oculus.N) on $repo, nothing to follow"; exit 0; fi
-rel=""
-if [[ $tag =~ ^([0-9]+\.[0-9]+)-([0-9]+)$ ]]; then ver=${BASH_REMATCH[1]}; rel=${BASH_REMATCH[2]}; else ver=${tag%-oculus.*}; fi
-short=${repo#oculus-}
+# green <repo> <commit>: did the Test workflow pass for it on a push or a run by hand?
+green() {
+  local n
+  n=$(gh api "repos/oculus-desktop/$1/actions/workflows/test.yml/runs?head_sha=$2&status=success" \
+        --jq "[.workflow_runs[] | select((.event == \"push\" or .event == \"workflow_dispatch\")
+              and .head_repository.full_name == \"oculus-desktop/$1\")] | length" 2>/dev/null) || return 1
+  [ "$n" -gt 0 ]
+}
 
 changed=0
 while IFS=$'\t' read -r name v t r; do
-  [ -n "$name" ] || continue
-  fork=${r:-$name}
-  [ "$fork" = "$short" ] || continue
-  current=${t:-$v}
-  if [ "$current" = "$tag" ]; then echo "$name already at $tag"; continue; fi
-  echo "$name: $current -> $tag"
+  [ -n "$name" ] && [[ $name != \#* ]] || continue
+  case $name in granite|granite6|granite9|pantheon-wayland) continue ;; esac
+  repo=oculus-${r:-$name}
+  [ -z "$only" ] || [ "$repo" = "$only" ] || continue
   spec=specs/oculus-$name/oculus-$name.spec
-  awk -F'\t' -v OFS='\t' -v n="$name" -v v="$ver" -v t="$tag" -v r="$rel" '$1==n { if (r == "") $2=v; $3=t } { print }' components.tsv > components.tsv.new
-  mv components.tsv.new components.tsv
+  [ -f "$spec" ] || continue
+  # The spec says what is packaged: components.tsv can lag behind it
+  current=$(sed -n 's|^Source0:.*/archive/refs/tags/\([^ #]*\)\.tar\.gz.*|\1|p' "$spec" | head -1)
+  if [ -z "$current" ] || [[ $current == *%* ]]; then current=${t:-$v}; fi
+
+  # "<tag> <commit>", newest first; a peeled "^{}" line (an annotated tag's commit) replaces the tag object's
+  refs=$(git ls-remote --tags "https://github.com/oculus-desktop/$repo" 2>/dev/null) \
+    || { echo "warning: can't list the tags of $repo" >&2; continue; }
+  tags=$(awk '{ name = $2; sub("^refs/tags/", "", name); peeled = sub("\\^\\{\\}$", "", name)
+                if (peeled || !(name in sha)) sha[name] = $1 } END { for (n in sha) print n, sha[n] }' <<<"$refs" \
+         | grep -E '^[0-9]+\.[0-9]+-[0-9]+ ' | sort -rV || true)
+
+  tag=
+  while read -r candidate sha; do
+    [ -n "$candidate" ] || continue
+    [ "$candidate" != "$current" ] || break
+    if [[ $current =~ $pattern ]] && [ "$(printf '%s\n%s\n' "$candidate" "$current" | sort -V | tail -1)" = "$current" ]; then break; fi
+    if green "$repo" "$sha"; then tag=$candidate; break; fi
+  done <<<"$tags"
+  [ -n "$tag" ] || continue
+
+  compare=$(gh api "repos/oculus-desktop/$repo/compare/$current...$tag") \
+    || { echo "warning: can't compare $current with $tag on $repo" >&2; continue; }
+  if [ "$(jq -r .status <<<"$compare")" != ahead ]; then
+    echo "warning: $name: $tag does not follow from $current, left alone" >&2
+    continue
+  fi
+
+  echo "$name: $current -> $tag"
+  ver=${tag%-*} rel=${tag##*-}
+  awk -F'\t' -v OFS='\t' -v n="$name" -v v="$ver" -v t="$tag" '$1==n { $2=v; $3=t } { print }' components.tsv > components.tsv.new
+  # column 2 is the upstream version for forks of elementary: keep it
+  awk -F'\t' -v OFS='\t' -v n="$name" -v old="$v" '$1==n { $2=old } { print }' components.tsv.new > components.tsv
+  rm components.tsv.new
   # Only the source lines change; changelog history keeps the old tags
-  sed -i -e "/^Source0:/s/$current/$tag/g" -e "/^%autosetup/s/$current/$tag/g" -e "s/^Version:.*/Version:        $ver/" "$spec"
-  # 27.0-N: the tag's N is the package release (the upstream base stays in %upstream_version and upstream-bases.tsv)
-  [ -z "$rel" ] || sed -i -e "s/^Release:\([[:space:]]*\)[0-9][0-9]*/Release:\1$rel/" "$spec"
-  if [ -z "$rel" ]; then sed -i -E "s/^\| $name \| [^|]*\| [^|]*\|/| $name | $ver | $tag |/" COMPONENTS.md
-  else sed -i -E "s/^(\| $name \| [^|]*\| )[^|]*\|/\1$tag |/" COMPONENTS.md; fi
+  sed -i -e "/^Source0:/s/$current/$tag/g" -e "/^%autosetup/s/$current/$tag/g" \
+    -e "s/^Version:.*/Version:        $ver/" -e "s/^Release:\([[:space:]]*\)[0-9][0-9]*/Release:\1$rel/" "$spec"
+  # What changed, from the commit subjects. % would be read as an rpm macro.
+  { echo "* $(LC_ALL=C date '+%a %b %d %Y') Oculus Desktop <noreply@oculus-desktop.invalid> - $tag"
+    jq -r '.commits | reverse | .[:20][] | "- " + (.commit.message | split("\n")[0] | gsub("%"; "%%"))' <<<"$compare"
+    echo; } > changelog.new
+  sed -i '/^%changelog/r changelog.new' "$spec"
+  rm changelog.new
+  sed -i -E "s/^(\| $name \| [^|]*\| )[^|]*\|/\1$tag |/" COMPONENTS.md
   changed=1
 done < components.tsv
 

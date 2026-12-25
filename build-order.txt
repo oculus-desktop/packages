@@ -87,6 +87,7 @@ installer
 initial-setup
 tailscale
 activity
+link
 family
 pairing
 app-services

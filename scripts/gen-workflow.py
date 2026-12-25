@@ -67,20 +67,28 @@ jobs:
       sha: ${{ steps.p.outputs.sha }}
       skip: ${{ steps.skip.outputs.list }}
     steps:
+      # The branch as it is now, not the commit that queued this run: an earlier run may have recorded bumps since
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.event_name == 'repository_dispatch' && 'main' || github.ref }}"}
 
-      - name: Follow the fork's newest oculus tag
-        if: github.event_name == 'repository_dispatch'
+      # Every fork, not just the one that sent the event: GitHub keeps only one queued run per concurrency group, so
+      # the events of other forks may have been dropped
+      - name: Follow the forks' newest green tags
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
-          FORK: ${{ github.event.client_payload.repo }}
+          SENT_BY: ${{ github.event.client_payload.repo || github.event_name }}
         run: |
-          scripts/follow-fork-tag.sh "$FORK"
+          scripts/follow-fork-tag.sh
           if ! git diff --quiet; then
             git config user.name "oculus-desktop-dispatch[bot]"
             git config user.email "noreply@oculusdesktop.com"
-            git commit -am "Follow $FORK: new fork tag" -m "Triggered by the upstream-fork-updated dispatch."
-            git push
+            git commit -am "Follow new fork tags" -m "Triggered by $SENT_BY."
+            for attempt in 1 2 3 4 5; do
+              git push && break
+              [ "$attempt" = 5 ] && exit 1
+              git pull --rebase origin main
+            done
           fi
 
       - name: Check the lanes and the generated workflow
