@@ -4,11 +4,11 @@
 
 Name:           oculus-terminal
 Version:        27.0
-Release:        12%{?dist}
+Release:        13%{?dist}
 Summary:        Pantheon terminal (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-terminal
-Source0:        %{url}/archive/refs/tags/27.0-12.tar.gz#/oculus-terminal-27.0-12.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-13.tar.gz#/oculus-terminal-27.0-13.tar.gz
 # New Tab in Toolbox (menu, Ctrl+Alt+Shift+T, launcher action); fold into the fork repo on the next tag
 
 BuildRequires:  meson
@@ -26,6 +26,7 @@ BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
+BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(marble-7)
 
@@ -35,7 +36,7 @@ terminal from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/terminal.
 
 %prep
-%autosetup -p1 -n oculus-terminal-27.0-12
+%autosetup -p1 -n oculus-terminal-27.0-13
 
 %build
 %meson 
@@ -59,6 +60,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
+- Ask can read the last output and the selection (read only)
+- With AI off, Ctrl+Alt+A goes to the terminal again
+- Fullscreen keeps the close button on the side the Window Controls setting puts it
+
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
 - Fix a closed Ask pane taking half of the window (an empty strip at the right edge) when AI is on
 
