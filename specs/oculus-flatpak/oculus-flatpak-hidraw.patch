@@ -5,7 +5,7 @@ Subject: context: add --hidraw=CLASS, the hidraw devices a udev rule puts in a c
 among them. --hidraw=CLASS (metadata "hidraw=" under [Context], --nohidraw=CLASS to take it away) binds only the
 /dev/hidraw* nodes that udev marks ENV{OCULUS_HIDRAW}="CLASS", read from /run/udev each time the app starts, and
 /run/udev read-only for libraries to read device properties. Which hardware is in a class is a udev rule of the OS:
-"vr" is the SteamVR controller and tracker dongles (docs/adr/0042). A device plugged in later needs the app
+"vr" is the SteamVR controller and tracker dongles (docs/adr/0046). A device plugged in later needs the app
 restarted. Downstream only.
 
 
