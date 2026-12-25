@@ -1,10 +1,10 @@
 Name:           oculus-agent
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Start coding agents with a Strata snapshot and the local model
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-agent
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-agent-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-agent-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -17,6 +17,7 @@ BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(json-glib-1.0)
+BuildRequires:  pkgconfig(libsoup-3.0)
 BuildRequires:  python3
 BuildRequires:  bash
 BuildRequires:  dbus-daemon
@@ -24,10 +25,11 @@ Requires:       oculus-models
 
 %description
 oculus-agent starts a coding agent (Claude Code, Codex, Antigravity, Gemini CLI, GitHub Copilot, OpenCode, Qwen Code or Goose) in a terminal, offers to install and sign in to it with mise, with the local model service set up
-when asked and a Strata snapshot taken first, and can undo a session with --undo. Refuses to run when AI is turned off.
+when asked and a Strata snapshot taken first, and can undo a session with --undo. Reports how much of its usage limits
+each installed agent has used. Refuses to run when AI is turned off.
 
 %prep
-%autosetup -n oculus-agent-27.0-3
+%autosetup -n oculus-agent-27.0-4
 
 %build
 %meson
@@ -49,6 +51,9 @@ when asked and a Strata snapshot taken first, and can undo a session with --undo
 %{_datadir}/oculus-agent/agents.json
 
 %changelog
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- --installed and --usage: the installed agents and how much of their usage limits they have used, for the panel
+
 * Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - Build without the compiler warning on starting a program (no change in behaviour)
 
