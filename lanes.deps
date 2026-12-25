@@ -81,6 +81,7 @@ settings-printers: desktop-file-utils glib2 granite settings marble
 settings-sharing: desktop-file-utils glib2 granite settings
 settings-wacom: desktop-file-utils glib2 granite settings
 settings-gamepad: glib2 granite settings
+settings-vr: glib2 granite settings
 monitor: desktop-file-utils flatpak glib2 granite wingpanel
 contractor: desktop-file-utils glib2
 shortcut-overlay: desktop-file-utils glib2 granite9 pantheon-wayland

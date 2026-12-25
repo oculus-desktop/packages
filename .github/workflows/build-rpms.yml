@@ -1630,6 +1630,10 @@ jobs:
         id: b-settings-gamepad
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'settings-gamepad') || contains(steps.verify.outputs.missing, ' settings-gamepad ')) }}
         run: scripts/lane.sh build settings-gamepad
+      - name: settings-vr
+        id: b-settings-vr
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'settings-vr') || contains(steps.verify.outputs.missing, ' settings-vr ')) }}
+        run: scripts/lane.sh build settings-vr
       - name: monitor
         id: b-monitor
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'monitor') || contains(steps.verify.outputs.missing, ' monitor ')) }}

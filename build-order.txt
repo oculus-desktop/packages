@@ -80,6 +80,7 @@ settings-printers
 settings-sharing
 settings-wacom
 settings-gamepad
+settings-vr
 monitor
 contractor
 shortcut-overlay
