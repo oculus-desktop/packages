@@ -3,7 +3,7 @@ pantheon-wayland	9.0.0	9.0.0-oculus.1
 gala	9.0.0	27.0-45
 wingpanel	9.0.0	27.0-16
 dock	9.0.0	27.0-13
-greeter	8.1.2	27.0-16
+greeter	8.1.2	27.0-17
 session-settings	8.1.0	27.0-11
 settings-daemon	9.0.0	27.0-28
 settings	9.0.0	27.0-7
@@ -28,11 +28,11 @@ panel-nightlight	9.0.0	27.0-3
 panel-notifications	9.0.0	27.0-9
 panel-power	8.0.2	27.0-7
 panel-sni	0.1.3	27.0-2
-panel-sound	9.0.0	27.0-7
+panel-sound	9.0.0	27.0-8
 settings-desktop	9.0.0	27.0-7
 settings-display	9.0.0	27.0-10
 settings-network	8.2.0	27.0-10
-settings-sound	8.0.3	27.0-6
+settings-sound	8.0.3	27.0-7
 settings-system	8.2.3	27.0-13
 settings-useraccounts	9.0.0	27.0-12
 settings-power	9.0.0	27.0-9
@@ -72,7 +72,7 @@ lighting	27.0	27.0-10
 audio-network	27.0	27.0-4
 android	27.0	27.0-8
 keyring	27.0	27.0-5
-settings-disks	27.0	27.0-9
+settings-disks	27.0	27.0-10
 devices	27.0	27.0-3
 fontsd	27.0	27.0-3	fonts
 afterimage	27.0	27.0-7
