@@ -1,6 +1,6 @@
 granite	7.9.0	7.9.0-oculus.1
 pantheon-wayland	9.0.0	9.0.0-oculus.1
-gala	9.0.0	27.0-44
+gala	9.0.0	27.0-45
 wingpanel	9.0.0	27.0-15
 dock	9.0.0	27.0-13
 greeter	8.1.2	27.0-16
@@ -82,6 +82,6 @@ settings-ai	27.0	27.0-11
 settings-pairing	27.0	27.0-3
 panel-models	27.0	27.0-3
 panel-agents	27.0	27.0-4
-agent	27.0	27.0-7
+agent	27.0	27.0-8
 debuginfod	27.0	27.0-3
 home-migrate	27.0	27.0-2

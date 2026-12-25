@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        44%{?dist}
+Release:        45%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-44.tar.gz#/oculus-gala-27.0-44.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-45.tar.gz#/oculus-gala-27.0-45.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -66,7 +66,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-gala-27.0-44
+%autosetup -n oculus-gala-27.0-45
 
 %build
 %meson 
@@ -90,6 +90,15 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-45
+- vapi: keep mutter-cogl-51.vapi a link to the one for both versions
+- lib: do not remove the app cache's update timer after it has run
+- test: compare 64-bit totals with g_assert_cmpint ()
+- test: wait for the programs a test started before it ends
+- screenshot: fix window screenshots on mutter 51
+- test: screenshots, overview, session lock, services and the greeter; fix the bugs they found
+- test: run the whole shell in a headless compositor; cover window actions, WineIcon, GameMode and drawing
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-44
 - ci: release from a green main
 - test: build and run the compositor tests in CI; cover colour handling
