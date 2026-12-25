@@ -1,0 +1,97 @@
+From: Justin Haygood
+Subject: [PATCH] wayland: keep the clipboard from panel plugins not granted it
+
+A panel plugin draws over the panel, so it could take focus and read whatever was last copied. Offer the
+clipboard and primary selection to a sandboxed panel plugin only when its grant file names
+oculus_clipboard_read. Copying still works, and other sandboxed apps are unchanged.
+
+diff --git a/src/wayland/meta-wayland-data-device-primary.c b/src/wayland/meta-wayland-data-device-primary.c
+index 1a8ed65..b5ad51d 100644
+--- a/src/wayland/meta-wayland-data-device-primary.c
++++ b/src/wayland/meta-wayland-data-device-primary.c
+@@ -24,6 +24,7 @@
+ 
+ #include "config.h"
+ 
++#include "wayland/meta-wayland-security-context.h"
+ #include "wayland/meta-wayland-data-device-primary.h"
+ 
+ #include "core/meta-selection-private.h"
+@@ -323,6 +324,9 @@ create_and_send_primary_offer (MetaWaylandDataDevicePrimary *data_device,
+   struct wl_resource *resource;
+   GList *mimetypes, *l;
+ 
++  if (!meta_wayland_security_context_allows_selection_read (wl_resource_get_client (target)))
++    return NULL;
++
+   mimetypes = meta_selection_get_mimetypes (meta_display_get_selection (display),
+                                             META_SELECTION_PRIMARY);
+   if (!mimetypes)
+diff --git a/src/wayland/meta-wayland-data-device.c b/src/wayland/meta-wayland-data-device.c
+index 9e21ab8..c6743be 100644
+--- a/src/wayland/meta-wayland-data-device.c
++++ b/src/wayland/meta-wayland-data-device.c
+@@ -24,6 +24,7 @@
+ 
+ #include "config.h"
+ 
++#include "wayland/meta-wayland-security-context.h"
+ #include "wayland/meta-wayland-data-device.h"
+ 
+ #include <glib.h>
+@@ -1309,6 +1310,9 @@ create_and_send_clipboard_offer (MetaWaylandDataDevice *data_device,
+   struct wl_resource *resource;
+   GList *mimetypes, *l;
+ 
++  if (!meta_wayland_security_context_allows_selection_read (wl_resource_get_client (target)))
++    return NULL;
++
+   mimetypes = meta_selection_get_mimetypes (meta_display_get_selection (display),
+                                             META_SELECTION_CLIPBOARD);
+   if (!mimetypes)
+diff --git a/src/wayland/meta-wayland-security-context.c b/src/wayland/meta-wayland-security-context.c
+index a8b0828..752ca24 100644
+--- a/src/wayland/meta-wayland-security-context.c
++++ b/src/wayland/meta-wayland-security-context.c
+@@ -36,6 +36,9 @@
+ /* Our own key, for apps the user turned down for good */
+ #define DENIED_KEY "X-Oculus-Wayland-Denied"
+ #define LAYER_SHELL "zwlr_layer_shell_v1"
++/* Oculus panel plugins may copy, but read what others copied only when granted this */
++#define PANEL_PLUGIN_PREFIX "com.oculusdesktop.PanelPlugin."
++#define CLIPBOARD_READ "oculus_clipboard_read"
+ 
+ typedef struct _SandboxedClient
+ {
+@@ -535,3 +538,21 @@ meta_wayland_security_context_set_layer_shell_choice (const struct wl_client *cl
+     sandboxed->layer_shell_choice = allowed ? META_WAYLAND_SECURITY_ACCESS_ALLOWED
+                                             : META_WAYLAND_SECURITY_ACCESS_DENIED;
+ }
++
++/* Whether the client may be offered the clipboard and the primary selection */
++gboolean
++meta_wayland_security_context_allows_selection_read (const struct wl_client *client)
++{
++  SandboxedClient *sandboxed;
++
++  if (!sandboxed_clients)
++    return TRUE;
++
++  sandboxed = g_hash_table_lookup (sandboxed_clients, client);
++  if (!sandboxed || !sandboxed->app_id ||
++      !g_str_has_prefix (sandboxed->app_id, PANEL_PLUGIN_PREFIX))
++    return TRUE;
++
++  return sandboxed->grants &&
++         g_strv_contains ((const char * const *) sandboxed->grants, CLIPBOARD_READ);
++}
+diff --git a/src/wayland/meta-wayland-security-context.h b/src/wayland/meta-wayland-security-context.h
+index f989437..a6366ce 100644
+--- a/src/wayland/meta-wayland-security-context.h
++++ b/src/wayland/meta-wayland-security-context.h
+@@ -39,3 +39,5 @@ MetaWaylandSecurityAccess meta_wayland_security_context_get_layer_shell_access (
+ 
+ void meta_wayland_security_context_set_layer_shell_choice (const struct wl_client *client,
+                                                            gboolean                allowed);
++
++gboolean meta_wayland_security_context_allows_selection_read (const struct wl_client *client);

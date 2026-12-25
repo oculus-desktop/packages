@@ -27,7 +27,7 @@
 
 Name:          mutter
 Version:       51.2
-Release:       1.oculus6%{?dist}
+Release:       1.oculus7%{?dist}
 Summary:       Window and compositing manager based on Clutter
 
 # Automatically converted from old format: GPLv2+ - review is highly recommended.
@@ -54,6 +54,8 @@ Patch7:        0008-oculus-layer-shell-approval.patch
 Patch8:        0009-oculus-tearing-control.patch
 # Oculus Desktop: meta_window_minimize_forced(), so Gala's "hide all windows" also hides games that leave the minimize function out of their hints.
 Patch9:        0010-oculus-minimize-forced.patch
+# Oculus Desktop: panel plugins read the clipboard only when allowed to.
+Patch10:       0011-oculus-panel-plugin-clipboard.patch
 Source0:       http://download.gnome.org/sources/%{name}/%{gnome_major_version}/%{name}-%{gnome_tarball_version}.tar.xz
 
 %gnome_check_version
@@ -242,6 +244,9 @@ Viewer for nested mutter instances.
 %{_libexecdir}/mutter-devkit
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus7
+- Offer panel plugins the clipboard only when their grant file allows it
+
 * Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus6
 - Add meta_window_minimize_forced() for the compositor's own hide-all action
 
