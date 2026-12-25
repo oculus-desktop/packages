@@ -56,6 +56,8 @@ Patch8:        0009-oculus-tearing-control.patch
 Patch9:        0010-oculus-minimize-forced.patch
 # Oculus Desktop: panel plugins read the clipboard only when allowed to.
 Patch10:       0011-oculus-panel-plugin-clipboard.patch
+# Oculus Desktop: popups of layer surfaces need not touch them.
+Patch11:       0012-oculus-layer-popup-placement.patch
 Source0:       http://download.gnome.org/sources/%{name}/%{gnome_major_version}/%{name}-%{gnome_tarball_version}.tar.xz
 
 %gnome_check_version
@@ -246,6 +248,7 @@ Viewer for nested mutter instances.
 %changelog
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus7
 - Offer panel plugins the clipboard only when their grant file allows it
+- Show popups of layer surfaces that open away from them
 
 * Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus6
 - Add meta_window_minimize_forced() for the compositor's own hide-all action
