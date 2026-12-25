@@ -2,12 +2,12 @@
 # major and a toolkit-free core under all of them: Granite 6 (GTK 3: Mail, Files), Granite 7 (GTK 4: Terminal, Code,
 # Stamp) and Granite 9 (GTK 4).
 Name:           oculus-marble
-Version:        1.6.0
+Version:        27.0
 Release:        1%{?dist}
 Summary:        Oculus Desktop shared widgets and model service client
 License:        LGPL-2.1-or-later
 URL:            https://github.com/oculus-desktop/oculus-marble
-Source0:        %{url}/archive/refs/tags/%{version}.tar.gz#/oculus-marble-%{version}.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-marble-27.0-1.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -18,6 +18,7 @@ BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(libsoup-3.0)
 BuildRequires:  pkgconfig(json-glib-1.0)
+BuildRequires:  pkgconfig(gee-0.8)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(gtk+-3.0)
 BuildRequires:  pkgconfig(granite)
@@ -89,7 +90,7 @@ Requires:       oculus-marble-core-devel%{?_isa} = %{version}-%{release}
 Headers, pkg-config and Vala files for building against oculus-marble9.
 
 %prep
-%autosetup -n oculus-marble-%{version}
+%autosetup -n oculus-marble-27.0-1
 
 %build
 %meson -Dgranite=6,7,9
@@ -150,6 +151,9 @@ printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{build
 %{_datadir}/vala/vapi/marble-9.vapi
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
+- Versioned with the platform from now on. Marble.SourceList, the source list Code and Mail share, for GTK 4
+
 * Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.6.0-1
 - A short-summary model can be picked (neural processor first), and a request can turn reasoning off and cap the answer
 
