@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-daemon
 Version:        27.0
-Release:        27%{?dist}
+Release:        28%{?dist}
 Summary:        Pantheon settings-daemon (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-daemon
-Source0:        %{url}/archive/refs/tags/27.0-27.tar.gz#/oculus-settings-daemon-27.0-27.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-28.tar.gz#/oculus-settings-daemon-27.0-28.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -42,7 +42,7 @@ settings-daemon from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-daemon.
 
 %prep
-%autosetup -n oculus-settings-daemon-27.0-27
+%autosetup -n oculus-settings-daemon-27.0-28
 
 %build
 %meson 
@@ -61,6 +61,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-28
+- test: keep the VR session's test off the system bus
+- test: the idle inhibitor for a VR headset; let the session be freed
+- feat: keep the screen awake while a VR headset is connected
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-27
 - ci: release from a green main
 - ci: run tests with meson test on pushes and merges to main

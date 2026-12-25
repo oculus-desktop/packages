@@ -5,7 +5,7 @@ wingpanel	9.0.0	27.0-15
 dock	9.0.0	27.0-13
 greeter	8.1.2	27.0-16
 session-settings	8.1.0	27.0-11
-settings-daemon	9.0.0	27.0-27
+settings-daemon	9.0.0	27.0-28
 settings	9.0.0	27.0-6
 applications-menu	8.0.4	27.0-12
 files	7.3.4	27.0-15
@@ -37,7 +37,7 @@ settings-system	8.2.3	27.0-13
 settings-useraccounts	9.0.0	27.0-10
 settings-power	9.0.0	27.0-9
 settings-keyboard	9.0.0	27.0-16
-settings-applications	8.3.1	27.0-13
+settings-applications	8.3.1	27.0-14
 settings-bluetooth	8.0.1	27.0-4
 settings-mouse-touchpad	9.0.0	27.0-5
 settings-security-privacy	8.0.3	27.0-13
@@ -46,7 +46,7 @@ settings-datetime	9.0.0	27.0-8
 bluetooth-daemon	8.0.0	27.0-5
 granite9	9.0.0	9.0.0-oculus.2	granite
 settings-screentime-limits	8.0.2	27.0-11
-appcenter	8.5.0	27.0-16
+appcenter	8.5.0	27.0-17
 granite6	6.3.0	6.3.0-oculus.1	granite
 installer	9.0.0	27.0-12
 initial-setup	8.0.1	27.0-9
@@ -67,7 +67,7 @@ activity	27.0	27.0-3
 link	27.0	27.0-2
 family	27.0	27.0-13
 pairing	27.0	27.0-3
-app-services	27.0	27.0-8
+app-services	27.0	27.0-9
 lighting	27.0	27.0-9
 audio-network	27.0	27.0-4
 android	27.0	27.0-7
@@ -77,7 +77,7 @@ devices	27.0	27.0-2
 fontsd	27.0	27.0-2	fonts
 afterimage	27.0	27.0-7
 panel-dictation	27.0	27.0-3
-marble	27.0	27.0-6
+marble	27.0	27.0-7
 models	27.0	27.0-14
 settings-ai	27.0	27.0-11
 settings-pairing	27.0	27.0-3

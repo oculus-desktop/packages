@@ -3,11 +3,11 @@
 # Stamp) and Granite 9 (GTK 4).
 Name:           oculus-marble
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Oculus Desktop shared widgets and model service client
 License:        LGPL-2.1-or-later
 URL:            https://github.com/oculus-desktop/oculus-marble
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-marble-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-marble-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -91,7 +91,7 @@ Requires:       oculus-marble-core-devel%{?_isa} = %{version}-%{release}
 Headers, pkg-config and Vala files for building against oculus-marble9.
 
 %prep
-%autosetup -n oculus-marble-27.0-6
+%autosetup -n oculus-marble-27.0-7
 
 %build
 %meson -Dgranite=6,7,9
@@ -157,6 +157,9 @@ printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{build
 %{_datadir}/vala/vapi/marble-9.*
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- feat: ai-ask, a shared icon for Ask buttons
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
 - build: ship a .deps file with each vapi
 
