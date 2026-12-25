@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-printers
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon settings-printers (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-printers
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-settings-printers-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-printers-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -36,7 +36,7 @@ settings-printers from the elementary OS Pantheon desktop, built from the Oculus
 fork of https://github.com/elementary/settings-printers.
 
 %prep
-%autosetup -n oculus-settings-printers-27.0-3
+%autosetup -n oculus-settings-printers-27.0-4
 
 %build
 %meson 
@@ -58,6 +58,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- style: accent tabs inside the page
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - ci: release from a green main
 - test: cover the printers page against a fake print server; run tests in CI
