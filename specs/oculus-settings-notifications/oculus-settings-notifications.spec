@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-notifications
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon settings-notifications (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-notifications
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-settings-notifications-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-notifications-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -22,6 +22,8 @@ BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-7)
+BuildRequires:  pkgconfig(marble-core-1)
+BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(switchboard-3)
@@ -32,7 +34,7 @@ settings-notifications from the elementary OS Pantheon desktop, built from the O
 fork of https://github.com/elementary/settings-notifications.
 
 %prep
-%autosetup -n oculus-settings-notifications-27.0-3
+%autosetup -n oculus-settings-notifications-27.0-4
 
 %build
 %meson 
@@ -54,6 +56,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- A Notification Summaries page: the switch, the model or agent, and when to summarize on battery
+- Per-app choices are saved where the notification server reads them
+
 * Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - Merge upstream elementary changes: CSS media queries for dark previews, Granite deprecations
 

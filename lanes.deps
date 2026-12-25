@@ -75,7 +75,7 @@ settings-mouse-touchpad: desktop-file-utils devices glib2 granite settings
 settings-screentime-limits: accountsservice desktop-file-utils flatpak glib2 granite malcontent settings
 appcenter: desktop-file-utils flatpak glib2 granite
 sideload: desktop-file-utils flatpak glib2 granite
-settings-notifications: desktop-file-utils glib2 granite settings
+settings-notifications: desktop-file-utils glib2 granite marble settings
 settings-onlineaccounts: desktop-file-utils glib2 gnome-online-accounts granite settings
 settings-printers: desktop-file-utils glib2 granite settings
 settings-sharing: desktop-file-utils glib2 granite settings

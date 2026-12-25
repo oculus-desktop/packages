@@ -1,10 +1,10 @@
 Name:           oculus-agent
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Start coding agents with a Strata snapshot and the local model
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-agent
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-agent-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-agent-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -18,10 +18,15 @@ BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libsoup-3.0)
+BuildRequires:  pkgconfig(libsecret-1)
+BuildRequires:  bubblewrap
 BuildRequires:  python3
 BuildRequires:  bash
 BuildRequires:  dbus-daemon
 Requires:       oculus-models
+# --ask shuts the agent in a sandbox, with a private bus for Antigravity's keyring
+Requires:       bubblewrap
+Requires:       dbus-daemon
 
 %description
 oculus-agent starts a coding agent (Claude Code, Codex, Antigravity, Gemini CLI, GitHub Copilot, OpenCode, Qwen Code or Goose) in a terminal, offers to install and sign in to it with mise, with the local model service set up
@@ -29,7 +34,7 @@ when asked and a Strata snapshot taken first, and can undo a session with --undo
 each installed agent has used. Refuses to run when AI is turned off.
 
 %prep
-%autosetup -n oculus-agent-27.0-4
+%autosetup -n oculus-agent-27.0-5
 
 %build
 %meson
@@ -51,6 +56,9 @@ each installed agent has used. Refuses to run when AI is turned off.
 %{_datadir}/oculus-agent/agents.json
 
 %changelog
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- --ask and --ask-info: one sandboxed answer from Claude Code, Codex or Antigravity, with no tools, for programs
+
 * Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - --installed and --usage: the installed agents and how much of their usage limits they have used, for the panel
 
