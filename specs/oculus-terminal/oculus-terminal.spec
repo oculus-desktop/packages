@@ -4,11 +4,11 @@
 
 Name:           oculus-terminal
 Version:        27.0
-Release:        14%{?dist}
+Release:        16%{?dist}
 Summary:        Pantheon terminal (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-terminal
-Source0:        %{url}/archive/refs/tags/27.0-14.tar.gz#/oculus-terminal-27.0-14.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-16.tar.gz#/oculus-terminal-27.0-16.tar.gz
 # New Tab in Toolbox (menu, Ctrl+Alt+Shift+T, launcher action); fold into the fork repo on the next tag
 
 BuildRequires:  meson
@@ -36,7 +36,7 @@ terminal from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/terminal.
 
 %prep
-%autosetup -p1 -n oculus-terminal-27.0-14
+%autosetup -p1 -n oculus-terminal-27.0-16
 
 %build
 %meson 
@@ -60,6 +60,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-16
+- test: cover the application, windows and tabs; fix what the tests found
+- feat: the Ask button uses the ai-ask icon
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-14
 - ci: release from a green main
 - test: cover themes, colour preferences and the settings popover; run tests in CI

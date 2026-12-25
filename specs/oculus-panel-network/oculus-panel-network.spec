@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-network
 Version:        27.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Pantheon panel-network (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-network
-Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-panel-network-27.0-9.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-panel-network-27.0-10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -36,7 +36,7 @@ panel-network from the elementary OS Pantheon desktop, built from the Oculus Des
 fork of https://github.com/elementary/panel-network.
 
 %prep
-%autosetup -n oculus-panel-network-27.0-9
+%autosetup -n oculus-panel-network-27.0-10
 
 %build
 %meson 
@@ -57,6 +57,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- test: GTestUtils assertions, GLib fixtures and GTestDBus
+- test: cover the whole indicator against a fake NetworkManager; fix what it found
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
 - fix: do not disconnect Tailscale when the switch is put back to ask for sign-in
 
