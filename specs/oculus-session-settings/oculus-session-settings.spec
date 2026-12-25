@@ -5,11 +5,11 @@
 %global debug_package %{nil}
 Name:           oculus-session-settings
 Version:        27.0
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Pantheon session-settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-session-settings
-Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-session-settings-27.0-10.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-11.tar.gz#/oculus-session-settings-27.0-11.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -33,7 +33,7 @@ session-settings from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/session-settings.
 
 %prep
-%autosetup -n oculus-session-settings-27.0-10
+%autosetup -n oculus-session-settings-27.0-11
 
 %build
 %meson 
@@ -71,6 +71,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
+- ci: release from a green main
+- ci: run tests on pushes and pull requests
+
 * Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
 - Open web links with Oculus Web; keep a choice of GNOME Web (default browser, links, HTML) at login
 

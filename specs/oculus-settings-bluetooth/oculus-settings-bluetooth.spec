@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-bluetooth
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon settings-bluetooth (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-bluetooth
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-settings-bluetooth-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-settings-bluetooth-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -32,7 +32,7 @@ settings-bluetooth from the elementary OS Pantheon desktop, built from the Oculu
 fork of https://github.com/elementary/settings-bluetooth.
 
 %prep
-%autosetup -n oculus-settings-bluetooth-27.0-2
+%autosetup -n oculus-settings-bluetooth-27.0-3
 
 %build
 %meson 
@@ -53,6 +53,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- ci: release from a green main
+- test: cover the Bluetooth page and pairing agent; run tests in CI
+- ci: remove the jobs inherited from elementary
+
 * Sun Dec 06 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - Game controller pairing hints and a link to Game Controllers settings
 

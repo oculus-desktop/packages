@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-display
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon settings-display (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-display
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-settings-display-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-settings-display-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ settings-display from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/settings-display.
 
 %prep
-%autosetup -n oculus-settings-display-27.0-7
+%autosetup -n oculus-settings-display-27.0-8
 
 %build
 %meson 
@@ -56,6 +56,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- ci: release from a green main
+- test: cover the display model, views and pages against stand-in services; run tests in CI
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - Match the layout of the other tabbed settings pages
 

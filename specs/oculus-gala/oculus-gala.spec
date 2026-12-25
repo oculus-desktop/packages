@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        43%{?dist}
+Release:        44%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-43.tar.gz#/oculus-gala-27.0-43.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-44.tar.gz#/oculus-gala-27.0-44.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -66,7 +66,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-gala-27.0-43
+%autosetup -n oculus-gala-27.0-44
 
 %build
 %meson 
@@ -90,6 +90,10 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-44
+- ci: release from a green main
+- test: build and run the compositor tests in CI; cover colour handling
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-43
 - Do not crash when a layer-shell surface takes the keyboard before it has a size while a panel popover is open
 

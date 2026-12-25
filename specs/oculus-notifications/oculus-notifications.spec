@@ -4,11 +4,11 @@
 
 Name:           oculus-notifications
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Pantheon notifications (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-notifications
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-notifications-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-notifications-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ notifications from the elementary OS Pantheon desktop, built from the Oculus Des
 fork of https://github.com/elementary/notifications.
 
 %prep
-%autosetup -n oculus-notifications-27.0-3
+%autosetup -n oculus-notifications-27.0-4
 
 %build
 %meson 
@@ -57,6 +57,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- ci: release from a green main
+- test: cover the notification server and bubbles; run tests in CI
+
 * Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - Turning an app's Bubbles or Sounds off in Settings now works; earlier choices are kept
 

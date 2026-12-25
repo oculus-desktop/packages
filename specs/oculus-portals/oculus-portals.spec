@@ -4,11 +4,11 @@
 
 Name:           oculus-portals
 Version:        27.0
-Release:        12%{?dist}
+Release:        13%{?dist}
 Summary:        Pantheon portals (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-portals
-Source0:        %{url}/archive/refs/tags/27.0-12.tar.gz#/oculus-portals-27.0-12.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-13.tar.gz#/oculus-portals-27.0-13.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -39,7 +39,7 @@ portals from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/portals.
 
 %prep
-%autosetup -n oculus-portals-27.0-12
+%autosetup -n oculus-portals-27.0-13
 
 %build
 %meson 
@@ -79,6 +79,14 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
+- ci: release from a green main
+- test: cover the portal backends over D-Bus; run tests in CI
+- chore: merge upstream elementary/portals (feebeab4)
+- Release 9.0.0 (#210)
+- chore: merge upstream elementary/portals (c04fbc5f)
+- Metainfo: add 9.0.0 (#209)
+
 * Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
 - Follow Gala's unified D-Bus names (com.oculusdesktop.gala.*)
 

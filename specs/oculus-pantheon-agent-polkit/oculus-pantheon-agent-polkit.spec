@@ -4,11 +4,11 @@
 
 Name:           oculus-pantheon-agent-polkit
 Version:        27.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon pantheon-agent-polkit (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-pantheon-agent-polkit
-Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-pantheon-agent-polkit-27.0-5.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-pantheon-agent-polkit-27.0-6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ pantheon-agent-polkit from the elementary OS Pantheon desktop, built from the Oc
 fork of https://github.com/elementary/pantheon-agent-polkit.
 
 %prep
-%autosetup -n oculus-pantheon-agent-polkit-27.0-5
+%autosetup -n oculus-pantheon-agent-polkit-27.0-6
 
 %build
 %meson 
@@ -56,6 +56,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- ci: release from a green main
+- test: cover the authentication and keyring prompts; run tests in CI
+
 * Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - Accept the PIN in PolicyKit prompts, in local sessions only
 

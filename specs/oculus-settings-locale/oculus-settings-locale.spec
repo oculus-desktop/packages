@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-locale
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon settings-locale (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-locale
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-locale-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-settings-locale-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ settings-locale from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-locale.
 
 %prep
-%autosetup -n oculus-settings-locale-27.0-4
+%autosetup -n oculus-settings-locale-27.0-5
 
 %build
 %meson 
@@ -59,6 +59,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- ci: release from a green main
+- test: cover the locale manager and settings page; run tests in CI
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - Describe every settings page
 

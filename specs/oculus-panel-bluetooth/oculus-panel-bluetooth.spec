@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-bluetooth
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon panel-bluetooth (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-bluetooth
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-panel-bluetooth-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-panel-bluetooth-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -30,7 +30,7 @@ panel-bluetooth from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/panel-bluetooth.
 
 %prep
-%autosetup -n oculus-panel-bluetooth-27.0-2
+%autosetup -n oculus-panel-bluetooth-27.0-3
 
 %build
 %meson 
@@ -51,6 +51,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- ci: release from a green main
+- test: cover the Bluetooth indicator against fake BlueZ and obexd; run tests in CI
+
 * Fri Dec 11 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - Merge upstream elementary changes of 2026-12-11: release notes and translations
 

@@ -2,11 +2,11 @@
 # The Fonts app is not here: it ships as a Flatpak from the manifest in the same repository.
 Name:           oculus-fontsd
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Fonts for everyone on the computer
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-fonts
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-fonts-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-fonts-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -31,7 +31,7 @@ System service behind installing fonts for everyone with the Fonts app (com.ocul
 a font is being installed or removed.
 
 %prep
-%autosetup -n oculus-fonts-27.0-1
+%autosetup -n oculus-fonts-27.0-2
 
 %build
 %meson -Dapp=false -Ddaemon=true
@@ -55,5 +55,12 @@ a font is being installed or removed.
 %{_tmpfilesdir}/oculus-fonts.conf
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- ci: release from a green main
+- ci: run meson test on pushes and pull requests
+- fix: window controls follow the Appearance setting
+- fix: add a bug tracker URL so Feedback lists the app
+- fix: show which place is selected in the sidebar
+
 * Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - Install and uninstall fonts for everyone on the computer

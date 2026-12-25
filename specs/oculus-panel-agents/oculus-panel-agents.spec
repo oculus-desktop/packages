@@ -1,10 +1,10 @@
 Name:           oculus-panel-agents
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Wingpanel indicator for coding agents and their usage limits
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-agents
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-panel-agents-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-panel-agents-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -28,7 +28,7 @@ Shows in the panel while a coding agent is installed: each agent's usage limits,
 running sessions. Hidden when AI is turned off.
 
 %prep
-%autosetup -n oculus-panel-agents-27.0-3
+%autosetup -n oculus-panel-agents-27.0-4
 
 %build
 %meson
@@ -47,6 +47,10 @@ running sessions. Hidden when AI is turned off.
 %{_datadir}/metainfo/*.metainfo.xml
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- ci: release from a green main
+- test: cover usage limits, the default agent and running sessions; run tests in CI
+
 * Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - Shown while a coding agent is installed, with each agent's usage limits and the choice of default agent
 

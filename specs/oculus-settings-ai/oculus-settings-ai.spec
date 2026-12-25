@@ -1,10 +1,10 @@
 Name:           oculus-settings-ai
 Version:        27.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Oculus Desktop Settings, AI
 License:        GPL-2.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-ai
-Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-settings-ai-27.0-9.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-settings-ai-27.0-10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -28,7 +28,7 @@ The Settings page for AI: the switch for every AI feature, the models on this co
 installed, and the coding agents.
 
 %prep
-%autosetup -n oculus-settings-ai-27.0-9
+%autosetup -n oculus-settings-ai-27.0-10
 
 %build
 %meson
@@ -47,6 +47,10 @@ installed, and the coding agents.
 %{_datadir}/icons/hicolor/*/apps/com.oculusdesktop.settings.ai.*.svg
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- ci: release from a green main
+- test: cover every AI settings page against a fake model service; run tests in CI
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
 - Rename the page to AI, use the standard card lists, and give each page its own icon
 

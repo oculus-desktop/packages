@@ -4,11 +4,11 @@
 
 Name:           oculus-initial-setup
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Oculus Desktop first-boot setup (systemd-homed accounts)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-initial-setup
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-initial-setup-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-initial-setup-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -49,7 +49,7 @@ First-boot setup for Oculus Desktop, a downstream fork of elementary/initial-set
 first user account with systemd-homed through a small root helper started via pkexec.
 
 %prep
-%autosetup -n oculus-initial-setup-27.0-7
+%autosetup -n oculus-initial-setup-27.0-8
 
 %build
 %meson
@@ -91,6 +91,10 @@ first user account with systemd-homed through a small root helper started via pk
 %{_datadir}/wayland-sessions/oculus-initial-setup.desktop
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- ci: release from a green main
+- test: cover the setup pages and account creation; compile-check the helper; run tests in CI
+
 * Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - New homes are Btrfs subvolumes on an encrypted disk
 

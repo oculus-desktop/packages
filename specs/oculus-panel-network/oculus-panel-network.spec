@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-network
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon panel-network (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-network
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-panel-network-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-panel-network-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -36,7 +36,7 @@ panel-network from the elementary OS Pantheon desktop, built from the Oculus Des
 fork of https://github.com/elementary/panel-network.
 
 %prep
-%autosetup -n oculus-panel-network-27.0-7
+%autosetup -n oculus-panel-network-27.0-8
 
 %build
 %meson 
@@ -57,6 +57,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- ci: release from a green main
+- test: cover rfkill, Tailscale and panel icon states; run tests in CI
+
 * Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - Remove an unplugged adapter from the network menu
 

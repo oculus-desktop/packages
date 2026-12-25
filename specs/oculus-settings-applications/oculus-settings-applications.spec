@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-applications
 Version:        27.0
-Release:        11%{?dist}
+Release:        12%{?dist}
 Summary:        Pantheon settings-applications (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-applications
-Source0:        %{url}/archive/refs/tags/27.0-11.tar.gz#/oculus-settings-applications-27.0-11.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-12.tar.gz#/oculus-settings-applications-27.0-12.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ settings-applications from the elementary OS Pantheon desktop, built from the Oc
 fork of https://github.com/elementary/settings-applications.
 
 %prep
-%autosetup -n oculus-settings-applications-27.0-11
+%autosetup -n oculus-settings-applications-27.0-12
 
 %build
 %meson 
@@ -59,6 +59,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
+- ci: release from a green main
+- test: cover the Startup and Defaults pages and graphics choices; run tests in CI
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
 - Describe every settings page
 

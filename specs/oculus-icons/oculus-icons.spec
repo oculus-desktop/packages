@@ -5,11 +5,11 @@
 %global debug_package %{nil}
 Name:           oculus-icons
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon icons (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-icons
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-icons-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-icons-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -29,7 +29,7 @@ icons from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/icons.
 
 %prep
-%autosetup -n oculus-icons-27.0-7
+%autosetup -n oculus-icons-27.0-8
 
 %build
 %meson 
@@ -56,6 +56,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- ci: release from a green main
+- ci: run tests on pushes and pull requests
+
 * Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - Add app icons for the eight coding agents
 

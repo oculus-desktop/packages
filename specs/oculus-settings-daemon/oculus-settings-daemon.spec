@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-daemon
 Version:        27.0
-Release:        26%{?dist}
+Release:        27%{?dist}
 Summary:        Pantheon settings-daemon (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-daemon
-Source0:        %{url}/archive/refs/tags/27.0-26.tar.gz#/oculus-settings-daemon-27.0-26.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-27.tar.gz#/oculus-settings-daemon-27.0-27.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -42,7 +42,7 @@ settings-daemon from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-daemon.
 
 %prep
-%autosetup -n oculus-settings-daemon-27.0-26
+%autosetup -n oculus-settings-daemon-27.0-27
 
 %build
 %meson 
@@ -61,6 +61,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-27
+- ci: release from a green main
+- ci: run tests with meson test on pushes and merges to main
+
 * Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-26
 - Give Quadra the GPU choice when a link starts it
 

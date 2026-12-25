@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-nightlight
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon panel-nightlight (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-nightlight
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-panel-nightlight-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-panel-nightlight-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -30,7 +30,7 @@ panel-nightlight from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/panel-nightlight.
 
 %prep
-%autosetup -n oculus-panel-nightlight-27.0-2
+%autosetup -n oculus-panel-nightlight-27.0-3
 
 %build
 %meson 
@@ -51,6 +51,28 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- ci: release from a green main
+- test: cover the indicator and popover against a fake colour service; run tests in CI
+- ci: remove the jobs inherited from elementary
+- chore: merge upstream elementary/panel-nightlight main (13c1e311)
+- Translated using Weblate (Chinese (Traditional Han script) (zh_TW))
+- Translated using Weblate (Chinese (Simplified Han script) (zh_CN))
+- Translated using Weblate (Uzbek)
+- Translated using Weblate (Ukrainian)
+- Translated using Weblate (Turkish)
+- Translated using Weblate (Silesian)
+- Translated using Weblate (Swedish)
+- Translated using Weblate (Serbian)
+- Translated using Weblate (Slovak)
+- Translated using Weblate (Russian)
+- Translated using Weblate (Portuguese (Brazil))
+- Translated using Weblate (Portuguese)
+- Translated using Weblate (Polish)
+- Translated using Weblate (Occitan)
+- Translated using Weblate (Dutch)
+- Translated using Weblate (Norwegian Bokmål (nb))
+
 * Fri Dec 11 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - Merge upstream elementary changes of 2026-12-11: release notes and translations
 
