@@ -189,14 +189,15 @@ for n, pk in lanes.items():
 """)
     for p in pk:
         env = f"        env:\n{ANDROID_ENV}" if p == "android" else ""
+        step = "b-" + p.replace(".", "-")   # a step id takes no dot, a package name may
         w(f"""      - name: {p}
-        id: b-{p}
+        id: {step}
         if: ${{{{ success() && (!contains(fromJSON(needs.plan.outputs.skip), '{p}') || contains(steps.verify.outputs.missing, ' {p} ')) }}}}
         run: scripts/lane.sh build {p}
 {env}""")
         if p in CHECKPOINT and p != pk[-1]:
             w(f"""      - name: Save progress after {p}
-        if: ${{{{ steps.b-{p}.outcome == 'success' }}}}
+        if: ${{{{ steps.{step}.outcome == 'success' }}}}
         uses: actions/cache/save@v4
         with:
           path: lane/state

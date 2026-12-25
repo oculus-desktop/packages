@@ -1910,7 +1910,7 @@ jobs:
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-cbor-smol') || contains(steps.verify.outputs.missing, ' rust-cbor-smol ')) }}
         run: scripts/lane.sh build rust-cbor-smol
       - name: rust-poly1305_0.9
-        id: b-rust-poly1305_0.9
+        id: b-rust-poly1305_0-9
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-poly1305_0.9') || contains(steps.verify.outputs.missing, ' rust-poly1305_0.9 ')) }}
         run: scripts/lane.sh build rust-poly1305_0.9
       - name: rust-chacha20poly1305
@@ -1934,7 +1934,7 @@ jobs:
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-iso7816') || contains(steps.verify.outputs.missing, ' rust-iso7816 ')) }}
         run: scripts/lane.sh build rust-iso7816
       - name: rust-serde-indexed0.1
-        id: b-rust-serde-indexed0.1
+        id: b-rust-serde-indexed0-1
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-serde-indexed0.1') || contains(steps.verify.outputs.missing, ' rust-serde-indexed0.1 ')) }}
         run: scripts/lane.sh build rust-serde-indexed0.1
       - name: rust-ctap-types
