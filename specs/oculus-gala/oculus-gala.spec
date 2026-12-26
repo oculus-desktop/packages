@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        47%{?dist}
+Release:        48%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-47.tar.gz#/oculus-gala-27.0-47.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-48.tar.gz#/oculus-gala-27.0-48.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -66,7 +66,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-gala-27.0-47
+%autosetup -n oculus-gala-27.0-48
 
 %build
 %meson 
@@ -90,6 +90,10 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-48
+- DesktopIntegration: a window's picture, and closing it, for the panel plugins service alone
+- feat: let a layer surface attach itself to the top panel
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-47
 - fix: bind the last-workspace shortcuts under names Mutter does not own
 
