@@ -39,7 +39,7 @@ settings-power	9.0.0	27.0-10
 settings-keyboard	9.0.0	27.0-17
 settings-applications	8.3.1	27.0-15
 settings-bluetooth	8.0.1	27.0-5
-settings-mouse-touchpad	9.0.0	27.0-6
+settings-mouse-touchpad	9.0.0	27.0-7
 settings-security-privacy	8.0.3	27.0-14
 settings-locale	8.0.4	27.0-6
 settings-datetime	9.0.0	27.0-9
@@ -56,7 +56,7 @@ settings-onlineaccounts	8.0.2	27.0-7
 settings-printers	8.0.2	27.0-5
 settings-sharing	8.0.3	27.0-5
 settings-wacom	9.0.0	27.0-4
-settings-gamepad	27.0	27.0-4
+settings-gamepad	27.0	27.0-5
 settings-vr	27.0	27.0-1
 monitor	8.0.1	27.0-5
 contractor	9.0.0	27.0-8
@@ -78,7 +78,7 @@ fontsd	27.0	27.0-3	fonts
 afterimage	27.0	27.0-8
 panel-dictation	27.0	27.0-3
 marble	27.0	27.0-8
-models	27.0	27.0-15
+models	27.0	27.0-16
 settings-ai	27.0	27.0-13
 settings-pairing	27.0	27.0-4
 panel-models	27.0	27.0-4
