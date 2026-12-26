@@ -10,6 +10,7 @@ License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-installer
 Source0:        %{url}/archive/refs/tags/27.0-14.tar.gz#/oculus-installer-27.0-14.tar.gz
 
+BuildRequires:  dbus-daemon
 BuildRequires:  meson
 BuildRequires:  gcc
 BuildRequires:  vala

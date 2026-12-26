@@ -7,6 +7,7 @@ License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-disks
 Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-settings-disks-27.0-10.tar.gz
 
+BuildRequires:  dbus-daemon
 BuildRequires:  polkit-devel
 BuildRequires:  meson
 BuildRequires:  gcc
