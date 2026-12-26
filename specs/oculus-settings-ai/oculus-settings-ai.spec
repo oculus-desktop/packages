@@ -6,6 +6,7 @@ License:        GPL-2.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-ai
 Source0:        %{url}/archive/refs/tags/27.0-13.tar.gz#/oculus-settings-ai-27.0-13.tar.gz
 
+BuildRequires:  dbus-daemon
 BuildRequires:  meson
 BuildRequires:  gcc
 BuildRequires:  vala
