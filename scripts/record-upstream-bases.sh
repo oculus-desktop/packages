@@ -10,7 +10,7 @@ out=upstream-bases.tsv
 # Components built from an upstream maintenance branch; against the default branch they would show an old fork point
 declare -A BRANCH=([granite]=granite-7 [granite6]=master)
 # Repos derived from upstream that GitHub does not know as forks (no parent, and no cross-repository compare)
-declare -A UNLINKED=([feedback]=elementary/feedback)
+declare -A UNLINKED=([feedback]=elementary/feedback [online-accounts]=GNOME/gnome-online-accounts)
 printf 'component\tfork tag\tupstream repo\tupstream base commit\tcommit date\n' > "$out.new"
 while IFS=$'\t' read -r name ver tag repo; do
   [ -n "$name" ] || continue

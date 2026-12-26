@@ -429,10 +429,10 @@ jobs:
         id: b-mutter
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'mutter') || contains(steps.verify.outputs.missing, ' mutter ')) }}
         run: scripts/lane.sh build mutter
-      - name: gnome-online-accounts
-        id: b-gnome-online-accounts
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'gnome-online-accounts') || contains(steps.verify.outputs.missing, ' gnome-online-accounts ')) }}
-        run: scripts/lane.sh build gnome-online-accounts
+      - name: online-accounts
+        id: b-online-accounts
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'online-accounts') || contains(steps.verify.outputs.missing, ' online-accounts ')) }}
+        run: scripts/lane.sh build online-accounts
       - name: gvfs
         id: b-gvfs
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'gvfs') || contains(steps.verify.outputs.missing, ' gvfs ')) }}
