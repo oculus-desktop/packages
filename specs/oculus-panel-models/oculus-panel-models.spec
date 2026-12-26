@@ -1,10 +1,10 @@
 Name:           oculus-panel-models
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Wingpanel indicator for the local AI model in memory
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-models
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-panel-models-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-panel-models-27.0-5.tar.gz
 
 BuildRequires:  dbus-daemon
 BuildRequires:  meson
@@ -25,7 +25,7 @@ BuildRequires:  pkgconfig(wingpanel-9)
 Shows in the panel while the model service has a model loaded, and where it runs. Hidden when AI is turned off.
 
 %prep
-%autosetup -n oculus-panel-models-27.0-4
+%autosetup -n oculus-panel-models-27.0-5
 
 %build
 %meson
@@ -44,6 +44,9 @@ Shows in the panel while the model service has a model loaded, and where it runs
 %{_datadir}/metainfo/*.metainfo.xml
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- test: own a private GTestDBus in the indicator test
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - test: use the GTestUtils assertions instead of plain assert()
 

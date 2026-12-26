@@ -4,11 +4,11 @@
 
 Name:           oculus-settings
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-settings-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-settings-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -49,7 +49,7 @@ Requires:       oculus-switchboard%{?_isa} = %{version}-%{release}
 Headers, Vala bindings and pkg-config file for writing settings plugs and hosts.
 
 %prep
-%autosetup -n oculus-settings-27.0-7
+%autosetup -n oculus-settings-27.0-8
 
 %build
 %meson -Dexample=false
@@ -88,6 +88,9 @@ mkdir -p %{buildroot}%{_libdir}/switchboard-3
 %{_datadir}/vala/vapi/switchboard-3.deps
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- test: use a GLib fixture for the GNOME settings tests
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - test: give each test program a GTestDBus bus of its own
 - test: use GLib's test assertions

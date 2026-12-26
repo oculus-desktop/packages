@@ -4,11 +4,11 @@
 
 Name:           oculus-pantheon-agent-polkit
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon pantheon-agent-polkit (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-pantheon-agent-polkit
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-pantheon-agent-polkit-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-pantheon-agent-polkit-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ pantheon-agent-polkit from the elementary OS Pantheon desktop, built from the Oc
 fork of https://github.com/elementary/pantheon-agent-polkit.
 
 %prep
-%autosetup -n oculus-pantheon-agent-polkit-27.0-7
+%autosetup -n oculus-pantheon-agent-polkit-27.0-8
 
 %build
 %meson 
@@ -56,6 +56,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- test: use GLib fixtures and a private GTestDBus
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - fix: report a cancelled keyring prompt as cancelled, and answer a second ask
 - fix: disconnect the shake handler from the animation

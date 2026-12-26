@@ -5,8 +5,8 @@ wingpanel	9.0.0	27.0-17
 dock	9.0.0	27.0-14
 greeter	8.1.2	27.0-18
 session-settings	8.1.0	27.0-11
-settings-daemon	9.0.0	27.0-29
-settings	9.0.0	27.0-7
+settings-daemon	9.0.0	27.0-30
+settings	9.0.0	27.0-8
 applications-menu	8.0.4	27.0-13
 files	7.3.4	27.0-17
 terminal	8.1.1	27.0-16
@@ -15,11 +15,11 @@ icons	9.0.0	27.0-8
 sound-theme	1.1.0	27.0-2
 wallpapers	8.0.0	27.0-2
 default-settings	8.1.1	27.0-8
-pantheon-agent-polkit	8.1.0	27.0-7
+pantheon-agent-polkit	8.1.0	27.0-8
 portals	8.3.0	27.0-15
 notifications	8.1.2	27.0-6
 quick-settings	1.4.0	27.0-13
-onboarding	8.1.0	27.0-8
+onboarding	8.1.0	27.0-9
 panel-bluetooth	9.0.0	27.0-3
 panel-datetime	9.0.0	27.0-7
 panel-keyboard	9.0.0	27.0-6
@@ -32,7 +32,7 @@ panel-sound	9.0.0	27.0-9
 settings-desktop	9.0.0	27.0-8
 settings-display	9.0.0	27.0-12
 settings-network	8.2.0	27.0-12
-settings-sound	8.0.3	27.0-8
+settings-sound	8.0.3	27.0-9
 settings-system	8.2.3	27.0-16
 settings-useraccounts	9.0.0	27.0-13
 settings-power	9.0.0	27.0-11
@@ -41,7 +41,7 @@ settings-applications	8.3.1	27.0-15
 settings-bluetooth	8.0.1	27.0-5
 settings-mouse-touchpad	9.0.0	27.0-7
 settings-security-privacy	8.0.3	27.0-14
-settings-locale	8.0.4	27.0-6
+settings-locale	8.0.4	27.0-7
 settings-datetime	9.0.0	27.0-9
 bluetooth-daemon	8.0.0	27.0-6
 granite9	9.0.0	9.0.0-oculus.2	granite
@@ -58,12 +58,12 @@ settings-sharing	8.0.3	27.0-5
 settings-wacom	9.0.0	27.0-4
 settings-gamepad	27.0	27.0-5
 settings-vr	27.0	27.0-1
-monitor	8.0.1	27.0-5
+monitor	8.0.1	27.0-6
 contractor	9.0.0	27.0-9
 shortcut-overlay	8.1.0	27.0-6
 feedback	9.0.0	27.0-9
 tailscale	27.0	27.0-9
-activity	27.0	27.0-4
+activity	27.0	27.0-5
 link	27.0	27.0-3
 family	27.0	27.0-14
 pairing	27.0	27.0-4
@@ -81,7 +81,7 @@ marble	27.0	27.0-8
 models	27.0	27.0-16
 settings-ai	27.0	27.0-13
 settings-pairing	27.0	27.0-4
-panel-models	27.0	27.0-4
+panel-models	27.0	27.0-5
 panel-agents	27.0	27.0-6
 agent	27.0	27.0-9
 debuginfod	27.0	27.0-4
