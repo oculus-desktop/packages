@@ -4,11 +4,11 @@
 
 Name:           oculus-contractor
 Version:        27.0
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Pantheon contractor (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-contractor
-Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-contractor-27.0-8.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-contractor-27.0-9.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -30,7 +30,7 @@ contractor from the elementary OS Pantheon desktop, built from the Oculus Deskto
 fork of https://github.com/elementary/contractor.
 
 %prep
-%autosetup -n oculus-contractor-27.0-8
+%autosetup -n oculus-contractor-27.0-9
 
 %build
 %meson 
@@ -71,6 +71,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+- test: use GLib fixtures and a private test bus
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
 - test: use the GTestUtils assertions instead of plain assert()
 
