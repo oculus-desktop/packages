@@ -4,11 +4,11 @@
 
 Name:           oculus-notifications
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon notifications (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-notifications
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-notifications-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-notifications-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ notifications from the elementary OS Pantheon desktop, built from the Oculus Des
 fork of https://github.com/elementary/notifications.
 
 %prep
-%autosetup -n oculus-notifications-27.0-6
+%autosetup -n oculus-notifications-27.0-7
 
 %build
 %meson 
@@ -57,6 +57,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- test: a server fixture and a private bus
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
 - test: use the GTestUtils assertions instead of plain assert()
 
