@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-sound
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon settings-sound (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-sound
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-settings-sound-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-settings-sound-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -39,7 +39,7 @@ settings-sound from the elementary OS Pantheon desktop, built from the Oculus De
 fork of https://github.com/elementary/settings-sound.
 
 %prep
-%autosetup -n oculus-settings-sound-27.0-7
+%autosetup -n oculus-settings-sound-27.0-8
 
 %build
 %meson 
@@ -60,6 +60,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- fix: follow the speakers of the output, and do not send back mute changes
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - test: run on a GTestDBus bus of each test's own, with a stand-in portal
 - test: cover the panels and the sound manager; fix four bugs they found

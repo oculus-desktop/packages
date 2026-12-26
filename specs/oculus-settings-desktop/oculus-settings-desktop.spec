@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-desktop
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon settings-desktop (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-desktop
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-settings-desktop-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-settings-desktop-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -33,7 +33,7 @@ settings-desktop from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/settings-desktop.
 
 %prep
-%autosetup -n oculus-settings-desktop-27.0-7
+%autosetup -n oculus-settings-desktop-27.0-8
 
 %build
 %meson 
@@ -52,6 +52,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- test: use the GTestUtils assertions instead of plain assert()
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - dock: leave keys alone when a radio is unticked; wallpaper: import only the chosen files
 

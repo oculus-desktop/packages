@@ -4,11 +4,11 @@
 
 Name:           oculus-initial-setup
 Version:        27.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Oculus Desktop first-boot setup (systemd-homed accounts)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-initial-setup
-Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-initial-setup-27.0-9.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-initial-setup-27.0-10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -49,7 +49,7 @@ First-boot setup for Oculus Desktop, a downstream fork of elementary/initial-set
 first user account with systemd-homed through a small root helper started via pkexec.
 
 %prep
-%autosetup -n oculus-initial-setup-27.0-9
+%autosetup -n oculus-initial-setup-27.0-10
 
 %build
 %meson
@@ -91,6 +91,9 @@ first user account with systemd-homed through a small root helper started via pk
 %{_datadir}/wayland-sessions/oculus-initial-setup.desktop
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- test: use the GTestUtils assertions instead of plain assert()
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
 - fix: build the Secure Boot page without a status file
 

@@ -4,11 +4,11 @@
 
 Name:           oculus-files
 Version:        27.0
-Release:        15%{?dist}
+Release:        16%{?dist}
 Summary:        Pantheon files (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-files
-Source0:        %{url}/archive/refs/tags/27.0-15.tar.gz#/oculus-files-27.0-15.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-16.tar.gz#/oculus-files-27.0-16.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -55,7 +55,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-files-27.0-15
+%autosetup -n oculus-files-27.0-16
 
 %build
 %meson 
@@ -80,6 +80,11 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-16
+- fix: folder counts and events, sidebar keys, path bar after search, double rename
+- test: accept a folder's size in kB when waiting for it
+- Test the windows and dialogs, and fix what the tests found
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-15
 - fix: file conflict dialog crashed when closed early and could not tell file types
 

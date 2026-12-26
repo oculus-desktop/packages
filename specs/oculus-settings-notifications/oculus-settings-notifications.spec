@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-notifications
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon settings-notifications (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-notifications
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-settings-notifications-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-settings-notifications-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -34,7 +34,7 @@ settings-notifications from the elementary OS Pantheon desktop, built from the O
 fork of https://github.com/elementary/settings-notifications.
 
 %prep
-%autosetup -n oculus-settings-notifications-27.0-6
+%autosetup -n oculus-settings-notifications-27.0-7
 
 %build
 %meson 
@@ -56,6 +56,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- test: use the GTestUtils assertions instead of plain assert()
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
 - ci: release from a green main
 - test: cover the notifications panel; run tests in CI

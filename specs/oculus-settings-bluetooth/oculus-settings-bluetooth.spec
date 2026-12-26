@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-bluetooth
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Pantheon settings-bluetooth (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-bluetooth
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-settings-bluetooth-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-settings-bluetooth-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -32,7 +32,7 @@ settings-bluetooth from the elementary OS Pantheon desktop, built from the Oculu
 fork of https://github.com/elementary/settings-bluetooth.
 
 %prep
-%autosetup -n oculus-settings-bluetooth-27.0-4
+%autosetup -n oculus-settings-bluetooth-27.0-5
 
 %build
 %meson 
@@ -53,6 +53,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- test: use the GTestUtils assertions instead of plain assert()
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - fix: answer BlueZ when it cancels a pairing request
 - fix: stop an answered pairing dialog from listening to its device
