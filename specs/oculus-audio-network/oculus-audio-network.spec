@@ -7,6 +7,14 @@ License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-audio-network
 Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-audio-network-27.0-6.tar.gz
 
+# The tests run against a private session bus and sound server; without these they are skipped. The cast test also
+# needs the MIME database to tell that a cover is a picture
+BuildRequires:  dbus-daemon
+BuildRequires:  openssl
+BuildRequires:  pipewire
+BuildRequires:  pipewire-pulseaudio
+BuildRequires:  shared-mime-info
+BuildRequires:  wireplumber
 BuildRequires:  meson
 BuildRequires:  gcc
 BuildRequires:  vala
