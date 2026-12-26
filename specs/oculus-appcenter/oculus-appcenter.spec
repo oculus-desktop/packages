@@ -3,11 +3,11 @@
 
 Name:           oculus-appcenter
 Version:        27.0
-Release:        19%{?dist}
+Release:        20%{?dist}
 Summary:        Software, the Oculus Desktop app store (Pantheon AppCenter fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
-Source0:        %{url}/archive/refs/tags/27.0-19.tar.gz#/oculus-appcenter-27.0-19.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-20.tar.gz#/oculus-appcenter-27.0-20.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -41,7 +41,7 @@ from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/appcenter.
 
 %prep
-%autosetup -n oculus-appcenter-27.0-19
+%autosetup -n oculus-appcenter-27.0-20
 
 %build
 %meson -Dcurated=true -Dpayments=false -Druntime_name=com.oculusdesktop.Platform
@@ -64,6 +64,12 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-20
+- fix: set the progress label from the main thread
+- feat: show panel plugins as a catalog with screenshots, categories, sorting and a page per plugin
+- test: the panel plugins page against a stand-in omarchy; put a switch back when its change fails
+- feat: add panel plugins
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-19
 - test: move shared setup into fixtures
 
