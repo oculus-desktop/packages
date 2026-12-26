@@ -4,11 +4,11 @@
 
 Name:           oculus-files
 Version:        27.0
-Release:        17%{?dist}
+Release:        18%{?dist}
 Summary:        Pantheon files (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-files
-Source0:        %{url}/archive/refs/tags/27.0-17.tar.gz#/oculus-files-27.0-17.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-18.tar.gz#/oculus-files-27.0-18.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -55,7 +55,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-files-27.0-17
+%autosetup -n oculus-files-27.0-18
 
 %build
 %meson 
@@ -80,6 +80,10 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-18
+- fix: a view's timers could crash after its window closed
+- fix: tabs for several folders open in the order they were given
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-17
 - test: move shared setup into GLib fixtures, on a private test bus
 
