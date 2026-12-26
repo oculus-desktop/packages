@@ -4,11 +4,11 @@
 
 Name:           oculus-bluetooth-daemon
 Version:        27.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon bluetooth-daemon (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-bluetooth-daemon
-Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-bluetooth-daemon-27.0-5.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-bluetooth-daemon-27.0-6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -28,7 +28,7 @@ bluetooth-daemon from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/bluetooth-daemon.
 
 %prep
-%autosetup -n oculus-bluetooth-daemon-27.0-5
+%autosetup -n oculus-bluetooth-daemon-27.0-6
 
 %build
 %meson 
@@ -47,6 +47,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- tests: use GLib fixtures and a bus for each case
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - fix: explain a refused send session; ignore radio changes before BlueZ is read
 
