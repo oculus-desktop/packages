@@ -20,6 +20,7 @@ Source1:        https://dl.google.com/android/repository/build-tools_r35_linux.z
 Source2:        https://dl.google.com/android/repository/platform-33-ext3_r03.zip
 ExclusiveArch:  x86_64
 
+BuildRequires:  dbus-daemon
 BuildRequires:  meson
 BuildRequires:  systemd-rpm-macros
 BuildRequires:  gcc

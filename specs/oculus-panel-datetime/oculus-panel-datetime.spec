@@ -10,6 +10,7 @@ License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-datetime
 Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-panel-datetime-27.0-7.tar.gz
 
+BuildRequires:  dbus-daemon
 BuildRequires:  meson
 BuildRequires:  gcc
 BuildRequires:  vala
