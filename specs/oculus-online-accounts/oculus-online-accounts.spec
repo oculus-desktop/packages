@@ -8,14 +8,14 @@
 %global libsoup_version 3.0
 
 Name:		oculus-online-accounts
-Version:	27.0
-Release:	1%{?dist}
+Version:        27.0
+Release:	2%{?dist}
 Summary:	Online Accounts (Oculus Desktop fork of GNOME Online Accounts)
 
 # Sources are LGPL-2.0-or-later, icons are CC-BY-SA-4.0.
 License:	LGPL-2.0-or-later AND CC-BY-SA-4.0
 URL:		https://github.com/oculus-desktop/oculus-online-accounts
-Source0:	%{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-online-accounts-27.0-1.tar.gz
+Source0:	%{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-online-accounts-27.0-2.tar.gz
 
 # It takes the place of Fedora's packages, under the names other packages ask for
 Provides:	gnome-online-accounts = %{upstream_version}-%{release}
@@ -92,7 +92,7 @@ The %{name}-devel package contains libraries and header files for
 developing applications that use %{name}.
 
 %prep
-%autosetup -n oculus-online-accounts-27.0-1
+%autosetup -n oculus-online-accounts-27.0-2
 
 %build
 %meson \
@@ -164,6 +164,28 @@ desktop-file-validate %{buildroot}/%{_datadir}/applications/org.gnome.OnlineAcco
 %{_datadir}/vala/
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- chore: merge upstream GNOME/gnome-online-accounts (40babfd5)
+- Update Azerbaijani translation
+- Update Slovak translation
+- Update Slovak translation
+- Update Catalan (Valencian) translation
+- Update Catalan (Valencian) translation
+- Update Catalan (Valencian) translation
+- Update Indonesian translation
+- Add Maori translation
+- Add Azerbaijani translation
+- Update Chinese (Taiwan) translation
+- Replace some obsolete wiki.gnome.org URIs
+- Update Karbi translation
+- Update Finnish translation
+- Update Chinese (China) translation
+- Update Italian translation
+- Update Belarusian translation
+- Add Norwegian Nynorsk translation
+- Update Thai translation
+- Add Lao translation
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - Oculus Desktop's fork of GNOME Online Accounts 3.58.1, replacing the rebuild: Oculus Desktop accounts, which give
   each app a token of its own

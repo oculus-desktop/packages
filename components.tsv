@@ -1,7 +1,7 @@
 granite	7.9.0	7.9.0-oculus.1
 pantheon-wayland	9.0.0	9.0.0-oculus.1
 gala	9.0.0	27.0-48
-wingpanel	9.0.0	27.0-17
+wingpanel	9.0.0	27.0-18
 dock	9.0.0	27.0-15
 greeter	8.1.2	27.0-19
 session-settings	8.1.0	27.0-11
@@ -18,7 +18,7 @@ default-settings	8.1.1	27.0-8
 pantheon-agent-polkit	8.1.0	27.0-8
 portals	8.3.0	27.0-16
 notifications	8.1.2	27.0-7
-quick-settings	1.4.0	27.0-14
+quick-settings	1.4.0	27.0-15
 onboarding	8.1.0	27.0-9
 panel-bluetooth	9.0.0	27.0-3
 panel-datetime	9.0.0	27.0-8
@@ -59,7 +59,7 @@ settings-sharing	8.0.3	27.0-6
 settings-wacom	9.0.0	27.0-5
 settings-gamepad	27.0	27.0-5
 settings-vr	27.0	27.0-1
-monitor	8.0.1	27.0-6
+monitor	8.0.1	27.0-7
 contractor	9.0.0	27.0-9
 shortcut-overlay	8.1.0	27.0-7
 feedback	9.0.0	27.0-9
@@ -87,4 +87,4 @@ panel-agents	27.0	27.0-6
 agent	27.0	27.0-10
 debuginfod	27.0	27.0-5
 home-migrate	27.0	27.0-4
-online-accounts	27.0	27.0-1
+online-accounts	27.0	27.0-2

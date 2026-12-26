@@ -4,11 +4,11 @@
 
 Name:           oculus-wingpanel
 Version:        27.0
-Release:        17%{?dist}
+Release:        18%{?dist}
 Summary:        Pantheon wingpanel (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-wingpanel
-Source0:        %{url}/archive/refs/tags/27.0-17.tar.gz#/oculus-wingpanel-27.0-17.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-18.tar.gz#/oculus-wingpanel-27.0-18.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -49,7 +49,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-wingpanel-27.0-17
+%autosetup -n oculus-wingpanel-27.0-18
 
 %build
 %meson -Dexample=false
@@ -75,6 +75,9 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-18
+- fix: don't ask an empty indicator bar for 0 children per line
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-17
 - test: give the panel and window cases GLib fixtures
 
