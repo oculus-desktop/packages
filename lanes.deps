@@ -56,6 +56,7 @@ panel-network: desktop-file-utils glib2 granite wingpanel
 panel-dictation: glib2 granite wingpanel
 panel-nightlight: desktop-file-utils glib2 granite wingpanel
 panel-notifications: desktop-file-utils glib2 granite marble wingpanel
+panel-omarchy: glib2 granite wingpanel
 panel-power: desktop-file-utils devices glib2 granite wingpanel
 panel-sni: desktop-file-utils glib2 granite wingpanel
 panel-sound: desktop-file-utils glib2 granite wingpanel

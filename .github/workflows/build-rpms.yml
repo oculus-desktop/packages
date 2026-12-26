@@ -1546,6 +1546,10 @@ jobs:
         id: b-panel-notifications
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'panel-notifications') || contains(steps.verify.outputs.missing, ' panel-notifications ')) }}
         run: scripts/lane.sh build panel-notifications
+      - name: panel-omarchy
+        id: b-panel-omarchy
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'panel-omarchy') || contains(steps.verify.outputs.missing, ' panel-omarchy ')) }}
+        run: scripts/lane.sh build panel-omarchy
       - name: panel-power
         id: b-panel-power
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'panel-power') || contains(steps.verify.outputs.missing, ' panel-power ')) }}

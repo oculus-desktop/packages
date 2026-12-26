@@ -76,6 +76,7 @@ panel-network
 panel-dictation
 panel-nightlight
 panel-notifications
+panel-omarchy
 panel-power
 panel-sni
 panel-sound

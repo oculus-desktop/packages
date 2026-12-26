@@ -28,6 +28,7 @@ panel-network	27.0-5	elementary/panel-network	ec0aea42b751288980cee3ac423cfe26df
 panel-nightlight	27.0-2	elementary/panel-nightlight	502728863e832623b8ec6e339e62e14acd70fb8b	2026-12-10
 panel-notifications	27.0-5	elementary/panel-notifications	e234ecc5138fff0ee591b3694adaf0382769285f	2026-12-19
 panel-power	27.0-3	elementary/panel-power	eb6db25f149bdc86638122ba3196e3bf6e52c688	2026-12-09
+panel-omarchy	0.1.0	-	-	-
 panel-sni	0.1.1	-	-	-
 panel-sound	27.0-5	elementary/panel-sound	8cedd76b05b79408efbb58510f78b2d9e4ba5599	2026-12-18
 settings-desktop	27.0-4	elementary/settings-desktop	b7aad227b94436f5f40c18e9c692df2e3452a6b5	2026-12-13
