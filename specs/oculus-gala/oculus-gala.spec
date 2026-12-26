@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        46%{?dist}
+Release:        47%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-46.tar.gz#/oculus-gala-27.0-46.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-47.tar.gz#/oculus-gala-27.0-47.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -66,7 +66,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-gala-27.0-46
+%autosetup -n oculus-gala-27.0-47
 
 %build
 %meson 
@@ -90,6 +90,9 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-47
+- fix: bind the last-workspace shortcuts under names Mutter does not own
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-46
 - fix: report the screensaver active when input cuts the lock animation short
 

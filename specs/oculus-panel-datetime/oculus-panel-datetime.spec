@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-datetime
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon panel-datetime (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-datetime
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-panel-datetime-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-panel-datetime-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -43,7 +43,7 @@ panel-datetime from the elementary OS Pantheon desktop, built from the Oculus De
 fork of https://github.com/elementary/panel-datetime.
 
 %prep
-%autosetup -n oculus-panel-datetime-27.0-6
+%autosetup -n oculus-panel-datetime-27.0-7
 
 %build
 %meson 
@@ -67,6 +67,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- fix: load the radar in the first minutes after boot
+- fix: the calendar's last day, dots on every covered day, date iteration
+- test: cover the clock, calendar and weather views; fix the calendar faults the tests found
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
 - ci: release from a green main
 - ci: run tests on pushes to main and pull requests
