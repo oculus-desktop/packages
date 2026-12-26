@@ -1,5 +1,5 @@
 component	fork tag	upstream repo	upstream base commit	commit date
-granite	7.9.0-oculus.1	elementary/granite	8dc2b718f4c8ee7aec87c69a66bc68c3faf820e2	2026-12-13
+granite	7.9.0-oculus.2	elementary/granite	8dc2b718f4c8ee7aec87c69a66bc68c3faf820e2	2026-12-13
 pantheon-wayland	9.0.0-oculus.1	elementary/pantheon-wayland	07aba22def28f9fa9d1d862fd7b06976b130d722	2026-12-19
 gala	27.0-27	elementary/gala	96b6801e4af7cfd779ee5eb9e3e2106ea443e6f3	2026-12-15
 wingpanel	27.0-13	elementary/wingpanel	c13729dac9bccfefcca4738b5e3a54da58a3506b	2026-12-23
@@ -46,7 +46,7 @@ settings-security-privacy	27.0-8	elementary/settings-security-privacy	503bc5702d
 settings-locale	27.0-2	elementary/settings-locale	12cfadbddc7a4886a58c4be33a77bb9310e7ec4d	2026-12-08
 settings-datetime	27.0-4	elementary/settings-datetime	4c8b24665f3b3e6fadd8bbb818f2313eadb84454	2026-12-10
 bluetooth-daemon	27.0-3	elementary/bluetooth-daemon	b08a820e9b0cb44492da6e8a876ea922f295898c	2026-12-10
-granite9	9.0.0-oculus.2	elementary/granite	48ecfe4c35c2266244852d5eddfa2a49bd36f813	2026-12-03
+granite9	9.0.0-oculus.3	elementary/granite	48ecfe4c35c2266244852d5eddfa2a49bd36f813	2026-12-03
 settings-screentime-limits	27.0-5	elementary/settings-screentime-limits	0e7078506b38bf01dcf89becb4be192cc9ac4409	2026-12-08
 appcenter	27.0-6	elementary/appcenter	a9f6a7036155200c469b34da65361346e8813590	2026-12-13
 granite6	6.3.0-oculus.1	elementary/granite	2c403758cc8d030ee241f5f3beae14125a4a8eb5	2026-12-13

@@ -3,11 +3,11 @@
 
 Name:           oculus-granite9
 Version:        9.0.0
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Pantheon granite9 (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-granite
-Source0:        %{url}/archive/refs/tags/9.0.0-oculus.2.tar.gz#/oculus-granite-9.0.0-oculus.2.tar.gz
+Source0:        %{url}/archive/refs/tags/9.0.0-oculus.3.tar.gz#/oculus-granite-9.0.0-oculus.3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -41,7 +41,7 @@ Requires:       pkgconfig(libadwaita-1)
 Headers, pkg-config, Vala and GIR files for building against %{name}.
 
 %prep
-%autosetup -n oculus-granite-9.0.0-oculus.2
+%autosetup -n oculus-granite-9.0.0-oculus.3
 
 %build
 %meson -Ddocumentation=false -Ddemo=false
@@ -90,6 +90,9 @@ grep -vxFf %{name}-devel.files %{name}.files > %{name}-main.files || cp %{name}.
 %files devel -f %{name}-devel.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-9
+- Log no criticals when the description of a list item or switch button changes
+
 * Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-8
 - Keep button text readable on toasts and other on-screen displays
 

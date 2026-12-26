@@ -1,4 +1,4 @@
-granite	7.9.0	7.9.0-oculus.1
+granite	7.9.0	7.9.0-oculus.2
 pantheon-wayland	9.0.0	9.0.0-oculus.1
 gala	9.0.0	27.0-48
 wingpanel	9.0.0	27.0-18
@@ -45,7 +45,7 @@ settings-security-privacy	8.0.3	27.0-14
 settings-locale	8.0.4	27.0-7
 settings-datetime	9.0.0	27.0-10
 bluetooth-daemon	8.0.0	27.0-6
-granite9	9.0.0	9.0.0-oculus.2	granite
+granite9	9.0.0	9.0.0-oculus.3	granite
 settings-screentime-limits	8.0.2	27.0-13
 appcenter	8.5.0	27.0-20
 granite6	6.3.0	6.3.0-oculus.1	granite
