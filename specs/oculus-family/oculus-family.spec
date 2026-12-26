@@ -7,6 +7,8 @@ License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-family
 Source0:        %{url}/archive/refs/tags/27.0-14.tar.gz#/oculus-family-27.0-14.tar.gz
 
+# The tests run against a private session bus; without these they are skipped
+BuildRequires:  dbus-daemon
 BuildRequires:  meson
 BuildRequires:  gcc
 BuildRequires:  vala
