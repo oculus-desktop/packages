@@ -61,7 +61,7 @@ guarded by polkit and approved by a person before the app is deployed.
 %{_datadir}/dbus-1/session.d/oculus-app-services-session.conf
 %{_datadir}/dbus-1/system.d/com.oculusdesktop.AppServices.conf
 %{_datadir}/dbus-1/system.d/oculus-app-services-directories.conf
-%{_datadir}/dbus-1/system-services/com.oculusdesktop.AppServices.service
+%{_datadir}/dbus-1/system-services/com.oculusdesktop.App*.service
 %{_datadir}/polkit-1/actions/com.oculusdesktop.appservices.policy
 # The package cannot be built, on purpose, until the public signing key is in the source (data/keys)
 %dir %{_datadir}/oculus
