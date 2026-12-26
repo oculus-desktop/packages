@@ -5,7 +5,9 @@
 #   lane.sh init                 empty working directories (lane/deps, lane/state, lane/out)
 #   lane.sh seed <lane> <repo-dir>  copy this lane's RPMs and done markers out of an earlier build's repo (a cold start)
 #   lane.sh prepare              assemble lane/out/repo from lane/deps/* and lane/state
-#   lane.sh build <package>      build one package, then refresh lane/state; exits 1 if the build failed
+#   lane.sh build <package>      build one package, then refresh lane/state; exits 1 if the build failed. All builds of a
+#                                lane share one container; a build that fails in it is tried once more in a fresh one
+#   lane.sh stop                 remove that container
 #   lane.sh sync                 refresh lane/state from lane/out/repo
 #   lane.sh verify <lane>        print "missing= a b " (to GITHUB_OUTPUT too): the lane's packages without a saved result for the
 #                                current inputs; the plan skips a step only when its package is not in that list
@@ -14,6 +16,9 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 W=${LANE_DIR:-$here/lane}
+container=oculus-lane-$(printf %s "$W" | sha256sum | cut -c1-12)   # one per lane directory
+
+stop_container() { podman rm -f -t 0 "$container" >/dev/null 2>&1 || true; }
 
 # Debug packages are not part of the repo, the lane's cache or its artifacts: their symbols are published to the
 # registry (publish-symbols.sh). Removes what an earlier build left behind.
@@ -29,8 +34,9 @@ sync_state() {
     done
 }
 
-case "${1:?init|prepare|build|verify|marks|sync}" in
+case "${1:?init|prepare|build|verify|marks|sync|stop}" in
 init)
+    stop_container   # the desktop runner persists between jobs
     rm -rf "$W"; mkdir -p "$W/deps" "$W/state" "$W/out/repo" "$W/out/logs" ;;
 seed)
     lane=${2:?lane}; src=${3:?repo dir of an earlier build}
@@ -74,8 +80,21 @@ build)
     ( while [ ! -s "$log" ] && [ ! -e "$W/.tail-stop" ]; do sleep 1; done
       [ -e "$W/.tail-stop" ] || { echo "::group::build log of $pkg"; tail -n +1 -F "$log" 2>/dev/null; } ) &
     tailpid=$!
-    SYMBOLS=1 ONLY="$pkg" "$here/scripts/local-build.sh" "$W/out" 2>&1 | tee "$W/out/logs/lane-$pkg.log" || true
-    touch "$W/.tail-stop"; sleep 2; kill "$tailpid" 2>/dev/null || true; pkill -P "$tailpid" 2>/dev/null || true; wait "$tailpid" 2>/dev/null || true
+    run_build() {
+        SYMBOLS=1 REUSE="$container" ONLY="$pkg" "$here/scripts/local-build.sh" "$W/out" 2>&1 | tee "$W/out/logs/lane-$pkg.log" || true
+    }
+    # $W/used: the container has built something, so it holds more than a fresh one would
+    used=; [ ! -e "$W/used" ] || used=1
+    run_build
+    if [ -n "$used" ] && grep -q "^FAIL" "$W/out/logs/lane-$pkg.log"; then
+        echo "$pkg failed in the reused container, trying again in a fresh one"
+        stop_container; rm -f "$W/used"
+        run_build
+        grep -q "^FAIL" "$W/out/logs/lane-$pkg.log" \
+            || echo "::warning title=$pkg only builds in a fresh container::it failed after the lane's earlier packages and passed on its own"
+    fi
+    ! grep -q "^START" "$W/out/logs/lane-$pkg.log" || touch "$W/used"
+    touch "$W/.tail-stop"; sleep 2; pkill -P "$tailpid" 2>/dev/null || true; kill "$tailpid" 2>/dev/null || true; wait "$tailpid" 2>/dev/null || true
     echo "::endgroup::"
     # What the plan compares next time: the inputs this result was built from (also written when local-build.sh itself found nothing to do)
     grep -q "^FAIL" "$W/out/logs/lane-$pkg.log" || python3 "$here/scripts/plan.py" hash "$pkg" > "$W/out/repo/.plan-$pkg"
@@ -100,5 +119,7 @@ marks)
     echo "marks: $(ls "$here/marks/$lane" | wc -l) packages" ;;
 sync)
     sync_state ;;
-*) echo "usage: lane.sh init|prepare|build <package>|verify <lane>|marks <lane>|sync" >&2; exit 2 ;;
+stop)
+    stop_container ;;
+*) echo "usage: lane.sh init|prepare|build <package>|verify <lane>|marks <lane>|sync|stop" >&2; exit 2 ;;
 esac

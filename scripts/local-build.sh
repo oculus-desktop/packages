@@ -1,13 +1,31 @@
 #!/bin/bash
 # Build all specs in build-order.txt inside a Fedora 45 container, chaining a local repo.
 # Usage: [ONLY="release gala"] scripts/local-build.sh [outdir]   (runs podman; output RPMs + logs in outdir)
+# REUSE=<name> (the CI lanes) keeps a container of that name running and builds in it on every call, so the build
+# dependencies installed for one package are still there for the next. That no longer catches a BuildRequires that is
+# missing from a spec but was installed for an earlier package. Remove the container with: podman rm -f <name>
 set -u
 OUT=${1:-$PWD/rpmout}; mkdir -p "$OUT/repo" "$OUT/logs"
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 # Persistent dnf cache (metadata + downloaded RPMs) shared across runs and containers: build dependencies
 # are only downloaded once. Override with DNF_CACHE=/path; CI can cache that directory.
 DNF_CACHE=${DNF_CACHE:-$HOME/.cache/oculus-dnf}; mkdir -p "$DNF_CACHE"
-exec podman run --rm --cgroups=disabled -e ONLY="${ONLY:-}" -e SYMBOLS="${SYMBOLS:-}" -e OCULUS_ANDROID_KEYSTORE_B64 -e KEYSTORE_PASS -v "$HERE":/pk:ro,Z -v "$OUT":/out:Z -v "$DNF_CACHE":/var/cache/libdnf5:Z quay.io/fedora/fedora:45 bash -c '
+image=quay.io/fedora/fedora:45
+export ONLY="${ONLY:-}" SYMBOLS="${SYMBOLS:-}" REUSE="${REUSE:-}"
+env=(-e ONLY -e SYMBOLS -e REUSE -e OCULUS_ANDROID_KEYSTORE_B64 -e KEYSTORE_PASS)
+mounts=(-v "$HERE":/pk:ro,Z -v "$OUT":/out:Z -v "$DNF_CACHE":/var/cache/libdnf5:Z)
+if [ -n "$REUSE" ]; then
+  if [ "$(podman inspect -f "{{.State.Running}}" "$REUSE" 2>/dev/null)" != true ]; then
+    podman rm -f "$REUSE" >/dev/null 2>&1
+    podman run -d --cgroups=disabled --name "$REUSE" "${mounts[@]}" $image sleep infinity >/dev/null || { echo "FAIL tools: could not start the build container"; exit 1; }
+  fi
+  run=(podman exec "${env[@]}" "$REUSE")
+else
+  run=(podman run --rm --cgroups=disabled "${env[@]}" "${mounts[@]}" $image)
+fi
+exec "${run[@]}" bash -c '
+# One-time setup of the container (a reused one already has it)
+if [ ! -e /etc/oculus-buildroot ]; then
 echo "keepcache=True" >> /etc/dnf/dnf.conf
 # The container image installs without docs, but Rust crates include their README.md at compile time.
 sed -i "/^tsflags=/d" /etc/dnf/dnf.conf
@@ -18,6 +36,8 @@ for try in 1 2 3 4; do
 done
 command -v rpmbuild >/dev/null && command -v createrepo_c >/dev/null || { echo "FAIL tools: could not install the build tools"; tail -n 20 /tmp/tools.log; exit 1; }
 printf "[local]\nname=local\nbaseurl=file:///out/repo\nenabled=1\ngpgcheck=0\npriority=1\n" > /etc/yum.repos.d/local.repo
+touch /etc/oculus-buildroot
+fi
 createrepo_c /out/repo >/dev/null
 # SYMBOLS=1 (the CI lanes): debug packages do not go into the repo. They are set aside in /out/symbols with the binary
 # RPMs of the same build, for publish-symbols.sh. Without it (a local build) they stay in the repo like the rest.
@@ -25,6 +45,16 @@ keep_symbols() {
   [ -n "${SYMBOLS:-}" ] && compgen -G "/root/rpmbuild/RPMS/*/*-debuginfo-*.rpm" >/dev/null || return 0
   mkdir -p /out/symbols && cp /root/rpmbuild/RPMS/*/*.rpm /out/symbols/
   rm -f /root/rpmbuild/RPMS/*/*-debuginfo-*.rpm /root/rpmbuild/RPMS/*/*-debugsource-*.rpm
+}
+# In a reused container: put what was just built over any copy installed for an earlier package, so that the next one
+# does not build against the old files (dnf builddep leaves an installed package alone, and a rebuild can keep its version)
+refresh_installed() {
+  [ -n "${REUSE:-}" ] || return 0
+  local f have=()
+  for f in /root/rpmbuild/RPMS/*/*.rpm; do
+    rpm -q "$(rpm -qp --nosignature --qf "%{name}" "$f")" >/dev/null 2>&1 && have+=("$f")
+  done
+  [ ${#have[@]} -eq 0 ] || rpm -U --nosignature --replacepkgs --oldpackage --nodeps "${have[@]}"
 }
 # source package name -> component, for every spec, to find which of our own packages a spec is built against
 # The map is cached in the output directory under a hash of the specs: a lane builds package by package (one run each),
@@ -108,8 +138,10 @@ while read -r n; do
   # NODEBUGINFO next to a spec: no debuginfo or debugsource packages (OpenVINO makes 2 GB of them and spends minutes compressing)
   [ ! -f /pk/specs/oculus-$n/NODEBUGINFO ] || jobs="$jobs --define \"debug_package %{nil}\""
   check=true; [ ! -f /pk/specs/oculus-$n/UPSTREAM ] || check="dnf -y install --downloadonly /root/rpmbuild/RPMS/*/*.rpm"
-  { dnf -y --refresh builddep $spec && eval rpmbuild -bb $jobs $spec && eval "$check"; } >> $L 2>&1 \
-    && { keep_symbols; rm -f $stale; cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \
+  # --allowerasing: a devel package installed for an earlier package may conflict with one this spec needs
+  { dnf -y --refresh builddep ${REUSE:+--allowerasing} $spec && eval rpmbuild -bb $jobs $spec && eval "$check"; } >> $L 2>&1 \
+    && { keep_symbols; refresh_installed; } >> $L 2>&1 \
+    && { rm -f $stale; cp ~/rpmbuild/RPMS/*/*.rpm /out/repo/; createrepo_c /out/repo >/dev/null; echo "$h" > /out/repo/.done-$n; echo "OK   $n"; } \
     || echo "FAIL $n  ($(grep -m1 -E "ERROR|No match|error:" $L | cut -c1-140))"
 done < <(if [ -n "$ONLY" ]; then echo $ONLY | tr " " "\n"; else cat /pk/build-order.txt; fi)
 [ -n "$ONLY" ] || { bash /pk/scripts/prune-repo.sh /out/repo /pk/specs && createrepo_c /out/repo >/dev/null; }'

@@ -203,6 +203,10 @@ for n, pk in lanes.items():
           path: lane/state
           key: state-{n}-${{{{ github.run_id }}}}-${{{{ github.run_attempt }}}}-{p}
 """)
+    w("""      - name: Remove the build container
+        if: always()
+        run: scripts/lane.sh stop
+""")
     w(f"""      # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
         if: ${{{{ always() && hashFiles('lane/built') != '' }}}}   # nothing to save when no package was built

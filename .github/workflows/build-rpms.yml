@@ -117,12 +117,24 @@ jobs:
           path: marks/pantheon-core
           key: marks-pantheon-core-none
           restore-keys: marks-pantheon-core-
-      - name: What the previous build did in lane pantheon-apps
+      - name: What the previous build did in lane apps
         uses: actions/cache/restore@v4
         with:
-          path: marks/pantheon-apps
-          key: marks-pantheon-apps-none
-          restore-keys: marks-pantheon-apps-
+          path: marks/apps
+          key: marks-apps-none
+          restore-keys: marks-apps-
+      - name: What the previous build did in lane panels
+        uses: actions/cache/restore@v4
+        with:
+          path: marks/panels
+          key: marks-panels-none
+          restore-keys: marks-panels-
+      - name: What the previous build did in lane settings-plugs
+        uses: actions/cache/restore@v4
+        with:
+          path: marks/settings-plugs
+          key: marks-settings-plugs-none
+          restore-keys: marks-settings-plugs-
       - name: What the previous build did in lane passkey
         uses: actions/cache/restore@v4
         with:
@@ -141,7 +153,7 @@ jobs:
 
   lane-base:
     needs: [plan]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' base ') || contains(format(' {0} ', inputs.lanes), ' ghostty ') || contains(format(' {0} ', inputs.lanes), ' gnome ') || contains(format(' {0} ', inputs.lanes), ' pantheon-apps ') || contains(format(' {0} ', inputs.lanes), ' pantheon-core ') || contains(format(' {0} ', inputs.lanes), ' speech ')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' apps ') || contains(format(' {0} ', inputs.lanes), ' base ') || contains(format(' {0} ', inputs.lanes), ' ghostty ') || contains(format(' {0} ', inputs.lanes), ' gnome ') || contains(format(' {0} ', inputs.lanes), ' panels ') || contains(format(' {0} ', inputs.lanes), ' pantheon-core ') || contains(format(' {0} ', inputs.lanes), ' settings-plugs ') || contains(format(' {0} ', inputs.lanes), ' speech ')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     permissions:
@@ -278,6 +290,9 @@ jobs:
         id: b-nvidia-driver-selinux
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'nvidia-driver-selinux') || contains(steps.verify.outputs.missing, ' nvidia-driver-selinux ')) }}
         run: scripts/lane.sh build nvidia-driver-selinux
+      - name: Remove the build container
+        if: always()
+        run: scripts/lane.sh stop
       # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
         if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
@@ -379,7 +394,7 @@ jobs:
 
   lane-gnome:
     needs: [plan, lane-base]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' gnome ') || contains(format(' {0} ', inputs.lanes), ' pantheon-apps ') || contains(format(' {0} ', inputs.lanes), ' pantheon-core ')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' apps ') || contains(format(' {0} ', inputs.lanes), ' gnome ') || contains(format(' {0} ', inputs.lanes), ' panels ') || contains(format(' {0} ', inputs.lanes), ' pantheon-core ') || contains(format(' {0} ', inputs.lanes), ' settings-plugs ')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     permissions:
@@ -449,6 +464,9 @@ jobs:
         id: b-xdg-desktop-portal
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'xdg-desktop-portal') || contains(steps.verify.outputs.missing, ' xdg-desktop-portal ')) }}
         run: scripts/lane.sh build xdg-desktop-portal
+      - name: Remove the build container
+        if: always()
+        run: scripts/lane.sh stop
       # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
         if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
@@ -550,7 +568,7 @@ jobs:
 
   lane-ghostty:
     needs: [plan, lane-base]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' ghostty ') || contains(format(' {0} ', inputs.lanes), ' pantheon-apps ')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' apps ') || contains(format(' {0} ', inputs.lanes), ' ghostty ')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     permissions:
@@ -604,6 +622,9 @@ jobs:
         id: b-libghostty-gtk
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'libghostty-gtk') || contains(steps.verify.outputs.missing, ' libghostty-gtk ')) }}
         run: scripts/lane.sh build libghostty-gtk
+      - name: Remove the build container
+        if: always()
+        run: scripts/lane.sh stop
       # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
         if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
@@ -705,7 +726,7 @@ jobs:
 
   lane-openvino:
     needs: [plan]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' openvino ') || contains(format(' {0} ', inputs.lanes), ' pantheon-apps ') || contains(format(' {0} ', inputs.lanes), ' speech ')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' apps ') || contains(format(' {0} ', inputs.lanes), ' openvino ') || contains(format(' {0} ', inputs.lanes), ' speech ')) }}
     runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.desktop == true && github.actor == 'jhaygood86' && github.triggering_actor == 'jhaygood86') && fromJSON('["self-hosted","oculus-desktop"]') || 'ubuntu-24.04' }}
     timeout-minutes: 350
     permissions:
@@ -748,6 +769,9 @@ jobs:
         id: b-openvino-genai
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'openvino-genai') || contains(steps.verify.outputs.missing, ' openvino-genai ')) }}
         run: scripts/lane.sh build openvino-genai
+      - name: Remove the build container
+        if: always()
+        run: scripts/lane.sh stop
       # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
         if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
@@ -948,6 +972,9 @@ jobs:
         id: b-stable-diffusion-cpp
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'stable-diffusion-cpp') || contains(steps.verify.outputs.missing, ' stable-diffusion-cpp ')) }}
         run: scripts/lane.sh build stable-diffusion-cpp
+      - name: Remove the build container
+        if: always()
+        run: scripts/lane.sh stop
       # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
         if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
@@ -1125,6 +1152,9 @@ jobs:
         id: b-myna
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'myna') || contains(steps.verify.outputs.missing, ' myna ')) }}
         run: scripts/lane.sh build myna
+      - name: Remove the build container
+        if: always()
+        run: scripts/lane.sh stop
       # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
         if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
@@ -1226,7 +1256,7 @@ jobs:
 
   lane-pantheon-core:
     needs: [plan, lane-base, lane-gnome, lane-passkey]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' pantheon-apps ') || contains(format(' {0} ', inputs.lanes), ' pantheon-core ')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' apps ') || contains(format(' {0} ', inputs.lanes), ' panels ') || contains(format(' {0} ', inputs.lanes), ' pantheon-core ') || contains(format(' {0} ', inputs.lanes), ' settings-plugs ')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     permissions:
@@ -1326,6 +1356,9 @@ jobs:
         id: b-greeter
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'greeter') || contains(steps.verify.outputs.missing, ' greeter ')) }}
         run: scripts/lane.sh build greeter
+      - name: Remove the build container
+        if: always()
+        run: scripts/lane.sh stop
       # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
         if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
@@ -1425,9 +1458,9 @@ jobs:
             gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 
-  lane-pantheon-apps:
+  lane-apps:
     needs: [plan, lane-base, lane-gnome, lane-passkey, lane-pantheon-core, lane-ghostty, lane-openvino]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' pantheon-apps ')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' apps ')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     permissions:
@@ -1442,22 +1475,22 @@ jobs:
       # progress (a newer, partial build) over it
       - name: Find the previous build's RPMs
         id: previous
-        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' pantheon-apps ')) }}
+        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' apps ')) }}
         uses: actions/cache/restore@v4
         with:
           path: rpmout
           key: rpms-none
           restore-keys: rpms-
       - name: Start from them
-        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' pantheon-apps ')) && steps.previous.outputs.cache-matched-key != '' }}
-        run: scripts/lane.sh seed pantheon-apps rpmout/repo
+        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' apps ')) && steps.previous.outputs.cache-matched-key != '' }}
+        run: scripts/lane.sh seed apps rpmout/repo
       - name: Restore this lane's saved progress
-        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' pantheon-apps ')) }}
+        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' apps ')) }}
         uses: actions/cache/restore@v4
         with:
           path: lane/state
-          key: state-pantheon-apps-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: state-pantheon-apps-
+          key: state-apps-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: state-apps-
       - name: Take the RPMs of lane base
         uses: actions/download-artifact@v4
         with:
@@ -1493,11 +1526,7 @@ jobs:
       # The plan skips a package only if this lane also holds its result for the current inputs; anything else builds
       - name: Check the packages the plan skips
         id: verify
-        run: scripts/lane.sh verify pantheon-apps
-      - name: applications-menu
-        id: b-applications-menu
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'applications-menu') || contains(steps.verify.outputs.missing, ' applications-menu ')) }}
-        run: scripts/lane.sh build applications-menu
+        run: scripts/lane.sh verify apps
       - name: files
         id: b-files
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'files') || contains(steps.verify.outputs.missing, ' files ')) }}
@@ -1518,6 +1547,262 @@ jobs:
         id: b-bluetooth-daemon
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'bluetooth-daemon') || contains(steps.verify.outputs.missing, ' bluetooth-daemon ')) }}
         run: scripts/lane.sh build bluetooth-daemon
+      - name: appcenter
+        id: b-appcenter
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'appcenter') || contains(steps.verify.outputs.missing, ' appcenter ')) }}
+        run: scripts/lane.sh build appcenter
+      - name: sideload
+        id: b-sideload
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'sideload') || contains(steps.verify.outputs.missing, ' sideload ')) }}
+        run: scripts/lane.sh build sideload
+      - name: monitor
+        id: b-monitor
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'monitor') || contains(steps.verify.outputs.missing, ' monitor ')) }}
+        run: scripts/lane.sh build monitor
+      - name: contractor
+        id: b-contractor
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'contractor') || contains(steps.verify.outputs.missing, ' contractor ')) }}
+        run: scripts/lane.sh build contractor
+      - name: shortcut-overlay
+        id: b-shortcut-overlay
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'shortcut-overlay') || contains(steps.verify.outputs.missing, ' shortcut-overlay ')) }}
+        run: scripts/lane.sh build shortcut-overlay
+      - name: installer
+        id: b-installer
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'installer') || contains(steps.verify.outputs.missing, ' installer ')) }}
+        run: scripts/lane.sh build installer
+      - name: initial-setup
+        id: b-initial-setup
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'initial-setup') || contains(steps.verify.outputs.missing, ' initial-setup ')) }}
+        run: scripts/lane.sh build initial-setup
+      - name: tailscale
+        id: b-tailscale
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'tailscale') || contains(steps.verify.outputs.missing, ' tailscale ')) }}
+        run: scripts/lane.sh build tailscale
+      - name: activity
+        id: b-activity
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'activity') || contains(steps.verify.outputs.missing, ' activity ')) }}
+        run: scripts/lane.sh build activity
+      - name: link
+        id: b-link
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'link') || contains(steps.verify.outputs.missing, ' link ')) }}
+        run: scripts/lane.sh build link
+      - name: family
+        id: b-family
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'family') || contains(steps.verify.outputs.missing, ' family ')) }}
+        run: scripts/lane.sh build family
+      - name: pairing
+        id: b-pairing
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'pairing') || contains(steps.verify.outputs.missing, ' pairing ')) }}
+        run: scripts/lane.sh build pairing
+      - name: app-services
+        id: b-app-services
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'app-services') || contains(steps.verify.outputs.missing, ' app-services ')) }}
+        run: scripts/lane.sh build app-services
+      - name: lighting
+        id: b-lighting
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'lighting') || contains(steps.verify.outputs.missing, ' lighting ')) }}
+        run: scripts/lane.sh build lighting
+      - name: fontsd
+        id: b-fontsd
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'fontsd') || contains(steps.verify.outputs.missing, ' fontsd ')) }}
+        run: scripts/lane.sh build fontsd
+      - name: audio-network
+        id: b-audio-network
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'audio-network') || contains(steps.verify.outputs.missing, ' audio-network ')) }}
+        run: scripts/lane.sh build audio-network
+      - name: waydroid
+        id: b-waydroid
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'waydroid') || contains(steps.verify.outputs.missing, ' waydroid ')) }}
+        run: scripts/lane.sh build waydroid
+      - name: android
+        id: b-android
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'android') || contains(steps.verify.outputs.missing, ' android ')) }}
+        run: scripts/lane.sh build android
+        env:
+          OCULUS_ANDROID_KEYSTORE_B64: ${{ secrets.OCULUS_ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.OCULUS_ANDROID_KEYSTORE_PASS }}
+      - name: models
+        id: b-models
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'models') || contains(steps.verify.outputs.missing, ' models ')) }}
+        run: scripts/lane.sh build models
+      - name: agent
+        id: b-agent
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'agent') || contains(steps.verify.outputs.missing, ' agent ')) }}
+        run: scripts/lane.sh build agent
+      - name: debuginfod
+        id: b-debuginfod
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'debuginfod') || contains(steps.verify.outputs.missing, ' debuginfod ')) }}
+        run: scripts/lane.sh build debuginfod
+      - name: home-migrate
+        id: b-home-migrate
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'home-migrate') || contains(steps.verify.outputs.missing, ' home-migrate ')) }}
+        run: scripts/lane.sh build home-migrate
+      - name: Remove the build container
+        if: always()
+        run: scripts/lane.sh stop
+      # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
+      - name: Save this lane's progress
+        if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
+        uses: actions/cache/save@v4
+        with:
+          path: lane/state
+          key: state-apps-${{ github.run_id }}-${{ github.run_attempt }}-end
+      - name: Keep only the newest saved progress of this lane
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --key state-apps- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+      # What the plan of the next build compares with: a few KB per lane
+      - name: Record what this lane built from
+        if: always()
+        continue-on-error: true
+        run: scripts/lane.sh marks apps
+      - name: Save it
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: marks/apps
+          key: marks-apps-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Keep only the newest record
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-apps- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+      - name: Hand the RPMs to the lanes that need them
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lane-apps
+          path: lane/state
+          retention-days: 3
+          if-no-files-found: ignore
+          include-hidden-files: true
+      - name: Upload the build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-apps
+          path: lane/out/logs
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Hand the debug packages to the job that publishes their symbols
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-apps
+          path: lane/out/symbols
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+
+  symbols-apps:
+    needs: [plan, lane-apps]
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.lane-apps.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: 27.0-1
+          path: debuginfod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: symbols-apps
+          merge-multiple: true
+          path: symbols
+      - name: Publish the symbols
+        env:
+          SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/publish-symbols.sh "$PWD/symbols" "$PWD/debuginfod"
+      # The symbols exist nowhere else. Without the lane's saved results the next run builds these packages again.
+      - name: Forget what this lane built, so that it is built and published again
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for key in state-apps- marks-apps-; do
+            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          done
+
+  lane-panels:
+    needs: [plan, lane-base, lane-gnome, lane-passkey, lane-pantheon-core]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' panels ')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - run: scripts/lane.sh init
+      # Start from the previous build's RPMs, so what did not change is skipped and not rebuilt, then lay this lane's own saved
+      # progress (a newer, partial build) over it
+      - name: Find the previous build's RPMs
+        id: previous
+        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' panels ')) }}
+        uses: actions/cache/restore@v4
+        with:
+          path: rpmout
+          key: rpms-none
+          restore-keys: rpms-
+      - name: Start from them
+        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' panels ')) && steps.previous.outputs.cache-matched-key != '' }}
+        run: scripts/lane.sh seed panels rpmout/repo
+      - name: Restore this lane's saved progress
+        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' panels ')) }}
+        uses: actions/cache/restore@v4
+        with:
+          path: lane/state
+          key: state-panels-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: state-panels-
+      - name: Take the RPMs of lane base
+        uses: actions/download-artifact@v4
+        with:
+          name: lane-base
+          path: lane/deps/base
+      - name: Take the RPMs of lane gnome
+        uses: actions/download-artifact@v4
+        with:
+          name: lane-gnome
+          path: lane/deps/gnome
+      - name: Take the RPMs of lane passkey
+        uses: actions/download-artifact@v4
+        with:
+          name: lane-passkey
+          path: lane/deps/passkey
+      - name: Take the RPMs of lane pantheon-core
+        uses: actions/download-artifact@v4
+        with:
+          name: lane-pantheon-core
+          path: lane/deps/pantheon-core
+      - name: Assemble the lane's repo
+        run: scripts/lane.sh prepare
+      # The plan skips a package only if this lane also holds its result for the current inputs; anything else builds
+      - name: Check the packages the plan skips
+        id: verify
+        run: scripts/lane.sh verify panels
+      - name: applications-menu
+        id: b-applications-menu
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'applications-menu') || contains(steps.verify.outputs.missing, ' applications-menu ')) }}
+        run: scripts/lane.sh build applications-menu
       - name: panel-bluetooth
         id: b-panel-bluetooth
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'panel-bluetooth') || contains(steps.verify.outputs.missing, ' panel-bluetooth ')) }}
@@ -1562,6 +1847,175 @@ jobs:
         id: b-panel-sound
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'panel-sound') || contains(steps.verify.outputs.missing, ' panel-sound ')) }}
         run: scripts/lane.sh build panel-sound
+      - name: panel-models
+        id: b-panel-models
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'panel-models') || contains(steps.verify.outputs.missing, ' panel-models ')) }}
+        run: scripts/lane.sh build panel-models
+      - name: panel-agents
+        id: b-panel-agents
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'panel-agents') || contains(steps.verify.outputs.missing, ' panel-agents ')) }}
+        run: scripts/lane.sh build panel-agents
+      - name: Remove the build container
+        if: always()
+        run: scripts/lane.sh stop
+      # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
+      - name: Save this lane's progress
+        if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
+        uses: actions/cache/save@v4
+        with:
+          path: lane/state
+          key: state-panels-${{ github.run_id }}-${{ github.run_attempt }}-end
+      - name: Keep only the newest saved progress of this lane
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --key state-panels- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+      # What the plan of the next build compares with: a few KB per lane
+      - name: Record what this lane built from
+        if: always()
+        continue-on-error: true
+        run: scripts/lane.sh marks panels
+      - name: Save it
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: marks/panels
+          key: marks-panels-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Keep only the newest record
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-panels- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+      - name: Hand the RPMs to the lanes that need them
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lane-panels
+          path: lane/state
+          retention-days: 3
+          if-no-files-found: ignore
+          include-hidden-files: true
+      - name: Upload the build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-panels
+          path: lane/out/logs
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Hand the debug packages to the job that publishes their symbols
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-panels
+          path: lane/out/symbols
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+
+  symbols-panels:
+    needs: [plan, lane-panels]
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.lane-panels.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/checkout@v4
+        with:
+          repository: oculus-desktop/oculus-debuginfod
+          ref: 27.0-1
+          path: debuginfod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: symbols-panels
+          merge-multiple: true
+          path: symbols
+      - name: Publish the symbols
+        env:
+          SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.RPM_SIGNING_PASSPHRASE }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/publish-symbols.sh "$PWD/symbols" "$PWD/debuginfod"
+      # The symbols exist nowhere else. Without the lane's saved results the next run builds these packages again.
+      - name: Forget what this lane built, so that it is built and published again
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for key in state-panels- marks-panels-; do
+            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          done
+
+  lane-settings-plugs:
+    needs: [plan, lane-base, lane-gnome, lane-passkey, lane-pantheon-core]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' settings-plugs ')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - run: scripts/lane.sh init
+      # Start from the previous build's RPMs, so what did not change is skipped and not rebuilt, then lay this lane's own saved
+      # progress (a newer, partial build) over it
+      - name: Find the previous build's RPMs
+        id: previous
+        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' settings-plugs ')) }}
+        uses: actions/cache/restore@v4
+        with:
+          path: rpmout
+          key: rpms-none
+          restore-keys: rpms-
+      - name: Start from them
+        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' settings-plugs ')) && steps.previous.outputs.cache-matched-key != '' }}
+        run: scripts/lane.sh seed settings-plugs rpmout/repo
+      - name: Restore this lane's saved progress
+        if: ${{ !(inputs.clean == 'all' || contains(format(' {0} ', inputs.clean), ' settings-plugs ')) }}
+        uses: actions/cache/restore@v4
+        with:
+          path: lane/state
+          key: state-settings-plugs-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: state-settings-plugs-
+      - name: Take the RPMs of lane base
+        uses: actions/download-artifact@v4
+        with:
+          name: lane-base
+          path: lane/deps/base
+      - name: Take the RPMs of lane gnome
+        uses: actions/download-artifact@v4
+        with:
+          name: lane-gnome
+          path: lane/deps/gnome
+      - name: Take the RPMs of lane passkey
+        uses: actions/download-artifact@v4
+        with:
+          name: lane-passkey
+          path: lane/deps/passkey
+      - name: Take the RPMs of lane pantheon-core
+        uses: actions/download-artifact@v4
+        with:
+          name: lane-pantheon-core
+          path: lane/deps/pantheon-core
+      - name: Assemble the lane's repo
+        run: scripts/lane.sh prepare
+      # The plan skips a package only if this lane also holds its result for the current inputs; anything else builds
+      - name: Check the packages the plan skips
+        id: verify
+        run: scripts/lane.sh verify settings-plugs
       - name: settings-desktop
         id: b-settings-desktop
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'settings-desktop') || contains(steps.verify.outputs.missing, ' settings-desktop ')) }}
@@ -1622,14 +2076,6 @@ jobs:
         id: b-settings-screentime-limits
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'settings-screentime-limits') || contains(steps.verify.outputs.missing, ' settings-screentime-limits ')) }}
         run: scripts/lane.sh build settings-screentime-limits
-      - name: appcenter
-        id: b-appcenter
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'appcenter') || contains(steps.verify.outputs.missing, ' appcenter ')) }}
-        run: scripts/lane.sh build appcenter
-      - name: sideload
-        id: b-sideload
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'sideload') || contains(steps.verify.outputs.missing, ' sideload ')) }}
-        run: scripts/lane.sh build sideload
       - name: settings-notifications
         id: b-settings-notifications
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'settings-notifications') || contains(steps.verify.outputs.missing, ' settings-notifications ')) }}
@@ -1658,81 +2104,10 @@ jobs:
         id: b-settings-vr
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'settings-vr') || contains(steps.verify.outputs.missing, ' settings-vr ')) }}
         run: scripts/lane.sh build settings-vr
-      - name: monitor
-        id: b-monitor
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'monitor') || contains(steps.verify.outputs.missing, ' monitor ')) }}
-        run: scripts/lane.sh build monitor
-      - name: contractor
-        id: b-contractor
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'contractor') || contains(steps.verify.outputs.missing, ' contractor ')) }}
-        run: scripts/lane.sh build contractor
-      - name: shortcut-overlay
-        id: b-shortcut-overlay
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'shortcut-overlay') || contains(steps.verify.outputs.missing, ' shortcut-overlay ')) }}
-        run: scripts/lane.sh build shortcut-overlay
-      - name: installer
-        id: b-installer
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'installer') || contains(steps.verify.outputs.missing, ' installer ')) }}
-        run: scripts/lane.sh build installer
-      - name: initial-setup
-        id: b-initial-setup
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'initial-setup') || contains(steps.verify.outputs.missing, ' initial-setup ')) }}
-        run: scripts/lane.sh build initial-setup
-      - name: tailscale
-        id: b-tailscale
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'tailscale') || contains(steps.verify.outputs.missing, ' tailscale ')) }}
-        run: scripts/lane.sh build tailscale
-      - name: activity
-        id: b-activity
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'activity') || contains(steps.verify.outputs.missing, ' activity ')) }}
-        run: scripts/lane.sh build activity
-      - name: link
-        id: b-link
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'link') || contains(steps.verify.outputs.missing, ' link ')) }}
-        run: scripts/lane.sh build link
-      - name: family
-        id: b-family
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'family') || contains(steps.verify.outputs.missing, ' family ')) }}
-        run: scripts/lane.sh build family
-      - name: pairing
-        id: b-pairing
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'pairing') || contains(steps.verify.outputs.missing, ' pairing ')) }}
-        run: scripts/lane.sh build pairing
-      - name: app-services
-        id: b-app-services
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'app-services') || contains(steps.verify.outputs.missing, ' app-services ')) }}
-        run: scripts/lane.sh build app-services
-      - name: lighting
-        id: b-lighting
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'lighting') || contains(steps.verify.outputs.missing, ' lighting ')) }}
-        run: scripts/lane.sh build lighting
-      - name: fontsd
-        id: b-fontsd
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'fontsd') || contains(steps.verify.outputs.missing, ' fontsd ')) }}
-        run: scripts/lane.sh build fontsd
-      - name: audio-network
-        id: b-audio-network
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'audio-network') || contains(steps.verify.outputs.missing, ' audio-network ')) }}
-        run: scripts/lane.sh build audio-network
       - name: settings-disks
         id: b-settings-disks
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'settings-disks') || contains(steps.verify.outputs.missing, ' settings-disks ')) }}
         run: scripts/lane.sh build settings-disks
-      - name: waydroid
-        id: b-waydroid
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'waydroid') || contains(steps.verify.outputs.missing, ' waydroid ')) }}
-        run: scripts/lane.sh build waydroid
-      - name: android
-        id: b-android
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'android') || contains(steps.verify.outputs.missing, ' android ')) }}
-        run: scripts/lane.sh build android
-        env:
-          OCULUS_ANDROID_KEYSTORE_B64: ${{ secrets.OCULUS_ANDROID_KEYSTORE_B64 }}
-          KEYSTORE_PASS: ${{ secrets.OCULUS_ANDROID_KEYSTORE_PASS }}
-      - name: models
-        id: b-models
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'models') || contains(steps.verify.outputs.missing, ' models ')) }}
-        run: scripts/lane.sh build models
       - name: settings-ai
         id: b-settings-ai
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'settings-ai') || contains(steps.verify.outputs.missing, ' settings-ai ')) }}
@@ -1741,64 +2116,47 @@ jobs:
         id: b-settings-pairing
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'settings-pairing') || contains(steps.verify.outputs.missing, ' settings-pairing ')) }}
         run: scripts/lane.sh build settings-pairing
-      - name: panel-models
-        id: b-panel-models
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'panel-models') || contains(steps.verify.outputs.missing, ' panel-models ')) }}
-        run: scripts/lane.sh build panel-models
-      - name: panel-agents
-        id: b-panel-agents
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'panel-agents') || contains(steps.verify.outputs.missing, ' panel-agents ')) }}
-        run: scripts/lane.sh build panel-agents
-      - name: agent
-        id: b-agent
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'agent') || contains(steps.verify.outputs.missing, ' agent ')) }}
-        run: scripts/lane.sh build agent
-      - name: debuginfod
-        id: b-debuginfod
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'debuginfod') || contains(steps.verify.outputs.missing, ' debuginfod ')) }}
-        run: scripts/lane.sh build debuginfod
-      - name: home-migrate
-        id: b-home-migrate
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'home-migrate') || contains(steps.verify.outputs.missing, ' home-migrate ')) }}
-        run: scripts/lane.sh build home-migrate
+      - name: Remove the build container
+        if: always()
+        run: scripts/lane.sh stop
       # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
         if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
         uses: actions/cache/save@v4
         with:
           path: lane/state
-          key: state-pantheon-apps-${{ github.run_id }}-${{ github.run_attempt }}-end
+          key: state-settings-plugs-${{ github.run_id }}-${{ github.run_attempt }}-end
       - name: Keep only the newest saved progress of this lane
         if: always()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key state-pantheon-apps- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --key state-settings-plugs- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       # What the plan of the next build compares with: a few KB per lane
       - name: Record what this lane built from
         if: always()
         continue-on-error: true
-        run: scripts/lane.sh marks pantheon-apps
+        run: scripts/lane.sh marks settings-plugs
       - name: Save it
         if: always()
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
-          path: marks/pantheon-apps
-          key: marks-pantheon-apps-${{ github.run_id }}-${{ github.run_attempt }}
+          path: marks/settings-plugs
+          key: marks-settings-plugs-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep only the newest record
         if: always()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-pantheon-apps- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-settings-plugs- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       - name: Hand the RPMs to the lanes that need them
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lane-pantheon-apps
+          name: lane-settings-plugs
           path: lane/state
           retention-days: 3
           if-no-files-found: ignore
@@ -1807,7 +2165,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: logs-pantheon-apps
+          name: logs-settings-plugs
           path: lane/out/logs
           retention-days: 14
           if-no-files-found: ignore
@@ -1815,15 +2173,15 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: symbols-pantheon-apps
+          name: symbols-settings-plugs
           path: lane/out/symbols
           retention-days: 3
           compression-level: 0
           if-no-files-found: ignore
 
-  symbols-pantheon-apps:
-    needs: [plan, lane-pantheon-apps]
-    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.lane-pantheon-apps.result != 'skipped' }}
+  symbols-settings-plugs:
+    needs: [plan, lane-settings-plugs]
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.lane-settings-plugs.result != 'skipped' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -1840,7 +2198,7 @@ jobs:
           path: debuginfod
       - uses: actions/download-artifact@v4
         with:
-          pattern: symbols-pantheon-apps
+          pattern: symbols-settings-plugs
           merge-multiple: true
           path: symbols
       - name: Publish the symbols
@@ -1856,13 +2214,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for key in state-pantheon-apps- marks-pantheon-apps-; do
+          for key in state-settings-plugs- marks-settings-plugs-; do
             gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 
   lane-passkey:
     needs: [plan]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' pantheon-apps ') || contains(format(' {0} ', inputs.lanes), ' pantheon-core ') || contains(format(' {0} ', inputs.lanes), ' passkey ')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' apps ') || contains(format(' {0} ', inputs.lanes), ' panels ') || contains(format(' {0} ', inputs.lanes), ' pantheon-core ') || contains(format(' {0} ', inputs.lanes), ' passkey ') || contains(format(' {0} ', inputs.lanes), ' settings-plugs ')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     permissions:
@@ -1983,6 +2341,9 @@ jobs:
         id: b-rust-libwebauthn
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'rust-libwebauthn') || contains(steps.verify.outputs.missing, ' rust-libwebauthn ')) }}
         run: scripts/lane.sh build rust-libwebauthn
+      - name: Remove the build container
+        if: always()
+        run: scripts/lane.sh stop
       # Saved even when a package failed, was cancelled or the job timed out, so the next run resumes from here
       - name: Save this lane's progress
         if: ${{ always() && hashFiles('lane/built') != '' }}   # nothing to save when no package was built
@@ -2083,7 +2444,7 @@ jobs:
           done
 
   publish:
-    needs: [plan, lane-base, lane-gnome, lane-ghostty, lane-openvino, lane-cuda, lane-speech, lane-pantheon-core, lane-pantheon-apps, lane-passkey, symbols-base, symbols-gnome, symbols-ghostty, symbols-openvino, symbols-cuda, symbols-speech, symbols-pantheon-core, symbols-pantheon-apps, symbols-passkey]
+    needs: [plan, lane-base, lane-gnome, lane-ghostty, lane-openvino, lane-cuda, lane-speech, lane-pantheon-core, lane-apps, lane-panels, lane-settings-plugs, lane-passkey, symbols-base, symbols-gnome, symbols-ghostty, symbols-openvino, symbols-cuda, symbols-speech, symbols-pantheon-core, symbols-apps, symbols-panels, symbols-settings-plugs, symbols-passkey]
     if: ${{ !cancelled() && needs.plan.outputs.publish == 'true' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
     runs-on: ubuntu-24.04
     permissions:
