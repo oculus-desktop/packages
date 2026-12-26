@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-datetime
 Version:        27.0
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Pantheon panel-datetime (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-datetime
-Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-panel-datetime-27.0-8.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-panel-datetime-27.0-9.tar.gz
 
 BuildRequires:  dbus-daemon
 BuildRequires:  meson
@@ -44,7 +44,7 @@ panel-datetime from the elementary OS Pantheon desktop, built from the Oculus De
 fork of https://github.com/elementary/panel-datetime.
 
 %prep
-%autosetup -n oculus-panel-datetime-27.0-8
+%autosetup -n oculus-panel-datetime-27.0-9
 
 %build
 %meson 
@@ -68,6 +68,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+- Wait for today's list before closing the popover in the months test
+- fix: don't keep dots for what was removed while the month reloaded
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
 - Let the calendar finish loading before a case changes the store
 - Keep waking the weather service until the report's warning shows
