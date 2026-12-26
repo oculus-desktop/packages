@@ -25,6 +25,7 @@ plymouth
 malcontent
 xdg-dbus-proxy
 flatpak
+xdg-desktop-portal
 gnome-remote-desktop
 gnome-settings-daemon
 rust-oo7

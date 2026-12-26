@@ -1,0 +1,31 @@
+--- a/spec
++++ b/spec
+@@ -41,6 +41,8 @@
+ BuildRequires: pkgconfig(libsystemd)
+ BuildRequires: pkgconfig(umockdev-1.0)
+ BuildRequires: python3-dbusmock
++# The tests of the Credential portal start a bus
++BuildRequires: dbus-daemon
+ BuildRequires: python3-gobject-base
+ BuildRequires: python3-pytest
+ %if %{undefined rhel}
+@@ -103,6 +105,11 @@
+ %find_lang %{name}
+ 
+ 
++# Only the tests of what we add (oculus-credential-portal.patch): Fedora runs none
++%check
++%meson_test integration/credential
++
++
+ %post
+ %systemd_user_post xdg-desktop-portal.service
+ %systemd_user_post xdg-document-portal.service
+@@ -118,6 +125,7 @@
+ %files -f %{name}.lang
+ %doc %{_pkgdocdir}
+ %license COPYING
++%{_datadir}/dbus-1/interfaces/org.freedesktop.handler.portal.experimental.*.xml
+ %{_datadir}/dbus-1/interfaces/org.freedesktop.host.portal.Registry.xml
+ %{_datadir}/dbus-1/interfaces/org.freedesktop.portal.*.xml
+ %{_datadir}/dbus-1/interfaces/org.freedesktop.impl.portal.*.xml

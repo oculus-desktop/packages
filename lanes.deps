@@ -26,6 +26,7 @@ accountsservice: glib2
 malcontent: accountsservice desktop-file-utils flatpak
 xdg-dbus-proxy: glib2
 flatpak: glib2 malcontent xdg-dbus-proxy
+xdg-desktop-portal: flatpak glib2 gstreamer1-plugins-base
 gnome-remote-desktop: glib2
 gnome-settings-daemon: glib2
 rust-oo7: 
