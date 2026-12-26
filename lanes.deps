@@ -30,7 +30,7 @@ xdg-desktop-portal: flatpak glib2 gstreamer1-plugins-base
 gnome-remote-desktop: glib2
 gnome-settings-daemon: glib2
 rust-oo7: 
-keyring: desktop-file-utils glib2 granite9 rust-oo7
+keyring: desktop-file-utils glib2 granite9 rust-oo7 rust-libwebauthn rust-serde_cbor_2
 afterimage: glib2
 gala: desktop-file-utils glib2 granite mutter
 wingpanel: desktop-file-utils gala glib2 granite mutter

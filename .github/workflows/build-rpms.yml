@@ -1225,7 +1225,7 @@ jobs:
           done
 
   lane-pantheon-core:
-    needs: [plan, lane-base, lane-gnome]
+    needs: [plan, lane-base, lane-gnome, lane-passkey]
     if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' pantheon-apps ') || contains(format(' {0} ', inputs.lanes), ' pantheon-core ')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -1267,6 +1267,11 @@ jobs:
         with:
           name: lane-gnome
           path: lane/deps/gnome
+      - name: Take the RPMs of lane passkey
+        uses: actions/download-artifact@v4
+        with:
+          name: lane-passkey
+          path: lane/deps/passkey
       - name: Assemble the lane's repo
         run: scripts/lane.sh prepare
       # The plan skips a package only if this lane also holds its result for the current inputs; anything else builds
@@ -1421,7 +1426,7 @@ jobs:
           done
 
   lane-pantheon-apps:
-    needs: [plan, lane-base, lane-gnome, lane-pantheon-core, lane-ghostty, lane-openvino]
+    needs: [plan, lane-base, lane-gnome, lane-passkey, lane-pantheon-core, lane-ghostty, lane-openvino]
     if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' pantheon-apps ')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -1463,6 +1468,11 @@ jobs:
         with:
           name: lane-gnome
           path: lane/deps/gnome
+      - name: Take the RPMs of lane passkey
+        uses: actions/download-artifact@v4
+        with:
+          name: lane-passkey
+          path: lane/deps/passkey
       - name: Take the RPMs of lane pantheon-core
         uses: actions/download-artifact@v4
         with:
@@ -1848,7 +1858,7 @@ jobs:
 
   lane-passkey:
     needs: [plan]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' passkey ')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (inputs.lanes == '' || contains(format(' {0} ', inputs.lanes), ' pantheon-apps ') || contains(format(' {0} ', inputs.lanes), ' pantheon-core ') || contains(format(' {0} ', inputs.lanes), ' passkey ')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     permissions:

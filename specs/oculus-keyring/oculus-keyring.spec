@@ -135,7 +135,7 @@ cd ../webauthn
 %{_datadir}/metainfo/com.oculusdesktop.keyring.metainfo.xml
 
 %changelog
-* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - feat: passkeys, served through the XDG Credential portal
 
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
