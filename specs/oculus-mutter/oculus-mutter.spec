@@ -27,7 +27,7 @@
 
 Name:          mutter
 Version:       51.2
-Release:       1.oculus7%{?dist}
+Release:       1.oculus8%{?dist}
 Summary:       Window and compositing manager based on Clutter
 
 # Automatically converted from old format: GPLv2+ - review is highly recommended.
