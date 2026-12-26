@@ -3,12 +3,12 @@
 
 Name:           oculus-panel-omarchy
 Version:        27.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Omarchy bar plugins in the Wingpanel panel (Oculus Desktop)
 # Ours is GPL-3.0-or-later; the bundled Quickshell is LGPL-3.0-only and Omarchy's QML kit is MIT
 License:        GPL-3.0-or-later AND LGPL-3.0-only AND MIT
 URL:            https://github.com/oculus-desktop/oculus-panel-omarchy
-Source0:        %{url}/archive/refs/tags/27.0-1.tar.gz#/oculus-panel-omarchy-27.0-1.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-panel-omarchy-27.0-2.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  cmake
@@ -80,7 +80,7 @@ in its own sandboxed process, built from the Quickshell that Omarchy ships. The
 Settings use it.
 
 %prep
-%autosetup -n oculus-panel-omarchy-27.0-1
+%autosetup -n oculus-panel-omarchy-27.0-2
 
 %build
 %meson
@@ -103,5 +103,8 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e '/ /s|.*|"&
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- feat: glass panels for plugins under Stained Glass
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
 - Initial package

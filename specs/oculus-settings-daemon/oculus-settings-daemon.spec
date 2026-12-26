@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-daemon
 Version:        27.0
-Release:        30%{?dist}
+Release:        31%{?dist}
 Summary:        Pantheon settings-daemon (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-daemon
-Source0:        %{url}/archive/refs/tags/27.0-30.tar.gz#/oculus-settings-daemon-27.0-30.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-31.tar.gz#/oculus-settings-daemon-27.0-31.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -42,7 +42,7 @@ settings-daemon from the elementary OS Pantheon desktop, built from the Oculus D
 fork of https://github.com/elementary/settings-daemon.
 
 %prep
-%autosetup -n oculus-settings-daemon-27.0-30
+%autosetup -n oculus-settings-daemon-27.0-31
 
 %build
 %meson 
@@ -61,6 +61,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-31
+- feat: a theme setting, Watson or Stained Glass
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-30
 - test: use GLib fixtures for the daemon and temp dir tests
 

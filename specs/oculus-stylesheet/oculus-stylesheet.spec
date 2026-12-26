@@ -5,11 +5,11 @@
 %global debug_package %{nil}
 Name:           oculus-stylesheet
 Version:        27.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Pantheon stylesheet (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-stylesheet
-Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-stylesheet-27.0-2.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-stylesheet-27.0-3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -27,7 +27,7 @@ stylesheet from the elementary OS Pantheon desktop, built from the Oculus Deskto
 fork of https://github.com/elementary/stylesheet.
 
 %prep
-%autosetup -n oculus-stylesheet-27.0-2
+%autosetup -n oculus-stylesheet-27.0-3
 
 %build
 %meson 
@@ -51,6 +51,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- feat: Stained Glass variants of every accent
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - ci: release from a green main
 - ci: run tests on pushes and pull requests

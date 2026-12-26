@@ -4,11 +4,11 @@
 
 Name:           oculus-terminal
 Version:        27.0
-Release:        17%{?dist}
+Release:        18%{?dist}
 Summary:        Pantheon terminal (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-terminal
-Source0:        %{url}/archive/refs/tags/27.0-17.tar.gz#/oculus-terminal-27.0-17.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-18.tar.gz#/oculus-terminal-27.0-18.tar.gz
 # New Tab in Toolbox (menu, Ctrl+Alt+Shift+T, launcher action); fold into the fork repo on the next tag
 
 BuildRequires:  meson
@@ -36,7 +36,7 @@ terminal from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/terminal.
 
 %prep
-%autosetup -p1 -n oculus-terminal-27.0-17
+%autosetup -p1 -n oculus-terminal-27.0-18
 
 %build
 %meson 
@@ -60,6 +60,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-18
+- feat: let the header and sidebar be see-through under Stained Glass
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-17
 - test: move shared setup and cleanup into GLib.Test fixtures
 

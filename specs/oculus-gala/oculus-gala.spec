@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        49%{?dist}
+Release:        50%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-49.tar.gz#/oculus-gala-27.0-49.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-50.tar.gz#/oculus-gala-27.0-50.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -66,7 +66,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-gala-27.0-49
+%autosetup -n oculus-gala-27.0-50
 
 %build
 %meson 
@@ -90,6 +90,9 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-50
+- feat: oculus-contrast-v1, telling a window whether light or dark text reads better on its header
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-49
 - feat: minimize windows into their own Dock icon
 
