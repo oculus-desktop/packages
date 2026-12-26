@@ -3,11 +3,11 @@
 
 Name:           oculus-panel-dictation
 Version:        27.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Wingpanel indicator for dictation (Oculus Desktop)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-dictation
-Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-panel-dictation-27.0-3.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-panel-dictation-27.0-4.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -24,7 +24,7 @@ Shows the state of dictation (Myna) in the Oculus Desktop panel: ready, listenin
 failed, with a button to start or stop and a link to the dictation settings. It appears only while the Myna daemon runs.
 
 %prep
-%autosetup -n oculus-panel-dictation-27.0-3
+%autosetup -n oculus-panel-dictation-27.0-4
 
 %build
 %meson
@@ -40,6 +40,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e '/ /s|.*|"&
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- tests: use GLib fixtures and a private bus of their own
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
 - ci: release from a green main
 - test: cover the dictation indicator against a fake Myna; run tests in CI

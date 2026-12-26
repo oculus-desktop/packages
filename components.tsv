@@ -50,7 +50,7 @@ appcenter	8.5.0	27.0-18
 granite6	6.3.0	6.3.0-oculus.1	granite
 installer	9.0.0	27.0-14
 initial-setup	8.0.1	27.0-10
-sideload	6.3.1	27.0-5
+sideload	6.3.1	27.0-6
 settings-notifications	8.0.1	27.0-8
 settings-onlineaccounts	8.0.2	27.0-7
 settings-printers	8.0.2	27.0-5
@@ -76,7 +76,7 @@ settings-disks	27.0	27.0-10
 devices	27.0	27.0-3
 fontsd	27.0	27.0-3	fonts
 afterimage	27.0	27.0-8
-panel-dictation	27.0	27.0-3
+panel-dictation	27.0	27.0-4
 marble	27.0	27.0-8
 models	27.0	27.0-16
 settings-ai	27.0	27.0-13
