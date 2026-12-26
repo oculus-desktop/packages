@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-keyboard
 Version:        27.0
-Release:        17%{?dist}
+Release:        18%{?dist}
 Summary:        Pantheon settings-keyboard (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-keyboard
-Source0:        %{url}/archive/refs/tags/27.0-17.tar.gz#/oculus-settings-keyboard-27.0-17.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-18.tar.gz#/oculus-settings-keyboard-27.0-18.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -40,7 +40,7 @@ settings-keyboard from the elementary OS Pantheon desktop, built from the Oculus
 fork of https://github.com/elementary/settings-keyboard.
 
 %prep
-%autosetup -n oculus-settings-keyboard-27.0-17
+%autosetup -n oculus-settings-keyboard-27.0-18
 
 %build
 %meson 
@@ -63,6 +63,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-18
+- test: move shared setup and cleanup into GLib.Test fixtures
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-17
 - fix: read Gala's renamed last-workspace shortcut
 

@@ -1,10 +1,10 @@
 Name:           oculus-settings-ai
 Version:        27.0
-Release:        13%{?dist}
+Release:        14%{?dist}
 Summary:        Oculus Desktop Settings, AI
 License:        GPL-2.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-ai
-Source0:        %{url}/archive/refs/tags/27.0-13.tar.gz#/oculus-settings-ai-27.0-13.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-14.tar.gz#/oculus-settings-ai-27.0-14.tar.gz
 
 BuildRequires:  dbus-daemon
 BuildRequires:  meson
@@ -29,7 +29,7 @@ The Settings page for AI: the switch for every AI feature, the models on this co
 installed, and the coding agents.
 
 %prep
-%autosetup -n oculus-settings-ai-27.0-13
+%autosetup -n oculus-settings-ai-27.0-14
 
 %build
 %meson
@@ -48,6 +48,9 @@ installed, and the coding agents.
 %{_datadir}/icons/hicolor/*/apps/com.oculusdesktop.settings.ai.*.svg
 
 %changelog
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-14
+- test: move shared setup and cleanup into GLib.Test fixtures, run the tools model under GLib.Test
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
 - test: use the GTestUtils assertions instead of plain assert()
 - fix: say what happens when no snapshot can be taken
