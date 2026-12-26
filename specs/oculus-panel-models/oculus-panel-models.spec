@@ -6,6 +6,7 @@ License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-models
 Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-panel-models-27.0-4.tar.gz
 
+BuildRequires:  dbus-daemon
 BuildRequires:  meson
 BuildRequires:  gcc
 BuildRequires:  vala
