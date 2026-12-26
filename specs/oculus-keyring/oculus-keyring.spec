@@ -2,7 +2,7 @@
 Name:           oculus-keyring
 Version:        27.0
 Release:        6%{?dist}
-Summary:        Login keyring, PIN sign-in and keyring manager for Oculus Desktop
+Summary:        Login keyring, PIN sign-in, passkeys and keyring manager for Oculus Desktop
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-keyring
 Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-keyring-27.0-6.tar.gz
@@ -15,12 +15,33 @@ Provides:       bundled(crate(oo7)) = 0.7.3
 BuildRequires:  crate(oo7/tokio) = 0.7.3
 BuildRequires:  crate(oo7/native_crypto) = 0.7.3
 BuildRequires:  (crate(getrandom) >= 0.4 with crate(getrandom) < 0.5~)
+BuildRequires:  (crate(hmac) >= 0.13 with crate(hmac) < 0.14~)
+BuildRequires:  (crate(sha2) >= 0.11 with crate(sha2) < 0.12~)
 BuildRequires:  (crate(libc) >= 0.2 with crate(libc) < 0.3~)
 BuildRequires:  (crate(tempfile) >= 3 with crate(tempfile) < 4~)
 BuildRequires:  (crate(tokio) >= 1.52 with crate(tokio) < 2~)
 BuildRequires:  (crate(tokio/macros) >= 1.52 with crate(tokio/macros) < 2~)
 BuildRequires:  (crate(tokio/rt) >= 1.52 with crate(tokio/rt) < 2~)
 BuildRequires:  (crate(zeroize) >= 1 with crate(zeroize) < 2~)
+# webauthn/: security keys and phones
+BuildRequires:  (crate(libwebauthn) >= 0.11.0 with crate(libwebauthn) < 0.12.0~)
+BuildRequires:  (crate(libwebauthn/default) >= 0.11.0 with crate(libwebauthn/default) < 0.12.0~)
+BuildRequires:  (crate(libwebauthn/virt) >= 0.11.0 with crate(libwebauthn/virt) < 0.12.0~)
+BuildRequires:  (crate(futures/default) >= 0.3 with crate(futures/default) < 0.4~)
+BuildRequires:  (crate(serde_json/default) >= 1 with crate(serde_json/default) < 2~)
+BuildRequires:  (crate(tokio/sync) >= 1.45 with crate(tokio/sync) < 2~)
+BuildRequires:  (crate(tokio/time) >= 1.45 with crate(tokio/time) < 2~)
+# Its tests' software security key
+BuildRequires:  (crate(serde_cbor_2/default) >= 0.13 with crate(serde_cbor_2/default) < 0.14~)
+BuildRequires:  (crate(p256/ecdh) >= 0.13 with crate(p256/ecdh) < 0.14~)
+BuildRequires:  (crate(aes/default) >= 0.8 with crate(aes/default) < 0.9~)
+BuildRequires:  (crate(cbc/default) >= 0.1 with crate(cbc/default) < 0.2~)
+BuildRequires:  (crate(sha2/default) >= 0.10 with crate(sha2/default) < 0.11~)
+BuildRequires:  pkgconfig(dbus-1)
+BuildRequires:  pkgconfig(libudev)
+BuildRequires:  pkgconfig(gtk4-wayland)
+BuildRequires:  pkgconfig(libqrencode)
+BuildRequires:  publicsuffix-list
 BuildRequires:  meson
 BuildRequires:  gcc
 BuildRequires:  vala
@@ -30,6 +51,8 @@ BuildRequires:  pkgconfig(libsystemd)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(granite-9)
 BuildRequires:  pkgconfig(gtk4)
+BuildRequires:  pkgconfig(json-glib-1.0)
+BuildRequires:  pkgconfig(libpsl)
 BuildRequires:  pkgconfig(libsecret-1)
 BuildRequires:  pkgconfig(libxcrypt)
 BuildRequires:  pam-devel
@@ -42,24 +65,33 @@ Requires:       oo7-daemon >= 0.7.3
 Requires:       pam_oo7 >= 0.7.3
 Requires:       systemd
 Requires:       tpm2-tss
-# PIN sign-in seals with these
+# PIN sign-in and passkeys use these
 Requires:       tpm2-tools
 Requires:       openssl
-# Shows the prompts for keyring passwords
+# Shows the prompts for keyring passwords, and confirms each use of a passkey
 Requires:       oculus-pantheon-agent-polkit
+# Checks which site a page may ask a security key for
+# The library reads the list as text, which the -dafsa package alone does not ship
+Requires:       publicsuffix-list
+# Phones are found over Bluetooth
+Recommends:     bluez
 
 %description
 Seals the login keyring to the computer's TPM and moves existing keyrings over at login, asks for the previous
-password when the login password no longer opens the keyring, provides a manager for saved passwords, and lets a PIN
-stand in for the password at the login screen and lock screen.
+password when the login password no longer opens the keyring, provides a manager for saved passwords and passkeys, lets a PIN
+stand in for the password at the login screen and lock screen, and serves the desktop's
+Credential portal: passkeys held in the TPM, on a security key or on a phone.
 
 %prep
 %autosetup -n oculus-keyring-27.0-6
 cd helper
 %cargo_prep
+cd ../webauthn
+%cargo_prep
 
 %build
-%meson
+# meson builds webauthn/ with cargo, which finds the settings %%cargo_prep left there
+%meson -Dcargo_profile=rpm
 %meson_build
 cd helper
 %cargo_build
@@ -68,10 +100,13 @@ cd helper
 %meson_install
 install -Dpm0755 helper/target/rpm/oculus-keyring %{buildroot}%{_libexecdir}/oculus-keyring
 install -Dpm0755 helper/target/rpm/oculus-pin %{buildroot}%{_libexecdir}/oculus-pin
+install -Dpm0755 helper/target/rpm/oculus-passkey %{buildroot}%{_libexecdir}/oculus-passkey
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/com.oculusdesktop.keyring.desktop
 cd helper
+%cargo_test
+cd ../webauthn
 %cargo_test
 
 %files
@@ -82,9 +117,17 @@ cd helper
 %{_libexecdir}/oculus-keyring-pam-auth
 %{_libexecdir}/oculus-keyring-unlock
 %{_libexecdir}/oculus-pin
+%{_libexecdir}/oculus-passkey
+%{_libexecdir}/oculus-passkeys
 %{_libdir}/security/pam_oculus_pin.so
+%{_libdir}/liboculuswebauthn.so
 %{_unitdir}/oculus-pin.socket
 %{_unitdir}/oculus-pin@.service
+%{_unitdir}/oculus-passkey.socket
+%{_unitdir}/oculus-passkey@.service
+%{_userunitdir}/oculus-passkeys.service
+%{_datadir}/dbus-1/services/xyz.iinuwa.credentialsd.Credentials.service
+%{_datadir}/polkit-1/actions/com.oculusdesktop.passkey.policy
 %{_sysconfdir}/xdg/autostart/com.oculusdesktop.keyring.unlock.desktop
 %{_datadir}/applications/com.oculusdesktop.keyring.desktop
 %{_datadir}/glib-2.0/schemas/com.oculusdesktop.keyring.gschema.xml
