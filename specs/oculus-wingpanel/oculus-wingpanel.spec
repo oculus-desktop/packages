@@ -35,11 +35,21 @@ BuildRequires:  pkgconfig(mutter-mtk-51)
 BuildRequires:  pkgconfig(mutter-cogl-51)
 BuildRequires:  pkgconfig(mutter-clutter-51)
 Requires:       oculus-gala >= 27.0-21
+Requires:       %{name}-gala%{?_isa} = %{version}-%{release}
 
 
 %description
 wingpanel from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/wingpanel.
+
+# Apart from the rest so that the Flatpak runtime can have the panel program, which draws an app's indicator, without
+# gala
+%package gala
+Summary:        Gala plugin of %{name}
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+
+%description gala
+The gala plugin that the panel asks about the desktop behind it.
 
 %package devel
 Summary:        Development files for %{name}
@@ -68,11 +78,14 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 # Headers, bindings and the .pc file go in -devel: a .pc file in the main package makes every system
 # that installs it pull in the -devel packages of its dependencies
 grep -E '^/usr/include/|/pkgconfig/.*\.pc$|^/usr/share/(vala/vapi|gir-1\.0)/|^/usr/lib(64)?/lib[^/]*\.so$' all.files > devel.files
-grep -vxF -f devel.files all.files > %{name}.files
+grep '/gala/plugins/' all.files > gala.files
+grep -vxF -f devel.files -f gala.files all.files > %{name}.files
 
 %files -f %{name}.files
 
 %files devel -f devel.files
+
+%files gala -f gala.files
 
 %changelog
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-19
