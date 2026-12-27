@@ -50,7 +50,10 @@ BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(libsystemd)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(granite-9)
-BuildRequires:  pkgconfig(marble-9)
+# The preferences dialog
+BuildRequires:  pkgconfig(libadwaita-1)
+BuildRequires:  pkgconfig(marble-9) >= 27.0
+BuildRequires:  pkgconfig(marble-core-1)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libpsl)
@@ -127,12 +130,14 @@ cd ../webauthn
 %{_unitdir}/oculus-passkey.socket
 %{_unitdir}/oculus-passkey@.service
 %{_userunitdir}/oculus-passkeys.service
+%{_datadir}/dbus-1/services/com.oculusdesktop.KeyringCloudSync.service
 %{_datadir}/dbus-1/services/xyz.iinuwa.credentialsd.Credentials.service
 %{_datadir}/polkit-1/actions/com.oculusdesktop.passkey.policy
 %{_sysconfdir}/xdg/autostart/com.oculusdesktop.keyring.unlock.desktop
 %{_datadir}/applications/com.oculusdesktop.keyring.desktop
 %{_datadir}/glib-2.0/schemas/com.oculusdesktop.keyring.gschema.xml
 %{_datadir}/icons/hicolor/*/apps/com.oculusdesktop.keyring.svg
+%{_datadir}/icons/hicolor/scalable/apps/com.oculusdesktop.keyring.mauborgne.svg
 %{_datadir}/metainfo/com.oculusdesktop.keyring.metainfo.xml
 
 %changelog
