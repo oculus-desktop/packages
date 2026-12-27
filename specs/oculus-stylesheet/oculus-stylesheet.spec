@@ -5,11 +5,11 @@
 %global debug_package %{nil}
 Name:           oculus-stylesheet
 Version:        27.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon stylesheet (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-stylesheet
-Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-stylesheet-27.0-5.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-stylesheet-27.0-6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -27,7 +27,7 @@ stylesheet from the elementary OS Pantheon desktop, built from the Oculus Deskto
 fork of https://github.com/elementary/stylesheet.
 
 %prep
-%autosetup -n oculus-stylesheet-27.0-5
+%autosetup -n oculus-stylesheet-27.0-6
 
 %build
 %meson 
@@ -51,6 +51,19 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- fix: the Tokyo dock has its side lines
+- fix: menu items in panel popovers use Tokyo's shell font too
+- feat: Tokyo uses Omarchy's default fonts
+- fix: the chosen sidebar row shows under Tokyo
+- feat: Tokyo's controls are drawn as Omarchy draws them
+- fix: under Tokyo nothing casts a shadow, and focus is drawn as Omarchy draws it
+- fix: Tokyo is flat, with no bevels or shadows on its controls
+- feat: a chosen toggle button stands out under Tokyo
+- feat: an opaque dock under Tokyo
+- feat: solid dock and notifications under Tokyo, and visible switches
+- feat: Tokyo, a third theme with its own palette and square corners
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - feat: what Granite 9 apps need under the system stylesheet
 

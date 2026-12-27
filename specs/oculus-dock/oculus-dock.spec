@@ -4,11 +4,11 @@
 
 Name:           oculus-dock
 Version:        27.0
-Release:        18%{?dist}
+Release:        19%{?dist}
 Summary:        Pantheon dock (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-dock
-Source0:        %{url}/archive/refs/tags/27.0-18.tar.gz#/oculus-dock-27.0-18.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-19.tar.gz#/oculus-dock-27.0-19.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ dock from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/dock.
 
 %prep
-%autosetup -n oculus-dock-27.0-18
+%autosetup -n oculus-dock-27.0-19
 
 %build
 %meson 
@@ -57,6 +57,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-19
+- fix: Tokyo is flat, with no bevels or shadows on its controls
+- feat: an opaque dock under Tokyo
+- feat: take the theme's corners and surface
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-18
 - fix: free closed apps and do not check every recent file
 
