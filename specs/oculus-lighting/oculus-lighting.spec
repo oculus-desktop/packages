@@ -2,11 +2,11 @@
 # The Lighting app is not here: it ships as a Flatpak from the manifest in the same repository.
 Name:           oculus-lighting
 Version:        27.0
-Release:        13%{?dist}
+Release:        14%{?dist}
 Summary:        RGB lighting control for Oculus Desktop
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-lighting
-Source0:        %{url}/archive/refs/tags/27.0-13.tar.gz#/oculus-lighting-27.0-13.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-14.tar.gz#/oculus-lighting-27.0-14.tar.gz
 
 BuildRequires:  dbus-daemon
 BuildRequires:  meson
@@ -47,7 +47,7 @@ Requires:       flatpak
 Sets the color and effect of keyboard and computer lights in System Settings.
 
 %prep
-%autosetup -n oculus-lighting-27.0-13
+%autosetup -n oculus-lighting-27.0-14
 
 %build
 %meson -Dapp=false
@@ -77,6 +77,9 @@ Sets the color and effect of keyboard and computer lights in System Settings.
 %{_datadir}/icons/hicolor/*/apps/com.oculusdesktop.settings.lighting.svg
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-14
+- feat: see-through flat pages under Stained Glass, with Marble
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
 - feat: let the header and sidebar be see-through under Stained Glass
 
