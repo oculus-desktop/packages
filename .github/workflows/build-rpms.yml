@@ -198,6 +198,10 @@ jobs:
         id: b-glib2
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'glib2') || contains(steps.verify.outputs.missing, ' glib2 ')) }}
         run: scripts/lane.sh build glib2
+      - name: libportal
+        id: b-libportal
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'libportal') || contains(steps.verify.outputs.missing, ' libportal ')) }}
+        run: scripts/lane.sh build libportal
       - name: desktop-file-utils
         id: b-desktop-file-utils
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'desktop-file-utils') || contains(steps.verify.outputs.missing, ' desktop-file-utils ')) }}

@@ -1,5 +1,6 @@
 release
 glib2
+libportal
 desktop-file-utils
 gstreamer1-plugins-base
 zypak
@@ -20,7 +21,6 @@ default-settings
 mutter
 online-accounts
 gvfs
-libportal
 accountsservice
 plymouth
 malcontent

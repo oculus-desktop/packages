@@ -2,6 +2,7 @@
 # Refresh with scripts/gen-lane-deps.sh. scripts/lint-lanes.py checks lanes.tsv against it; only earlier packages in build-order.txt count, as in local-build.sh.
 release: 
 glib2: desktop-file-utils
+libportal: glib2
 gstreamer1-plugins-base: desktop-file-utils glib2
 desktop-file-utils: glib2
 zypak: 
@@ -40,11 +41,11 @@ session-settings: desktop-file-utils gnome-settings-daemon
 pantheon-agent-polkit: desktop-file-utils glib2 granite pantheon-wayland
 portals: accountsservice desktop-file-utils glib2 granite pantheon-wayland
 notifications: desktop-file-utils glib2 granite
-quick-settings: accountsservice desktop-file-utils glib2 granite wingpanel
+quick-settings: accountsservice desktop-file-utils glib2 granite libportal wingpanel
 dock: desktop-file-utils glib2 granite
 greeter: accountsservice desktop-file-utils glib2 granite mutter
 applications-menu: desktop-file-utils glib2 granite settings wingpanel
-files: desktop-file-utils glib2 granite6
+files: desktop-file-utils glib2 granite6 libportal
 terminal: desktop-file-utils glib2 granite libghostty-gtk marble
 onboarding: desktop-file-utils glib2 granite9 pantheon-wayland
 feedback: desktop-file-utils glib2 granite9 marble
@@ -75,7 +76,7 @@ settings-applications: desktop-file-utils flatpak glib2 granite settings
 settings-bluetooth: desktop-file-utils glib2 granite settings
 settings-mouse-touchpad: desktop-file-utils devices glib2 granite settings
 settings-screentime-limits: accountsservice desktop-file-utils flatpak glib2 granite malcontent settings marble
-appcenter: desktop-file-utils flatpak glib2 granite
+appcenter: desktop-file-utils flatpak glib2 granite libportal
 sideload: desktop-file-utils flatpak glib2 granite
 settings-notifications: desktop-file-utils glib2 granite marble settings
 settings-onlineaccounts: desktop-file-utils glib2 online-accounts granite settings
