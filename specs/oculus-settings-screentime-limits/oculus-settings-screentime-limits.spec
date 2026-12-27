@@ -3,11 +3,11 @@
 
 Name:           oculus-settings-screentime-limits
 Version:        27.0
-Release:        13%{?dist}
+Release:        14%{?dist}
 Summary:        Pantheon settings-screentime-limits (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-screentime-limits
-Source0:        %{url}/archive/refs/tags/27.0-13.tar.gz#/oculus-settings-screentime-limits-27.0-13.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-14.tar.gz#/oculus-settings-screentime-limits-27.0-14.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -47,7 +47,7 @@ from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/settings-screentime-limits.
 
 %prep
-%autosetup -n oculus-settings-screentime-limits-27.0-13
+%autosetup -n oculus-settings-screentime-limits-27.0-14
 
 %build
 %meson 
@@ -68,6 +68,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-14
+- feat: let a parent turn off what apps may ask this computer
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
 - test: run on a private GTestDBus, with each case's fakes from GLib fixtures
 

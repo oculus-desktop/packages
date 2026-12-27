@@ -41,17 +41,17 @@ settings-keyboard	9.0.0	27.0-18
 settings-applications	8.3.1	27.0-15
 settings-bluetooth	8.0.1	27.0-7
 settings-mouse-touchpad	9.0.0	27.0-7
-settings-security-privacy	8.0.3	27.0-14
+settings-security-privacy	8.0.3	27.0-15
 settings-locale	8.0.4	27.0-7
 settings-datetime	9.0.0	27.0-10
 bluetooth-daemon	8.0.0	27.0-6
 granite9	9.0.0	9.0.0-oculus.3	granite
-settings-screentime-limits	8.0.2	27.0-13
-appcenter	8.5.0	27.0-21
+settings-screentime-limits	8.0.2	27.0-14
+appcenter	8.5.0	27.0-22
 granite6	6.3.0	6.3.0-oculus.1	granite
 installer	9.0.0	27.0-15
 initial-setup	8.0.1	27.0-11
-sideload	6.3.1	27.0-6
+sideload	6.3.1	27.0-7
 settings-notifications	8.0.1	27.0-9
 settings-onlineaccounts	8.0.2	27.0-9
 settings-printers	8.0.2	27.0-5
@@ -66,9 +66,9 @@ feedback	9.0.0	27.0-9
 tailscale	27.0	27.0-10
 activity	27.0	27.0-5
 link	27.0	27.0-3
-family	27.0	27.0-14
+family	27.0	27.0-15
 pairing	27.0	27.0-5
-app-services	27.0	27.0-11
+app-services	27.0	27.0-12
 lighting	27.0	27.0-13
 audio-network	27.0	27.0-6
 android	27.0	27.0-9
