@@ -23,6 +23,9 @@ BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 BuildRequires:  pkgconfig(granite-9)
 BuildRequires:  pkgconfig(gtk4)
+BuildRequires:  pkgconfig(marble-9)
+# marble-9.vapi refers to Adw, which its devel package does not pull in
+BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(pantheon-wayland-1)
 
 

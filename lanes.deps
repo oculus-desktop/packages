@@ -87,7 +87,7 @@ settings-gamepad: glib2 granite settings
 settings-vr: glib2 granite settings
 monitor: desktop-file-utils flatpak glib2 granite wingpanel
 contractor: desktop-file-utils glib2
-shortcut-overlay: desktop-file-utils glib2 granite9 pantheon-wayland
+shortcut-overlay: desktop-file-utils glib2 granite9 marble pantheon-wayland
 installer: desktop-file-utils glib2 granite pantheon-wayland settings
 initial-setup: desktop-file-utils glib2 granite pantheon-wayland
 tailscale: glib2
