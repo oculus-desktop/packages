@@ -72,6 +72,8 @@ Requires:       wl-clipboard
 Requires:       mutter >= 51.2-1.oculus7
 
 Provides:       bundled(quickshell) = 0.3.2
+# Plugins under Tokyo
+Requires:       jetbrains-mono-fonts
 
 %description
 Wingpanel indicator that shows Omarchy bar plugins, unmodified. Each plugin runs

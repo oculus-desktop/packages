@@ -36,6 +36,10 @@ BuildRequires:  geoclue2-devel
 
 Requires:       bootc
 Requires:       polkit
+# Tokyo's fonts, Omarchy's defaults
+Requires:       adwaita-sans-fonts
+Requires:       jetbrains-mono-fonts
+Requires:       liberation-sans-fonts
 
 %description
 settings-daemon from the elementary OS Pantheon desktop, built from the Oculus Desktop
