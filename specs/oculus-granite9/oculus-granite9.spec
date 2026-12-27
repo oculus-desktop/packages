@@ -3,11 +3,11 @@
 
 Name:           oculus-granite9
 Version:        9.0.0
-Release:        11%{?dist}
+Release:        12%{?dist}
 Summary:        Pantheon granite9 (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-granite
-Source0:        %{url}/archive/refs/tags/9.0.0-oculus.5.tar.gz#/oculus-granite-9.0.0-oculus.5.tar.gz
+Source0:        %{url}/archive/refs/tags/9.0.0-oculus.6.tar.gz#/oculus-granite-9.0.0-oculus.6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -41,7 +41,7 @@ Requires:       pkgconfig(libadwaita-1)
 Headers, pkg-config, Vala and GIR files for building against %{name}.
 
 %prep
-%autosetup -n oculus-granite-9.0.0-oculus.5
+%autosetup -n oculus-granite-9.0.0-oculus.6
 
 %build
 %meson -Ddocumentation=false -Ddemo=false
@@ -90,6 +90,9 @@ grep -vxFf %{name}-devel.files %{name}.files > %{name}-main.files || cp %{name}.
 %files devel -f %{name}-devel.files
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-12
+- Stained Glass: flat pages are one pane of glass with their header
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-11
 - Stained Glass: keep tooltips dark and menus see-through
 
