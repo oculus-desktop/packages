@@ -4,11 +4,11 @@
 
 Name:           oculus-settings
 Version:        27.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Pantheon settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings
-Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-settings-27.0-9.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-settings-27.0-10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -50,7 +50,7 @@ Requires:       oculus-switchboard%{?_isa} = %{version}-%{release}
 Headers, Vala bindings and pkg-config file for writing settings plugs and hosts.
 
 %prep
-%autosetup -n oculus-settings-27.0-9
+%autosetup -n oculus-settings-27.0-10
 
 %build
 %meson -Dexample=false
@@ -89,6 +89,9 @@ mkdir -p %{buildroot}%{_libdir}/switchboard-3
 %{_datadir}/vala/vapi/switchboard-3.deps
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- feat: see-through flat pages under Stained Glass, with Marble
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
 - feat: let the header and sidebar be see-through under Stained Glass
 
