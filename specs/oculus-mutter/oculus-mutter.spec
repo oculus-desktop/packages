@@ -27,7 +27,7 @@
 
 Name:          mutter
 Version:       51.2
-Release:       1.oculus8%{?dist}
+Release:       1.oculus9%{?dist}
 Summary:       Window and compositing manager based on Clutter
 
 # Automatically converted from old format: GPLv2+ - review is highly recommended.
@@ -58,6 +58,8 @@ Patch9:        0010-oculus-minimize-forced.patch
 Patch10:       0011-oculus-panel-plugin-clipboard.patch
 # Oculus Desktop: popups of layer surfaces need not touch them.
 Patch11:       0012-oculus-layer-popup-placement.patch
+# Oculus Desktop: X11 title bars follow the dark style.
+Patch12:       0013-oculus-frames-dark-style.patch
 Source0:       http://download.gnome.org/sources/%{name}/%{gnome_major_version}/%{name}-%{gnome_tarball_version}.tar.xz
 
 %gnome_check_version
@@ -246,6 +248,9 @@ Viewer for nested mutter instances.
 %{_libexecdir}/mutter-devkit
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus9
+- X11 title bars follow the dark style
+
 * Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus7
 - Offer panel plugins the clipboard only when their grant file allows it
 - Show popups of layer surfaces that open away from them

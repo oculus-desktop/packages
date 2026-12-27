@@ -1,0 +1,21 @@
+From: Justin Haygood
+Subject: [PATCH] frames: give X11 title bars the dark style
+
+The frames client set only gtk-application-prefer-dark-theme, which GTK 4.24 passes over for a theme with a light and
+a dark style, so X11 windows kept a light title bar in the dark style.
+
+diff --git a/src/frames/meta-window-tracker.c b/src/frames/meta-window-tracker.c
+index 3f08388..c8556a7 100644
+--- a/src/frames/meta-window-tracker.c
++++ b/src/frames/meta-window-tracker.c
+@@ -103,6 +103,10 @@ update_color_scheme (MetaWindowTracker *window_tracker)
+ 
+   g_object_set (gtk_settings_get_default (),
+                 "gtk-application-prefer-dark-theme", is_dark,
++                /* Oculus: since GTK 4.20 this is what picks a theme's dark style */
++                "gtk-interface-color-scheme",
++                is_dark ? GTK_INTERFACE_COLOR_SCHEME_DARK
++                        : GTK_INTERFACE_COLOR_SCHEME_LIGHT,
+                 NULL);
+ }
+ 
