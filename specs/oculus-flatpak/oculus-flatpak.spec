@@ -25,7 +25,7 @@
 
 Name:           flatpak
 Version:        1.19.0^really%{real_flatpak_version}
-Release:        1.oculus11%{?dist}
+Release:        1.oculus12%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPL-2.1-or-later

@@ -50,7 +50,7 @@ index 6ccd75c..8df7a6b 100644
 +#define CONTRACT_GROUP "Contractor Entry"
 +
 +static const char * const allowed_contract_keys[] = {
-+  "Name", "Description", "Icon", "MimeType", "MaxFileSize", "Submenu", "Exec",
++  "Name", "Description", "Icon", "MimeType", "MaxFileSize", "Submenu", "Exec", "X-Oculus-Location",
 +  "X-Oculus-Grant", "X-Oculus-OutputFolder", "X-Oculus-ExactMimeType", "X-Oculus-SortOrder",
 +  NULL
 +};
