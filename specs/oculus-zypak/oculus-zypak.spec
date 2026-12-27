@@ -8,12 +8,14 @@
 
 Name:           zypak
 Version:        2025.09
-Release:        1.oculus1%{?dist}
+Release:        1.oculus2%{?dist}
 Summary:        Run Chromium-based applications' sandbox inside Flatpak
 License:        BSD-3-Clause
 URL:            https://github.com/refi64/zypak
 Source0:        https://github.com/refi64/zypak/archive/%{commit}/zypak-%{commit}.tar.gz
 Source1:        https://github.com/refi64/nickle/archive/%{nickle_commit}/nickle-%{nickle_commit}.tar.gz
+# Chromium built against glibc 2.33 or later (Fedora's CEF) looks for its sandbox helper with stat64
+Patch0:         zypak-hook-stat64.patch
 
 BuildRequires:  gcc-c++
 BuildRequires:  make
@@ -26,6 +28,7 @@ started through zypak-wrapper.
 
 %prep
 %setup -q -n zypak-%{commit}
+%patch -P0 -p1
 tar -xzf %{SOURCE1} --strip-components=1 -C nickle
 # The version comes from git upstream; a new compiler's warnings must not stop an automatic update
 sed -i -e 's/$(shell git describe --tags --dirty)/%{tag}/' -e 's/-Wall -Werror/-Wall/' Makefile
@@ -50,5 +53,8 @@ install -Dm755 -t %{buildroot}%{_prefix}/lib build/libzypak-preload-*.so
 %{_prefix}/lib/libzypak-preload-*.so
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 2025.09-1.oculus2
+- Fake the sandbox helper for stat64 too, for CEF built against glibc 2.33 or later
+
 * Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 2025.09-1.oculus1
 - Initial package

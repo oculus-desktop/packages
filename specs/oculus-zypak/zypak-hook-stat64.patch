@@ -1,0 +1,23 @@
+Fake the sandbox helper for stat64 too (glibc 2.33+ Chromium builds, such as Fedora's CEF).
+
+--- a/src/preload/host/sandbox_suid.cc
++++ b/src/preload/host/sandbox_suid.cc
+@@ -37,3 +37,18 @@
+ 
+   return original(ver, path, buf);
+ }
++
++// glibc 2.33 and later export stat64 itself, which Chromium built against them (Fedora's CEF) calls instead of __xstat64.
++DECLARE_OVERRIDE(int, stat64, const char* path, struct stat64* buf) {
++  auto original = LoadOriginal();
++
++  if (SandboxPath::instance()->LooksLikeSandboxPath(path)) {
++    buf->st_uid = 0;
++    buf->st_mode = S_ISUID | S_IXOTH;
++
++    SandboxPath::instance()->set_sandbox_path(path);
++    return 0;
++  }
++
++  return original(path, buf);
++}
