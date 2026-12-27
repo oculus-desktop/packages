@@ -4,11 +4,11 @@
 
 Name:           oculus-shortcut-overlay
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon shortcut-overlay (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-shortcut-overlay
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-shortcut-overlay-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-shortcut-overlay-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -31,7 +31,7 @@ shortcut-overlay from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/shortcut-overlay.
 
 %prep
-%autosetup -n oculus-shortcut-overlay-27.0-7
+%autosetup -n oculus-shortcut-overlay-27.0-8
 
 %build
 %meson 
@@ -53,6 +53,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- fix: do not highlight a row in the shortcut lists
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - test: reset settings through a GLib.Test fixture, own a private bus with GTestDBus
 

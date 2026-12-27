@@ -61,8 +61,8 @@ settings-gamepad	27.0	27.0-5
 settings-vr	27.0	27.0-1
 monitor	8.0.1	27.0-8
 contractor	9.0.0	27.0-9
-shortcut-overlay	8.1.0	27.0-7
-feedback	9.0.0	27.0-9
+shortcut-overlay	8.1.0	27.0-8
+feedback	9.0.0	27.0-10
 tailscale	27.0	27.0-10
 activity	27.0	27.0-5
 link	27.0	27.0-3
@@ -75,7 +75,7 @@ android	27.0	27.0-9
 keyring	27.0	27.0-13
 settings-disks	27.0	27.0-11
 devices	27.0	27.0-3
-fontsd	27.0	27.0-5	fonts
+fontsd	27.0	27.0-6	fonts
 afterimage	27.0	27.0-9
 panel-dictation	27.0	27.0-4
 marble	27.0	27.0-14
