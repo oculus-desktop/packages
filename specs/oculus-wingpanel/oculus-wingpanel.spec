@@ -4,11 +4,11 @@
 
 Name:           oculus-wingpanel
 Version:        27.0
-Release:        19%{?dist}
+Release:        20%{?dist}
 Summary:        Pantheon wingpanel (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-wingpanel
-Source0:        %{url}/archive/refs/tags/27.0-19.tar.gz#/oculus-wingpanel-27.0-19.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-20.tar.gz#/oculus-wingpanel-27.0-20.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -59,7 +59,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-wingpanel-27.0-19
+%autosetup -n oculus-wingpanel-27.0-20
 
 %build
 %meson -Dexample=false
@@ -88,6 +88,9 @@ grep -vxF -f devel.files -f gala.files all.files > %{name}.files
 %files gala -f gala.files
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-20
+- feat: show panel indicators that Flatpak apps run in their own sandbox
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-19
 - feat: a solid panel under Tokyo, and the theme's corners
 

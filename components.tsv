@@ -1,7 +1,7 @@
 granite	7.9.0	7.9.0-oculus.2
 pantheon-wayland	9.0.0	9.0.0-oculus.1
 gala	9.0.0	27.0-52
-wingpanel	9.0.0	27.0-19
+wingpanel	9.0.0	27.0-20
 dock	9.0.0	27.0-19
 greeter	8.1.2	27.0-19
 session-settings	8.1.0	27.0-12
@@ -47,7 +47,7 @@ settings-datetime	9.0.0	27.0-10
 bluetooth-daemon	8.0.0	27.0-8
 granite9	9.0.0	9.0.0-oculus.8	granite
 settings-screentime-limits	8.0.2	27.0-14
-appcenter	8.5.0	27.0-24
+appcenter	8.5.0	27.0-25
 granite6	6.3.0	6.3.0-oculus.1	granite
 installer	9.0.0	27.0-15
 initial-setup	8.0.1	27.0-11
@@ -68,7 +68,7 @@ activity	27.0	27.0-5
 link	27.0	27.0-3
 family	27.0	27.0-15
 pairing	27.0	27.0-5
-app-services	27.0	27.0-14
+app-services	27.0	27.0-15
 lighting	27.0	27.0-15
 audio-network	27.0	27.0-6
 android	27.0	27.0-9
