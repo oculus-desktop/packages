@@ -1,0 +1,111 @@
+Each device's update thread woke every millisecond to see whether there was anything to write: about a thousand
+wakeups a second per device, all the time. It now sleeps on a condition variable until an update or shutdown.
+
+Upstream: not submitted (OpenRGB 1.1, RGBController/RGBController.cpp).
+Remove when: a release no longer polls in DeviceCallThreadFunction.
+
+--- a/RGBController/RGBController.cpp
++++ b/RGBController/RGBController.cpp
+@@ -111,6 +111,7 @@
+         LOG_ERROR("[RGBController] %s: Device thread still active in base class destructor, ensure Shutdown() was called from inherited destructor", name.c_str());
+ 
+         DeviceThreadRunning = false;
++        WakeDeviceCallThread();
+         DeviceCallThread->join();
+         delete DeviceCallThread;
+     }
+@@ -1976,6 +1977,7 @@
+     | Stop device thread                                    |
+     \*-----------------------------------------------------*/
+     DeviceThreadRunning = false;
++    WakeDeviceCallThread();
+     DeviceCallThread->join();
+     delete DeviceCallThread;
+ 
+@@ -2024,6 +2026,7 @@
+ void RGBController::UpdateLEDs()
+ {
+     CallFlag_UpdateLEDs = true;
++    WakeDeviceCallThread();
+ 
+     SignalUpdate(RGBCONTROLLER_UPDATE_REASON_UPDATELEDS);
+ }
+@@ -2053,6 +2056,7 @@
+ void RGBController::UpdateMode()
+ {
+     CallFlag_UpdateMode = true;
++    WakeDeviceCallThread();
+ 
+     SignalUpdate(RGBCONTROLLER_UPDATE_REASON_UPDATEMODE);
+ }
+@@ -2149,11 +2153,6 @@
+                 AccessMutex.unlock_shared();
+             }
+         }
+-        else
+-        {
+-           std::this_thread::sleep_for(1ms);
+-        }
+-
+         /*-------------------------------------------------*\
+         | Mark the device thread idle once the queued       |
+         | updates are written and wake any waiter           |
+@@ -2166,9 +2165,32 @@
+ 
+             DeviceCallDone.notify_all();
+         }
++        else
++        {
++            /*---------------------------------------------*\
++            | Sleep until there is something to write       |
++            \*---------------------------------------------*/
++            std::unique_lock<std::mutex> wake_lock(DeviceCallMutex);
++
++            DeviceCallWake.wait(wake_lock, [this]
++            {
++                return(CallFlag_UpdateLEDs.load() || CallFlag_UpdateMode.load() || !DeviceThreadRunning.load());
++            });
++        }
+     }
+ }
+ 
++void RGBController::WakeDeviceCallThread()
++{
++    /*-----------------------------------------------------*\
++    | Taking the mutex first means the flag just set cannot |
++    | slip between the thread testing it and going to sleep |
++    \*-----------------------------------------------------*/
++    DeviceCallMutex.lock();
++    DeviceCallMutex.unlock();
++    DeviceCallWake.notify_all();
++}
++
+ void RGBController::ClearSegments(int zone)
+ {
+     if((std::size_t)zone < zones.size())
+@@ -2396,6 +2418,7 @@
+ void RGBController::UpdateLEDsInternal()
+ {
+     CallFlag_UpdateLEDs = true;
++    WakeDeviceCallThread();
+ }
+ 
+ /*---------------------------------------------------------*\
+--- a/RGBController/RGBController.h
++++ b/RGBController/RGBController.h
+@@ -189,6 +189,7 @@
+     void                    SaveMode();
+ 
+     void                    DeviceCallThreadFunction();
++    void                    WakeDeviceCallThread();
+ 
+     void                    ClearSegments(int zone);
+     void                    AddSegment(int zone, segment new_segment);
+@@ -332,6 +333,7 @@
+     | has written every queued update to the device         |
+     \*-----------------------------------------------------*/
+     std::mutex              DeviceCallMutex;
++    std::condition_variable DeviceCallWake;
+     std::condition_variable DeviceCallDone;
+     bool                    DeviceCallActive;
+ 

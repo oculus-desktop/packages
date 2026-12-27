@@ -8,7 +8,7 @@ ExcludeArch:    %{ix86}
 
 Name:           openrgb
 Version:        1.1
-Release:        1.oculus1%{?dist}
+Release:        1.oculus2%{?dist}
 Summary:        Open source RGB lighting control
 License:        GPL-2.0-only AND GPL-3.0-or-later
 URL:            https://openrgb.org
@@ -21,6 +21,8 @@ Patch:          oculus-openrgb-unix-socket.patch
 Patch:          oculus-openrgb-acer-no-shifting.patch
 Patch:          oculus-openrgb-lenovo-4zone-ids.patch
 Patch:          oculus-openrgb-i2c-switch.patch
+# Sleep instead of polling every millisecond when a device has nothing to write
+Patch:          oculus-openrgb-idle-wait.patch
 
 BuildRequires:  gcc-c++
 BuildRequires:  make
@@ -89,5 +91,8 @@ grep -qi 'c985' %{buildroot}%{_udevrulesdir}/60-openrgb.rules
 %{_udevrulesdir}/60-openrgb.rules
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1-1.oculus2
+- Device threads sleep until there is an update instead of polling
+
 * Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1-1.oculus1
 - Upstream 1.1, run unprivileged on a Unix socket
