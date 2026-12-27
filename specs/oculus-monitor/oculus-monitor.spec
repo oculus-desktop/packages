@@ -4,11 +4,11 @@
 
 Name:           oculus-monitor
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon monitor (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-monitor
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-monitor-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-monitor-27.0-8.tar.gz
 
 # elementary/live-chart is a meson subproject of monitor (wrap revision below), not packaged in Fedora. Fedora's %%meson
 # forbids wrap downloads, so it is vendored here and linked statically (not installed).
@@ -55,7 +55,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-monitor-27.0-7
+%autosetup -n oculus-monitor-27.0-8
 mkdir -p subprojects/live-chart
 tar -xzf %{SOURCE1} -C subprojects/live-chart --strip-components=1
 # only the library is needed: skip its tests (need xvfb-run) and examples
@@ -86,6 +86,9 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- fix: shut down or force quit the process the dialog names
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - chore: merge upstream elementary/monitor (ccab3ba6)
 - Fix unsigned int underflow for logical volumes (#592)

@@ -4,11 +4,11 @@
 
 Name:           oculus-portals
 Version:        27.0
-Release:        16%{?dist}
+Release:        17%{?dist}
 Summary:        Pantheon portals (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-portals
-Source0:        %{url}/archive/refs/tags/27.0-16.tar.gz#/oculus-portals-27.0-16.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-17.tar.gz#/oculus-portals-27.0-17.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -39,7 +39,7 @@ portals from the elementary OS Pantheon desktop, built from the Oculus Desktop
 fork of https://github.com/elementary/portals.
 
 %prep
-%autosetup -n oculus-portals-27.0-16
+%autosetup -n oculus-portals-27.0-17
 
 %build
 %meson 
@@ -79,6 +79,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-17
+- fix: open nothing when the app chooser is dismissed
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-16
 - test: register fresh portals for each case through a fixture
 

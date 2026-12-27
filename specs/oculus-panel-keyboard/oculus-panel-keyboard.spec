@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-keyboard
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Pantheon panel-keyboard (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-keyboard
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-panel-keyboard-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-panel-keyboard-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ panel-keyboard from the elementary OS Pantheon desktop, built from the Oculus De
 fork of https://github.com/elementary/panel-keyboard.
 
 %prep
-%autosetup -n oculus-panel-keyboard-27.0-7
+%autosetup -n oculus-panel-keyboard-27.0-8
 
 %build
 %meson 
@@ -56,6 +56,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- fix: keep layout positions when an input source is unavailable
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - test: give each case a fresh indicator through a GLib.Test fixture, own a private bus with GTestDBus
 

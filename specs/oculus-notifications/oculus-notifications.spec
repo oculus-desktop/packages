@@ -4,11 +4,11 @@
 
 Name:           oculus-notifications
 Version:        27.0
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Pantheon notifications (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-notifications
-Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-notifications-27.0-8.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-notifications-27.0-9.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ notifications from the elementary OS Pantheon desktop, built from the Oculus Des
 fork of https://github.com/elementary/notifications.
 
 %prep
-%autosetup -n oculus-notifications-27.0-8
+%autosetup -n oculus-notifications-27.0-9
 
 %build
 %meson 
@@ -57,6 +57,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+- fix: closing one notification keeps the buttons of the others
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
 - feat: take the theme's glass colour for notifications
 
