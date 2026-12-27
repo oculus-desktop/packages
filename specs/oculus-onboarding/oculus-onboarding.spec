@@ -4,11 +4,11 @@
 
 Name:           oculus-onboarding
 Version:        27.0
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Pantheon onboarding (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-onboarding
-Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-onboarding-27.0-10.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-11.tar.gz#/oculus-onboarding-27.0-11.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ onboarding from the elementary OS Pantheon desktop, built from the Oculus Deskto
 fork of https://github.com/elementary/onboarding.
 
 %prep
-%autosetup -n oculus-onboarding-27.0-10
+%autosetup -n oculus-onboarding-27.0-11
 
 %build
 %meson 
@@ -56,6 +56,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
+- fix: Tokyo is flat, with no bevels or shadows on its controls
+- feat: Tokyo in the theme picker
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
 - feat: choose Watson or Stained Glass in the welcome setup
 
