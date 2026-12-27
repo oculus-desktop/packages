@@ -1,0 +1,1 @@
+Patched rebuild of Fedora's libportal: no crash when a window is destroyed before its portal request ends.

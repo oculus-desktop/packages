@@ -20,6 +20,7 @@ default-settings
 mutter
 online-accounts
 gvfs
+libportal
 accountsservice
 plymouth
 malcontent
