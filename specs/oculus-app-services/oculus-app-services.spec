@@ -17,6 +17,8 @@ BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(flatpak)
 BuildRequires:  python3
 BuildRequires:  systemd-rpm-macros
+# The daemon's tests run on a bus of their own
+BuildRequires:  dbus-daemon
 
 Requires:       flatpak
 # Folders a person shares with an app
