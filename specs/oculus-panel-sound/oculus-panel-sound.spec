@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-sound
 Version:        27.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Pantheon panel-sound (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-sound
-Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-panel-sound-27.0-9.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-panel-sound-27.0-10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -37,7 +37,7 @@ panel-sound from the elementary OS Pantheon desktop, built from the Oculus Deskt
 fork of https://github.com/elementary/panel-sound.
 
 %prep
-%autosetup -n oculus-panel-sound-27.0-9
+%autosetup -n oculus-panel-sound-27.0-10
 
 %build
 %meson 
@@ -58,6 +58,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- fix: free the rows of unplugged sound devices
+- fix: do not let an unresponsive media player freeze the panel
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
 - fix: do not read the title of a Bluetooth track that has none
 

@@ -4,11 +4,11 @@
 
 Name:           oculus-gala
 Version:        27.0
-Release:        50%{?dist}
+Release:        51%{?dist}
 Summary:        Pantheon gala (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
-Source0:        %{url}/archive/refs/tags/27.0-50.tar.gz#/oculus-gala-27.0-50.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-51.tar.gz#/oculus-gala-27.0-51.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -66,7 +66,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-gala-27.0-50
+%autosetup -n oculus-gala-27.0-51
 
 %build
 %meson 
@@ -90,6 +90,16 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-51
+- fix: keep the blur's buffers between frames
+- test: cover what the shell must free and must not repeat
+- fix: draw window shadows from one small texture
+- fix: compress a clipboard screenshot off the main loop
+- fix: let go of what closed windows and replaced views leave behind
+- fix: do not repaint a titlebar that is only moving
+- fix: do less while a window is dragged
+- fix: free the thumbnails of closed windows
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-50
 - feat: oculus-contrast-v1, telling a window whether light or dark text reads better on its header
 
