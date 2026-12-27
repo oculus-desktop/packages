@@ -220,7 +220,7 @@ for n, pk in lanes.items():
         env:
           GH_TOKEN: ${{{{ github.token }}}}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key state-{n}- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key state-{n}- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       # What the plan of the next build compares with: a few KB per lane
       - name: Record what this lane built from
         if: always()
@@ -239,7 +239,7 @@ for n, pk in lanes.items():
         env:
           GH_TOKEN: ${{{{ github.token }}}}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-{n}- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key marks-{n}- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       - name: Hand the RPMs to the lanes that need them
         if: always()
         uses: actions/upload-artifact@v4
@@ -306,7 +306,7 @@ for n, pk in lanes.items():
           GH_TOKEN: ${{{{ github.token }}}}
         run: |
           for key in state-{n}- marks-{n}-; do
-            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+            gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 """)
 allj = [job(n) for n in lanes] + [symbols(n) for n in lanes]

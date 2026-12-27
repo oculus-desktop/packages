@@ -306,7 +306,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key state-base- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key state-base- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       # What the plan of the next build compares with: a few KB per lane
       - name: Record what this lane built from
         if: always()
@@ -325,7 +325,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-base- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key marks-base- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       - name: Hand the RPMs to the lanes that need them
         if: always()
         uses: actions/upload-artifact@v4
@@ -389,7 +389,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for key in state-base- marks-base-; do
-            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+            gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 
   lane-gnome:
@@ -480,7 +480,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key state-gnome- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key state-gnome- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       # What the plan of the next build compares with: a few KB per lane
       - name: Record what this lane built from
         if: always()
@@ -499,7 +499,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-gnome- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key marks-gnome- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       - name: Hand the RPMs to the lanes that need them
         if: always()
         uses: actions/upload-artifact@v4
@@ -563,7 +563,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for key in state-gnome- marks-gnome-; do
-            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+            gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 
   lane-ghostty:
@@ -638,7 +638,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key state-ghostty- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key state-ghostty- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       # What the plan of the next build compares with: a few KB per lane
       - name: Record what this lane built from
         if: always()
@@ -657,7 +657,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-ghostty- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key marks-ghostty- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       - name: Hand the RPMs to the lanes that need them
         if: always()
         uses: actions/upload-artifact@v4
@@ -721,7 +721,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for key in state-ghostty- marks-ghostty-; do
-            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+            gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 
   lane-openvino:
@@ -785,7 +785,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key state-openvino- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key state-openvino- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       # What the plan of the next build compares with: a few KB per lane
       - name: Record what this lane built from
         if: always()
@@ -804,7 +804,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-openvino- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key marks-openvino- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       - name: Hand the RPMs to the lanes that need them
         if: always()
         uses: actions/upload-artifact@v4
@@ -868,7 +868,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for key in state-openvino- marks-openvino-; do
-            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+            gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 
   lane-cuda:
@@ -988,7 +988,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key state-cuda- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key state-cuda- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       # What the plan of the next build compares with: a few KB per lane
       - name: Record what this lane built from
         if: always()
@@ -1007,7 +1007,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-cuda- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key marks-cuda- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       - name: Hand the RPMs to the lanes that need them
         if: always()
         uses: actions/upload-artifact@v4
@@ -1071,7 +1071,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for key in state-cuda- marks-cuda-; do
-            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+            gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 
   lane-speech:
@@ -1168,7 +1168,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key state-speech- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key state-speech- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       # What the plan of the next build compares with: a few KB per lane
       - name: Record what this lane built from
         if: always()
@@ -1187,7 +1187,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-speech- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key marks-speech- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       - name: Hand the RPMs to the lanes that need them
         if: always()
         uses: actions/upload-artifact@v4
@@ -1251,7 +1251,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for key in state-speech- marks-speech-; do
-            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+            gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 
   lane-pantheon-core:
@@ -1372,7 +1372,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key state-pantheon-core- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key state-pantheon-core- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       # What the plan of the next build compares with: a few KB per lane
       - name: Record what this lane built from
         if: always()
@@ -1391,7 +1391,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-pantheon-core- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key marks-pantheon-core- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       - name: Hand the RPMs to the lanes that need them
         if: always()
         uses: actions/upload-artifact@v4
@@ -1455,7 +1455,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for key in state-pantheon-core- marks-pantheon-core-; do
-            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+            gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 
   lane-apps:
@@ -1654,7 +1654,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key state-apps- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key state-apps- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       # What the plan of the next build compares with: a few KB per lane
       - name: Record what this lane built from
         if: always()
@@ -1673,7 +1673,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-apps- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key marks-apps- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       - name: Hand the RPMs to the lanes that need them
         if: always()
         uses: actions/upload-artifact@v4
@@ -1737,7 +1737,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for key in state-apps- marks-apps-; do
-            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+            gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 
   lane-panels:
@@ -1871,7 +1871,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key state-panels- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key state-panels- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       # What the plan of the next build compares with: a few KB per lane
       - name: Record what this lane built from
         if: always()
@@ -1890,7 +1890,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-panels- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key marks-panels- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       - name: Hand the RPMs to the lanes that need them
         if: always()
         uses: actions/upload-artifact@v4
@@ -1954,7 +1954,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for key in state-panels- marks-panels-; do
-            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+            gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 
   lane-settings-plugs:
@@ -2132,7 +2132,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key state-settings-plugs- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key state-settings-plugs- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       # What the plan of the next build compares with: a few KB per lane
       - name: Record what this lane built from
         if: always()
@@ -2151,7 +2151,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-settings-plugs- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key marks-settings-plugs- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       - name: Hand the RPMs to the lanes that need them
         if: always()
         uses: actions/upload-artifact@v4
@@ -2215,7 +2215,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for key in state-settings-plugs- marks-settings-plugs-; do
-            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+            gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 
   lane-passkey:
@@ -2357,7 +2357,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key state-passkey- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key state-passkey- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       # What the plan of the next build compares with: a few KB per lane
       - name: Record what this lane built from
         if: always()
@@ -2376,7 +2376,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh cache list --repo "$GITHUB_REPOSITORY" --key marks-passkey- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key marks-passkey- --sort created_at --order desc --limit 100 --json id -q '.[].id' | tail -n +2 | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
       - name: Hand the RPMs to the lanes that need them
         if: always()
         uses: actions/upload-artifact@v4
@@ -2440,7 +2440,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for key in state-passkey- marks-passkey-; do
-            gh cache list --repo "$GITHUB_REPOSITORY" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+            gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$key" --limit 100 --json id -q '.[].id' | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           done
 
   publish:
