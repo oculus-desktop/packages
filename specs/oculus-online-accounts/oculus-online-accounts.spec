@@ -9,13 +9,13 @@
 
 Name:		oculus-online-accounts
 Version:        27.0
-Release:	2%{?dist}
+Release:	3%{?dist}
 Summary:	Online Accounts (Oculus Desktop, from GNOME Online Accounts)
 
 # Sources are LGPL-2.0-or-later, icons are CC-BY-SA-4.0.
 License:	LGPL-2.0-or-later AND CC-BY-SA-4.0
 URL:		https://github.com/oculus-desktop/oculus-online-accounts
-Source0:	%{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-online-accounts-27.0-2.tar.gz
+Source0:	%{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-online-accounts-27.0-3.tar.gz
 
 # It takes the place of Fedora's packages, under the names other packages ask for
 Provides:	gnome-online-accounts = %{upstream_version}-%{release}
@@ -92,7 +92,7 @@ The %{name}-devel package contains libraries and header files for
 developing applications that use %{name}.
 
 %prep
-%autosetup -n oculus-online-accounts-27.0-2
+%autosetup -n oculus-online-accounts-27.0-3
 
 %build
 %meson \
@@ -164,6 +164,10 @@ desktop-file-validate %{buildroot}/%{_datadir}/applications/org.gnome.OnlineAcco
 %{_datadir}/vala/
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- chore: merge upstream GNOME/gnome-online-accounts (102db977)
+- Update Latvian translation
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - chore: merge upstream GNOME/gnome-online-accounts (40babfd5)
 - Update Azerbaijani translation
