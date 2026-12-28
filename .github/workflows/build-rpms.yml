@@ -222,6 +222,10 @@ jobs:
         id: b-devices
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'devices') || contains(steps.verify.outputs.missing, ' devices ')) }}
         run: scripts/lane.sh build devices
+      - name: stylesheet
+        id: b-stylesheet
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'stylesheet') || contains(steps.verify.outputs.missing, ' stylesheet ')) }}
+        run: scripts/lane.sh build stylesheet
       - name: granite9
         id: b-granite9
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'granite9') || contains(steps.verify.outputs.missing, ' granite9 ')) }}
@@ -238,10 +242,6 @@ jobs:
         id: b-pantheon-wayland
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'pantheon-wayland') || contains(steps.verify.outputs.missing, ' pantheon-wayland ')) }}
         run: scripts/lane.sh build pantheon-wayland
-      - name: stylesheet
-        id: b-stylesheet
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'stylesheet') || contains(steps.verify.outputs.missing, ' stylesheet ')) }}
-        run: scripts/lane.sh build stylesheet
       - name: icons
         id: b-icons
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'icons') || contains(steps.verify.outputs.missing, ' icons ')) }}

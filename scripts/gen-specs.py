@@ -33,6 +33,7 @@ EXTRA = {
 }
 # Runtime Requires (not discoverable from meson.build).
 RUNTIME = {
+    "granite9": ["oculus-stylesheet"],  # the theme Granite 9 sets
     "session-settings": ["gnome-session", "xorg-x11-server-Xwayland", "gnome-settings-daemon"],  # not gnome-session-wayland-session (-> gnome-shell, gdm)
     "panel-bluetooth": ["oculus-bluetooth-daemon"],
     "settings-bluetooth": ["oculus-bluetooth-daemon"],

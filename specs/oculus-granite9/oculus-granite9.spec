@@ -3,7 +3,7 @@
 
 Name:           oculus-granite9
 Version:        9.0.0
-Release:        15%{?dist}
+Release:        16%{?dist}
 Summary:        Pantheon granite9 (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-granite
@@ -26,6 +26,9 @@ BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(shumate-1.0)
 BuildRequires:  gobject-introspection-devel
 
+
+# Granite 9 sets the io.elementary.stylesheet theme; without it GTK falls back to its Default one.
+Requires:       oculus-stylesheet
 
 %description
 granite9 from the elementary OS Pantheon desktop, built from the Oculus Desktop
@@ -90,6 +93,9 @@ grep -vxFf %{name}-devel.files %{name}.files > %{name}-main.files || cp %{name}.
 %files devel -f %{name}-devel.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-16
+- Require oculus-stylesheet, the theme Granite 9 sets
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-15
 - Keep following the system back to light after it has been dark
 

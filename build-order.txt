@@ -6,6 +6,7 @@ gstreamer1-plugins-base
 zypak
 granite
 devices
+stylesheet
 granite9
 granite6
 marble
@@ -13,7 +14,6 @@ zig
 libghostty-vt
 libghostty-gtk
 pantheon-wayland
-stylesheet
 icons
 sound-theme
 wallpapers
