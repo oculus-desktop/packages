@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-notifications
 Version:        27.0
-Release:        11%{?dist}
+Release:        12%{?dist}
 Summary:        Pantheon panel-notifications (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-notifications
-Source0:        %{url}/archive/refs/tags/27.0-11.tar.gz#/oculus-panel-notifications-27.0-11.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-12.tar.gz#/oculus-panel-notifications-27.0-12.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -34,7 +34,7 @@ panel-notifications from the elementary OS Pantheon desktop, built from the Ocul
 fork of https://github.com/elementary/panel-notifications.
 
 %prep
-%autosetup -n oculus-panel-notifications-27.0-11
+%autosetup -n oculus-panel-notifications-27.0-12
 
 %build
 %meson 
@@ -55,6 +55,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
+- perf: history in SQLite through Gom, and no blocking work
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
 - fix: leave nothing behind on a reused notification row
 - fix: do not spend the panel's time on large notification images

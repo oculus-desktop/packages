@@ -4,11 +4,11 @@
 
 Name:           oculus-quick-settings
 Version:        27.0
-Release:        15%{?dist}
+Release:        16%{?dist}
 Summary:        Pantheon quick-settings (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-quick-settings
-Source0:        %{url}/archive/refs/tags/27.0-15.tar.gz#/oculus-quick-settings-27.0-15.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-16.tar.gz#/oculus-quick-settings-27.0-16.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ quick-settings from the elementary OS Pantheon desktop, built from the Oculus De
 fork of https://github.com/elementary/quick-settings.
 
 %prep
-%autosetup -n oculus-quick-settings-27.0-15
+%autosetup -n oculus-quick-settings-27.0-16
 
 %build
 %meson 
@@ -59,6 +59,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-16
+- perf: make logind, UPower, account and update calls asynchronous
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-15
 - fix: keep the accessibility tiles when show-a11y is written again
 

@@ -2,11 +2,11 @@
 # The Fonts app is not here: it ships as a Flatpak from the manifest in the same repository.
 Name:           oculus-fontsd
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Fonts for everyone on the computer
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-fonts
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-fonts-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-fonts-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -31,7 +31,7 @@ System service behind installing fonts for everyone with the Fonts app (com.ocul
 a font is being installed or removed.
 
 %prep
-%autosetup -n oculus-fonts-27.0-6
+%autosetup -n oculus-fonts-27.0-7
 
 %build
 %meson -Dapp=false -Ddaemon=true
@@ -55,6 +55,9 @@ a font is being installed or removed.
 %{_tmpfilesdir}/oculus-fonts.conf
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- Use Marble to split the window buttons between the two header bars
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
 - fix: highlight the chosen place once in the sidebar
 

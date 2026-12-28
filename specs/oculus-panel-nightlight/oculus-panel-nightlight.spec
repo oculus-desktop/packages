@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-nightlight
 Version:        27.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Pantheon panel-nightlight (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-nightlight
-Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-panel-nightlight-27.0-5.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-panel-nightlight-27.0-6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -30,7 +30,7 @@ panel-nightlight from the elementary OS Pantheon desktop, built from the Oculus 
 fork of https://github.com/elementary/panel-nightlight.
 
 %prep
-%autosetup -n oculus-panel-nightlight-27.0-5
+%autosetup -n oculus-panel-nightlight-27.0-6
 
 %build
 %meson 
@@ -51,6 +51,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- perf: write snooze asynchronously and read cached state only
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - test: give each case a GLib fixture and the test a GTestDBus bus
 

@@ -4,11 +4,11 @@
 
 Name:           oculus-files
 Version:        27.0
-Release:        18%{?dist}
+Release:        19%{?dist}
 Summary:        Pantheon files (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-files
-Source0:        %{url}/archive/refs/tags/27.0-18.tar.gz#/oculus-files-27.0-18.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-19.tar.gz#/oculus-files-27.0-19.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -63,7 +63,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-files-27.0-18
+%autosetup -n oculus-files-27.0-19
 
 %build
 %meson 
@@ -88,6 +88,28 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-19
+- Give the status bubble's text a dark shadow
+- Keep the status bubble dark, as it was with GTK 3
+- Fall back to the home folder when the account behind pkexec can't be looked up
+- Fix a crash when the path bar's search term changes while folders are searched
+- Rewrite the application tests for GTK 4
+- Fix sending files to a Tailscale device reading a freed list of them
+- Fix the window hanging when a colour tag is picked
+- Fix a crash choosing any Contractor action from the menu
+- Keep the keyboard in a folder view whose list is filled again
+- Close the file dialog with Escape while the folder view has the keyboard
+- Restore Ctrl+Up and Ctrl+Down in the path bar
+- Give a folder just shown in the icon view the keyboard
+- Let file jobs end after their dialogs are answered
+- Treat a name edited under an icon as being renamed
+- Keep the file chooser off the desktop portal, and style its action buttons
+- Screenshot states for the click setting and the view menus
+- Match the menus and dialogs to the GTK 3 layout
+- Port the plugins to GTK 4 and build them
+- Port the file chooser portal to GTK 4
+- Port the menus and dialogs to GTK 4 and use Marble's new view calls
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-18
 - fix: a view's timers could crash after its window closed
 - fix: tabs for several folders open in the order they were given
