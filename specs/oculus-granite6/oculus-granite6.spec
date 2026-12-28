@@ -4,7 +4,7 @@
 Name:           oculus-granite6
 Version:        6.3.0
 Release:        1%{?dist}
-Summary:        Pantheon granite 6, the GTK3 toolkit (Oculus Desktop fork)
+Summary:        Oculus Desktop granite 6, the GTK3 toolkit
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-granite
 Source0:        %{url}/archive/refs/tags/6.3.0-oculus.1.tar.gz#/oculus-granite-6.3.0-oculus.1.tar.gz
@@ -27,8 +27,8 @@ BuildRequires:  gobject-introspection-devel
 
 
 %description
-granite 6 (GTK3) from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/granite.
+granite 6 (GTK3) originated at elementary OS (https://github.com/elementary/granite).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %package devel
 Summary:        Development files for %{name}
@@ -50,9 +50,9 @@ Headers, pkg-config, Vala and GIR files for building against %{name}.
 # The Granite demo app is not shipped
 rm -rf %{buildroot}%{_bindir}/*granite*demo* %{buildroot}%{_datadir}/applications/*granite*demo* %{buildroot}%{_datadir}/metainfo/*granite*demo* %{buildroot}%{_datadir}/glib-2.0/schemas/*granite*demo* 2>/dev/null || true
 # Oculus Desktop: AppStream metadata must not link to elementary.io (donation/translate links are
-# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus fork), and the
+# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus repository), and the
 # developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
-# Screenshots are served from the Oculus fork of the package instead of the elementary repository.
+# Screenshots are served from the package's Oculus repository instead of the elementary repository.
 RAW=$(echo %{url} | sed 's|//github.com/|//raw.githubusercontent.com/|'); export RAW
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -i \
     -e '/<url type="donation">/d' -e '/<url type="translate">/d' \

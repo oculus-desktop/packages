@@ -5,7 +5,7 @@
 Name:           oculus-applications-menu
 Version:        27.0
 Release:        17%{?dist}
-Summary:        Pantheon applications-menu (Oculus Desktop fork)
+Summary:        Oculus Desktop applications-menu
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-applications-menu
 Source0:        %{url}/archive/refs/tags/27.0-17.tar.gz#/oculus-applications-menu-27.0-17.tar.gz
@@ -42,8 +42,8 @@ Requires:       oculus-activity
 
 
 %description
-applications-menu from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/applications-menu.
+applications-menu originated at elementary OS (https://github.com/elementary/applications-menu).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-applications-menu-27.0-17
@@ -54,7 +54,7 @@ fork of https://github.com/elementary/applications-menu.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
@@ -118,7 +118,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Open windows as search results, and a row of open windows before typing
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.4); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.0.4); app IDs are com.oculusdesktop.*
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.4-7
 - Bootc Upgrade action, localsearch file search, tan/atan/log in the calculator (oculus/launcher-extras)
@@ -131,7 +131,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.4-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.4-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -140,4 +140,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.4-1
-- Initial package from fork tag 8.0.4
+- Initial package from tag 8.0.4

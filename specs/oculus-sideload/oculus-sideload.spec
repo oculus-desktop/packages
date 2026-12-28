@@ -5,7 +5,7 @@
 Name:           oculus-sideload
 Version:        27.0
 Release:        8%{?dist}
-Summary:        Pantheon sideload (Oculus Desktop fork)
+Summary:        Oculus Desktop sideload
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-sideload
 Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-sideload-27.0-8.tar.gz
@@ -27,8 +27,8 @@ BuildRequires:  pkgconfig(libxml-2.0)
 Requires:       flatpak
 
 %description
-sideload from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/sideload.
+sideload originated at elementary OS (https://github.com/elementary/sideload).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-sideload-27.0-8
@@ -39,7 +39,7 @@ fork of https://github.com/elementary/sideload.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 
@@ -73,7 +73,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Send apps that ship services to Software
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 6.3.1); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 6.3.1); app IDs are com.oculusdesktop.*
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 6.3.1-1
-- Initial package from fork tag 6.3.1
+- Initial package from tag 6.3.1

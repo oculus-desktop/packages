@@ -6,7 +6,7 @@
 Name:           oculus-icons
 Version:        27.0
 Release:        8%{?dist}
-Summary:        Pantheon icons (Oculus Desktop fork)
+Summary:        Oculus Desktop icons
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-icons
 Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-icons-27.0-8.tar.gz
@@ -25,8 +25,8 @@ BuildRequires:  python3
 
 
 %description
-icons from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/icons.
+icons originated at elementary OS (https://github.com/elementary/icons).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-icons-27.0-8
@@ -37,7 +37,7 @@ fork of https://github.com/elementary/icons.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 rm -f %{buildroot}%{_datadir}/icons/elementary/places/symbolic/distributor-logo-symbolic.svg
 # The elementary theme is searched before hicolor, where oculus-release installs the Oculus logo: drop its own
 rm -f %{buildroot}%{_datadir}/icons/elementary/places/*/distributor-logo.svg
@@ -78,7 +78,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - Remove the elementary distributor-logo.svg so the Oculus logo is the one the About page finds
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 9.0.0); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 9.0.0); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-6
 - AppStream metadata: describe the component for Oculus Desktop instead of elementary OS
@@ -87,7 +87,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Ship the upstream license text with the package
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -96,4 +96,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-1
-- Initial package from fork tag 9.0.0
+- Initial package from tag 9.0.0

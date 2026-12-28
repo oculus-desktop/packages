@@ -5,7 +5,7 @@
 Name:           oculus-settings-notifications
 Version:        27.0
 Release:        9%{?dist}
-Summary:        Pantheon settings-notifications (Oculus Desktop fork)
+Summary:        Oculus Desktop settings-notifications
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-notifications
 Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-settings-notifications-27.0-9.tar.gz
@@ -30,8 +30,8 @@ BuildRequires:  pkgconfig(switchboard-3)
 
 
 %description
-settings-notifications from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/settings-notifications.
+settings-notifications originated at elementary OS (https://github.com/elementary/settings-notifications).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-settings-notifications-27.0-9
@@ -42,7 +42,7 @@ fork of https://github.com/elementary/settings-notifications.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 
@@ -83,7 +83,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Add the "Silence while playing" switch
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.1); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.0.1); app IDs are com.oculusdesktop.*
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.1-1
-- Initial package from fork tag 8.0.1
+- Initial package from tag 8.0.1

@@ -5,7 +5,7 @@
 Name:           oculus-contractor
 Version:        27.0
 Release:        9%{?dist}
-Summary:        Pantheon contractor (Oculus Desktop fork)
+Summary:        Oculus Desktop contractor
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-contractor
 Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-contractor-27.0-9.tar.gz
@@ -26,8 +26,8 @@ BuildRequires:  pkgconfig(glib-2.0)
 
 
 %description
-contractor from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/contractor.
+contractor originated at elementary OS (https://github.com/elementary/contractor).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-contractor-27.0-9
@@ -39,9 +39,9 @@ fork of https://github.com/elementary/contractor.
 %install
 %meson_install
 # Oculus Desktop: AppStream metadata must not link to elementary.io (donation/translate links are
-# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus fork), and the
+# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus repository), and the
 # developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
-# Screenshots are served from the Oculus fork of the package instead of the elementary repository.
+# Screenshots are served from the package's Oculus repository instead of the elementary repository.
 RAW=$(echo %{url} | sed 's|//github.com/|//raw.githubusercontent.com/|'); export RAW
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -i \
     -e '/<url type="donation">/d' -e '/<url type="translate">/d' \
@@ -97,7 +97,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Merge upstream elementary changes of 2026-12-11: optional submenu path for grouping contract actions
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 0.3.5); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 0.3.5); app IDs are com.oculusdesktop.*
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 0.3.5-1
-- Initial package from fork tag 0.3.5
+- Initial package from tag 0.3.5

@@ -5,7 +5,7 @@
 Name:           oculus-settings-printers
 Version:        27.0
 Release:        5%{?dist}
-Summary:        Pantheon settings-printers (Oculus Desktop fork)
+Summary:        Oculus Desktop settings-printers
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-printers
 Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-settings-printers-27.0-5.tar.gz
@@ -32,8 +32,8 @@ Requires:       cups
 Requires:       cups-pk-helper
 
 %description
-settings-printers from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/settings-printers.
+settings-printers originated at elementary OS (https://github.com/elementary/settings-printers).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-settings-printers-27.0-5
@@ -44,7 +44,7 @@ fork of https://github.com/elementary/settings-printers.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 
@@ -72,7 +72,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Describe every settings page
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.2); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.0.2); app IDs are com.oculusdesktop.*
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-1
-- Initial package from fork tag 8.0.2
+- Initial package from tag 8.0.2

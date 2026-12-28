@@ -5,7 +5,7 @@
 Name:           oculus-settings-onlineaccounts
 Version:        27.0
 Release:        9%{?dist}
-Summary:        Pantheon settings-onlineaccounts (Oculus Desktop fork)
+Summary:        Oculus Desktop settings-onlineaccounts
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-onlineaccounts
 Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-settings-onlineaccounts-27.0-9.tar.gz
@@ -33,8 +33,8 @@ Requires:       gnome-online-accounts
 Requires:       gnome-online-accounts-gtk
 
 %description
-settings-onlineaccounts from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/settings-onlineaccounts.
+settings-onlineaccounts originated at elementary OS (https://github.com/elementary/settings-onlineaccounts).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-settings-onlineaccounts-27.0-9
@@ -45,7 +45,7 @@ fork of https://github.com/elementary/settings-onlineaccounts.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 
@@ -88,7 +88,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Closing a Google or Microsoft account dialog no longer shows an "Edit account failed" error
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.2); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.0.2); app IDs are com.oculusdesktop.*
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-1
-- Initial package from fork tag 8.0.2
+- Initial package from tag 8.0.2

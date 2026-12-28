@@ -6,7 +6,7 @@
 Name:           oculus-default-settings
 Version:        27.0
 Release:        9%{?dist}
-Summary:        Pantheon default-settings (Oculus Desktop fork)
+Summary:        Oculus Desktop default-settings
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-default-settings
 Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-default-settings-27.0-9.tar.gz
@@ -26,8 +26,8 @@ BuildRequires:  pkgconfig(systemd)
 
 
 %description
-default-settings from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/default-settings.
+default-settings originated at elementary OS (https://github.com/elementary/default-settings).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-default-settings-27.0-9
@@ -39,9 +39,9 @@ fork of https://github.com/elementary/default-settings.
 %install
 %meson_install
 # Oculus Desktop: AppStream metadata must not link to elementary.io (donation/translate links are
-# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus fork), and the
+# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus repository), and the
 # developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
-# Screenshots are served from the Oculus fork of the package instead of the elementary repository.
+# Screenshots are served from the package's Oculus repository instead of the elementary repository.
 RAW=$(echo %{url} | sed 's|//github.com/|//raw.githubusercontent.com/|'); export RAW
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -i \
     -e '/<url type="donation">/d' -e '/<url type="translate">/d' \
@@ -104,7 +104,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Dropped the terminal shortcut override for a key GNOME 51 removed; Gala handles Super+T
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.1.1); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.1.1); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-9
 - Do not ship the appcenter and flathub remote definitions, the preinstall lists for elementary's apps, or flatpak-preinstalld.service: the Oculus Apps remote is the only preinstalled one
@@ -115,7 +115,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-6
 - Do not seed a half-initialised user Flatpak repo in /etc/skel (-Dappcenter-flatpak=false): it has no objects/ directory, so every `flatpak run` failed with "opendir(objects): No such file or directory". System-wide appcenter and flathub remotes are unaffected.
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-5
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-4
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -127,4 +127,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Do not ship pantheon-portals.conf; oculus-portals owns it (fixes a file conflict)
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-1
-- Initial package from fork tag 8.1.1
+- Initial package from tag 8.1.1

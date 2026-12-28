@@ -20,7 +20,7 @@ Containerfile.repo              wraps the built dnf repo as an OCI image
 
 ## Upstream policy
 - **Fedora packages: upstream first.** For components Fedora ships, fix bugs in the Fedora package and carry a patch here only until it lands.
-- **elementary components: downstream only.** elementary does not accept AI-assisted contributions, so we never submit our patches to them. Patches live in our forks and are removed only when upstream makes them unnecessary.
+- **elementary components: downstream only.** elementary does not accept AI-assisted contributions, so we never submit our patches to them. Patches live in our repositories and are removed only when upstream makes them unnecessary.
 - Every downstream patch gets a header explaining why, a link to the upstream issue/PR, and a removal condition.
 - Branding and Oculus-specific policy (presets, dconf) are the only things that stay permanently downstream.
 
@@ -52,14 +52,14 @@ A package we build only because Fedora lacks it (the Rust crates `rust-rtrb`, `r
 
 - `scripts/follow-fedora-gap.sh <name>` runs daily in `follow-upstream`. If the Fedora we ship has the package at our version or newer it exits 4 and the workflow opens an issue to drop our spec (`os-image/ci/check-rebuilds.sh` also fails the image build). If only Rawhide has it, `FEDORA-GAP` is replaced by a `RAWHIDE` marker and `follow-rawhide.sh` takes over the spec; if that does not build, nothing changes.
 
-## Pantheon forks
-Fedora 45 does not ship Pantheon, so we fork the needed elementary repos as `oculus-desktop/oculus-<name>` and package them here. See [COMPONENTS.md](COMPONENTS.md).
+## Components from elementary OS
+Fedora 45 does not ship Pantheon, so we took the needed elementary repos, have heavily modified them, maintain them as `oculus-desktop/oculus-<name>` and package them here. See [COMPONENTS.md](COMPONENTS.md).
 
-- `scripts/record-upstream-bases.sh` writes `upstream-bases.tsv`: the upstream commit each fork tag is based on, for auditing what upstream state ships.
+- `scripts/record-upstream-bases.sh` writes `upstream-bases.tsv`: the upstream commit each of our tags is based on, for auditing what upstream state ships.
 - `scripts/gen-specs.py` generates skeleton specs for components that have none yet (it skips existing specs, which carry hand edits; `--force` regenerates all) from `components.tsv` and `meson-cache/deps.json`. Hand-written fixes belong in its `EXTRA`, `MESON_OPTS` and `NODEBUG` tables.
 - `scripts/local-build.sh [outdir]` builds every spec in `build-order.txt` inside a Fedora 45 container, chaining a local repo. Logs land in `outdir/logs`.
-- Fork policy: tag forks at upstream releases (`<version>`), or `<version>-oculus.N` when we build from upstream `main` or carry a patch. Downstream patches live on `oculus/*` branches and are never sent to elementary (see above); they are dropped once upstream no longer needs them.
-- Versioning: every component we build is Oculus Desktop 27.0. Forks are tagged `27.0-<N>` (N = the Nth Oculus revision), the spec has `Version: 27.0`, `Release: <N>`, and keeps the upstream release in `%global upstream_version` and in `components.tsv`/`upstream-bases.tsv`. Library ABI series (`granite`, `granite6`, `granite9`, `pantheon-wayland`) keep their upstream versions. Library file versions that came from `meson.project_version()` are pinned in the fork so sonames do not change. `scripts/bump-specs.py` moves the specs to a new `27.x` release; `scripts/follow-fork-tag.sh` (run by the Build RPMs workflow) moves every component to its fork's newest `27.0-<N>` tag whose commit passed the fork's tests; the library series are bumped by hand.
+- Tag policy: tag our repositories at upstream releases (`<version>`), or `<version>-oculus.N` when we build from upstream `main` or carry a patch. Downstream patches live on `oculus/*` branches and are never sent to elementary (see above); they are dropped once upstream no longer needs them.
+- Versioning: every component we build is Oculus Desktop 27.0. Our repositories are tagged `27.0-<N>` (N = the Nth Oculus revision), the spec has `Version: 27.0`, `Release: <N>`, and keeps the upstream release in `%global upstream_version` and in `components.tsv`/`upstream-bases.tsv`. Library ABI series (`granite`, `granite6`, `granite9`, `pantheon-wayland`) keep their upstream versions. Library file versions that came from `meson.project_version()` are pinned in our repository so sonames do not change. `scripts/bump-specs.py` moves the specs to a new `27.x` release; `scripts/follow-component-tag.sh` (run by the Build RPMs workflow) moves every component to its repository's newest `27.0-<N>` tag whose commit passed that repository's tests; the library series are bumped by hand.
 - App IDs are `com.oculusdesktop.<name>` (D-Bus names, desktop files, icons, resource paths, polkit actions). GSettings schema IDs, `org.pantheon.*` and the `io_elementary_pantheon_*` protocol names keep their upstream names. `scripts/rename-ids.py --check` (wrapper `scripts/check-ids.sh`) fails when an old app ID shows up in a source tree.
 
 ## Publishing (GitHub Packages / GHCR)

@@ -5,7 +5,7 @@
 Name:           oculus-notifications
 Version:        27.0
 Release:        12%{?dist}
-Summary:        Pantheon notifications (Oculus Desktop fork)
+Summary:        Oculus Desktop notifications
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-notifications
 Source0:        %{url}/archive/refs/tags/27.0-12.tar.gz#/oculus-notifications-27.0-12.tar.gz
@@ -34,8 +34,8 @@ Requires:       oculus-gala >= 27.0-21
 
 
 %description
-notifications from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/notifications.
+notifications originated at elementary OS (https://github.com/elementary/notifications).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-notifications-27.0-12
@@ -46,7 +46,7 @@ fork of https://github.com/elementary/notifications.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
 for f in COPYING* LICENSE* COPYRIGHT*; do
     if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
@@ -93,13 +93,13 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Blur the bubbles through oculus-surface-extras
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.1.2); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.1.2); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-5
 - Ship the upstream license text with the package
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -108,4 +108,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-1
-- Initial package from fork tag 8.1.2
+- Initial package from tag 8.1.2

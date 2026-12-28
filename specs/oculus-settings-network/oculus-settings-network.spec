@@ -5,7 +5,7 @@
 Name:           oculus-settings-network
 Version:        27.0
 Release:        14%{?dist}
-Summary:        Pantheon settings-network (Oculus Desktop fork)
+Summary:        Oculus Desktop settings-network
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-network
 Source0:        %{url}/archive/refs/tags/27.0-14.tar.gz#/oculus-settings-network-27.0-14.tar.gz
@@ -33,8 +33,8 @@ BuildRequires:  pkgconfig(json-glib-1.0)
 
 
 %description
-settings-network from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/settings-network.
+settings-network originated at elementary OS (https://github.com/elementary/settings-network).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-settings-network-27.0-14
@@ -45,7 +45,7 @@ fork of https://github.com/elementary/settings-network.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
@@ -96,7 +96,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Tailscale page in Network settings
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
-- Oculus Desktop 27.0: version and fork tag 27.0-2 (upstream base 8.2.0); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-2 (upstream base 8.2.0); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-7
 - Ship the upstream license text with the package
@@ -107,7 +107,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-5
 - Airplane Mode switch reports off and is disabled on machines without radios
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -116,4 +116,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-1
-- Initial package from fork tag 8.2.0
+- Initial package from tag 8.2.0

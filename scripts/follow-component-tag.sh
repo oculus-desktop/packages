@@ -1,9 +1,9 @@
 #!/bin/bash
-# Usage: scripts/follow-fork-tag.sh [oculus-<repo>]
-# Moves components.tsv and the spec of every component (or of those built from that fork) to the fork's newest
-# Oculus tag, 27.0-<N>. A tag is taken only when its commit passed the fork's Test workflow and it follows from the
-# tag packaged now. Used by the build-rpms workflow, so a green commit on a fork's main flows into pantheon-repo.
-# Needs gh and network access to the forks.
+# Usage: scripts/follow-component-tag.sh [oculus-<repo>]
+# Moves components.tsv and the spec of every component (or of those built from that repository) to the repository's newest
+# Oculus tag, 27.0-<N>. A tag is taken only when its commit passed that repository's Test workflow and it follows from the
+# tag packaged now. Used by the build-rpms workflow, so a green commit on a component's main flows into pantheon-repo.
+# Needs gh and network access to the repositories.
 #
 # granite* and pantheon-wayland keep their upstream library series and ship from release branches: by hand only.
 set -euo pipefail
@@ -59,7 +59,7 @@ while IFS=$'\t' read -r name v t r; do
   echo "$name: $current -> $tag"
   ver=${tag%-*} rel=${tag##*-}
   awk -F'\t' -v OFS='\t' -v n="$name" -v v="$ver" -v t="$tag" '$1==n { $2=v; $3=t } { print }' components.tsv > components.tsv.new
-  # column 2 is the upstream version for forks of elementary: keep it
+  # column 2 is the upstream version for components from elementary: keep it
   awk -F'\t' -v OFS='\t' -v n="$name" -v old="$v" '$1==n { $2=old } { print }' components.tsv.new > components.tsv
   rm components.tsv.new
   # Only the source lines change; changelog history keeps the old tags

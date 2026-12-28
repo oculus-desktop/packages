@@ -5,7 +5,7 @@
 Name:           oculus-gala
 Version:        27.0
 Release:        52%{?dist}
-Summary:        Pantheon gala (Oculus Desktop fork)
+Summary:        Oculus Desktop gala
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-gala
 Source0:        %{url}/archive/refs/tags/27.0-52.tar.gz#/oculus-gala-27.0-52.tar.gz
@@ -55,8 +55,8 @@ BuildRequires:  pkgconfig(mutter-clutter-51)
 Requires:       mutter >= 51.2-1.oculus6
 
 %description
-gala from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/gala.
+gala originated at elementary OS (https://github.com/elementary/gala).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %package devel
 Summary:        Development files for %{name}
@@ -74,7 +74,7 @@ Headers, bindings and pkg-config file of %{name}.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
 for f in COPYING* LICENSE* COPYRIGHT*; do
     if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
@@ -251,13 +251,13 @@ grep -vxF -f devel.files all.files > %{name}.files
 - Fix an abort when one system modal window closes as another one opens
 
 * Sun Dec 06 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
-- Refuse icon lookups that would recurse forever in GTK when the theme lacks image-missing (stack overflow in the multitasking view) (fork tag 27.0-3)
+- Refuse icon lookups that would recurse forever in GTK when the theme lacks image-missing (stack overflow in the multitasking view) (tag 27.0-3)
 
 * Sun Dec 06 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
-- Fix compositor crash (SIGSEGV in clutter_actor_get_effect) when an X11 modal dialog is unmanaged after its parent window was destroyed; add regression test (fork tag 27.0-2)
+- Fix compositor crash (SIGSEGV in clutter_actor_get_effect) when an X11 modal dialog is unmanaged after its parent window was destroyed; add regression test (tag 27.0-2)
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.6.2); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.6.2); app IDs are com.oculusdesktop.*
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.6.2-10
 - Server-side decorations: resize handles around the frame and the window menu on titlebar right-click (27.0-1)
@@ -279,7 +279,7 @@ grep -vxF -f devel.files all.files > %{name}.files
 - Ship the upstream license text with the package
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.6.2-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.6.2-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -288,4 +288,4 @@ grep -vxF -f devel.files all.files > %{name}.files
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.6.2-1
-- Initial package from fork tag 8.6.2
+- Initial package from tag 8.6.2

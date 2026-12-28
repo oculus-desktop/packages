@@ -5,7 +5,7 @@
 Name:           oculus-settings-display
 Version:        27.0
 Release:        13%{?dist}
-Summary:        Pantheon settings-display (Oculus Desktop fork)
+Summary:        Oculus Desktop settings-display
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-display
 Source0:        %{url}/archive/refs/tags/27.0-13.tar.gz#/oculus-settings-display-27.0-13.tar.gz
@@ -33,8 +33,8 @@ BuildRequires:  pkgconfig(switchboard-3)
 
 
 %description
-settings-display from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/settings-display.
+settings-display originated at elementary OS (https://github.com/elementary/settings-display).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-settings-display-27.0-13
@@ -45,7 +45,7 @@ fork of https://github.com/elementary/settings-display.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
@@ -94,7 +94,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Merge upstream elementary changes of 2026-12-09: release notes and translations
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.3); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.0.3); app IDs are com.oculusdesktop.*
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.3-7
 - Variable Refresh Rate setting in the display popover (oculus/vrr)
@@ -106,7 +106,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.3-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.3-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -115,4 +115,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.3-1
-- Initial package from fork tag 8.0.3
+- Initial package from tag 8.0.3

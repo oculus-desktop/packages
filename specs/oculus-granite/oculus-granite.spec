@@ -4,7 +4,7 @@
 Name:           oculus-granite
 Version:        7.9.0
 Release:        2%{?dist}
-Summary:        Pantheon granite (Oculus Desktop fork)
+Summary:        Oculus Desktop granite
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-granite
 Source0:        %{url}/archive/refs/tags/7.9.0-oculus.2.tar.gz#/oculus-granite-7.9.0-oculus.2.tar.gz
@@ -28,8 +28,8 @@ BuildRequires:  gobject-introspection-devel
 
 
 %description
-granite from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/granite.
+granite originated at elementary OS (https://github.com/elementary/granite).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %package devel
 Summary:        Development files for %{name}
@@ -48,7 +48,7 @@ Headers, pkg-config, Vala and GIR files for building against %{name}.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: these descriptions are about the whole system, not about a product we are not shipping.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -i \
     -e 's| for elementary OS and its desktop environment: Pantheon\.| for Oculus Desktop.|' \
@@ -92,7 +92,7 @@ grep -vxFf %{name}-devel.files %{name}.files > %{name}-main.files || cp %{name}.
 - Split development files into a -devel subpackage (SDK only; not installed on the system)
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.8.1-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.8.1-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -101,4 +101,4 @@ grep -vxFf %{name}-devel.files %{name}.files > %{name}-main.files || cp %{name}.
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.8.1-1
-- Initial package from fork tag 7.8.1
+- Initial package from tag 7.8.1

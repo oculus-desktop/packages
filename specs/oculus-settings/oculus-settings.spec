@@ -5,7 +5,7 @@
 Name:           oculus-settings
 Version:        27.0
 Release:        10%{?dist}
-Summary:        Pantheon settings (Oculus Desktop fork)
+Summary:        Oculus Desktop settings
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings
 Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-settings-27.0-10.tar.gz
@@ -32,8 +32,8 @@ BuildRequires:  pkgconfig(libadwaita-1)
 Requires:       oculus-switchboard%{?_isa} = %{version}-%{release}
 
 %description
-settings from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/settings.
+settings originated at elementary OS (https://github.com/elementary/settings).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %package -n oculus-switchboard
 Summary:        Library that hosts settings pages (plugs)
@@ -58,7 +58,7 @@ Headers, Vala bindings and pkg-config file for writing settings plugs and hosts.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
 for f in COPYING* LICENSE* COPYRIGHT*; do
     if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
@@ -117,13 +117,13 @@ mkdir -p %{buildroot}%{_libdir}/switchboard-3
 - Merge upstream elementary changes of 2026-12-08: require GTK 4.20, translations
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.3); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.0.3); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.3-5
 - Ship the upstream license text with the package
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.3-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.3-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -132,4 +132,4 @@ mkdir -p %{buildroot}%{_libdir}/switchboard-3
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.3-1
-- Initial package from fork tag 8.0.3
+- Initial package from tag 8.0.3

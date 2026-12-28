@@ -5,7 +5,7 @@
 Name:           oculus-settings-sharing
 Version:        27.0
 Release:        6%{?dist}
-Summary:        Pantheon settings-sharing (Oculus Desktop fork)
+Summary:        Oculus Desktop settings-sharing
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-sharing
 Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-settings-sharing-27.0-6.tar.gz
@@ -31,8 +31,8 @@ Requires:       rygel
 Requires:       openssl
 
 %description
-settings-sharing from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/settings-sharing.
+settings-sharing originated at elementary OS (https://github.com/elementary/settings-sharing).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-settings-sharing-27.0-6
@@ -43,7 +43,7 @@ fork of https://github.com/elementary/settings-sharing.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 
@@ -76,9 +76,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Add a Remote Desktop page
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.3); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.0.3); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.3-2
 - Drop the DLNA firewall helper and its polkit/firewalld requirements (27.0-1): Oculus uses the FedoraWorkstation firewall zone
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.3-1
-- Initial package from fork tag 8.0.3
+- Initial package from tag 8.0.3

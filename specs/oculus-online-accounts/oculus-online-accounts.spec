@@ -10,7 +10,7 @@
 Name:		oculus-online-accounts
 Version:        27.0
 Release:	2%{?dist}
-Summary:	Online Accounts (Oculus Desktop fork of GNOME Online Accounts)
+Summary:	Online Accounts (Oculus Desktop, from GNOME Online Accounts)
 
 # Sources are LGPL-2.0-or-later, icons are CC-BY-SA-4.0.
 License:	LGPL-2.0-or-later AND CC-BY-SA-4.0
@@ -187,5 +187,5 @@ desktop-file-validate %{buildroot}/%{_datadir}/applications/org.gnome.OnlineAcco
 - Add Lao translation
 
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop's fork of GNOME Online Accounts 3.58.1, replacing the rebuild: Oculus Desktop accounts, which give
+- Oculus Desktop's own version of GNOME Online Accounts 3.58.1, replacing the rebuild: Oculus Desktop accounts, which give
   each app a token of its own

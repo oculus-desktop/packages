@@ -6,7 +6,7 @@
 Name:           oculus-session-settings
 Version:        27.0
 Release:        12%{?dist}
-Summary:        Pantheon session-settings (Oculus Desktop fork)
+Summary:        Oculus Desktop session-settings
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-session-settings
 Source0:        %{url}/archive/refs/tags/27.0-12.tar.gz#/oculus-session-settings-27.0-12.tar.gz
@@ -29,8 +29,8 @@ Requires:       xorg-x11-server-Xwayland
 Requires:       gnome-settings-daemon
 
 %description
-session-settings from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/session-settings.
+session-settings originated at elementary OS (https://github.com/elementary/session-settings).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-session-settings-27.0-12
@@ -42,9 +42,9 @@ fork of https://github.com/elementary/session-settings.
 %install
 %meson_install
 # Oculus Desktop: AppStream metadata must not link to elementary.io (donation/translate links are
-# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus fork), and the
+# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus repository), and the
 # developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
-# Screenshots are served from the Oculus fork of the package instead of the elementary repository.
+# Screenshots are served from the package's Oculus repository instead of the elementary repository.
 RAW=$(echo %{url} | sed 's|//github.com/|//raw.githubusercontent.com/|'); export RAW
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -i \
     -e '/<url type="donation">/d' -e '/<url type="translate">/d' \
@@ -100,13 +100,13 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Merge upstream elementary changes of 2026-12-11: the session also wants the Bluetooth and polkit agents and user-dirs-update-gtk
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.1.0); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.1.0); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-6
 - Ship the upstream license text with the package
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-5
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-4
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -118,4 +118,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Drop gnome-session-wayland-session (pulled in gnome-shell, gdm and gnome-tour); require xorg-x11-server-Xwayland directly
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-1
-- Initial package from fork tag 8.1.0
+- Initial package from tag 8.1.0

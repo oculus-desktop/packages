@@ -6,7 +6,7 @@
 Name:           oculus-sound-theme
 Version:        27.0
 Release:        2%{?dist}
-Summary:        Pantheon sound-theme (Oculus Desktop fork)
+Summary:        Oculus Desktop sound-theme
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-sound-theme
 Source0:        %{url}/archive/refs/tags/27.0-2.tar.gz#/oculus-sound-theme-27.0-2.tar.gz
@@ -23,8 +23,8 @@ BuildRequires:  git
 
 
 %description
-sound-theme from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/sound-theme.
+sound-theme originated at elementary OS (https://github.com/elementary/sound-theme).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-sound-theme-27.0-2
@@ -36,9 +36,9 @@ fork of https://github.com/elementary/sound-theme.
 %install
 %meson_install
 # Oculus Desktop: AppStream metadata must not link to elementary.io (donation/translate links are
-# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus fork), and the
+# dropped, homepage/help point at oculusdesktop.com, bug tracker/VCS point at the Oculus repository), and the
 # developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
-# Screenshots are served from the Oculus fork of the package instead of the elementary repository.
+# Screenshots are served from the package's Oculus repository instead of the elementary repository.
 RAW=$(echo %{url} | sed 's|//github.com/|//raw.githubusercontent.com/|'); export RAW
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -i \
     -e '/<url type="donation">/d' -e '/<url type="translate">/d' \
@@ -71,13 +71,13 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - ci: remove the jobs inherited from elementary
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 1.1.0); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 1.1.0); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1.0-5
 - Ship the upstream license text with the package
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1.0-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1.0-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -86,4 +86,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1.0-1
-- Initial package from fork tag 1.1.0
+- Initial package from tag 1.1.0

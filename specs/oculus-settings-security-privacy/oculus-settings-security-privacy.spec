@@ -6,7 +6,7 @@
 Name:           oculus-settings-security-privacy
 Version:        27.0
 Release:        15%{?dist}
-Summary:        Pantheon settings-security-privacy (Oculus Desktop fork)
+Summary:        Oculus Desktop settings-security-privacy
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-security-privacy
 Source0:        %{url}/archive/refs/tags/27.0-15.tar.gz#/oculus-settings-security-privacy-27.0-15.tar.gz
@@ -36,8 +36,8 @@ Requires:       oculus-settings-daemon
 Requires:       oculus-activity
 
 %description
-settings-security-privacy from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/settings-security-privacy.
+settings-security-privacy originated at elementary OS (https://github.com/elementary/settings-security-privacy).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-settings-security-privacy-27.0-15
@@ -48,7 +48,7 @@ fork of https://github.com/elementary/settings-security-privacy.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
@@ -106,7 +106,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Firewall page rebuilt around firewalld zones and services
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
-- Oculus Desktop 27.0: version and fork tag 27.0-3 (upstream base 8.0.2); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-3 (upstream base 8.0.2); app IDs are com.oculusdesktop.*
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-10
 - Require oculus-settings-daemon (the Housekeeping panel binds its gschema)
@@ -118,10 +118,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-7
-- Fork tag 27.0-3: Firewall Unlock now asks polkit for org.fedoraproject.FirewallD1.all (the custom action had been removed, so the button did nothing); errors are shown in the page
+- Tag 27.0-3: Firewall Unlock now asks polkit for org.fedoraproject.FirewallD1.all (the custom action had been removed, so the button did nothing); errors are shown in the page
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-6
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-5
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -130,10 +130,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-3
-- Fork tag 8.0.2-oculus.4: fix the compile error in the firewalld backend (DENY_PRIORITY namespace)
+- Tag 8.0.2-oculus.4: fix the compile error in the firewalld backend (DENY_PRIORITY namespace)
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-2
-- Fork tag 8.0.2-oculus.3: restore the emptied src/meson.build and data/meson.build; the previous package contained only translations, so Privacy & Firewall was missing from System Settings
+- Tag 8.0.2-oculus.3: restore the emptied src/meson.build and data/meson.build; the previous package contained only translations, so Privacy & Firewall was missing from System Settings
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.2-1
-- Initial package from fork tag 8.0.2
+- Initial package from tag 8.0.2

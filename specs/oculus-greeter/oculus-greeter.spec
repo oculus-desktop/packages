@@ -5,7 +5,7 @@
 Name:           oculus-greeter
 Version:        27.0
 Release:        20%{?dist}
-Summary:        Pantheon greeter (Oculus Desktop fork)
+Summary:        Oculus Desktop greeter
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-greeter
 Source0:        %{url}/archive/refs/tags/27.0-20.tar.gz#/oculus-greeter-27.0-20.tar.gz
@@ -39,8 +39,8 @@ BuildRequires:  pkgconfig(gtk+-3.0)
 
 
 %description
-greeter from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/greeter.
+greeter originated at elementary OS (https://github.com/elementary/greeter).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-greeter-27.0-20
@@ -51,7 +51,7 @@ fork of https://github.com/elementary/greeter.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
@@ -120,7 +120,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - A wrong password no longer leaves the login or lock screen greyed out; a refused login no longer crashes the greeter
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.1.2); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.1.2); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-16
 - Ship the upstream license text with the package
@@ -129,7 +129,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-14
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-13
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -138,34 +138,34 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-11
-- Fork tag 27.0-1: fallback wallpaper is /usr/share/backgrounds/oculus/default.png, so the greeter no longer writes picture-uri=elementaryos-default into the user's dconf
+- Tag 27.0-1: fallback wallpaper is /usr/share/backgrounds/oculus/default.png, so the greeter no longer writes picture-uri=elementaryos-default into the user's dconf
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-10
-- Fork tag 8.1.2-oculus.10: same fix as .9 (lock mode finds the logind session by seat), with the lookup written as a plain GDBus call because the tuple-array proxy method did not compile
+- Tag 8.1.2-oculus.10: same fix as .9 (lock mode finds the logind session by seat), with the lookup written as a plain GDBus call because the tuple-array proxy method did not compile
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-9
-- Fork tag 8.1.2-oculus.9: lock mode finds the user's logind session by seat when XDG_SESSION_ID is unset (gala starts the lock greeter from the systemd user manager); unlocking with the correct password used to throw and leave the session locked
+- Tag 8.1.2-oculus.9: lock mode finds the user's logind session by seat when XDG_SESSION_ID is unset (gala starts the lock greeter from the systemd user manager); unlocking with the correct password used to throw and leave the session locked
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-8
-- Fork tag 8.1.2-oculus.8: export XDG_CURRENT_DESKTOP (from the session file's DesktopNames) when starting the session, so System Settings and other Pantheon apps run
+- Tag 8.1.2-oculus.8: export XDG_CURRENT_DESKTOP (from the session file's DesktopNames) when starting the session, so System Settings and other Pantheon apps run
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-7
-- Fork tag 8.1.2-oculus.8: export XDG_CURRENT_DESKTOP (from the session file's DesktopNames) when starting the session, so System Settings and other Pantheon apps run; includes .7 (lock mode: authenticate only, show why unlock failed)
+- Tag 8.1.2-oculus.8: export XDG_CURRENT_DESKTOP (from the session file's DesktopNames) when starting the session, so System Settings and other Pantheon apps run; includes .7 (lock mode: authenticate only, show why unlock failed)
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-7
-- Fork tag 8.1.2-oculus.7: lock mode only runs pam_authenticate (no pam_acct_mgmt) and shows an error label when unlock fails
+- Tag 8.1.2-oculus.7: lock mode only runs pam_authenticate (no pam_acct_mgmt) and shows an error label when unlock fails
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-6
-- Fork tag 8.1.2-oculus.6: merge greetd (.5: session fixes) with the in-session lock mode (.3, --lock, PAM service pantheon-screenlock)
+- Tag 8.1.2-oculus.6: merge greetd (.5: session fixes) with the in-session lock mode (.3, --lock, PAM service pantheon-screenlock)
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-5
-- Fork tag 8.1.2-oculus.6: ignore a saved session that is no longer installed (otherwise every login fails)
+- Tag 8.1.2-oculus.6: ignore a saved session that is no longer installed (otherwise every login fails)
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-4
-- Fork tag 8.1.2-oculus.4: default to the pantheon-wayland session instead of whichever session directory order lists first
+- Tag 8.1.2-oculus.4: default to the pantheon-wayland session instead of whichever session directory order lists first
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-2
-- Port to greetd (fork tag 8.1.2-oculus.3, adds --lock mode and PAM service pantheon-screenlock); no longer works under LightDM
+- Port to greetd (tag 8.1.2-oculus.3, adds --lock mode and PAM service pantheon-screenlock); no longer works under LightDM
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.2-1
-- Initial package from fork tag 8.1.2
+- Initial package from tag 8.1.2

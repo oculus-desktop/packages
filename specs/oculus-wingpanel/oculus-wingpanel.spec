@@ -5,7 +5,7 @@
 Name:           oculus-wingpanel
 Version:        27.0
 Release:        21%{?dist}
-Summary:        Pantheon wingpanel (Oculus Desktop fork)
+Summary:        Oculus Desktop wingpanel
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-wingpanel
 Source0:        %{url}/archive/refs/tags/27.0-21.tar.gz#/oculus-wingpanel-27.0-21.tar.gz
@@ -39,8 +39,8 @@ Requires:       %{name}-gala%{?_isa} = %{version}-%{release}
 
 
 %description
-wingpanel from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/wingpanel.
+wingpanel originated at elementary OS (https://github.com/elementary/wingpanel).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 # Apart from the rest so that the Flatpak runtime can have the panel program, which draws an app's indicator, without
 # gala
@@ -67,7 +67,7 @@ Headers, bindings and pkg-config file of %{name}.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
@@ -153,7 +153,7 @@ grep -vxF -f devel.files -f gala.files all.files > %{name}.files
 - Merge upstream elementary changes of 2026-12-09: release notes and translations
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.4); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.0.4); app IDs are com.oculusdesktop.*
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.4-7
 - Indicators without a popover widget (the tray) no longer open an empty popover (27.0-1)
@@ -165,7 +165,7 @@ grep -vxF -f devel.files -f gala.files all.files > %{name}.files
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.4-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.4-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -174,4 +174,4 @@ grep -vxF -f devel.files -f gala.files all.files > %{name}.files
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.4-1
-- Initial package from fork tag 8.0.4
+- Initial package from tag 8.0.4

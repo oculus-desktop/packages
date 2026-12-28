@@ -5,7 +5,7 @@
 Name:           oculus-portals
 Version:        27.0
 Release:        17%{?dist}
-Summary:        Pantheon portals (Oculus Desktop fork)
+Summary:        Oculus Desktop portals
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-portals
 Source0:        %{url}/archive/refs/tags/27.0-17.tar.gz#/oculus-portals-27.0-17.tar.gz
@@ -35,8 +35,8 @@ BuildRequires:  pkgconfig(x11)
 
 
 %description
-portals from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/portals.
+portals originated at elementary OS (https://github.com/elementary/portals).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-portals-27.0-17
@@ -47,7 +47,7 @@ fork of https://github.com/elementary/portals.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # One merged routing file (default-settings used to ship its own copy of this path):
 # upstream's FileChooser/Settings routing, the Secret portal on oo7 (not gnome-keyring) and the
 # Pantheon backend interfaces.
@@ -134,7 +134,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Print portal backend, so printing keeps working after a cancelled print dialog
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.2.0); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.2.0); app IDs are com.oculusdesktop.*
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-8
 - GlobalShortcuts portal backend on Gala accelerators (oculus/global-shortcuts)
@@ -146,7 +146,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Ship the upstream license text with the package
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-5
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-4
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -158,4 +158,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Own the merged pantheon-portals.conf (FileChooser/Settings upstream routing, Secret on oo7, Pantheon backends); default-settings no longer ships it
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-1
-- Initial package from fork tag 8.2.0
+- Initial package from tag 8.2.0

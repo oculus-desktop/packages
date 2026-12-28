@@ -5,7 +5,7 @@
 Name:           oculus-monitor
 Version:        27.0
 Release:        9%{?dist}
-Summary:        Pantheon monitor (Oculus Desktop fork)
+Summary:        Oculus Desktop monitor
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-monitor
 Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-monitor-27.0-9.tar.gz
@@ -44,8 +44,8 @@ BuildRequires:  libX11-devel
 Requires:       udisks2
 
 %description
-monitor from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/monitor.
+monitor originated at elementary OS (https://github.com/elementary/monitor).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %package devel
 Summary:        Development files for %{name}
@@ -67,7 +67,7 @@ sed -i -e "/subdir('tests')/d" -e "/subdir('examples')/d" subprojects/live-chart
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 
@@ -116,16 +116,16 @@ grep -vxF -f devel.files all.files > %{name}.files
 - Move headers, bindings and pkg-config file into a -devel package
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.1); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.0.1); app IDs are com.oculusdesktop.*
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.1-4
-- Fork tag 8.0.1-oculus.4: fix build error in loop-backed volume lookup (stat result tracking)
+- Tag 8.0.1-oculus.4: fix build error in loop-backed volume lookup (stat result tracking)
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.1-3
-- Fork tag 8.0.1-oculus.4: fix build error in loop-backed volume lookup
+- Tag 8.0.1-oculus.4: fix build error in loop-backed volume lookup
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.1-2
-- Report real storage usage on the composefs/bootc root (fork tag 8.0.1-oculus.4)
+- Report real storage usage on the composefs/bootc root (tag 8.0.1-oculus.4)
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.1-1
-- Initial package from fork tag 8.0.1
+- Initial package from tag 8.0.1

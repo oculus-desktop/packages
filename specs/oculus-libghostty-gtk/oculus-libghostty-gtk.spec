@@ -1,6 +1,6 @@
 # GTK4 terminal widget on libghostty-vt exposing the Vte.Terminal API subset that elementary Terminal uses
 # (namespace GhosttyGtk, Vala-first). Upstream: https://github.com/arsfeld/libghostty-gtk (experimental, 0.1.0).
-# Vendored snapshot; a downstream fork under github.com/oculus-desktop can replace it later.
+# Vendored snapshot; a repository under github.com/oculus-desktop can replace it later.
 %global commit d5e4683c72358d6662d72fb9e61caac20cbaceb4
 %global shortcommit d5e4683
 %global api 1

@@ -5,7 +5,7 @@
 Name:           oculus-bluetooth-daemon
 Version:        27.0
 Release:        8%{?dist}
-Summary:        Pantheon bluetooth-daemon (Oculus Desktop fork)
+Summary:        Oculus Desktop bluetooth-daemon
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-bluetooth-daemon
 Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-bluetooth-daemon-27.0-8.tar.gz
@@ -24,8 +24,8 @@ BuildRequires:  pkgconfig(systemd)
 
 
 %description
-bluetooth-daemon from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/bluetooth-daemon.
+bluetooth-daemon originated at elementary OS (https://github.com/elementary/bluetooth-daemon).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-bluetooth-daemon-27.0-8
@@ -36,7 +36,7 @@ fork of https://github.com/elementary/bluetooth-daemon.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
 for f in COPYING* LICENSE* COPYRIGHT*; do
     if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
@@ -71,13 +71,13 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Merge upstream elementary changes of 2026-12-08: release notes and translations
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 1.1.0); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 1.1.0); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1.0-5
 - Ship the upstream license text with the package
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1.0-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1.0-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -86,4 +86,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 1.1.0-1
-- Initial package from fork tag 1.1.0
+- Initial package from tag 1.1.0

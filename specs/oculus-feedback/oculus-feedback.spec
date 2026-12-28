@@ -5,7 +5,7 @@
 Name:           oculus-feedback
 Version:        27.0
 Release:        10%{?dist}
-Summary:        Pantheon feedback (Oculus Desktop fork)
+Summary:        Oculus Desktop feedback
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-feedback
 Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-feedback-27.0-10.tar.gz
@@ -32,8 +32,8 @@ BuildRequires:  pkgconfig(marble-core-1)
 
 
 %description
-feedback from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/feedback.
+feedback originated at elementary OS (https://github.com/elementary/feedback).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-feedback-27.0-10
@@ -44,7 +44,7 @@ fork of https://github.com/elementary/feedback.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 
@@ -88,7 +88,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Merge upstream elementary changes of 2026-12-09: release notes and translations
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.1.1); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.1.1); app IDs are com.oculusdesktop.*
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-1
-- Initial package from fork tag 8.1.1
+- Initial package from tag 8.1.1

@@ -46,7 +46,7 @@ Requires:       oculus-gala
 Requires:       oculus-pantheon-wayland
 
 %description
-First-boot setup for Oculus Desktop, a downstream fork of elementary/initial-setup. It creates the
+First-boot setup for Oculus Desktop, which originated at elementary OS and is now maintained by Oculus. It creates the
 first user account with systemd-homed through a small root helper started via pkexec.
 
 %prep
@@ -115,7 +115,7 @@ first user account with systemd-homed through a small root helper started via pk
 - Never fall back from LUKS to an unencrypted home without the user's confirmation (os-image#4)
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.1); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.0.1); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.1-1
-- Initial package from fork tag 8.0.1-oculus.1 (systemd-homed account creation)
+- Initial package from tag 8.0.1-oculus.1 (systemd-homed account creation)

@@ -5,7 +5,7 @@
 Name:           oculus-settings-keyboard
 Version:        27.0
 Release:        18%{?dist}
-Summary:        Pantheon settings-keyboard (Oculus Desktop fork)
+Summary:        Oculus Desktop settings-keyboard
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-keyboard
 Source0:        %{url}/archive/refs/tags/27.0-18.tar.gz#/oculus-settings-keyboard-27.0-18.tar.gz
@@ -36,8 +36,8 @@ Requires:       ibus
 
 
 %description
-settings-keyboard from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/settings-keyboard.
+settings-keyboard originated at elementary OS (https://github.com/elementary/settings-keyboard).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-settings-keyboard-27.0-18
@@ -48,7 +48,7 @@ fork of https://github.com/elementary/settings-keyboard.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: keep only the Oculus screenshots; drop the ones that still show elementary OS or an empty/headless state.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
     -e 's|\n *<screenshot[^>]*>\n *<image>[^<]*screenshot-input-method.png</image>\n *</screenshot>||' \
@@ -107,7 +107,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - The Terminal shortcut is listed again, from Gala
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.1.1); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.1.1); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-7
 - Ship the upstream license text with the package
@@ -116,7 +116,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-5
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-4
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -128,4 +128,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Require ibus (org.freedesktop.ibus.general schema; settings aborted at startup without it)
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-1
-- Initial package from fork tag 8.1.1
+- Initial package from tag 8.1.1

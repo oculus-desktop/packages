@@ -4,7 +4,7 @@
 Name:           oculus-appcenter
 Version:        27.0
 Release:        25%{?dist}
-Summary:        Software, the Oculus Desktop app store (Pantheon AppCenter fork)
+Summary:        Software, the Oculus Desktop app store (from elementary AppCenter)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
 Source0:        %{url}/archive/refs/tags/27.0-25.tar.gz#/oculus-appcenter-27.0-25.tar.gz
@@ -37,8 +37,8 @@ Requires:       flatpak
 
 %description
 appcenter Oculus: Flatpak-only (no PackageKit/RPM); firmware is handled by Settings.
-from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/appcenter.
+It originated at elementary OS (https://github.com/elementary/appcenter), has been heavily
+modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-appcenter-27.0-25
@@ -49,7 +49,7 @@ fork of https://github.com/elementary/appcenter.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: keep only the Oculus screenshots; drop the ones that still show elementary OS or an empty/headless state.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
     -e 's|\n *<screenshot[^>]*>\n\( *<caption[^>]*>[^<]*</caption>\n\)* *<image>[^<]*screenshot-updates.png</image>\n *</screenshot>||' \
@@ -140,10 +140,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 
 * Sun Dec 06 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
 - Made for Oculus badge uses the Oculus logo with a fixed-colour checkmark; stale elementary OS badge strings removed from translations and release notes
-- All changes now live in the fork (tag 27.0-2); the old patches are removed
+- All changes now live in our repository (tag 27.0-2); the old patches are removed
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.4.0); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.4.0); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-11
 - Every app installs and updates like a free one: no prices, no paid/free distinction, no "Paid Apps" section; third-party donation links stay
@@ -168,10 +168,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-5
-- Fork tag 8.4.0-oculus.3: rebrand to Software, Oculus remote only, optional Software sources dialog
+- Tag 8.4.0-oculus.3: rebrand to Software, Oculus remote only, optional Software sources dialog
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -180,4 +180,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.4.0-1
-- Initial package from fork tag 8.4.0
+- Initial package from tag 8.4.0

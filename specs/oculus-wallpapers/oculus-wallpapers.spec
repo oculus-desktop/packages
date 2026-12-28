@@ -6,7 +6,7 @@
 Name:           oculus-wallpapers
 Version:        27.0
 Release:        3%{?dist}
-Summary:        Pantheon wallpapers (Oculus Desktop fork)
+Summary:        Oculus Desktop wallpapers
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-wallpapers
 Source0:        %{url}/archive/refs/tags/27.0-3.tar.gz#/oculus-wallpapers-27.0-3.tar.gz
@@ -23,8 +23,8 @@ BuildRequires:  librsvg2-tools
 
 
 %description
-wallpapers from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/wallpapers.
+wallpapers originated at elementary OS (https://github.com/elementary/wallpapers).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-wallpapers-27.0-3
@@ -35,7 +35,7 @@ fork of https://github.com/elementary/wallpapers.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # oculus-backgrounds owns this symlink (greeter and settings fall back to it); drop the elementary default
 rm -f %{buildroot}%{_datadir}/backgrounds/elementaryos-default
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
@@ -59,13 +59,13 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - ci: remove the jobs inherited from elementary
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.0.0); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.0.0); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.0-6
 - Ship the upstream license text with the package
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.0-5
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.0-4
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -77,4 +77,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Do not ship the elementaryos-default symlink; oculus-backgrounds points it at the Oculus wallpaper
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.0.0-1
-- Initial package from fork tag 8.0.0
+- Initial package from tag 8.0.0

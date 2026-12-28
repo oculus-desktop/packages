@@ -5,7 +5,7 @@
 Name:           oculus-pantheon-agent-polkit
 Version:        27.0
 Release:        8%{?dist}
-Summary:        Pantheon pantheon-agent-polkit (Oculus Desktop fork)
+Summary:        Oculus Desktop pantheon-agent-polkit
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-pantheon-agent-polkit
 Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-pantheon-agent-polkit-27.0-8.tar.gz
@@ -31,8 +31,8 @@ BuildRequires:  pkgconfig(systemd)
 
 
 %description
-pantheon-agent-polkit from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/pantheon-agent-polkit.
+pantheon-agent-polkit originated at elementary OS (https://github.com/elementary/pantheon-agent-polkit).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-pantheon-agent-polkit-27.0-8
@@ -43,7 +43,7 @@ fork of https://github.com/elementary/pantheon-agent-polkit.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
@@ -74,7 +74,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Harden the approval prompt for app services
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.1.0); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.1.0); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-6
 - Ship the upstream license text with the package
@@ -83,7 +83,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -92,4 +92,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-1
-- Initial package from fork tag 8.1.0
+- Initial package from tag 8.1.0

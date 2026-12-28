@@ -5,11 +5,11 @@
 Name:           oculus-terminal
 Version:        27.0
 Release:        19%{?dist}
-Summary:        Pantheon terminal (Oculus Desktop fork)
+Summary:        Oculus Desktop terminal
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-terminal
 Source0:        %{url}/archive/refs/tags/27.0-19.tar.gz#/oculus-terminal-27.0-19.tar.gz
-# New Tab in Toolbox (menu, Ctrl+Alt+Shift+T, launcher action); fold into the fork repo on the next tag
+# New Tab in Toolbox (menu, Ctrl+Alt+Shift+T, launcher action); fold into our repository on the next tag
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -32,8 +32,8 @@ BuildRequires:  pkgconfig(marble-7)
 
 
 %description
-terminal from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/terminal.
+terminal originated at elementary OS (https://github.com/elementary/terminal).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -p1 -n oculus-terminal-27.0-19
@@ -44,7 +44,7 @@ fork of https://github.com/elementary/terminal.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: keep only the Oculus screenshots; drop the ones that still show elementary OS or an empty/headless state.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i \
     -e 's|\n *<screenshot[^>]*>\n\( *<caption>[^<]*</caption>\n\)\? *<image>[^<]*screenshot-high-contrast.png</image>\n *</screenshot>||' \
@@ -101,10 +101,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Merge upstream elementary changes of 2026-12-09: release notes and translations
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.1.0); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.1.0); app IDs are com.oculusdesktop.*
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-9
-- Fork tag 27.0-1: New Tab in Toolbox now lives in the fork instead of a carried patch
+- Tag 27.0-1: New Tab in Toolbox now lives in our repository instead of a carried patch
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-8
 - New Tab in Toolbox: drop-down next to the new tab button, Ctrl+Alt+Shift+T, launcher action; Toolbox tabs get their own icon and tint
@@ -119,7 +119,7 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -128,4 +128,4 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-1
-- Initial package from fork tag 8.1.0
+- Initial package from tag 8.1.0

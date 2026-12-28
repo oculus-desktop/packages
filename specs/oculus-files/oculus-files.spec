@@ -5,7 +5,7 @@
 Name:           oculus-files
 Version:        27.0
 Release:        21%{?dist}
-Summary:        Pantheon files (Oculus Desktop fork)
+Summary:        Oculus Desktop files
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-files
 Source0:        %{url}/archive/refs/tags/27.0-21.tar.gz#/oculus-files-27.0-21.tar.gz
@@ -46,8 +46,8 @@ BuildRequires:  pkgconfig(json-glib-1.0)
 Requires:       oculus-activity
 
 %description
-files from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/files.
+files originated at elementary OS (https://github.com/elementary/files).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %package devel
 Summary:        Development files for %{name}
@@ -65,8 +65,8 @@ Headers, bindings and pkg-config file of %{name}.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
-# Oculus Desktop: all three Files screenshots (grid, list, column) are Oculus Desktop captures served from the fork; nothing to drop.
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: all three Files screenshots (grid, list, column) are Oculus Desktop captures served from our repository; nothing to drop.
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
 for f in COPYING* LICENSE* COPYRIGHT*; do
     if [ -f "$f" ]; then install -Dpm0644 "$f" "%{buildroot}%{_licensedir}/%{name}/$f"; fi
@@ -162,10 +162,10 @@ grep -vxF -f devel.files all.files > %{name}.files
 - Send to Device submenu (Tailscale Taildrop plugin)
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 7.3.3); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 7.3.3); app IDs are com.oculusdesktop.*
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.3.3-8
-- Report real storage usage on the composefs/bootc root (fork tag 27.0-1)
+- Report real storage usage on the composefs/bootc root (tag 27.0-1)
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.3.3-7
 - Ship the upstream license text with the package
@@ -177,7 +177,7 @@ grep -vxF -f devel.files all.files > %{name}.files
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.3.3-4
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.3.3-3
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -186,4 +186,4 @@ grep -vxF -f devel.files all.files > %{name}.files
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.3.3-1
-- Initial package from fork tag 7.3.3
+- Initial package from tag 7.3.3

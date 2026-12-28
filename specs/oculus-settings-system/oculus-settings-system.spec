@@ -5,7 +5,7 @@
 Name:           oculus-settings-system
 Version:        27.0
 Release:        16%{?dist}
-Summary:        Pantheon settings-system (Oculus Desktop fork)
+Summary:        Oculus Desktop settings-system
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-system
 Source0:        %{url}/archive/refs/tags/27.0-16.tar.gz#/oculus-settings-system-27.0-16.tar.gz
@@ -42,8 +42,8 @@ Requires:       bootc
 Requires:       polkit
 
 %description
-settings-system from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/settings-system.
+settings-system originated at elementary OS (https://github.com/elementary/settings-system).
+It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
 %autosetup -n oculus-settings-system-27.0-16
@@ -54,7 +54,7 @@ fork of https://github.com/elementary/settings-system.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 # Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.
 find %{buildroot} \( -name '*.metainfo.xml' -o -name '*.appdata.xml' \) -exec sed -z -i -e 's|\n *<screenshots>.*</screenshots>||' {} +
 # Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
@@ -109,23 +109,23 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - Useful update details for image updates (sizes, layers, package changes), an Installed Packages dialog, and a progress bar that shows as soon as a download starts
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.2.3); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.2.3); app IDs are com.oculusdesktop.*
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-11
-- Fork tag 8.2.3-oculus.14: storage capacity fallback queries the home filesystem, not the composefs root
+- Tag 8.2.3-oculus.14: storage capacity fallback queries the home filesystem, not the composefs root
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-10
 - Ship the upstream license text with the package
-- Fork tag 8.2.3-oculus.11: Settings > System credits upstream work by elementary, Inc. with a link to the Credits page
+- Tag 8.2.3-oculus.11: Settings > System credits upstream work by elementary, Inc. with a link to the Credits page
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-9
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-8
-- Fork tag 8.2.3-oculus.10: About page requests enough height to avoid a scrollbar
+- Tag 8.2.3-oculus.10: About page requests enough height to avoid a scrollbar
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-7
-- AppStream metadata: serve screenshots from the Oculus fork and drop upstream issue links from release notes
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-6
 - AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
@@ -134,13 +134,13 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 - AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-4
-- Fork tag 8.2.3-oculus.9: About shows the Fedora Remix mark, 'Fedora Remix <version>' and the modified-Fedora notice
+- Tag 8.2.3-oculus.9: About shows the Fedora Remix mark, 'Fedora Remix <version>' and the modified-Fedora notice
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-3
-- Fork tag 8.2.3-oculus.8: About links default to oculusdesktop.com instead of elementary.io
+- Tag 8.2.3-oculus.8: About links default to oculusdesktop.com instead of elementary.io
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-2
-- Fork tags 8.2.3-oculus.4 to .6: remove the Sponsor Us card (and its elementary.io request) from the About page; read the root-published bootc status snapshot; hide the empty Automatic Updates row on bootc
+- Tags 8.2.3-oculus.4 to .6: remove the Sponsor Us card (and its elementary.io request) from the About page; read the root-published bootc status snapshot; hide the empty Automatic Updates row on bootc
 
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.3-1
-- Initial package from fork tag 8.2.3
+- Initial package from tag 8.2.3

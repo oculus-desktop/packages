@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Give an Oculus fork the Oculus Desktop version.
+"""Give an Oculus component repository the Oculus Desktop version.
 
 usage: bump-version.py [--version 27.0] [--date YYYY-MM-DD] REPO_DIR...
 

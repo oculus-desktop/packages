@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate skeleton RPM specs for Pantheon forks.
+"""Generate skeleton RPM specs for the components that originated at elementary OS.
 
 Reads components.tsv (name<TAB>version) and meson-cache/<name>.meson (copy of the
 upstream meson.build). BuildRequires are emitted as pkgconfig(...) so they resolve
@@ -81,7 +81,7 @@ POST_INSTALL.update({
     "stylesheet": POST_INSTALL.get("stylesheet", '') + "# Oculus Desktop: these descriptions are about the whole system, not about a product we are not shipping.\nfind %{buildroot} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -i \\\n    -e 's| for elementary OS and its desktop environment: Pantheon\\.| for Oculus Desktop.|' \\\n    -e 's|for elementary OS</summary>|for Oculus Desktop</summary>|' \\\n    -e 's|apps built for elementary OS\\.|apps built for Oculus Desktop.|' {} +\n",
     'appcenter': "# Oculus Desktop: keep only the Oculus screenshots; drop the ones that still show elementary OS or an empty/headless state.\nfind %{buildroot} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -z -i \\\n    -e 's|\\n *<screenshot[^>]*>\\n\\( *<caption[^>]*>[^<]*</caption>\\n\\)* *<image>[^<]*screenshot-updates.png</image>\\n *</screenshot>||' \\\n    -e 's|\\n *<screenshot[^>]*>\\n\\( *<caption[^>]*>[^<]*</caption>\\n\\)* *<image>[^<]*screenshot-payment.png</image>\\n *</screenshot>||' {} +\n",
     'applications-menu': "# Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.\nfind %{buildroot} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -z -i -e 's|\\n *<screenshots>.*</screenshots>||' {} +\n",
-    'files': "# Oculus Desktop: all three Files screenshots (grid, list, column) are Oculus Desktop captures served from the fork; nothing to drop.\n",
+    'files': "# Oculus Desktop: all three Files screenshots (grid, list, column) are Oculus Desktop captures served from our repository; nothing to drop.\n",
     'greeter': "# Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.\nfind %{buildroot} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -z -i -e 's|\\n *<screenshots>.*</screenshots>||' {} +\n",
     'onboarding': "# Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.\nfind %{buildroot} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -z -i -e 's|\\n *<screenshots>.*</screenshots>||' {} +\n",
     'panel-bluetooth': "# Oculus Desktop: no stock screenshots (they show elementary OS); listings have none until Oculus ones exist.\nfind %{buildroot} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -z -i -e 's|\\n *<screenshots>.*</screenshots>||' {} +\n",
@@ -122,7 +122,7 @@ for line in (root / "components.tsv").read_text().split("\n"):
     name, ver = parts[0], parts[1].lstrip("v")
     if name in EXPLICIT:
         continue
-    repo = parts[3] if len(parts) > 3 else name  # fork repo name (granite9 -> granite)
+    repo = parts[3] if len(parts) > 3 else name  # our repo name (granite9 -> granite)
     tag = parts[2] if len(parts) > 2 else ver
     _all = ALLDEPS.get(name, [])
     deps = sorted(d for d in _all if not (d == 'wingpanel' and 'wingpanel-9' in _all))
@@ -149,7 +149,7 @@ for line in (root / "components.tsv").read_text().split("\n"):
 {nodebug}Name:           {pkg}
 Version:        {ver}
 Release:        1%{{?dist}}
-Summary:        Pantheon {name} (Oculus Desktop fork)
+Summary:        Oculus Desktop {name}
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-{repo}
 Source0:        %{{url}}/archive/refs/tags/{tag}.tar.gz#/oculus-{repo}-{tag}.tar.gz
@@ -159,8 +159,8 @@ Source0:        %{{url}}/archive/refs/tags/{tag}.tar.gz#/oculus-{repo}-{tag}.tar
 {rt}
 
 %description
-{name} from the elementary OS Pantheon desktop, built from the Oculus Desktop
-fork of https://github.com/elementary/{repo}.
+{name} originated at elementary OS (https://github.com/elementary/{repo}).
+It has been heavily modified and is now maintained by Oculus Desktop.
 {devel_decl}
 %prep
 %autosetup -n oculus-{repo}-{tag}
@@ -171,7 +171,7 @@ fork of https://github.com/elementary/{repo}.
 
 %install
 %meson_install
-# Oculus Desktop: the forks carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
+# Oculus Desktop: our repositories carry the Oculus AppStream metadata themselves (developer, links, credit to elementary, Inc.).
 {post}# Ship the upstream license text(s) with the package so upstream copyright and licensing stay visible.
 for f in COPYING* LICENSE* COPYRIGHT*; do
     if [ -f "$f" ]; then install -Dpm0644 "$f" "%{{buildroot}}%{{_licensedir}}/%{{name}}/$f"; fi
@@ -183,6 +183,6 @@ find %{{buildroot}} -type f -o -type l | sed -e 's|^%{{buildroot}}||' -e 's|^\\(
 {devel_pkg}
 %changelog
 * Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - {ver}-1
-- Initial package from fork tag {ver}
+- Initial package from tag {ver}
 """)
 print("ok")

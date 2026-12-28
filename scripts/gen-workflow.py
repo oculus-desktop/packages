@@ -33,9 +33,9 @@ on:
     branches: [main]
     paths: ["specs/**", "components.tsv", "build-order.txt", "lanes.tsv", "lanes.deps", "scripts/**", "signing/**", "Containerfile.repo", ".github/workflows/build-rpms.yml"]
   pull_request:
-  # Sent by the forks' CI (and the other repos in the chain), see oculus-desktop/docs release-pipeline.md
+  # Sent by the components' CI (and the other repos in the chain), see oculus-desktop/docs release-pipeline.md
   repository_dispatch:
-    types: [upstream-fork-updated]
+    types: [component-updated, upstream-fork-updated]
   workflow_dispatch:
     inputs:
       lanes:
@@ -71,19 +71,19 @@ jobs:
       - uses: actions/checkout@v4
         with: {ref: "${{ github.event_name == 'repository_dispatch' && 'main' || github.ref }}"}
 
-      # Every fork, not just the one that sent the event: GitHub keeps only one queued run per concurrency group, so
-      # the events of other forks may have been dropped
-      - name: Follow the forks' newest green tags
+      # Every component, not just the one that sent the event: GitHub keeps only one queued run per concurrency group, so
+      # the events of other components may have been dropped
+      - name: Follow the components' newest green tags
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           SENT_BY: ${{ github.event.client_payload.repo || github.event_name }}
         run: |
-          scripts/follow-fork-tag.sh
+          scripts/follow-component-tag.sh
           if ! git diff --quiet; then
             git config user.name "oculus-desktop-dispatch[bot]"
             git config user.email "noreply@oculusdesktop.com"
-            git commit -am "Follow new fork tags" -m "Triggered by $SENT_BY."
+            git commit -am "Follow new component tags" -m "Triggered by $SENT_BY."
             for attempt in 1 2 3 4 5; do
               git push && break
               [ "$attempt" = 5 ] && exit 1
@@ -97,7 +97,7 @@ jobs:
           python3 scripts/gen-workflow.py --check
       - id: p
         # A partial build (some lanes only), a pull request and a build of another branch publish nothing. Every lane builds the commit the plan ends on
-        # (a fork tag bump adds one).
+        # (a tag bump adds one).
         run: |
           echo "publish=${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.lanes == '' }}" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

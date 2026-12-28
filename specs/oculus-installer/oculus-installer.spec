@@ -60,7 +60,7 @@ Requires:       oculus-gala
 Requires:       oculus-pantheon-wayland
 
 %description
-Step by step installer for Oculus Desktop, a downstream fork of elementary/installer. The distinst
+Step by step installer for Oculus Desktop, which originated at elementary OS and is now maintained by Oculus. The distinst
 backend is replaced by a bootc backend: it partitions the target disk (optionally LUKS2 encrypted)
 and runs bootc install to-filesystem from the offline os-image embedded in the Live ISO.
 
@@ -145,10 +145,10 @@ and runs bootc install to-filesystem from the offline os-image embedded in the L
 - Merge upstream elementary changes of 2026-12-08: drop X11 support
 
 * Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and fork tag 27.0-1 (upstream base 8.1.3); app IDs are com.oculusdesktop.*
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.1.3); app IDs are com.oculusdesktop.*
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.3-2
-- Fork tag 27.0-1: wipe stale signatures on new partitions (fixes reinstall failing with "unknown filesystem type 'swap'")
+- Tag 27.0-1: wipe stale signatures on new partitions (fixes reinstall failing with "unknown filesystem type 'swap'")
 
 * Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.3-1
-- Initial package from fork tag 27.0-1 (bootc backend replaces distinst)
+- Initial package from tag 27.0-1 (bootc backend replaces distinst)

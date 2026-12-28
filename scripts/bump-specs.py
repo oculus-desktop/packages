@@ -3,12 +3,12 @@
 
 usage: bump-specs.py [--version 27.0] [--rev 1] [--dry-run]
 
-For every component of components.tsv whose fork tag is an `<upstream>-oculus.N` tag (granite*, pantheon-wayland and
-components without a fork tag are left alone: library ABI series / unmodified upstream):
-  * the fork tag becomes `<version>-<rev>` (27.0-1) in components.tsv and upstream-bases.tsv,
+For every component of components.tsv whose tag is an `<upstream>-oculus.N` tag (granite*, pantheon-wayland and
+components without a tag are left alone: library ABI series / unmodified upstream):
+  * the tag becomes `<version>-<rev>` (27.0-1) in components.tsv and upstream-bases.tsv,
   * the spec gets `Version: 27.0`, `Release: 1`, `%global upstream_version <old>`, the new tag in Source0 and %autosetup,
     and a %changelog entry. The upstream base stays recorded in upstream-bases.tsv and `upstream_version`.
-The tags themselves are created in the forks (bump-version.py) and pushed by hand. Idempotent.
+The tags themselves are created in the component repositories (bump-version.py) and pushed by hand. Idempotent.
 """
 import argparse
 import os
@@ -54,11 +54,11 @@ def main():
         if "%global upstream_version" not in t:
             t = re.sub(r"^(%global upstream_name .*)$", lambda m: f"{m.group(1)}\n%global upstream_version {upv}", t, count=1, flags=re.M)
         entry = (f"* {today} Oculus Desktop <noreply@oculus-desktop.invalid> - {a.version}-1\n"
-                 f"- Oculus Desktop {a.version}: version and fork tag {new_tag} (upstream base {upv}); app IDs are com.oculusdesktop.*\n\n")
+                 f"- Oculus Desktop {a.version}: version and tag {new_tag} (upstream base {upv}); app IDs are com.oculusdesktop.*\n\n")
         t = t.replace("%changelog\n", "%changelog\n" + entry, 1)
         if not a.dry_run:
             open(path, "w", encoding="utf-8").write(t)
-    # upstream-bases.tsv is keyed by fork tag
+    # upstream-bases.tsv is keyed by tag
     bp = os.path.join(ROOT, "upstream-bases.tsv")
     names = set(mapping)
     bl = open(bp, encoding="utf-8").read().splitlines()
