@@ -47,7 +47,7 @@ settings-datetime	9.0.0	27.0-10
 bluetooth-daemon	8.0.0	27.0-8
 granite9	9.0.0	9.0.0-oculus.8	granite
 settings-screentime-limits	8.0.2	27.0-14
-appcenter	8.5.0	27.0-25
+appcenter	8.5.0	27.0-26
 granite6	6.3.0	6.3.0-oculus.1	granite
 installer	9.0.0	27.0-15
 initial-setup	8.0.1	27.0-11
@@ -62,7 +62,7 @@ settings-vr	27.0	27.0-1
 monitor	8.0.1	27.0-9
 contractor	9.0.0	27.0-9
 shortcut-overlay	8.1.0	27.0-9
-feedback	9.0.0	27.0-10
+feedback	9.0.0	27.0-11
 tailscale	27.0	27.0-10
 activity	27.0	27.0-5
 link	27.0	27.0-3
