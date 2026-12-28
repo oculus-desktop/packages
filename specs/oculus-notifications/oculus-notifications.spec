@@ -4,11 +4,11 @@
 
 Name:           oculus-notifications
 Version:        27.0
-Release:        12%{?dist}
+Release:        13%{?dist}
 Summary:        Oculus Desktop notifications
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-notifications
-Source0:        %{url}/archive/refs/tags/27.0-12.tar.gz#/oculus-notifications-27.0-12.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-13.tar.gz#/oculus-notifications-27.0-13.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ notifications originated at elementary OS (https://github.com/elementary/notific
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-notifications-27.0-12
+%autosetup -n oculus-notifications-27.0-13
 
 %build
 %meson 
@@ -57,6 +57,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
+- chore: merge upstream elementary/notifications (df7c6da8)
+- Translated using Weblate (Russian)
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
 - fix: Tokyo is flat, with no bevels or shadows on its controls
 - feat: take the theme's corners and surface
