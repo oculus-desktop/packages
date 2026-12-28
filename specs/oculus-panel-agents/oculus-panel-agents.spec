@@ -1,10 +1,10 @@
 Name:           oculus-panel-agents
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Wingpanel indicator for coding agents and their usage limits
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-agents
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-panel-agents-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-panel-agents-27.0-8.tar.gz
 
 BuildRequires:  dbus-daemon
 BuildRequires:  meson
@@ -29,7 +29,7 @@ Shows in the panel while a coding agent is installed: each agent's usage limits,
 running sessions. Hidden when AI is turned off.
 
 %prep
-%autosetup -n oculus-panel-agents-27.0-7
+%autosetup -n oculus-panel-agents-27.0-8
 
 %build
 %meson
@@ -48,6 +48,9 @@ running sessions. Hidden when AI is turned off.
 %{_datadir}/metainfo/*.metainfo.xml
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- Keep the RPM spec beside the source
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - perf: build the popover when shown and read sessions asynchronously
 

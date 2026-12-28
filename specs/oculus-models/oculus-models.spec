@@ -1,10 +1,10 @@
 Name:           oculus-models
 Version:        27.0
-Release:        16%{?dist}
+Release:        17%{?dist}
 Summary:        Oculus Desktop local model service
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-models
-Source0:        %{url}/archive/refs/tags/27.0-16.tar.gz#/oculus-models-27.0-16.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-17.tar.gz#/oculus-models-27.0-17.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -36,7 +36,7 @@ through llama.cpp (or OpenVINO on the NPU, and stable-diffusion.cpp and acestep.
 AI feature (com.oculusdesktop.ai). No model ships in the image.
 
 %prep
-%autosetup -n oculus-models-27.0-16
+%autosetup -n oculus-models-27.0-17
 
 %build
 %meson
@@ -61,6 +61,9 @@ AI feature (com.oculusdesktop.ai). No model ships in the image.
 %{_datadir}/glib-2.0/schemas/com.oculusdesktop.ai.gschema.xml
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-17
+- Keep the RPM spec beside the source
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-16
 - test: run the Anthropic adapter's golden files as GLib.Test cases
 

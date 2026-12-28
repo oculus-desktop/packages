@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-nightlight
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Oculus Desktop panel-nightlight
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-nightlight
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-panel-nightlight-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-panel-nightlight-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -30,7 +30,7 @@ panel-nightlight originated at elementary OS (https://github.com/elementary/pane
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-panel-nightlight-27.0-6
+%autosetup -n oculus-panel-nightlight-27.0-7
 
 %build
 %meson 
@@ -51,6 +51,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- Keep the RPM spec beside the source
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
 - perf: write snooze asynchronously and read cached state only
 

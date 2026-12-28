@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-bluetooth
 Version:        27.0
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Oculus Desktop settings-bluetooth
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-bluetooth
-Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-settings-bluetooth-27.0-8.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-settings-bluetooth-27.0-9.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -32,7 +32,7 @@ settings-bluetooth originated at elementary OS (https://github.com/elementary/se
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-settings-bluetooth-27.0-8
+%autosetup -n oculus-settings-bluetooth-27.0-9
 
 %build
 %meson 
@@ -53,6 +53,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+- Keep the RPM spec beside the source
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
 - fix: list a nearby device once its name arrives
 

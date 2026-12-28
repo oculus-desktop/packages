@@ -3,11 +3,11 @@
 
 Name:           oculus-settings-screentime-limits
 Version:        27.0
-Release:        14%{?dist}
+Release:        15%{?dist}
 Summary:        Oculus Desktop settings-screentime-limits
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-screentime-limits
-Source0:        %{url}/archive/refs/tags/27.0-14.tar.gz#/oculus-settings-screentime-limits-27.0-14.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-15.tar.gz#/oculus-settings-screentime-limits-27.0-15.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -47,7 +47,7 @@ It originated at elementary OS (https://github.com/elementary/settings-screentim
 modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-settings-screentime-limits-27.0-14
+%autosetup -n oculus-settings-screentime-limits-27.0-15
 
 %build
 %meson 
@@ -68,6 +68,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-15
+- Keep the RPM spec beside the source
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-14
 - feat: let a parent turn off what apps may ask this computer
 

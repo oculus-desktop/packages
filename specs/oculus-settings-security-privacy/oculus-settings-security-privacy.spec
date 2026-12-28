@@ -5,11 +5,11 @@
 %global debug_package %{nil}
 Name:           oculus-settings-security-privacy
 Version:        27.0
-Release:        15%{?dist}
+Release:        16%{?dist}
 Summary:        Oculus Desktop settings-security-privacy
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-security-privacy
-Source0:        %{url}/archive/refs/tags/27.0-15.tar.gz#/oculus-settings-security-privacy-27.0-15.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-16.tar.gz#/oculus-settings-security-privacy-27.0-16.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -40,7 +40,7 @@ settings-security-privacy originated at elementary OS (https://github.com/elemen
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-settings-security-privacy-27.0-15
+%autosetup -n oculus-settings-security-privacy-27.0-16
 
 %build
 %meson 
@@ -61,6 +61,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-16
+- Keep the RPM spec beside the source
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-15
 - feat: list and remove what apps may ask this computer
 

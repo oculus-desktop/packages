@@ -4,11 +4,11 @@
 
 Name:           oculus-panel-keyboard
 Version:        27.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Oculus Desktop panel-keyboard
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-panel-keyboard
-Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-panel-keyboard-27.0-9.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-panel-keyboard-27.0-10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ panel-keyboard originated at elementary OS (https://github.com/elementary/panel-
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-panel-keyboard-27.0-9
+%autosetup -n oculus-panel-keyboard-27.0-10
 
 %build
 %meson 
@@ -56,6 +56,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- Keep the RPM spec beside the source
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
 - perf: make IBus and gala calls asynchronous and parse the XKB list once
 

@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-datetime
 Version:        27.0
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Oculus Desktop settings-datetime
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-datetime
-Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-settings-datetime-27.0-10.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-11.tar.gz#/oculus-settings-datetime-27.0-11.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ settings-datetime originated at elementary OS (https://github.com/elementary/set
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-settings-datetime-27.0-10
+%autosetup -n oculus-settings-datetime-27.0-11
 
 %build
 %meson 
@@ -56,6 +56,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
+- Keep the RPM spec beside the source
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
 - test: plug and weather fixtures
 

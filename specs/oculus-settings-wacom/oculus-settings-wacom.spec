@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-wacom
 Version:        27.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Oculus Desktop settings-wacom
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-wacom
-Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-settings-wacom-27.0-5.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-settings-wacom-27.0-6.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ settings-wacom originated at elementary OS (https://github.com/elementary/settin
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-settings-wacom-27.0-5
+%autosetup -n oculus-settings-wacom-27.0-6
 
 %build
 %meson 
@@ -57,6 +57,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- Keep the RPM spec beside the source
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
 - test: give the Wacom cases an empty cache and close their windows
 
