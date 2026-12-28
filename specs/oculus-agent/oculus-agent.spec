@@ -60,6 +60,9 @@ each installed agent has used. Refuses to run when AI is turned off.
 %license LICENSE
 %doc README.md
 %{_bindir}/oculus-agent
+%{_bindir}/oculus-agent-consent
+%{_datadir}/dbus-1/services/com.oculusdesktop.AgentTasks.service
+%{_datadir}/oculus-agent/task-tools.json
 %{_datadir}/applications/com.oculusdesktop.agent*.desktop
 %{_datadir}/glib-2.0/schemas/com.oculusdesktop.agent.gschema.xml
 %{_datadir}/oculus-agent/agents.json
