@@ -4,11 +4,11 @@
 
 Name:           oculus-onboarding
 Version:        27.0
-Release:        11%{?dist}
+Release:        12%{?dist}
 Summary:        Oculus Desktop onboarding
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-onboarding
-Source0:        %{url}/archive/refs/tags/27.0-11.tar.gz#/oculus-onboarding-27.0-11.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-12.tar.gz#/oculus-onboarding-27.0-12.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -36,7 +36,7 @@ onboarding originated at elementary OS (https://github.com/elementary/onboarding
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-onboarding-27.0-11
+%autosetup -n oculus-onboarding-27.0-12
 
 %build
 %meson 
@@ -57,6 +57,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
+- feat: see-through flat pages under Stained Glass, with Marble
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
 - fix: Tokyo is flat, with no bevels or shadows on its controls
 - feat: Tokyo in the theme picker
