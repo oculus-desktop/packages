@@ -27,7 +27,7 @@
 
 Name:          mutter
 Version:       51.2
-Release:       1.oculus9%{?dist}
+Release:       1.oculus10%{?dist}
 Summary:       Window and compositing manager based on Clutter
 
 # Automatically converted from old format: GPLv2+ - review is highly recommended.
@@ -248,6 +248,9 @@ Viewer for nested mutter instances.
 %{_libexecdir}/mutter-devkit
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus10
+- Let sandboxed apps keep their panel indicator above the panel
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 51.2-1.oculus9
 - X11 title bars follow the dark style
 
