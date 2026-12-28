@@ -45,7 +45,7 @@ quick-settings: accountsservice desktop-file-utils glib2 granite libportal wingp
 dock: desktop-file-utils glib2 granite
 greeter: accountsservice desktop-file-utils glib2 granite mutter
 applications-menu: desktop-file-utils glib2 granite settings wingpanel
-files: desktop-file-utils glib2 granite9 granite6 marble libportal
+files: desktop-file-utils glib2 granite9 marble libportal
 terminal: desktop-file-utils glib2 granite libghostty-gtk marble
 onboarding: desktop-file-utils glib2 granite9 pantheon-wayland
 feedback: desktop-file-utils glib2 granite9 marble
