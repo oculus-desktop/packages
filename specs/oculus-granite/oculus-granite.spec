@@ -3,11 +3,11 @@
 
 Name:           oculus-granite
 Version:        7.9.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Oculus Desktop granite
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-granite
-Source0:        %{url}/archive/refs/tags/7.9.0-oculus.2.tar.gz#/oculus-granite-7.9.0-oculus.2.tar.gz
+Source0:        %{url}/archive/refs/tags/7.9.0-oculus.3.tar.gz#/oculus-granite-7.9.0-oculus.3.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -40,7 +40,7 @@ Requires:       pkgconfig(gtk4)
 Headers, pkg-config, Vala and GIR files for building against %{name}.
 
 %prep
-%autosetup -n oculus-granite-7.9.0-oculus.2
+%autosetup -n oculus-granite-7.9.0-oculus.3
 
 %build
 %meson -Ddocumentation=false -Ddemo=false
@@ -70,6 +70,9 @@ grep -vxFf %{name}-devel.files %{name}.files > %{name}-main.files || cp %{name}.
 %files devel -f %{name}-devel.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.9.0-3
+- A header bar menu is one shape with the button it opens from
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 7.9.0-2
 - Log no criticals when the description of a list item or switch button changes
 

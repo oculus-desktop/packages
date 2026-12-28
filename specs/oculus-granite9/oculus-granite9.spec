@@ -3,11 +3,11 @@
 
 Name:           oculus-granite9
 Version:        9.0.0
-Release:        16%{?dist}
+Release:        17%{?dist}
 Summary:        Oculus Desktop granite9
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-granite
-Source0:        %{url}/archive/refs/tags/9.0.0-oculus.9.tar.gz#/oculus-granite-9.0.0-oculus.9.tar.gz
+Source0:        %{url}/archive/refs/tags/9.0.0-oculus.10.tar.gz#/oculus-granite-9.0.0-oculus.10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -44,7 +44,7 @@ Requires:       pkgconfig(libadwaita-1)
 Headers, pkg-config, Vala and GIR files for building against %{name}.
 
 %prep
-%autosetup -n oculus-granite-9.0.0-oculus.9
+%autosetup -n oculus-granite-9.0.0-oculus.10
 
 %build
 %meson -Ddocumentation=false -Ddemo=false
@@ -93,6 +93,9 @@ grep -vxFf %{name}-devel.files %{name}.files > %{name}-main.files || cp %{name}.
 %files devel -f %{name}-devel.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-17
+- A header bar menu is one shape with the button it opens from
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 9.0.0-16
 - Require oculus-stylesheet, the theme Granite 9 sets
 
