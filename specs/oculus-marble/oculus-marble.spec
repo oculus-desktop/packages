@@ -3,11 +3,11 @@
 # Stamp) and Granite 9 (GTK 4).
 Name:           oculus-marble
 Version:        27.0
-Release:        16%{?dist}
+Release:        17%{?dist}
 Summary:        Oculus Desktop shared widgets and model service client
 License:        LGPL-2.1-or-later
 URL:            https://github.com/oculus-desktop/oculus-marble
-Source0:        %{url}/archive/refs/tags/27.0-16.tar.gz#/oculus-marble-27.0-16.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-17.tar.gz#/oculus-marble-27.0-17.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -94,7 +94,7 @@ Requires:       oculus-marble-core-devel%{?_isa} = %{version}-%{release}
 Headers, pkg-config and Vala files for building against oculus-marble9.
 
 %prep
-%autosetup -n oculus-marble-27.0-16
+%autosetup -n oculus-marble-27.0-17
 
 %build
 %meson -Dgranite=6,7,9
@@ -160,6 +160,28 @@ printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{build
 %{_datadir}/vala/vapi/marble-9.*
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-17
+- fix: take the rename field away only once GTK has moved the keyboard
+- Merge branch 'main' of github.com:oculus-desktop/oculus-marble into feat/file-views
+- fix: file views define the colours they name on a plain GTK theme
+- Marble file views: follow the Tokyo desktop theme
+- Merge remote-tracking branch 'origin/main' of /var/home/justin/Sources/oculus-desktop/oculus-marble into feat/file-views
+- Marble file views: rubberband from a row, crumbs-only bar, filled compact grid
+- More of the theme's lists and grids: tooltips, row menus, pixel fixes
+- Options for an app that keeps the theme's look in the file views
+- Match the browser's bar and tabs to the desktop theme pixel for pixel
+- NavigationBar: a flat browser look and the hooks a browser needs; a lined tab style
+- follow_window_controls: allow one header at a time
+- Merge branch 'main' into feat/file-views
+- Files views: grey grid selection after a click; lay view text out with hinted metrics
+- Files views: dark colours, dark breadcrumb chevrons, trim padded column texts
+- fix: list columns narrow again when a text gets shorter
+- feat: drag refusal, pinned items and quiet selection in SourceList; double-click to open, sort and selection reports
+- feat: ask drops, drop positions, expansion reports and a folders-first choice in the file views
+- feat: NavigationBar.fill_header, for a file manager's path bar
+- fix: the navigation bar's width in a header, centred or grown toward the start as the reference's
+- fix: the navigation bar as the desktop theme draws it, in the system's accent
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-16
 - fix: let the theme draw the chosen settings tab
 
