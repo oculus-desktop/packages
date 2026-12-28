@@ -4,11 +4,11 @@
 
 Name:           oculus-files
 Version:        27.0
-Release:        21%{?dist}
+Release:        22%{?dist}
 Summary:        Oculus Desktop files
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-files
-Source0:        %{url}/archive/refs/tags/27.0-21.tar.gz#/oculus-files-27.0-21.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-22.tar.gz#/oculus-files-27.0-22.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -57,7 +57,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-files-27.0-21
+%autosetup -n oculus-files-27.0-22
 
 %build
 %meson 
@@ -82,6 +82,9 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-22
+- fix: the file chooser follows dark mode, the theme and the other desktop settings
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-21
 - Use the browser's lined tab style
 - fix: keep hidden files out of a folder, and list them in the folders inside it

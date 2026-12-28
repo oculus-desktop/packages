@@ -8,7 +8,7 @@ session-settings	8.1.0	27.0-13
 settings-daemon	9.0.0	27.0-35
 settings	9.0.0	27.0-11
 applications-menu	8.0.4	27.0-17
-files	7.3.4	27.0-21
+files	7.3.4	27.0-22
 terminal	8.1.1	27.0-19
 stylesheet	8.2.2	27.0-9
 icons	9.0.0	27.0-9
@@ -78,7 +78,7 @@ devices	27.0	27.0-4
 fontsd	27.0	27.0-7	fonts
 afterimage	27.0	27.0-10
 panel-dictation	27.0	27.0-5
-marble	27.0	27.0-21
+marble	27.0	27.0-22
 models	27.0	27.0-16
 settings-ai	27.0	27.0-15
 settings-pairing	27.0	27.0-5
