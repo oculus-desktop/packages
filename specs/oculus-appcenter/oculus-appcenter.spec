@@ -3,11 +3,11 @@
 
 Name:           oculus-appcenter
 Version:        27.0
-Release:        26%{?dist}
+Release:        27%{?dist}
 Summary:        Software, the Oculus Desktop app store (from elementary AppCenter)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-appcenter
-Source0:        %{url}/archive/refs/tags/27.0-26.tar.gz#/oculus-appcenter-27.0-26.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-27.tar.gz#/oculus-appcenter-27.0-27.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -42,7 +42,7 @@ It originated at elementary OS (https://github.com/elementary/appcenter), has be
 modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-appcenter-27.0-26
+%autosetup -n oculus-appcenter-27.0-27
 
 %build
 %meson -Dcurated=true -Dpayments=false -Druntime_name=com.oculusdesktop.Platform
@@ -65,6 +65,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-27
+- Keep the RPM spec beside the source
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-26
 - feat: see-through flat pages under Stained Glass, with Marble
 - Docs: maintained by Oculus, not a fork [skip ci]

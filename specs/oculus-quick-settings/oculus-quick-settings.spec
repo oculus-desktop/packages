@@ -4,11 +4,11 @@
 
 Name:           oculus-quick-settings
 Version:        27.0
-Release:        16%{?dist}
+Release:        17%{?dist}
 Summary:        Oculus Desktop quick-settings
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-quick-settings
-Source0:        %{url}/archive/refs/tags/27.0-16.tar.gz#/oculus-quick-settings-27.0-16.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-17.tar.gz#/oculus-quick-settings-27.0-17.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ quick-settings originated at elementary OS (https://github.com/elementary/quick-
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-quick-settings-27.0-16
+%autosetup -n oculus-quick-settings-27.0-17
 
 %build
 %meson 
@@ -59,6 +59,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-17
+- Keep the RPM spec beside the source
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-16
 - perf: make logind, UPower, account and update calls asynchronous
 
