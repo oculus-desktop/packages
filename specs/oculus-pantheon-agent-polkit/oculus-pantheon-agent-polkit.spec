@@ -4,11 +4,11 @@
 
 Name:           oculus-pantheon-agent-polkit
 Version:        27.0
-Release:        8%{?dist}
+Release:        10%{?dist}
 Summary:        Oculus Desktop pantheon-agent-polkit
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-pantheon-agent-polkit
-Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-pantheon-agent-polkit-27.0-8.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-pantheon-agent-polkit-27.0-10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -35,7 +35,7 @@ pantheon-agent-polkit originated at elementary OS (https://github.com/elementary
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-pantheon-agent-polkit-27.0-8
+%autosetup -n oculus-pantheon-agent-polkit-27.0-10
 
 %build
 %meson 
@@ -56,6 +56,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- Run the units' install scriptlets from the package
+- Run the package's tests the way CI does
+- Keep the RPM spec beside the source
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
 - test: use GLib fixtures and a private GTestDBus
 

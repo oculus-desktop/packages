@@ -4,11 +4,11 @@
 
 Name:           oculus-notifications
 Version:        27.0
-Release:        13%{?dist}
+Release:        14%{?dist}
 Summary:        Oculus Desktop notifications
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-notifications
-Source0:        %{url}/archive/refs/tags/27.0-13.tar.gz#/oculus-notifications-27.0-13.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-14.tar.gz#/oculus-notifications-27.0-14.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ notifications originated at elementary OS (https://github.com/elementary/notific
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-notifications-27.0-13
+%autosetup -n oculus-notifications-27.0-14
 
 %build
 %meson 
@@ -57,6 +57,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-14
+- Skip the test a build root cannot run
+- Run the package's tests the way CI does
+- Keep the RPM spec beside the source
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
 - chore: merge upstream elementary/notifications (df7c6da8)
 - Translated using Weblate (Russian)

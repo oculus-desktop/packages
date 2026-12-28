@@ -4,11 +4,11 @@
 
 Name:           oculus-portals
 Version:        27.0
-Release:        17%{?dist}
+Release:        19%{?dist}
 Summary:        Oculus Desktop portals
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-portals
-Source0:        %{url}/archive/refs/tags/27.0-17.tar.gz#/oculus-portals-27.0-17.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-19.tar.gz#/oculus-portals-27.0-19.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -39,7 +39,7 @@ portals originated at elementary OS (https://github.com/elementary/portals).
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-portals-27.0-17
+%autosetup -n oculus-portals-27.0-19
 
 %build
 %meson 
@@ -79,6 +79,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-19
+- Run the units' install scriptlets from the package
+- Run the package's tests the way CI does
+- Keep the RPM spec beside the source
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-17
 - fix: open nothing when the app chooser is dismissed
 

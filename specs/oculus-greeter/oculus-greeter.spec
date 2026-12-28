@@ -4,11 +4,11 @@
 
 Name:           oculus-greeter
 Version:        27.0
-Release:        20%{?dist}
+Release:        21%{?dist}
 Summary:        Oculus Desktop greeter
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-greeter
-Source0:        %{url}/archive/refs/tags/27.0-20.tar.gz#/oculus-greeter-27.0-20.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-21.tar.gz#/oculus-greeter-27.0-21.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  pam-devel
@@ -43,7 +43,7 @@ greeter originated at elementary OS (https://github.com/elementary/greeter).
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-greeter-27.0-20
+%autosetup -n oculus-greeter-27.0-21
 
 %build
 %meson 
@@ -64,6 +64,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-21
+- Run the package's tests the way CI does
+- Keep the RPM spec beside the source
+- Docs: maintained by Oculus, not a fork [skip ci]
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-20
 - fix: do not overwrite live session GSettings in lock mode
 

@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-daemon
 Version:        27.0
-Release:        33%{?dist}
+Release:        35%{?dist}
 Summary:        Oculus Desktop settings-daemon
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-daemon
-Source0:        %{url}/archive/refs/tags/27.0-33.tar.gz#/oculus-settings-daemon-27.0-33.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-35.tar.gz#/oculus-settings-daemon-27.0-35.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -46,7 +46,7 @@ settings-daemon originated at elementary OS (https://github.com/elementary/setti
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-settings-daemon-27.0-33
+%autosetup -n oculus-settings-daemon-27.0-35
 
 %build
 %meson 
@@ -65,6 +65,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-35
+- Run the units' install scriptlets from the package
+- Run the package's tests the way CI does
+- Keep the RPM spec beside the source
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-33
 - feat: Tokyo draws all text in JetBrains Mono
 

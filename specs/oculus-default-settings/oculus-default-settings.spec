@@ -5,11 +5,11 @@
 %global debug_package %{nil}
 Name:           oculus-default-settings
 Version:        27.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Oculus Desktop default-settings
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-default-settings
-Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-default-settings-27.0-9.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-default-settings-27.0-10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -30,7 +30,7 @@ default-settings originated at elementary OS (https://github.com/elementary/defa
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-default-settings-27.0-9
+%autosetup -n oculus-default-settings-27.0-10
 
 %build
 %meson -Dappcenter-flatpak=false
@@ -78,6 +78,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- Keep the RPM spec beside the source
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
 - feat: Watson's countryside is the default wallpaper
 

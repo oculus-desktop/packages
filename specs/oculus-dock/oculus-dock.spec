@@ -4,11 +4,11 @@
 
 Name:           oculus-dock
 Version:        27.0
-Release:        19%{?dist}
+Release:        20%{?dist}
 Summary:        Oculus Desktop dock
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-dock
-Source0:        %{url}/archive/refs/tags/27.0-19.tar.gz#/oculus-dock-27.0-19.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-20.tar.gz#/oculus-dock-27.0-20.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -38,7 +38,7 @@ dock originated at elementary OS (https://github.com/elementary/dock).
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-dock-27.0-19
+%autosetup -n oculus-dock-27.0-20
 
 %build
 %meson 
@@ -57,6 +57,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-20
+- Run the package's tests the way CI does
+- Keep the RPM spec beside the source
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-19
 - fix: Tokyo is flat, with no bevels or shadows on its controls
 - feat: an opaque dock under Tokyo
