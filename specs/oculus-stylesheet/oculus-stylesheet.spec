@@ -5,11 +5,11 @@
 %global debug_package %{nil}
 Name:           oculus-stylesheet
 Version:        27.0
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Pantheon stylesheet (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-stylesheet
-Source0:        %{url}/archive/refs/tags/27.0-6.tar.gz#/oculus-stylesheet-27.0-6.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-stylesheet-27.0-7.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -27,7 +27,7 @@ stylesheet from the elementary OS Pantheon desktop, built from the Oculus Deskto
 fork of https://github.com/elementary/stylesheet.
 
 %prep
-%autosetup -n oculus-stylesheet-27.0-6
+%autosetup -n oculus-stylesheet-27.0-7
 
 %build
 %meson 
@@ -51,6 +51,11 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- fix: stain the glass buttons with the accent
+- fix: buttons and tabs on Stained Glass surfaces are glass too
+- fix: Tokyo draws settings tabs as flat accent chips, and names no font of its own
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
 - fix: the Tokyo dock has its side lines
 - fix: menu items in panel popovers use Tokyo's shell font too
