@@ -31,6 +31,9 @@ BuildRequires:  pkgconfig(wingpanel-9)
 BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(graphene-gobject-1.0)
+# The settings the controls test changes
+BuildRequires:  gnome-settings-daemon
+BuildRequires:  gsettings-desktop-schemas
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
@@ -50,7 +53,8 @@ BuildRequires:  qt6-qtsvg-devel
 
 # The attach protocol, and window pictures
 Requires:       oculus-gala >= 27.0-47
-Requires:       oculus-wingpanel
+# The panel indicator service
+Requires:       oculus-wingpanel >= 27.0-20
 Requires:       bubblewrap
 Requires:       xdg-dbus-proxy
 Requires:       git-core
@@ -76,7 +80,7 @@ Provides:       bundled(quickshell) = 0.3.2
 Requires:       jetbrains-mono-fonts
 
 %description
-Wingpanel indicator that shows Omarchy bar plugins, unmodified. Each plugin runs
+Shows Omarchy bar plugins in the panel, unmodified. Each plugin runs
 in its own sandboxed process, built from the Quickshell that Omarchy ships. The
 "omarchy plugin" command adds, updates and removes them; Software and System
 Settings use it.
