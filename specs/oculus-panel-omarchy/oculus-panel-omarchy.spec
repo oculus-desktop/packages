@@ -27,10 +27,7 @@ BuildRequires:  spirv-tools
 BuildRequires:  wayland-protocols-devel
 BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  pkgconfig(wayland-server)
-BuildRequires:  pkgconfig(wingpanel-9)
-BuildRequires:  pkgconfig(granite-7)
 BuildRequires:  pkgconfig(gtk4)
-BuildRequires:  pkgconfig(graphene-gobject-1.0)
 # The settings the controls test changes
 BuildRequires:  gnome-settings-daemon
 BuildRequires:  gsettings-desktop-schemas
