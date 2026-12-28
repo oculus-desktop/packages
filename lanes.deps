@@ -131,7 +131,7 @@ settings-ai: desktop-file-utils glib2 granite settings
 settings-pairing: glib2 granite settings
 panel-models: desktop-file-utils glib2 granite wingpanel
 panel-agents: desktop-file-utils glib2 granite wingpanel
-agent: desktop-file-utils glib2
+agent: desktop-file-utils glib2 granite
 rust-macaddr: 
 rust-bluer: rust-macaddr
 rust-bluez-generated: 

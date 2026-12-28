@@ -19,6 +19,11 @@ BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libsoup-3.0)
 BuildRequires:  pkgconfig(libsecret-1)
+# The question asked before an app's first task
+BuildRequires:  pkgconfig(gtk4)
+BuildRequires:  pkgconfig(granite-7)
+# The task service test
+BuildRequires:  /usr/bin/glib-compile-schemas
 BuildRequires:  bubblewrap
 BuildRequires:  python3
 BuildRequires:  bash
@@ -27,6 +32,10 @@ Requires:       oculus-models
 # --ask shuts the agent in a sandbox, with a private bus for Antigravity's keyring
 Requires:       bubblewrap
 Requires:       dbus-daemon
+# A task that may run commands gets a network of its own, with this computer and the local network shut out
+Requires:       passt
+Requires:       nftables
+Requires:       iproute
 
 %description
 oculus-agent starts a coding agent (Claude Code, Codex, Antigravity, Gemini CLI, GitHub Copilot, OpenCode, Qwen Code or Goose) in a terminal, offers to install and sign in to it with mise, with the local model service set up
