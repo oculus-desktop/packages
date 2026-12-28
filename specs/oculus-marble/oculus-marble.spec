@@ -3,11 +3,11 @@
 # Stamp) and Granite 9 (GTK 4).
 Name:           oculus-marble
 Version:        27.0
-Release:        15%{?dist}
+Release:        16%{?dist}
 Summary:        Oculus Desktop shared widgets and model service client
 License:        LGPL-2.1-or-later
 URL:            https://github.com/oculus-desktop/oculus-marble
-Source0:        %{url}/archive/refs/tags/27.0-15.tar.gz#/oculus-marble-27.0-15.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-16.tar.gz#/oculus-marble-27.0-16.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -94,7 +94,7 @@ Requires:       oculus-marble-core-devel%{?_isa} = %{version}-%{release}
 Headers, pkg-config and Vala files for building against oculus-marble9.
 
 %prep
-%autosetup -n oculus-marble-27.0-15
+%autosetup -n oculus-marble-27.0-16
 
 %build
 %meson -Dgranite=6,7,9
@@ -160,6 +160,9 @@ printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{build
 %{_datadir}/vala/vapi/marble-9.*
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-16
+- fix: let the theme draw the chosen settings tab
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-15
 - fix: under Tokyo nothing casts a shadow, and focus is drawn as Omarchy draws it
 - fix: Tokyo is flat, with no bevels or shadows on its controls

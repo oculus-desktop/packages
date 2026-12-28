@@ -5,7 +5,7 @@ wingpanel	9.0.0	27.0-20
 dock	9.0.0	27.0-19
 greeter	8.1.2	27.0-19
 session-settings	8.1.0	27.0-12
-settings-daemon	9.0.0	27.0-32
+settings-daemon	9.0.0	27.0-33
 settings	9.0.0	27.0-10
 applications-menu	8.0.4	27.0-15
 files	7.3.4	27.0-18
@@ -78,7 +78,7 @@ devices	27.0	27.0-3
 fontsd	27.0	27.0-6	fonts
 afterimage	27.0	27.0-9
 panel-dictation	27.0	27.0-4
-marble	27.0	27.0-15
+marble	27.0	27.0-16
 models	27.0	27.0-16
 settings-ai	27.0	27.0-14
 settings-pairing	27.0	27.0-5
