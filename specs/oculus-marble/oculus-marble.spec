@@ -3,11 +3,11 @@
 # Stamp) and Granite 9 (GTK 4).
 Name:           oculus-marble
 Version:        27.0
-Release:        19%{?dist}
+Release:        20%{?dist}
 Summary:        Oculus Desktop shared widgets and model service client
 License:        LGPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-marble
-Source0:        %{url}/archive/refs/tags/27.0-19.tar.gz#/oculus-marble-27.0-19.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-20.tar.gz#/oculus-marble-27.0-20.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -94,7 +94,7 @@ Requires:       oculus-marble-core-devel%{?_isa} = %{version}-%{release}
 Headers, pkg-config and Vala files for building against oculus-marble9.
 
 %prep
-%autosetup -n oculus-marble-27.0-19
+%autosetup -n oculus-marble-27.0-20
 
 %build
 %meson -Dgranite=6,7,9
@@ -160,6 +160,9 @@ printf 'glib-2.0\ngio-2.0\ngio-unix-2.0\nlibsoup-3.0\njson-glib-1.0\n' > %{build
 %{_datadir}/vala/vapi/marble-9.*
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-20
+- fix: tabs keep their close button on the window's side, with room around it
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-19
 - fix: a single click on a folder's icon opens it in the icon view
 - Tab bar: a lined bar's close button follows the window's, and Tokyo colours the disabled end button
