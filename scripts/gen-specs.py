@@ -16,10 +16,8 @@ BASE = ["meson", "gcc", "vala", "gettext", "desktop-file-utils", "libappstream-g
 ALLDEPS = json.loads((root / "meson-cache" / "deps.json").read_text())
 # Extra BuildRequires (programs / non-pkgconfig) and meson options per component.
 EXTRA = {
-    "granite9": ["gobject-introspection-devel"],
     "wingpanel": ["pkgconfig(libmutter-51)", "pkgconfig(mutter-mtk-51)", "pkgconfig(mutter-cogl-51)", "pkgconfig(mutter-clutter-51)"],
     "gala": ["pkgconfig(libmutter-51)", "pkgconfig(mutter-mtk-51)", "pkgconfig(mutter-cogl-51)", "pkgconfig(mutter-clutter-51)"],
-    "granite": ["gobject-introspection-devel"],
     "icons": ["librsvg2-tools", "xcursorgen", "python3"],
     "wallpapers": ["librsvg2-tools"],
     "greeter": ["pkgconfig(libmutter-51)", "pkgconfig(mutter-mtk-51)", "pkgconfig(mutter-cogl-51)", "pkgconfig(mutter-clutter-51)", "pkgconfig(gtk+-3.0)"],
@@ -33,7 +31,6 @@ EXTRA = {
 }
 # Runtime Requires (not discoverable from meson.build).
 RUNTIME = {
-    "granite9": ["oculus-stylesheet"],  # the theme Granite 9 sets
     "session-settings": ["gnome-session", "xorg-x11-server-Xwayland", "gnome-settings-daemon"],  # not gnome-session-wayland-session (-> gnome-shell, gdm)
     "panel-bluetooth": ["oculus-bluetooth-daemon"],
     "settings-bluetooth": ["oculus-bluetooth-daemon"],
@@ -58,7 +55,7 @@ RUNTIME = {
 # Dependencies to drop (alternative branches / unavailable optional features).
 EXCLUDE = {"gala": ["gala"], "panel-datetime": ["libecal-1.2", "libical"]}  # use libecal-2.0 branch
 NODEBUG = {"settings-security-privacy", "session-settings", "stylesheet", "icons", "sound-theme", "wallpapers", "default-settings"}  # no compiled code (settings-security-privacy: rpmbuild emits an empty debugsourcefiles.list)
-MESON_OPTS = {"monitor": "-Dindicator-wingpanel=enabled", "granite9": "-Ddocumentation=false -Ddemo=false", "granite": "-Ddocumentation=false -Ddemo=false", "settings": "-Dexample=false", "wingpanel": "-Dexample=false"}
+MESON_OPTS = {"monitor": "-Dindicator-wingpanel=enabled", "settings": "-Dexample=false", "wingpanel": "-Dexample=false"}
 # Extra %install lines (hand fixes that must survive regeneration).
 POST_INSTALL = {
     # oculus-backgrounds owns /usr/share/backgrounds/elementaryos-default (the greeter's fallback wallpaper).
@@ -67,7 +64,7 @@ POST_INSTALL = {
     "icons": "rm -f %{buildroot}%{_datadir}/icons/elementary/places/symbolic/distributor-logo-symbolic.svg",
 }
 # Components whose -devel content is split into a -devel subpackage (SDK-only).
-DEVEL = {"granite": ["pkgconfig(gtk4)"], "granite9": ["pkgconfig(gtk4)", "pkgconfig(libadwaita-1)"]}
+DEVEL = {}
 DEVEL_SPLIT = r"""
 # Split development files into -devel (installed in the SDK only, not the Platform).
 grep -E '^/usr/include/|/pkgconfig/|^/usr/share/vala/|^/usr/share/gir-1.0/|^/usr/lib64/lib[^/]*\.so$' %{name}.files > %{name}-devel.files || true
@@ -75,8 +72,6 @@ grep -vxFf %{name}-devel.files %{name}.files > %{name}-main.files || cp %{name}.
 """
 POST_INSTALL["default-settings"] = "# pantheon-portals.conf is owned by oculus-portals (merged config); shipping it here too is a file conflict\nrm -f %{buildroot}%{_datadir}/xdg-desktop-portal/pantheon-portals.conf\n# Fedora's libcupsfilters (pulled in by cups) owns default-testpage.pdf\nrm -f %{buildroot}%{_datadir}/cups/data/default-testpage.pdf\n"
 POST_INSTALL.update({
-    "granite": POST_INSTALL.get("granite", '') + "# Oculus Desktop: these descriptions are about the whole system, not about a product we are not shipping.\nfind %{buildroot} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -i \\\n    -e 's| for elementary OS and its desktop environment: Pantheon\\.| for Oculus Desktop.|' \\\n    -e 's|for elementary OS</summary>|for Oculus Desktop</summary>|' \\\n    -e 's|apps built for elementary OS\\.|apps built for Oculus Desktop.|' {} +\n",
-    "granite9": POST_INSTALL.get("granite9", '') + "# Oculus Desktop: these descriptions are about the whole system, not about a product we are not shipping.\nfind %{buildroot} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -i \\\n    -e 's| for elementary OS and its desktop environment: Pantheon\\.| for Oculus Desktop.|' \\\n    -e 's|for elementary OS</summary>|for Oculus Desktop</summary>|' \\\n    -e 's|apps built for elementary OS\\.|apps built for Oculus Desktop.|' {} +\n",
     "icons": POST_INSTALL.get("icons", '') + "# Oculus Desktop: these descriptions are about the whole system, not about a product we are not shipping.\nfind %{buildroot} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -i \\\n    -e 's| for elementary OS and its desktop environment: Pantheon\\.| for Oculus Desktop.|' \\\n    -e 's|for elementary OS</summary>|for Oculus Desktop</summary>|' \\\n    -e 's|apps built for elementary OS\\.|apps built for Oculus Desktop.|' {} +\n",
     "stylesheet": POST_INSTALL.get("stylesheet", '') + "# Oculus Desktop: these descriptions are about the whole system, not about a product we are not shipping.\nfind %{buildroot} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -i \\\n    -e 's| for elementary OS and its desktop environment: Pantheon\\.| for Oculus Desktop.|' \\\n    -e 's|for elementary OS</summary>|for Oculus Desktop</summary>|' \\\n    -e 's|apps built for elementary OS\\.|apps built for Oculus Desktop.|' {} +\n",
     'appcenter': "# Oculus Desktop: keep only the Oculus screenshots; drop the ones that still show elementary OS or an empty/headless state.\nfind %{buildroot} \\( -name '*.metainfo.xml' -o -name '*.appdata.xml' \\) -exec sed -z -i \\\n    -e 's|\\n *<screenshot[^>]*>\\n\\( *<caption[^>]*>[^<]*</caption>\\n\\)* *<image>[^<]*screenshot-updates.png</image>\\n *</screenshot>||' \\\n    -e 's|\\n *<screenshot[^>]*>\\n\\( *<caption[^>]*>[^<]*</caption>\\n\\)* *<image>[^<]*screenshot-payment.png</image>\\n *</screenshot>||' {} +\n",
@@ -114,13 +109,14 @@ for _n in ("contractor", "feedback", "shortcut-overlay", "monitor", "sideload", 
     POST_INSTALL[_n] = SHOT
 # Hand maintained specs with explicit %files: never regenerated.
 EXPLICIT = {"installer", "initial-setup", "monitor", "settings-gamepad", "settings-vr"}  # settings-gamepad, settings-vr: Oculus' own plugs, no upstream; monitor: bundles the livechart-2 subproject (Source1)
+IN_REPO = {"granite", "granite6", "granite7"}  # their specs live in the component repository
 SKIP = {"valac"}  # also skips *-windows-* deps
 for line in (root / "components.tsv").read_text().split("\n"):
     if not line.strip():
         continue
     parts = line.split("\t")
     name, ver = parts[0], parts[1].lstrip("v")
-    if name in EXPLICIT:
+    if name in EXPLICIT | IN_REPO:
         continue
     repo = parts[3] if len(parts) > 3 else name  # our repo name (granite9 -> granite)
     tag = parts[2] if len(parts) > 2 else ver

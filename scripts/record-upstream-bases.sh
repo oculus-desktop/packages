@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 out=upstream-bases.tsv
 # Components built from an upstream maintenance branch; against the default branch they would show an old branch point
-declare -A BRANCH=([granite]=granite-7 [granite6]=master)
+declare -A BRANCH=([granite7]=granite-7 [granite6]=master)
 # Repos derived from upstream that GitHub does not link to their upstream (no parent, and no cross-repository compare)
 declare -A UNLINKED=([feedback]=elementary/feedback [online-accounts]=GNOME/gnome-online-accounts)
 printf 'component\ttag\tupstream repo\tupstream base commit\tcommit date\n' > "$out.new"

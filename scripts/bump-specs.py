@@ -16,7 +16,7 @@ import re
 import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP = {"granite", "granite6", "granite9", "pantheon-wayland"}
+SKIP = {"granite", "granite6", "granite7", "pantheon-wayland"}
 TAG_RE = re.compile(r"^(.+)-oculus\.(\d+)$")
 
 

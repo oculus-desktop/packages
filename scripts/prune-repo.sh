@@ -1,11 +1,11 @@
 #!/bin/bash
 # Remove RPMs from a built repo whose source package no spec produces any more. CI keeps the repo between runs, so
-# without this a removed component stays published. Usage: prune-repo.sh <repo-dir> <specs-dir>. Needs rpm-build.
+# without this a removed component stays published. Usage: prune-repo.sh <repo-dir> <specs-dir>... Needs rpm-build.
 set -euo pipefail
-repo="$1" specs="$2"
+repo="$1"; shift
 
 names=""
-for spec in "$specs"/*/*.spec; do
+for spec in $(for d in "$@"; do ls "$d"/*/*.spec; done); do
     # Delete nothing if any spec cannot be read: its packages would look removed
     name="$(rpmspec -q --srpm --qf '%{name}\n' "$spec" 2>/dev/null)" || { echo "FAIL(prune) cannot read $spec"; exit 1; }
     names+="$name"$'\n'
@@ -19,5 +19,6 @@ done
 
 for marker in "$repo"/.done-*; do
     [ -e "$marker" ] || continue
-    [ -d "$specs/oculus-${marker##*/.done-}" ] || rm -f "$marker"
+    kept=; for d in "$@"; do [ ! -d "$d/oculus-${marker##*/.done-}" ] || kept=1; done
+    [ -n "$kept" ] || rm -f "$marker"
 done

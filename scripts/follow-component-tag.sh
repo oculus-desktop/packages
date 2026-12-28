@@ -5,12 +5,14 @@
 # tag packaged now. Used by the build-rpms workflow, so a green commit on a component's main flows into pantheon-repo.
 # Needs gh and network access to the repositories.
 #
-# granite* and pantheon-wayland keep their upstream library series and ship from release branches: by hand only.
+# A component with no directory under specs/ keeps its spec in its own repository: only components.tsv moves. granite*
+# share a repository and keep their library series, so each takes only tags of its own series (components.tsv, column 2).
+# pantheon-wayland is moved by hand.
 set -euo pipefail
 only=${1:-}
 [[ -z $only || $only =~ ^oculus-[a-z0-9-]+$ ]] || { echo "refusing odd repo name: $only" >&2; exit 1; }
 cd "$(dirname "$0")/.."
-pattern='^[0-9]+\.[0-9]+-[0-9]+$'
+pattern='^[0-9]+(\.[0-9]+)+-[0-9]+$'
 
 # green <repo> <commit>: did the Test workflow pass for it on a push or a run by hand?
 green() {
@@ -24,13 +26,15 @@ green() {
 changed=0
 while IFS=$'\t' read -r name v t r; do
   [ -n "$name" ] && [[ $name != \#* ]] || continue
-  case $name in granite|granite6|granite9|pantheon-wayland) continue ;; esac
+  case $name in pantheon-wayland) continue ;; esac
+  series=; case $name in granite*) series=$v ;; esac
   repo=oculus-${r:-$name}
   [ -z "$only" ] || [ "$repo" = "$only" ] || continue
   spec=specs/oculus-$name/oculus-$name.spec
-  [ -f "$spec" ] || continue
+  [ -f "$spec" ] || [ ! -d "${spec%/*}" ] || continue
   # The spec says what is packaged: components.tsv can lag behind it
-  current=$(sed -n 's|^Source0:.*/archive/refs/tags/\([^ #]*\)\.tar\.gz.*|\1|p' "$spec" | head -1)
+  current=
+  [ ! -f "$spec" ] || current=$(sed -n 's|^Source0:.*/archive/refs/tags/\([^ #]*\)\.tar\.gz.*|\1|p' "$spec" | head -1)
   if [ -z "$current" ] || [[ $current == *%* ]]; then current=${t:-$v}; fi
 
   # "<tag> <commit>", newest first; a peeled "^{}" line (an annotated tag's commit) replaces the tag object's
@@ -38,7 +42,8 @@ while IFS=$'\t' read -r name v t r; do
     || { echo "warning: can't list the tags of $repo" >&2; continue; }
   tags=$(awk '{ name = $2; sub("^refs/tags/", "", name); peeled = sub("\\^\\{\\}$", "", name)
                 if (peeled || !(name in sha)) sha[name] = $1 } END { for (n in sha) print n, sha[n] }' <<<"$refs" \
-         | grep -E '^[0-9]+\.[0-9]+-[0-9]+ ' | sort -rV || true)
+         | grep -E '^[0-9]+(\.[0-9]+)+-[0-9]+ ' | sort -rV || true)
+  [ -z "$series" ] || tags=$(grep -E "^${series//./\\.}-" <<<"$tags" || true)
 
   tag=
   while read -r candidate sha; do
@@ -62,6 +67,9 @@ while IFS=$'\t' read -r name v t r; do
   # column 2 is the upstream version for components from elementary: keep it
   awk -F'\t' -v OFS='\t' -v n="$name" -v old="$v" '$1==n { $2=old } { print }' components.tsv.new > components.tsv
   rm components.tsv.new
+  sed -i -E "s/^(\| $name \| [^|]*\| )[^|]*\|/\1$tag |/" COMPONENTS.md
+  changed=1
+  [ -f "$spec" ] || continue
   # Only the source lines change; changelog history keeps the old tags
   sed -i -e "/^Source0:/s/$current/$tag/g" -e "/^%autosetup/s/$current/$tag/g" \
     -e "s/^Version:.*/Version:        $ver/" -e "s/^Release:\([[:space:]]*\)[0-9][0-9]*/Release:\1$rel/" "$spec"
@@ -71,8 +79,6 @@ while IFS=$'\t' read -r name v t r; do
     echo; } > changelog.new
   sed -i '/^%changelog/r changelog.new' "$spec"
   rm changelog.new
-  sed -i -E "s/^(\| $name \| [^|]*\| )[^|]*\|/\1$tag |/" COMPONENTS.md
-  changed=1
 done < components.tsv
 
 [ "$changed" = 0 ] || echo "components.tsv, specs and COMPONENTS.md updated"

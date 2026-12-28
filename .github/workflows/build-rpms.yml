@@ -214,10 +214,10 @@ jobs:
         id: b-zypak
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'zypak') || contains(steps.verify.outputs.missing, ' zypak ')) }}
         run: scripts/lane.sh build zypak
-      - name: granite
-        id: b-granite
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'granite') || contains(steps.verify.outputs.missing, ' granite ')) }}
-        run: scripts/lane.sh build granite
+      - name: granite7
+        id: b-granite7
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'granite7') || contains(steps.verify.outputs.missing, ' granite7 ')) }}
+        run: scripts/lane.sh build granite7
       - name: devices
         id: b-devices
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'devices') || contains(steps.verify.outputs.missing, ' devices ')) }}
@@ -226,10 +226,10 @@ jobs:
         id: b-stylesheet
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'stylesheet') || contains(steps.verify.outputs.missing, ' stylesheet ')) }}
         run: scripts/lane.sh build stylesheet
-      - name: granite9
-        id: b-granite9
-        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'granite9') || contains(steps.verify.outputs.missing, ' granite9 ')) }}
-        run: scripts/lane.sh build granite9
+      - name: granite
+        id: b-granite
+        if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'granite') || contains(steps.verify.outputs.missing, ' granite ')) }}
+        run: scripts/lane.sh build granite
       - name: granite6
         id: b-granite6
         if: ${{ success() && (!contains(fromJSON(needs.plan.outputs.skip), 'granite6') || contains(steps.verify.outputs.missing, ' granite6 ')) }}
@@ -2467,9 +2467,10 @@ jobs:
 
       - name: Drop RPMs of removed packages and write the repodata
         run: |
+          scripts/fetch-specs.sh .specs
           podman run --rm -v "$PWD":/pk:Z quay.io/fedora/fedora:45 bash -euc '
-            dnf -y -q install rpm-build createrepo_c >/dev/null
-            bash /pk/scripts/prune-repo.sh /pk/repo /pk/specs
+            dnf -y -q install rpm-build rpmautospec-rpm-macros createrepo_c >/dev/null
+            bash /pk/scripts/prune-repo.sh /pk/repo /pk/specs /pk/.specs
             createrepo_c /pk/repo >/dev/null'
           # The done markers are build state, not part of the repo; nor are debug packages, whose symbols are published apart
           rm -f repo/.done-* repo/.plan-*

@@ -4,10 +4,10 @@ libportal
 desktop-file-utils
 gstreamer1-plugins-base
 zypak
-granite
+granite7
 devices
 stylesheet
-granite9
+granite
 granite6
 marble
 zig

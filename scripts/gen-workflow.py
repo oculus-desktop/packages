@@ -331,9 +331,10 @@ w(f"""
 
       - name: Drop RPMs of removed packages and write the repodata
         run: |
+          scripts/fetch-specs.sh .specs
           podman run --rm -v "$PWD":/pk:Z quay.io/fedora/fedora:45 bash -euc '
-            dnf -y -q install rpm-build createrepo_c >/dev/null
-            bash /pk/scripts/prune-repo.sh /pk/repo /pk/specs
+            dnf -y -q install rpm-build rpmautospec-rpm-macros createrepo_c >/dev/null
+            bash /pk/scripts/prune-repo.sh /pk/repo /pk/specs /pk/.specs
             createrepo_c /pk/repo >/dev/null'
           # The done markers are build state, not part of the repo; nor are debug packages, whose symbols are published apart
           rm -f repo/.done-* repo/.plan-*
