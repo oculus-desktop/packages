@@ -19,6 +19,14 @@ BuildRequires:  libappstream-glib
 BuildRequires:  sassc
 BuildRequires:  git
 BuildRequires:  pkgconfig(cloudproviders)
+BuildRequires:  pkgconfig(granite-9)
+BuildRequires:  pkgconfig(gtk4)
+BuildRequires:  pkgconfig(gtk4-wayland)
+BuildRequires:  pkgconfig(gtk4-x11)
+BuildRequires:  pkgconfig(x11)
+BuildRequires:  pkgconfig(libadwaita-1)
+BuildRequires:  pkgconfig(libportal-gtk4)
+BuildRequires:  pkgconfig(marble-9)
 BuildRequires:  pkgconfig(gdk-wayland-3.0)
 BuildRequires:  pkgconfig(gdk-x11-3.0)
 BuildRequires:  pkgconfig(gee-0.8)

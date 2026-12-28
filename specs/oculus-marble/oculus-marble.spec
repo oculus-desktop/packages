@@ -5,7 +5,7 @@ Name:           oculus-marble
 Version:        27.0
 Release:        17%{?dist}
 Summary:        Oculus Desktop shared widgets and model service client
-License:        LGPL-2.1-or-later
+License:        LGPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-marble
 Source0:        %{url}/archive/refs/tags/27.0-17.tar.gz#/oculus-marble-27.0-17.tar.gz
 
