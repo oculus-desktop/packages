@@ -4,11 +4,11 @@
 
 Name:           oculus-settings-sound
 Version:        27.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Oculus Desktop settings-sound
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-settings-sound
-Source0:        %{url}/archive/refs/tags/27.0-9.tar.gz#/oculus-settings-sound-27.0-9.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-10.tar.gz#/oculus-settings-sound-27.0-10.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -39,7 +39,7 @@ settings-sound originated at elementary OS (https://github.com/elementary/settin
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-settings-sound-27.0-9
+%autosetup -n oculus-settings-sound-27.0-10
 
 %build
 %meson 
@@ -60,6 +60,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- spec: leave to CI what a build root cannot run, and ship every license [skip changelog]
+- Keep the RPM spec beside the source
+
 * Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
 - test: give each enhance panel case its own fake service
 

@@ -1,15 +1,15 @@
 granite7	7.9.0	7.9.0-1	granite
 pantheon-wayland	9.0.0	9.0.0-1
 gala	9.0.0	27.0-53
-wingpanel	9.0.0	27.0-23
+wingpanel	9.0.0	27.0-24
 dock	9.0.0	27.0-20
 greeter	8.1.2	27.0-21
 session-settings	8.1.0	27.0-13
 settings-daemon	9.0.0	27.0-35
 settings	9.0.0	27.0-11
-applications-menu	8.0.4	27.0-17
+applications-menu	8.0.4	27.0-18
 files	7.3.4	27.0-22
-terminal	8.1.1	27.0-19
+terminal	8.1.1	27.0-20
 stylesheet	8.2.2	27.0-9
 icons	9.0.0	27.0-9
 sound-theme	1.1.0	27.0-3
@@ -25,7 +25,7 @@ panel-datetime	9.0.0	27.0-12
 panel-keyboard	9.0.0	27.0-10
 panel-network	9.0.0	27.0-12
 panel-nightlight	9.0.0	27.0-7
-panel-notifications	9.0.0	27.0-13
+panel-notifications	9.0.0	27.0-14
 panel-power	8.0.2	27.0-11
 panel-omarchy	0.1.0	27.0-5
 panel-sni	0.1.3	27.0-7
@@ -33,8 +33,8 @@ panel-sound	9.0.0	27.0-11
 settings-desktop	9.0.0	27.0-11
 settings-display	9.0.0	27.0-14
 settings-network	8.2.0	27.0-15
-settings-sound	8.0.3	27.0-9
-settings-system	8.2.3	27.0-16
+settings-sound	8.0.3	27.0-10
+settings-system	8.2.3	27.0-17
 settings-useraccounts	9.0.0	27.0-13
 settings-power	9.0.0	27.0-12
 settings-keyboard	9.0.0	27.0-19
@@ -45,7 +45,7 @@ settings-security-privacy	8.0.3	27.0-16
 settings-locale	8.0.4	27.0-8
 settings-datetime	9.0.0	27.0-11
 bluetooth-daemon	8.0.0	27.0-9
-granite	9.0.0	9.0.0-1	granite
+granite	9.0.0	9.0.0-2	granite
 settings-screentime-limits	8.0.2	27.0-15
 appcenter	8.5.0	27.0-27
 granite6	6.3.0	6.3.0-1	granite
@@ -71,7 +71,7 @@ pairing	27.0	27.0-6
 app-services	27.0	27.0-19
 lighting	27.0	27.0-16
 audio-network	27.0	27.0-7
-android	27.0	27.0-9
+android	27.0	27.0-10
 keyring	27.0	27.0-17
 settings-disks	27.0	27.0-12
 devices	27.0	27.0-4
@@ -80,8 +80,8 @@ afterimage	27.0	27.0-10
 panel-dictation	27.0	27.0-6
 marble	27.0	27.0-23
 models	27.0	27.0-17
-settings-ai	27.0	27.0-15
-settings-pairing	27.0	27.0-5
+settings-ai	27.0	27.0-16
+settings-pairing	27.0	27.0-6
 panel-models	27.0	27.0-7
 panel-agents	27.0	27.0-8
 agent	27.0	27.0-14

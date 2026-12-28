@@ -4,11 +4,11 @@
 
 Name:           oculus-wingpanel
 Version:        27.0
-Release:        23%{?dist}
+Release:        24%{?dist}
 Summary:        Oculus Desktop wingpanel
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-wingpanel
-Source0:        %{url}/archive/refs/tags/27.0-23.tar.gz#/oculus-wingpanel-27.0-23.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-24.tar.gz#/oculus-wingpanel-27.0-24.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -60,7 +60,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-wingpanel-27.0-23
+%autosetup -n oculus-wingpanel-27.0-24
 
 %build
 %meson -Dexample=false
@@ -89,6 +89,10 @@ grep -vxF -f devel.files -f gala.files all.files > %{name}.files
 %files gala -f gala.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-24
+- Package the gala plugin again
+- Keep the RPM spec beside the source
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-23
 - chore: merge upstream elementary/wingpanel (c002b252)
 - README: Don't include archived indicators (#763)

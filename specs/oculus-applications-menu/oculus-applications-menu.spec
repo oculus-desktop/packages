@@ -4,11 +4,11 @@
 
 Name:           oculus-applications-menu
 Version:        27.0
-Release:        17%{?dist}
+Release:        18%{?dist}
 Summary:        Oculus Desktop applications-menu
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-applications-menu
-Source0:        %{url}/archive/refs/tags/27.0-17.tar.gz#/oculus-applications-menu-27.0-17.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-18.tar.gz#/oculus-applications-menu-27.0-18.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -46,7 +46,7 @@ applications-menu originated at elementary OS (https://github.com/elementary/app
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-applications-menu-27.0-17
+%autosetup -n oculus-applications-menu-27.0-18
 
 %build
 %meson 
@@ -67,6 +67,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-18
+- spec: leave to CI what a build root cannot run, and ship every license [skip changelog]
+- Keep the RPM spec beside the source
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-17
 - perf: draw app icons as textures, off the main loop
 

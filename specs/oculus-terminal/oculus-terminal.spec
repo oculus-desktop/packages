@@ -4,11 +4,11 @@
 
 Name:           oculus-terminal
 Version:        27.0
-Release:        19%{?dist}
+Release:        20%{?dist}
 Summary:        Oculus Desktop terminal
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-terminal
-Source0:        %{url}/archive/refs/tags/27.0-19.tar.gz#/oculus-terminal-27.0-19.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-20.tar.gz#/oculus-terminal-27.0-20.tar.gz
 # New Tab in Toolbox (menu, Ctrl+Alt+Shift+T, launcher action); fold into our repository on the next tag
 
 BuildRequires:  meson
@@ -36,7 +36,7 @@ terminal originated at elementary OS (https://github.com/elementary/terminal).
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -p1 -n oculus-terminal-27.0-19
+%autosetup -p1 -n oculus-terminal-27.0-20
 
 %build
 %meson 
@@ -60,6 +60,10 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-20
+- spec: unpack the source under its own name
+- Keep the RPM spec beside the source
+
 * Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-19
 - feat: Dark and Light give the desktop theme's palette
 
