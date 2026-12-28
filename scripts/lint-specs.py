@@ -30,6 +30,9 @@ for path in sys.argv[1:]:
             bad("%description line over 80 columns")
     if "%check" not in body and not re.search(r"^# No %%?check:", body, re.M):
         bad("no %check, and no '# No %%check: <why>' comment")
+    names = lambda k: {re.sub(r"\s-f\s+\S+", "", " " + m).strip() for m in re.findall(rf"^%{k}((?:[ \t][^\n]*)?)$", body, re.M)}
+    for sub in sorted(names("package") - names("files")):
+        bad(f"subpackage {sub} has no %files")
     if "%license" not in body:
         bad("no %license")
     if re.search(r"gettext", body) and re.search(r"^meson|^%meson", body, re.M) and ".mo" in body and "%find_lang" not in body:
