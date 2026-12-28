@@ -9,7 +9,7 @@ bash "$here/scripts/fetch-specs.sh" "$here/.specs"
 { echo "# Build-time dependencies between our own packages (component: components it builds against), from the last full build."
   echo "# Refresh with scripts/gen-lane-deps.sh. scripts/lint-lanes.py checks lanes.tsv against it; only earlier packages in build-order.txt count, as in local-build.sh."
   podman run --rm --cgroups=disabled -v "$here":/pk:ro,Z "${args[@]}" quay.io/fedora/fedora:45 bash -euc '
-    dnf -y -q install rpm-build rpmautospec-rpm-macros dnf5-plugins createrepo_c >/dev/null 2>&1
+    dnf -y -q install rpm-build redhat-rpm-config dnf5-plugins createrepo_c >/dev/null 2>&1
     mkdir /all; for d in /repos/*; do cp -al $d/*.rpm /all/ 2>/dev/null || cp $d/*.rpm /all/; done; createrepo_c /all >/dev/null
     printf "[all]\nname=all\nbaseurl=file:///all\nenabled=1\ngpgcheck=0\npriority=1\n" > /etc/yum.repos.d/all.repo
     declare -A comp
