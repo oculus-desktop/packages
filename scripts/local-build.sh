@@ -123,6 +123,7 @@ while read -r n; do
         && nv=$(rpmspec -q --srpm --qf "%{name}-%{version}" $spec) \
         && git -C ~/src archive --prefix="$nv/" -o ~/rpmbuild/SOURCES/"$nv".tar.gz HEAD; } >> $L 2>&1 \
       || { echo "FAIL(source) $n"; continue; }
+    { echo "== downloading the extra sources of $n"; spectool -g -C ~/rpmbuild/SOURCES $spec; } >> $L 2>&1   # Source1...: Source0 is the archive above
     stale="/out/repo/oculus-$n-[0-9]*.rpm /out/repo/oculus-$n-devel-[0-9]*.rpm /out/repo/oculus-$n-debug*.rpm"
   elif [ -f /pk/specs/oculus-$n/LOCAL ]; then   # LOCAL lists the binary packages this spec produces, one per line
     for p in $(cat /pk/specs/oculus-$n/LOCAL); do stale="$stale /out/repo/$p-[0-9]*.rpm"; done
