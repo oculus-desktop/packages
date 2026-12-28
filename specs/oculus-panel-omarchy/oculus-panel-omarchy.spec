@@ -3,12 +3,12 @@
 
 Name:           oculus-panel-omarchy
 Version:        27.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Omarchy bar plugins in the Wingpanel panel (Oculus Desktop)
 # Ours is GPL-3.0-or-later; the bundled Quickshell is LGPL-3.0-only and Omarchy's QML kit is MIT
 License:        GPL-3.0-or-later AND LGPL-3.0-only AND MIT
 URL:            https://github.com/oculus-desktop/oculus-panel-omarchy
-Source0:        %{url}/archive/refs/tags/27.0-4.tar.gz#/oculus-panel-omarchy-27.0-4.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-5.tar.gz#/oculus-panel-omarchy-27.0-5.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  cmake
@@ -83,7 +83,7 @@ in its own sandboxed process, built from the Quickshell that Omarchy ships. The
 Settings use it.
 
 %prep
-%autosetup -n oculus-panel-omarchy-27.0-4
+%autosetup -n oculus-panel-omarchy-27.0-5
 
 %build
 %meson
@@ -106,6 +106,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e '/ /s|.*|"&
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- fix: give full-access plugins Omarchy's commands
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
 - feat: show plugins through Wingpanel's panel indicator service
 

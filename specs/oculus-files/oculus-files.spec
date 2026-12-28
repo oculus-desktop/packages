@@ -4,11 +4,11 @@
 
 Name:           oculus-files
 Version:        27.0
-Release:        20%{?dist}
+Release:        21%{?dist}
 Summary:        Pantheon files (Oculus Desktop fork)
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-files
-Source0:        %{url}/archive/refs/tags/27.0-20.tar.gz#/oculus-files-27.0-20.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-21.tar.gz#/oculus-files-27.0-21.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -57,7 +57,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, bindings and pkg-config file of %{name}.
 
 %prep
-%autosetup -n oculus-files-27.0-20
+%autosetup -n oculus-files-27.0-21
 
 %build
 %meson 
@@ -82,6 +82,10 @@ grep -vxF -f devel.files all.files > %{name}.files
 %files devel -f devel.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-21
+- Use the browser's lined tab style
+- fix: keep hidden files out of a folder, and list them in the folders inside it
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-20
 - fix: the file chooser must not wait for the desktop portal while it starts
 
