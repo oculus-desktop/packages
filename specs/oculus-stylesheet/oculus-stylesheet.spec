@@ -5,11 +5,11 @@
 %global debug_package %{nil}
 Name:           oculus-stylesheet
 Version:        27.0
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Oculus Desktop stylesheet
 License:        GPL-3.0-or-later
 URL:            https://github.com/oculus-desktop/oculus-stylesheet
-Source0:        %{url}/archive/refs/tags/27.0-7.tar.gz#/oculus-stylesheet-27.0-7.tar.gz
+Source0:        %{url}/archive/refs/tags/27.0-8.tar.gz#/oculus-stylesheet-27.0-8.tar.gz
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -27,7 +27,7 @@ stylesheet originated at elementary OS (https://github.com/elementary/stylesheet
 It has been heavily modified and is now maintained by Oculus Desktop.
 
 %prep
-%autosetup -n oculus-stylesheet-27.0-7
+%autosetup -n oculus-stylesheet-27.0-8
 
 %build
 %meson 
@@ -51,6 +51,9 @@ find %{buildroot} -type f -o -type l | sed -e 's|^%{buildroot}||' -e 's|^\(/usr/
 %files -f %{name}.files
 
 %changelog
+* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- feat: colors for joined header menus, and glass for framed title bars
+
 * Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
 - fix: stain the glass buttons with the accent
 - fix: buttons and tabs on Stained Glass surfaces are glass too
