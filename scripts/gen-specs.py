@@ -109,7 +109,7 @@ for _n in ("contractor", "feedback", "shortcut-overlay", "monitor", "sideload", 
     POST_INSTALL[_n] = SHOT
 # Hand maintained specs with explicit %files: never regenerated.
 EXPLICIT = {"installer", "initial-setup", "monitor", "settings-gamepad", "settings-vr"}  # settings-gamepad, settings-vr: Oculus' own plugs, no upstream; monitor: bundles the livechart-2 subproject (Source1)
-IN_REPO = {"granite", "granite6", "granite7"}  # their specs live in the component repository
+IN_REPO = {"granite", "granite6", "granite7", "devices", "stylesheet", "marble", "pantheon-wayland", "icons", "sound-theme", "wallpapers", "afterimage"}  # their specs live in the component repository
 SKIP = {"valac"}  # also skips *-windows-* deps
 for line in (root / "components.tsv").read_text().split("\n"):
     if not line.strip():

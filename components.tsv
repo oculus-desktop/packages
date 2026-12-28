@@ -1,5 +1,5 @@
 granite7	7.9.0	7.9.0-1	granite
-pantheon-wayland	9.0.0	9.0.0-oculus.1
+pantheon-wayland	9.0.0	9.0.0-1
 gala	9.0.0	27.0-52
 wingpanel	9.0.0	27.0-23
 dock	9.0.0	27.0-19
@@ -10,10 +10,10 @@ settings	9.0.0	27.0-10
 applications-menu	8.0.4	27.0-17
 files	7.3.4	27.0-21
 terminal	8.1.1	27.0-19
-stylesheet	8.2.2	27.0-8
-icons	9.0.0	27.0-8
-sound-theme	1.1.0	27.0-2
-wallpapers	8.0.0	27.0-3
+stylesheet	8.2.2	27.0-9
+icons	9.0.0	27.0-9
+sound-theme	1.1.0	27.0-3
+wallpapers	8.0.0	27.0-4
 default-settings	8.1.1	27.0-9
 pantheon-agent-polkit	8.1.0	27.0-8
 portals	8.3.0	27.0-17
@@ -74,11 +74,11 @@ audio-network	27.0	27.0-6
 android	27.0	27.0-9
 keyring	27.0	27.0-16
 settings-disks	27.0	27.0-11
-devices	27.0	27.0-3
+devices	27.0	27.0-4
 fontsd	27.0	27.0-7	fonts
-afterimage	27.0	27.0-9
+afterimage	27.0	27.0-10
 panel-dictation	27.0	27.0-5
-marble	27.0	27.0-20
+marble	27.0	27.0-21
 models	27.0	27.0-16
 settings-ai	27.0	27.0-15
 settings-pairing	27.0	27.0-5

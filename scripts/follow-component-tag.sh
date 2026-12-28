@@ -7,7 +7,7 @@
 #
 # A component with no directory under specs/ keeps its spec in its own repository: only components.tsv moves. granite*
 # share a repository and keep their library series, so each takes only tags of its own series (components.tsv, column 2).
-# pantheon-wayland is moved by hand.
+# pantheon-wayland keeps its series in the same way.
 set -euo pipefail
 only=${1:-}
 [[ -z $only || $only =~ ^oculus-[a-z0-9-]+$ ]] || { echo "refusing odd repo name: $only" >&2; exit 1; }
@@ -26,8 +26,7 @@ green() {
 changed=0
 while IFS=$'\t' read -r name v t r; do
   [ -n "$name" ] && [[ $name != \#* ]] || continue
-  case $name in pantheon-wayland) continue ;; esac
-  series=; case $name in granite*) series=$v ;; esac
+  series=; case $name in granite*|pantheon-wayland) series=$v ;; esac
   repo=oculus-${r:-$name}
   [ -z "$only" ] || [ "$repo" = "$only" ] || continue
   spec=specs/oculus-$name/oculus-$name.spec

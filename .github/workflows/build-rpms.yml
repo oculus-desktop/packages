@@ -67,6 +67,8 @@ jobs:
       - name: Check the lanes and the generated workflow
         run: |
           python3 scripts/lint-lanes.py
+          scripts/fetch-specs.sh .specs
+          python3 scripts/lint-specs.py $(ls .specs/*/*.spec)
           python3 scripts/gen-workflow.py --check
       - id: p
         # A partial build (some lanes only), a pull request and a build of another branch publish nothing. Every lane builds the commit the plan ends on
