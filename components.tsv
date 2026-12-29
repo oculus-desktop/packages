@@ -5,16 +5,16 @@ wingpanel	9.0.0	27.0-24
 dock	9.0.0	27.0-21
 greeter	8.1.2	27.0-21
 session-settings	8.1.0	27.0-13
-settings-daemon	9.0.0	27.0-35
+settings-daemon	9.0.0	27.0-36
 settings	9.0.0	27.0-11
 applications-menu	8.0.4	27.0-18
 files	7.3.4	27.0-23
-terminal	8.1.1	27.0-21
+terminal	8.1.1	27.0-22
 stylesheet	8.2.2	27.0-9
 icons	9.0.0	27.0-9
 sound-theme	1.1.0	27.0-3
 wallpapers	8.0.0	27.0-4
-default-settings	8.1.1	27.0-10
+default-settings	8.1.1	27.0-11
 pantheon-agent-polkit	8.1.0	27.0-11
 portals	8.3.0	27.0-20
 notifications	8.1.2	27.0-15
@@ -50,7 +50,7 @@ settings-screentime-limits	8.0.2	27.0-15
 appcenter	8.5.0	27.0-28
 granite6	6.3.0	6.3.0-1	granite
 installer	9.0.0	27.0-16
-initial-setup	8.0.1	27.0-12
+initial-setup	8.0.1	27.0-13
 sideload	6.3.1	27.0-10
 settings-notifications	8.0.1	27.0-10
 settings-onlineaccounts	8.0.2	27.0-10
@@ -66,12 +66,12 @@ feedback	9.0.0	27.0-12
 tailscale	27.0	27.0-11
 activity	27.0	27.0-6
 link	27.0	27.0-4
-family	27.0	27.0-16
+family	27.0	27.0-17
 pairing	27.0	27.0-6
 app-services	27.0	27.0-19
 lighting	27.0	27.0-16
 audio-network	27.0	27.0-7
-android	27.0	27.0-10
+android	27.0	27.0-11
 keyring	27.0	27.0-17
 settings-disks	27.0	27.0-12
 devices	27.0	27.0-4
