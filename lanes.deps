@@ -76,7 +76,7 @@ settings-applications: desktop-file-utils flatpak glib2 granite7 settings
 settings-bluetooth: desktop-file-utils glib2 granite7 settings
 settings-mouse-touchpad: desktop-file-utils devices glib2 granite7 settings
 settings-screentime-limits: accountsservice desktop-file-utils flatpak glib2 granite7 malcontent settings marble
-appcenter: desktop-file-utils flatpak glib2 granite7 libportal
+appcenter: desktop-file-utils flatpak glib2 granite granite7 libportal
 sideload: desktop-file-utils flatpak glib2 granite
 settings-notifications: desktop-file-utils glib2 granite7 marble settings
 settings-onlineaccounts: desktop-file-utils glib2 online-accounts granite7 settings
