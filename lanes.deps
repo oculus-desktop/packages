@@ -36,7 +36,7 @@ afterimage: glib2
 gala: desktop-file-utils glib2 granite7 mutter
 wingpanel: desktop-file-utils gala glib2 granite7 mutter
 settings: desktop-file-utils glib2 granite7 marble
-settings-daemon: accountsservice desktop-file-utils glib2 granite7
+settings-daemon: accountsservice desktop-file-utils glib2 granite granite7
 session-settings: desktop-file-utils gnome-settings-daemon
 pantheon-agent-polkit: desktop-file-utils glib2 granite granite7 pantheon-wayland
 portals: accountsservice desktop-file-utils glib2 granite pantheon-wayland
@@ -89,7 +89,7 @@ monitor: desktop-file-utils flatpak glib2 granite granite7 wingpanel
 contractor: desktop-file-utils glib2
 shortcut-overlay: desktop-file-utils glib2 granite marble pantheon-wayland
 installer: desktop-file-utils glib2 granite7 pantheon-wayland settings
-initial-setup: desktop-file-utils glib2 granite7 pantheon-wayland
+initial-setup: desktop-file-utils glib2 granite granite7 pantheon-wayland
 tailscale: glib2
 activity: glib2
 link: glib2
