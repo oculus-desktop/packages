@@ -33,7 +33,7 @@ gnome-settings-daemon: glib2
 rust-oo7: 
 keyring: desktop-file-utils glib2 granite rust-oo7 rust-libwebauthn rust-serde_cbor_2
 afterimage: glib2
-gala: desktop-file-utils glib2 granite7 mutter
+gala: desktop-file-utils glib2 granite granite7 mutter
 wingpanel: desktop-file-utils gala glib2 granite7 mutter
 settings: desktop-file-utils glib2 granite7 marble
 settings-daemon: accountsservice desktop-file-utils glib2 granite granite7
@@ -93,7 +93,7 @@ initial-setup: desktop-file-utils glib2 granite granite7 pantheon-wayland
 tailscale: glib2
 activity: glib2
 link: glib2
-family: glib2 granite7 malcontent link
+family: glib2 granite granite7 malcontent link
 pairing: glib2 link
 app-services: flatpak glib2
 openrgb: 
