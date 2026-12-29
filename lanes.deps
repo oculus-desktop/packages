@@ -39,10 +39,10 @@ settings: desktop-file-utils glib2 granite7 marble
 settings-daemon: accountsservice desktop-file-utils glib2 granite7
 session-settings: desktop-file-utils gnome-settings-daemon
 pantheon-agent-polkit: desktop-file-utils glib2 granite7 pantheon-wayland
-portals: accountsservice desktop-file-utils glib2 granite granite7 pantheon-wayland
-notifications: desktop-file-utils glib2 granite7
+portals: accountsservice desktop-file-utils glib2 granite pantheon-wayland
+notifications: desktop-file-utils glib2 granite granite7
 quick-settings: accountsservice desktop-file-utils glib2 granite7 libportal wingpanel
-dock: desktop-file-utils glib2 granite7
+dock: desktop-file-utils glib2 granite granite7
 greeter: accountsservice desktop-file-utils glib2 granite7 mutter
 applications-menu: desktop-file-utils glib2 granite7 settings wingpanel
 files: desktop-file-utils glib2 granite marble libportal
@@ -77,7 +77,7 @@ settings-bluetooth: desktop-file-utils glib2 granite7 settings
 settings-mouse-touchpad: desktop-file-utils devices glib2 granite7 settings
 settings-screentime-limits: accountsservice desktop-file-utils flatpak glib2 granite7 malcontent settings marble
 appcenter: desktop-file-utils flatpak glib2 granite7 libportal
-sideload: desktop-file-utils flatpak glib2 granite granite7
+sideload: desktop-file-utils flatpak glib2 granite
 settings-notifications: desktop-file-utils glib2 granite7 marble settings
 settings-onlineaccounts: desktop-file-utils glib2 online-accounts granite7 settings
 settings-printers: desktop-file-utils glib2 granite7 settings marble

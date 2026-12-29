@@ -16,7 +16,7 @@ sound-theme	1.1.0	27.0-3
 wallpapers	8.0.0	27.0-4
 default-settings	8.1.1	27.0-10
 pantheon-agent-polkit	8.1.0	27.0-10
-portals	8.3.0	27.0-19
+portals	8.3.0	27.0-20
 notifications	8.1.2	27.0-14
 quick-settings	1.4.0	27.0-17
 onboarding	8.1.0	27.0-13
@@ -51,7 +51,7 @@ appcenter	8.5.0	27.0-27
 granite6	6.3.0	6.3.0-1	granite
 installer	9.0.0	27.0-16
 initial-setup	8.0.1	27.0-12
-sideload	6.3.1	27.0-9
+sideload	6.3.1	27.0-10
 settings-notifications	8.0.1	27.0-10
 settings-onlineaccounts	8.0.2	27.0-10
 settings-printers	8.0.2	27.0-6
