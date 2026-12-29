@@ -45,7 +45,7 @@ settings-security-privacy	8.0.3	27.0-16
 settings-locale	8.0.4	27.0-8
 settings-datetime	9.0.0	27.0-11
 bluetooth-daemon	8.0.0	27.0-9
-granite	9.0.0	9.0.0-2	granite
+granite	9.0.0	9.0.0-3	granite
 settings-screentime-limits	8.0.2	27.0-15
 appcenter	8.5.0	27.0-27
 granite6	6.3.0	6.3.0-1	granite
