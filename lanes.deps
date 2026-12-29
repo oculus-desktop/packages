@@ -38,7 +38,7 @@ wingpanel: desktop-file-utils gala glib2 granite7 mutter
 settings: desktop-file-utils glib2 granite7 marble
 settings-daemon: accountsservice desktop-file-utils glib2 granite7
 session-settings: desktop-file-utils gnome-settings-daemon
-pantheon-agent-polkit: desktop-file-utils glib2 granite7 pantheon-wayland
+pantheon-agent-polkit: desktop-file-utils glib2 granite granite7 pantheon-wayland
 portals: accountsservice desktop-file-utils glib2 granite pantheon-wayland
 notifications: desktop-file-utils glib2 granite granite7
 quick-settings: accountsservice desktop-file-utils glib2 granite7 libportal wingpanel
