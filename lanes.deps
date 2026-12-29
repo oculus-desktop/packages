@@ -97,7 +97,7 @@ family: glib2 granite granite7 malcontent link
 pairing: glib2 link
 app-services: flatpak glib2
 openrgb: 
-lighting: glib2 granite7 settings
+lighting: glib2 granite granite7 settings
 fontsd: glib2
 audio-network: glib2
 settings-disks: glib2 granite7 settings
