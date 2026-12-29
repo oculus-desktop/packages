@@ -49,7 +49,7 @@ files: desktop-file-utils glib2 granite marble libportal
 terminal: desktop-file-utils glib2 granite libghostty-gtk marble
 onboarding: desktop-file-utils glib2 granite pantheon-wayland
 feedback: desktop-file-utils glib2 granite marble
-bluetooth-daemon: desktop-file-utils granite7
+bluetooth-daemon: desktop-file-utils granite granite7
 panel-bluetooth: desktop-file-utils glib2 granite7 wingpanel
 panel-datetime: desktop-file-utils glib2 granite7 wingpanel
 panel-keyboard: desktop-file-utils glib2 granite7 wingpanel
